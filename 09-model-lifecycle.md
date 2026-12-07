@@ -1,0 +1,1256 @@
+<div dir="rtl">
+
+# فصل 9: چرخه‌ی عمر مدل در production
+
+</div>
+
+<div dir="rtl">
+
+> **هدف:** یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل قبلی را بگیرد، تغییر دنیا را که به آن «[رانش داده](12-glossary.md#term-data-drift)» ([drift](12-glossary.md#term-drift)) می‌گویند به‌موقع بفهمی، حریم خصوصی رعایت شود و در آخر مدل را داخل یک سرویس [TypeScript](12-glossary.md#term-typescript)/Node اجرا کنی.
+
+تا اینجا مدل ساختیم و ارزیابی کردیم. ولی مدلی که یک بار روی لپ‌تاپ خوب جواب داده، هنوز «محصول» نیست. «محصول» یعنی مدلی که در [production](12-glossary.md#term-production) (محیط واقعی و زنده‌ای که کاربران از آن استفاده می‌کنند) کار می‌کند و تو می‌توانی سه سؤال را درباره‌اش جواب بدهی:
+
+1. *این مدل با کدام داده ساخته شد و می‌توانم دقیقاً همان را دوباره بسازم؟*
+2. *مدل جدید واقعاً بهتر است یا فقط به‌نظر می‌آید؟ اگر بدتر شد چطور برگردم؟*
+3. *شش ماه بعد که دنیا عوض شد، از کجا بفهمم؟*
+
+این فصل برای همین سه سؤال است. سناریوی ما فیلتر پیامک [اسپم](12-glossary.md#term-spam-ham) (SMS Spam Collection) است، چون کوچک است و با لپ‌تاپ در چند ثانیه اجرا می‌شود. هر چیزی که اینجا یاد می‌گیری درباره‌ی هر مدل سبک دیگری هم صدق می‌کند. اگر مدل متنی این فصل ([tf-idf](12-glossary.md#term-tf-idf) و [logistic regression](12-glossary.md#term-logistic-regression)) برایت تازه است، اول فصل [2](02-text-classification.md) را ببین؛ هر جا از آن چیزی لازم باشد، همین‌جا هم کوتاه یادآوری می‌کنیم.
+
+</div>
+
+<a id="sec-1"></a>
+
+<div dir="rtl">
+
+## نقشه‌ی فصل و ترتیب اجرا
+
+</div>
+
+<div dir="rtl">
+
+اسکریپت‌ها را به‌ترتیب شماره اجرا کن، چون بعضی خروجی قبلی را می‌خوانند (در پوشه‌ی `outputs/ch09/`). همه‌ی دستورها از ریشه‌ی پروژه (کنار `pyproject.toml`) اجرا می‌شوند.
+
+</div>
+
+<div dir="rtl">
+
+| اسکریپت | چه می‌کند | به چه نیاز دارد |
+|---|---|---|
+| `code/ch09_lib.py` | توابع مشترک: خواندن داده، [shard](12-glossary.md#term-data-versioning)، manifest، [PSI](12-glossary.md#term-psi) | - |
+| `code/ch09_01_versioning.py` | shard‌های immutable، manifest، [checksum](12-glossary.md#term-checksum)، [split زمانی](12-glossary.md#term-temporal-split) | - |
+| `code/ch09_02_promotion.py` | [champion/challenger](12-glossary.md#term-champion-challenger)، قانون [promotion](12-glossary.md#term-promotion)، [registry](12-glossary.md#term-registry)، rollback | خروجی 01 |
+| `code/ch09_03_shadow.py` | [shadow deployment](12-glossary.md#term-shadow-mode) | خروجی 02 |
+| `code/ch09_04_drift.py` | PSI، [KS](12-glossary.md#term-ks-test)، [ADWIN](12-glossary.md#term-adwin)، [یادگیری آنلاین](12-glossary.md#term-online-learning) با river | خروجی 02 |
+| `code/ch09_05_privacy.py` | [masking](12-glossary.md#term-masking) و [k-anonymity](12-glossary.md#term-k-anonymity) | - |
+| `code/ch09_06_export.py` | export به [JSON](12-glossary.md#term-json) و [ONNX](12-glossary.md#term-onnx) | خروجی 01 |
+| `code/ch09_score.ts` | امتیازدهی در Node با وزن‌های JSON | خروجی 06 |
+| `code/ch09_score_onnx.mjs` | امتیازدهی در Node با onnxruntime-node | خروجی 06 و `npm install` |
+| `code/ch09_exercises.py` | حل تمرین‌ها | خروجی 02 |
+
+</div>
+
+```bash
+uv run python code/ch09_01_versioning.py
+uv run python code/ch09_02_promotion.py
+uv run python code/ch09_03_shadow.py
+uv run python code/ch09_04_drift.py
+uv run python code/ch09_05_privacy.py
+uv run python code/ch09_06_export.py
+node code/ch09_score.ts
+```
+
+<div dir="rtl">
+
+دو اسکریپت آخر (`.ts` و `.mjs`) پایتون نیستند و با Node.js اجرا می‌شوند (نسخه‌ی 24 یا بالاتر). این بخش برای تو که برنامه‌نویس TypeScript هستی آشناترین بخش فصل است: همان مدلی را که در پایتون آموزش دادیم در یک سرویس Node اجرا می‌کنیم و عدد خروجی را با پایتون مقایسه می‌کنیم. اگر Node نصب نیست، این بخش را (بخش 7) رد کن؛ بقیه‌ی فصل به آن نیاز ندارد ([نصب Node در راه‌اندازی](00-setup.md#setup-env)).
+
+> **دو نکته‌ی صادقانه درباره‌ی داده.** (1) مجموعه‌داده‌ی SMS هیچ ستون زمان ندارد؛ ما ترتیب فایل را به‌عنوان یک «زمان ساختگی» (`ts`) به کار می‌بریم تا مکانیک [split](12-glossary.md#term-split) زمانی را تمرین کنیم. در پروژه‌ی واقعی باید زمان واقعی رویداد را داشته باشی. (2) مجموعه‌داده فرستنده ندارد؛ در بخش حریم خصوصی `user` را ساختگی (تصادفی با [seed](12-glossary.md#term-seed) ثابت) می‌سازیم و صریحاً می‌گوییم ساختگی است. هر جا نتیجه‌ای «شبیه‌سازی» باشد، در متن همین را می‌نویسیم.
+
+</div>
+
+<!-- data-box: sms-spam -->
+
+<div dir="rtl">
+
+**داده‌ها.** دانلود و بررسی [SHA-256](12-glossary.md#term-sha-256) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:
+
+</div>
+
+| `sms-spam` | SMS Spam Collection (en) |
+|---|---|
+| Source page | <https://archive.ics.uci.edu/dataset/228/sms+spam+collection> |
+| Direct file URL | <https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip> |
+| Licence | CC BY 4.0 - <https://creativecommons.org/licenses/by/4.0/> |
+| Size | 203.4 KB download, 483.8 KB on disk |
+| Command | `uv run python code/get_data.py sms-spam` |
+| Manual download | save as `data/sms-spam/sms+spam+collection.zip`; then unzip it inside `data/sms-spam/` and delete the zip, so that these files exist: `SMSSpamCollection`, `readme` |
+| Offline copy | `datasets/sms-spam/` is tracked in git (the licence allows redistribution), so the scripts also work offline |
+
+<div dir="rtl">
+
+اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر `data/<name>/` بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد `uv run python code/get_data.py --verify` را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی `datasets/` هست و اسکریپت‌ها در نبود `data/` خودکار از آن استفاده می‌کنند.
+
+</div>
+
+<!-- /data-box -->
+
+---
+
+<a id="versioning"></a>
+
+<div dir="rtl">
+
+## 1. نسخه‌بندی داده: shard‌های immutable، manifest و checksum
+
+</div>
+
+<div dir="rtl">
+
+### شهود
+
+فرض کن دو هفته پیش مدلی ساختی و حالا کسی می‌پرسد «با چه داده‌ای؟». اگر داده یک فایل `train.csv` است که هر کس گاهی یک ردیف به آن اضافه یا اصلاح می‌کند، جواب نداری. راه‌حل شبیه کاری است که Git و Docker می‌کنند:
+
+- داده را به **shard** (تکه‌های کوچک فایل) می‌شکنیم و هر shard بعد از نوشته‌شدن **هرگز تغییر نمی‌کند** (immutable). داده‌ی جدید یعنی shard جدید.
+- یک **[manifest](12-glossary.md#term-manifest)** (فهرست) می‌نویسیم: اسم هر shard، تعداد ردیف، بازه‌ی زمانی، و **sha256** محتوایش. sha256 یک تابع [hash](12-glossary.md#term-hash) است: هر محتوا را به یک «اثر انگشت» 64 نویسه‌ای تبدیل می‌کند و اگر حتی یک بایت عوض شود، اثر انگشت کاملاً فرق می‌کند. به همین اثر انگشت **[checksum](12-glossary.md#term-checksum)** هم می‌گویند.
+- **شناسه‌ی نسخه‌ی مجموعه‌داده** = sha256 خودِ manifest. پس نسخه یعنی «این دقیقاً همان مجموعه‌ی بایت‌ها».
+
+مثال کوچک: manifest نسخه‌ی v1 سه shard دارد با hash‌های `a1…`, `b2…`, `c3…`. برای v2 یک shard چهارم اضافه می‌کنیم و manifest جدید می‌نویسیم. سه shard قبلی دست‌نخورده‌اند، پس مدل‌های آموزش‌دیده روی v1 همچنان قابل بازتولیدند و هر کس بخواهد می‌تواند «v2 منهای v1» را دقیق بگیرد.
+
+برای اینکه هیچ‌وقت روی داده‌ی خراب آموزش ندهی، تابع `load_split` قبل از خواندن، checksum همه‌ی shard‌ها را وارسی می‌کند و در صورت اختلاف همان لحظه با خطای صریح متوقف می‌شود (به این رفتار fail fast می‌گویند).
+
+### تکراری‌ها و نشت داده (leakage)
+
+در SMS پیام‌های دقیقاً تکراری زیادی هست. اگر یکی در [train](12-glossary.md#term-train-val-test) و نسخه‌ی عیناً مشابهش در test باشد، به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم؛ به این اتفاق [نشت داده](12-glossary.md#term-leakage) (leakage) می‌گویند ([مبانی، leakage](01-stats-ml-fundamentals.md#leakage)). پس در `load_sms` تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).
+
+</div>
+
+<div dir="rtl">
+
+### کد: توابع مشترک
+
+</div>
+
+```python
+"""Chapter 09 helpers: SMS data loading, immutable shards, manifest + checksums."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import common
+
+
+def load_sms() -> pd.DataFrame:
+    """Return the SMS Spam Collection as columns: ts (int), label (0 ham / 1 spam), text.
+
+    The dataset has NO timestamps. We use the file order as a *pseudo* timeline,
+    only to practise temporal splitting mechanics. Exact duplicate texts are dropped
+    (keeping the first) because duplicates across splits are a classic leakage source.
+    """
+    folder = common.dataset_dir("sms-spam")
+    df = pd.read_csv(folder / "SMSSpamCollection", sep="\t", header=None,
+                     names=["label", "text"], quoting=3, encoding="utf-8")  # quoting=3: treat " as ordinary text
+    df = df.drop_duplicates(subset="text", keep="first").reset_index(drop=True)
+    df["label"] = (df["label"] == "spam").astype(int)
+    df.insert(0, "ts", range(len(df)))
+    return df
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):  # read 1 MiB at a time
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def write_shards(df: pd.DataFrame, folder: Path, shard_size: int, start_index: int = 0) -> list[dict]:
+    """Write df as immutable JSON-lines shards. Existing shard files are never overwritten."""
+    folder.mkdir(parents=True, exist_ok=True)
+    entries = []
+    for i, lo in enumerate(range(0, len(df), shard_size)):
+        part = df.iloc[lo:lo + shard_size]
+        path = folder / f"shard-{start_index + i:04d}.jsonl"
+        if path.exists():
+            raise FileExistsError(f"{path} already exists: shards are immutable")
+        part.to_json(path, orient="records", lines=True, force_ascii=False)
+        os.chmod(path, 0o444)  # read-only on disk: a guard rail, not real security
+        entries.append({"file": path.name, "rows": len(part), "ts_min": int(part.ts.min()),
+                        "ts_max": int(part.ts.max()), "sha256": sha256_file(path)})
+    return entries
+
+
+def write_manifest(folder: Path, shards: list[dict], splits: dict, version: str) -> str:
+    """Write manifest.json and return the dataset version id (sha256 of its content)."""
+    manifest = {"version": version, "schema": {"ts": "int", "label": "int", "text": "str"},
+                "shards": shards, "splits": splits}
+    body = json.dumps(manifest, indent=2, sort_keys=True)
+    path = folder / "manifest.json"
+    path.write_text(body, encoding="utf-8")
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def verify_manifest(folder: Path) -> list[str]:
+    """Return a list of problems (empty list = dataset intact)."""
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    problems = []
+    for s in manifest["shards"]:
+        p = folder / s["file"]
+        if not p.exists():
+            problems.append(f"missing {s['file']}")
+        elif sha256_file(p) != s["sha256"]:
+            problems.append(f"checksum mismatch {s['file']}")
+    return problems
+
+
+def load_split(folder: Path, split: str) -> pd.DataFrame:
+    """Load the shards that belong to a named split ('train' / 'val' / 'test')."""
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    problems = verify_manifest(folder)
+    if problems:  # never train or evaluate on data that fails its checksum
+        raise RuntimeError(f"dataset corrupted: {problems}")
+    names = manifest["splits"][split]
+    return pd.concat([pd.read_json(folder / n, lines=True) for n in names], ignore_index=True)
+
+
+def psi(ref, cur, bins=10, eps=1e-4):
+    """Population Stability Index. Bin edges come from the REFERENCE quantiles only."""
+    edges = np.quantile(ref, np.linspace(0, 1, bins + 1))
+    edges[0], edges[-1] = -np.inf, np.inf
+    edges = np.unique(edges)
+    r = np.histogram(ref, edges)[0] / len(ref)
+    c = np.histogram(cur, edges)[0] / len(cur)
+    r, c = np.clip(r, eps, None), np.clip(c, eps, None)  # eps: an empty bin must not give log(0)
+    return float(np.sum((c - r) * np.log(c / r)))
+```
+
+<div dir="rtl">
+
+### کد: اسکریپت اول
+
+</div>
+
+```python
+"""Chapter 09 / part 1: immutable shards, manifest + checksums, temporal split, frozen test set."""
+import shutil
+
+import ch09_lib as lib
+import common
+
+df = lib.load_sms()
+print("rows after dedupe:", len(df), "| spam share: %.3f" % df.label.mean())
+
+# ---- 1) v1: first 4000 rows as 1000-row shards, split by TIME (shard order) ----
+folder = common.out_dir() / "ch09" / "dataset_v1"
+if folder.exists():  # re-runnable demo: unlock read-only files, then delete
+    for p in folder.glob("*"):
+        p.chmod(0o666)
+    shutil.rmtree(folder)
+v1 = df.iloc[:4000]
+shards = lib.write_shards(v1, folder, shard_size=1000)
+names = [s["file"] for s in shards]
+splits = {"train": names[:2], "val": names[2:3], "test": names[3:]}  # oldest -> newest
+v1_id = lib.write_manifest(folder, shards, splits, version="v1")
+print("v1 version id:", v1_id[:16], "| shards:", names)
+print("verify:", lib.verify_manifest(folder) or "OK")
+
+for split in ("train", "val", "test"):
+    part = lib.load_split(folder, split)
+    print(f"{split:5s} rows={len(part):5d} ts=[{part.ts.min()}, {part.ts.max()}] spam={part.label.mean():.3f}")
+
+# ---- 2) the frozen benchmark is read-only: writing to it fails ----
+try:
+    (folder / names[3]).write_text("oops")
+except PermissionError:
+    print("write to frozen shard -> PermissionError (good)")
+
+# ---- 3) tampering is detected by the checksum ----
+tamper = common.out_dir() / "ch09" / "dataset_v1_tampered"
+if tamper.exists():
+    for p in tamper.glob("*"):
+        p.chmod(0o666)
+    shutil.rmtree(tamper)
+shutil.copytree(folder, tamper)
+victim = tamper / names[0]
+victim.chmod(0o666)
+victim.write_text(victim.read_text(encoding="utf-8").replace("free", "FREE", 1), encoding="utf-8")
+print("tampered copy ->", lib.verify_manifest(tamper))
+
+# ---- 4) v2 = v1 shards (untouched) + one new shard; a NEW manifest, old one unchanged ----
+folder2 = common.out_dir() / "ch09" / "dataset_v2"
+if folder2.exists():
+    for p in folder2.glob("*"):
+        p.chmod(0o666)
+    shutil.rmtree(folder2)
+shutil.copytree(folder, folder2)
+new = lib.write_shards(df.iloc[4000:5000], folder2, shard_size=1000, start_index=4)
+splits2 = {"train": names[:3], "val": [new[0]["file"]], "test": names[3:]}  # same frozen test shard
+v2_id = lib.write_manifest(folder2, shards + new, splits2, version="v2")
+print("v2 version id:", v2_id[:16], "| frozen test shard identical:",
+      shards[3]["sha256"] == [s for s in shards + new if s["file"] == names[3]][0]["sha256"])
+print("v1 still verifies:", lib.verify_manifest(folder) or "OK")
+```
+
+<div dir="rtl">
+
+خروجی واقعی:
+
+</div>
+
+```text
+rows after dedupe: 5171 | spam share: 0.126
+v1 version id: 99cedbd43b773301 | shards: ['shard-0000.jsonl', 'shard-0001.jsonl', 'shard-0002.jsonl', 'shard-0003.jsonl']
+verify: OK
+train rows= 2000 ts=[0, 1999] spam=0.139
+val   rows= 1000 ts=[2000, 2999] spam=0.116
+test  rows= 1000 ts=[3000, 3999] spam=0.126
+write to frozen shard -> PermissionError (good)
+tampered copy -> ['checksum mismatch shard-0000.jsonl']
+v2 version id: f80c840de824d044 | frozen test shard identical: True
+v1 still verifies: OK
+```
+
+<div dir="rtl">
+
+چند نکته از خروجی:
+
+- split به‌صورت **زمانی** است: train = دو shard اول، val = shard سوم، test = shard چهارم. یعنی همیشه از گذشته به آینده.
+- shard تست read-only شد و نوشتن در آن `PermissionError` داد. این فقط یک نرده‌ی محافظ است (امنیت واقعی نیست)؛ محافظ واقعی همان checksum در manifest است.
+- نسخه‌ی دست‌کاری‌شده با `checksum mismatch` گرفته شد.
+- manifest ‏v2 یک shard جدید دارد، ولی shard تست همان است. تست «منجمد» (frozen) یعنی همین.
+
+</div>
+
+---
+
+<a id="sec-3"></a>
+
+<div dir="rtl">
+
+## 2. split زمانی و benchmark منجمد
+
+</div>
+
+<div dir="rtl">
+
+### چرا split تصادفی گاهی دروغ می‌گوید؟
+
+هر مجموعه‌داده را برای آموزش به سه بخش train، validation و test تقسیم می‌کنیم؛ توضیح کامل در [مبانی](01-stats-ml-fundamentals.md#train-val-test) آمده است. در production مدل همیشه روی **آینده** کار می‌کند. اگر داده را تصادفی بُر بزنی، ردیف‌های «فردا» در train می‌افتند و مدل از آینده نشت می‌گیرد و نتیجه‌ی test خوش‌بینانه می‌شود ([مبانی، split زمانی](01-stats-ml-fundamentals.md#temporal-split)). پس:
+
+- **train**: قدیمی‌ترین بخش.
+- **validation (val)**: بعدی؛ برای انتخاب تنظیم‌های مدل ([hyperparameter](12-glossary.md#term-hyperparameter)، مثل `C`) و [آستانه](12-glossary.md#term-threshold)‌ی تصمیم (threshold: عددی که اگر احتمال اسپم‌بودن از آن بیشتر باشد، پیام را اسپم اعلام می‌کنیم).
+- **test**: جدیدترین بخش؛ فقط برای گزارش نهایی.
+
+<a id="frozen-benchmark"></a>
+
+### benchmark منجمد (frozen)
+
+test را یک بار می‌سازی، hash آن را در manifest ثبت می‌کنی و **هرگز برای تنظیم مدل سراغش نمی‌روی**. اگر هر بار با test مدل را «بهتر» کنی، test عملاً تبدیل به val می‌شود و دیگر عدد صادقانه‌ای ندارد (به این می‌گویند *peeking*، یعنی overfit شدن به test؛ [مبانی، overfitting](01-stats-ml-fundamentals.md#overfitting)). قانون عملی:
+
+1. همه‌ی انتخاب‌ها (threshold، C، [feature](12-glossary.md#term-feature)) فقط با val.
+2. test فقط برای تصمیم نهایی «promote بشود یا نه».
+3. وقتی test واقعاً لو رفت (مثلاً چون بارها از آن استفاده شد)، یک test جدید از داده‌ی تازه‌تر بساز و نسخه‌اش را عوض کن.
+
+در این فصل split بر پایه‌ی shard است (`splits` در manifest). این را هم در نظر داشته باش که *تعداد اسپم‌ها در val کم است* (حدود 116 پیام)؛ پس هر threshold که روی آن انتخاب شود نویزی است. این موضوع در بخش بعد دیده می‌شود.
+
+</div>
+
+---
+
+<a id="champion-challenger"></a>
+
+<div dir="rtl">
+
+## 3. champion / challenger: چه موقع مدل جدید جای قبلی را بگیرد؟
+
+</div>
+
+<div dir="rtl">
+
+**[champion](12-glossary.md#term-champion-challenger)** مدل فعلی در production است و **challenger** نامزد جایگزین. قانون [promotion](12-glossary.md#term-promotion) را *قبل از دیدن نتیجه* می‌نویسیم، وگرنه ناخودآگاه آن را با نتیجه تنظیم می‌کنیم.
+
+در کد:
+
+- champion: tf-idf روی کلمه‌های تکی و جفتی + logistic regression. (tf-idf هر پیام را به یک بردار عددی تبدیل می‌کند و به کلمه‌های نادرتر وزن بیشتری می‌دهد؛ logistic regression یک [مدل خطی](12-glossary.md#term-linear-model) است: برای هر ویژگی یک وزن دارد و جمع وزن‌دار را به احتمال تبدیل می‌کند. هر دو در [فصل 2](02-text-classification.md) و [مبانی](01-stats-ml-fundamentals.md#sigmoid) توضیح داده شده‌اند.)
+- challenger: tf-idf روی [char n-gram](12-glossary.md#term-char-ngram)‌های 3 تا 5؛ یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای (مثلاً «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود) که در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند ([مبانی، n-gram](01-stats-ml-fundamentals.md#ngram)).
+- هر مدل threshold خودش را روی **val** می‌گیرد: کمترین threshold که [precision](12-glossary.md#term-precision) را <bdi>≥ 0.98</bdi> کند. (precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود؛ precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. [recall](12-glossary.md#term-recall) یعنی از اسپم‌های واقعی چند درصد را گرفتیم؛ [مبانی](01-stats-ml-fundamentals.md#precision-recall).)
+- مقایسه روی test منجمد با **[bootstrap](12-glossary.md#term-bootstrap) جفتی**: 2000 بار از ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی ممکن است یک ردیف چند بار بیاید)، برای هر دو مدل از *همان* نمونه، و هر بار تفاوت recall را حساب می‌کنیم. 95٪ میانی این 2000 عدد، «بازه‌ی 95٪» تفاوت است و نشان می‌دهد تفاوت چقدر قابل‌اعتماد است.
+- قانون: challenger فقط وقتی promote می‌شود که (الف) precision آن روی test <bdi>≥ 0.97</bdi> باشد، (ب) حد پایین بازه‌ی تفاوت recall از <bdi>-0.01</bdi> بزرگ‌تر باشد (یعنی بدتر نشده باشد)، (ج) [میانگین](12-glossary.md#term-mean) تفاوت از 0 بزرگ‌تر باشد.
+- **[registry](12-glossary.md#term-registry)**: یک فایل [JSON](12-glossary.md#term-json) با `current` و `history`. promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود؛ یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن» (به این الگو [compare-and-set](12-glossary.md#term-compare-and-set) هم می‌گویند). اگر دو نفر هم‌زمان promote کنند، دومی خطا می‌گیرد و مدل اشتباهی جایگزین نمی‌شود. نوشتن هم اتمیک است (`os.replace`)، پس خواننده هیچ‌وقت فایل نیمه‌نوشته نمی‌بیند.
+- **rollback** (برگشت به نسخه‌ی قبلی) را *قبل از اینکه لازمش شود* تمرین می‌کنیم.
+- **ذخیره‌ی مدل:** [joblib](12-glossary.md#term-joblib): `joblib.dump(model, path)` مدل آموزش‌دیده‌ی scikit-learn را روی دیسک می‌نویسد و `joblib.load(path)` آن را برمی‌گرداند. برای استفاده‌ی خودمان روی همین ماشین خوب است؛ برای فرستادن مدل به جای دیگر راه بهتری در بخش 7 می‌بینی (و دلیلش را: فایل joblib/pickle خطر امنیتی دارد).
+
+</div>
+
+```python
+"""Chapter 09 / part 2: champion vs challenger on the frozen benchmark, promotion rule, rollback."""
+import json
+import os
+
+import joblib
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_recall_curve
+from sklearn.pipeline import make_pipeline
+
+import ch09_lib as lib
+import common
+
+folder = common.out_dir() / "ch09" / "dataset_v1"
+train, val, test = (lib.load_split(folder, s) for s in ("train", "val", "test"))
+models_dir = common.out_dir() / "ch09" / "models"
+models_dir.mkdir(parents=True, exist_ok=True)
+
+
+def make_champion():  # word 1-2 grams
+    return make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+                         LogisticRegression(C=10, max_iter=1000))
+
+
+def make_challenger():  # char n-grams (robust to typos / obfuscation)
+    return make_pipeline(TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2,
+                                         sublinear_tf=True),
+                         LogisticRegression(C=10, max_iter=1000))
+
+
+def pick_threshold(y, p, min_precision=0.98):
+    """Lowest threshold whose precision on `y` is >= min_precision (max recall under the guardrail)."""
+    prec, rec, thr = precision_recall_curve(y, p)
+    ok = np.where(prec[:-1] >= min_precision)[0]
+    return float(thr[ok[0]]) if len(ok) else 1.0
+
+
+def prec_rec(y, p, thr):
+    pred = p >= thr
+    tp = int((pred & (y == 1)).sum())
+    return tp / max(int(pred.sum()), 1), tp / int((y == 1).sum())
+
+
+scores = {}
+for name, factory in (("champion", make_champion), ("challenger", make_challenger)):
+    model = factory().fit(train.text, train.label)
+    joblib.dump(model, models_dir / f"{name}.joblib")
+    thr = pick_threshold(val.label.to_numpy(), model.predict_proba(val.text)[:, 1])
+    p_test = model.predict_proba(test.text)[:, 1]
+    scores[name] = (thr, p_test)
+    pr, rc = prec_rec(test.label.to_numpy(), p_test, thr)
+    print(f"{name:10s} threshold={thr:.3f}  TEST precision={pr:.3f} recall={rc:.3f}")
+
+# ---- promotion rule: paired bootstrap of the recall difference on the frozen test set ----
+y = test.label.to_numpy()
+rng = np.random.default_rng(common.SEED)
+diffs, precs = [], []
+for _ in range(2000):
+    idx = rng.integers(0, len(y), len(y))  # same resample for both models = paired
+    yb = y[idx]
+    if yb.sum() == 0:
+        continue
+    (pc, rc_c), (pn, rc_n) = (prec_rec(yb, scores[n][1][idx], scores[n][0]) for n in ("champion", "challenger"))
+    diffs.append(rc_n - rc_c)
+    precs.append(pn)
+lo, hi = np.percentile(diffs, [2.5, 97.5])
+pr_n, _ = prec_rec(y, scores["challenger"][1], scores["challenger"][0])
+print(f"recall diff (challenger - champion): mean={np.mean(diffs):+.3f}  95% CI=[{lo:+.3f}, {hi:+.3f}]")
+
+# Rule: precision guardrail AND the CI must not show a regression worse than 1 point AND mean gain > 0.
+promote_ok = pr_n >= 0.97 and lo > -0.01 and np.mean(diffs) > 0
+print("promote challenger?", promote_ok)
+
+# ---- registry with optimistic concurrency + atomic write + rollback ----
+REG = models_dir / "registry.json"
+
+
+def read_registry():
+    return json.loads(REG.read_text()) if REG.exists() else {"current": None, "history": []}
+
+
+def write_registry(reg):
+    tmp = REG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(reg, indent=2))
+    os.replace(tmp, REG)  # atomic: readers never see a half-written file
+
+
+def promote(version, threshold, expected_current):
+    reg = read_registry()
+    if reg["current"] != expected_current:  # someone else promoted meanwhile -> refuse
+        raise RuntimeError(f"conflict: current is {reg['current']}, expected {expected_current}")
+    reg["history"].append({"version": version, "threshold": threshold})
+    reg["current"] = version
+    write_registry(reg)
+
+
+def rollback(expected_current):
+    reg = read_registry()
+    if reg["current"] != expected_current or len(reg["history"]) < 2:
+        raise RuntimeError("nothing to roll back or conflict")
+    reg["history"].pop()
+    reg["current"] = reg["history"][-1]["version"]
+    write_registry(reg)
+
+
+if REG.exists():
+    REG.unlink()
+promote("champion", scores["champion"][0], expected_current=None)
+if promote_ok:
+    promote("challenger", scores["challenger"][0], expected_current="champion")
+print("registry current:", read_registry()["current"])
+try:
+    promote("challenger", 0.5, expected_current="stale-version")
+except RuntimeError as e:
+    print("stale promote refused:", e)
+# Rollback drill (do it BEFORE you need it): force-promote the other model, then roll back.
+before = read_registry()["current"]
+other = "challenger" if before == "champion" else "champion"
+promote(other, scores[other][0], expected_current=before)
+print("forced promote, current:", read_registry()["current"])
+rollback(expected_current=other)
+print("after rollback current:", read_registry()["current"])
+```
+
+<div dir="rtl">
+
+خروجی واقعی:
+
+</div>
+
+```text
+champion   threshold=0.219  TEST precision=0.942 recall=0.905
+challenger threshold=0.468  TEST precision=1.000 recall=0.825
+recall diff (challenger - champion): mean=-0.079  95% CI=[-0.129, -0.034]
+promote challenger? False
+registry current: champion
+stale promote refused: conflict: current is champion, expected stale-version
+forced promote, current: challenger
+after rollback current: champion
+```
+
+<div dir="rtl">
+
+### چطور این خروجی را بخوانیم
+
+- برای champion، آستانه را (threshold) روی val طوری گرفتیم که precision به <bdi>≥ 0.98</bdi> برسد، ولی روی test **0.942** شد. این همان نویز val است: val فقط حدود 116 اسپم دارد. درس: threshold‌ای که روی یک val کوچک انتخاب شده تضمین نیست و بعد از deploy هم باید precision را مانیتور کنی.
+- challenger روی test دقیقاً precision = 1.000 ولی recall کمتر (0.825 در برابر 0.905) دارد. دو مدل روی *نقطه‌های کاری متفاوت* هستند، پس مقایسه‌ی recall به‌تنهایی کاملاً منصفانه نیست. ولی طبق قانونی که از قبل نوشتیم، بازه‌ی 95٪ تفاوت recall برابر <bdi>[-0.129, -0.034]</bdi> است؛ کل بازه منفی است و حد پایین آن از <bdi>-0.01</bdi> هم پایین‌تر است، پس کاهش recall واقعی است. **تصمیم: promote نمی‌شود.** این هم یک نتیجه‌ی کاملاً معتبر است: challenger ضعیف‌تر بود و champion می‌ماند.
+- «promote با `expected_current` اشتباه» رد شد (conflict) و rollback کار کرد.
+
+</div>
+
+---
+
+<a id="shadow"></a>
+
+<div dir="rtl">
+
+## 4. Shadow deployment
+
+</div>
+
+<div dir="rtl">
+
+گاهی تست آفلاین کافی نیست؛ می‌خواهی مدل جدید را روی **ترافیک واقعی** ببینی بدون اینکه روی کاربر اثر بگذارد. این همان **shadow deployment** است: champion جواب کاربر را می‌دهد، challenger هم روی همان ورودی اجرا می‌شود و فقط نتیجه‌اش **لاگ** می‌شود. بعداً که [برچسب](12-glossary.md#term-label) واقعی رسید، فقط روی موردهایی که دو مدل اختلاف داشتند نگاه می‌کنی کدام درست بود.
+
+نکات طراحی که در کد رعایت شده:
+
+- مسیر shadow داخل `try/except` است: خطای challenger هرگز نباید جواب اصلی را خراب کند. در production باید یک **timeout** هم داشته باشد و بعد از ارسال پاسخ به کاربر (یا به‌صورت async) اجرا شود.
+- لاگ فقط append می‌شود.
+- اینجا ترافیک = shard مربوط به val که پیام‌به‌پیام تکرار می‌شود. چون threshold‌ها هم روی همین val انتخاب شده‌اند، اعداد خوش‌بینانه‌اند؛ هدف نمایش مکانیک است.
+
+</div>
+
+```python
+"""Chapter 09 / part 3: shadow deployment. The champion answers; the challenger only gets logged."""
+import json
+
+import joblib
+import numpy as np
+
+import ch09_lib as lib
+import common
+
+folder = common.out_dir() / "ch09" / "dataset_v1"
+models = common.out_dir() / "ch09" / "models"
+reg = json.loads((models / "registry.json").read_text())
+champion = joblib.load(models / "champion.joblib")
+challenger = joblib.load(models / "challenger.joblib")
+thr = {h["version"]: h["threshold"] for h in reg["history"]}
+thr.setdefault("challenger", 0.468)  # the challenger was never promoted; use its val threshold
+
+# "Live traffic" = the validation shard, replayed message by message.
+traffic = lib.load_split(folder, "val")
+log = []  # in production: an append-only table, written AFTER the response is sent
+for text, label in zip(traffic.text, traffic.label):
+    p_champ = champion.predict_proba([text])[0, 1]
+    answer = p_champ >= thr["champion"]          # <- the only thing the user ever sees
+    try:                                         # shadow path must never break the main path
+        p_chal = challenger.predict_proba([text])[0, 1]
+        shadow = p_chal >= thr["challenger"]
+    except Exception:
+        shadow = None
+    log.append((bool(answer), shadow, int(label)))
+
+ans = np.array([r[0] for r in log])
+sh = np.array([r[1] for r in log])
+y = np.array([r[2] for r in log])
+print("messages:", len(log))
+print("disagreement rate: %.3f" % (ans != sh).mean())
+print("champion-only spam flags:", int((ans & ~sh).sum()), "| challenger-only flags:", int((~ans & sh).sum()))
+# When the labels arrive later, look ONLY at the disagreements: who was right?
+d = ans != sh
+print("on disagreements -> champion correct:", int((ans[d] == y[d]).sum()),
+      "| challenger correct:", int((sh[d] == y[d]).sum()), "| of", int(d.sum()))
+```
+
+```text
+messages: 1000
+disagreement rate: 0.006
+champion-only spam flags: 5 | challenger-only flags: 1
+on disagreements -> champion correct: 5 | challenger correct: 1 | of 6
+```
+
+<div dir="rtl">
+
+فقط 6 مورد اختلاف از 1000 پیام (0.6٪) داشتیم و champion در 5 تا از 6 تا درست بود. این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود.
+
+</div>
+
+---
+
+<a id="drift"></a>
+
+<div dir="rtl">
+
+## 5. مانیتورینگ drift
+
+</div>
+
+<div dir="rtl">
+
+**Drift (رانش داده)** یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، [concept drift](12-glossary.md#term-concept-drift). مدل خراب نمی‌شود؛ دنیا عوض می‌شود. چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و **امتیاز (score)** مدل.
+
+سه ابزار:
+
+**[PSI](12-glossary.md#term-psi) (Population Stability Index).** مقدارهای مرجع (مثلاً امتیازهای مدل روی val) را به 10 بازه ([bin](12-glossary.md#term-bin)) با تعداد برابر نمونه تقسیم می‌کنیم؛ یعنی مرز بازه‌ها [quantile](12-glossary.md#term-percentile)‌ها هستند ([مبانی، quantile](01-stats-ml-fundamentals.md#quantile)). اگر سهم هر bin در مرجع `r` و در داده‌ی جدید `c` باشد:
+
+</div>
+
+```
+PSI = sum over bins of (c - r) * ln(c / r)
+```
+
+<div dir="rtl">
+
+مثال دستی: مرجع دو bin با سهم 0.5 و 0.5 و داده‌ی جدید 0.4 و 0.6. آنگاه <bdi>PSI = (0.4-0.5)·ln(0.4/0.5) + (0.6-0.5)·ln(0.6/0.5) = 0.0223 + 0.0182 = 0.0405</bdi>، یعنی تغییر ناچیز. قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک *[rule](12-glossary.md#term-rule) of thumb* است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).
+
+**آزمون KS** (`scipy.stats.ks_2samp`). دو نمونه را مقایسه می‌کند: هر دو را مرتب می‌کند و بیشترین فاصله‌ی دو نمودار «سهم تجمعی» را می‌سنجد؛ اگر هر دو از یک توزیع آمده باشند، این فاصله کوچک است (عددی بین 0 و 1؛ 0 یعنی دو نمودار کاملاً یکی‌اند). نتیجه یک [p-value](12-glossary.md#term-p-value) هم دارد، یعنی احتمال دیدن چنین فاصله‌ای اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند؛ پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.
+
+**[ADWIN](12-glossary.md#term-adwin)** (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده (داده‌ای که یکی‌یکی می‌رسد) کار می‌کند، یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد و وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، `drift_detected` را روشن می‌کند. پارامتر `delta` حساسیت را تعیین می‌کند: `delta` بزرگ‌تر یعنی حساس‌تر (زودتر هشدار می‌دهد، ولی هشدار اشتباه هم بیشتر می‌شود)؛ تمرین 3 همین را نشان می‌دهد.
+
+**یادگیری آنلاین با river.** در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. پیام‌ها را یکی‌یکی به مدل می‌دهیم (`learn_one`) و برای ارزیابی از روش **[prequential](12-glossary.md#term-prequential)** استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هیچ پیامی پیش از دیده‌شدن امتحان نمی‌شود.
+
+</div>
+
+```python
+"""Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning."""
+import joblib
+import numpy as np
+from river import compose, drift, feature_extraction, linear_model, metrics
+from scipy.stats import ks_2samp
+
+import ch09_lib as lib
+import common
+
+rng = np.random.default_rng(common.SEED)
+folder = common.out_dir() / "ch09" / "dataset_v1"
+train, val, test = (lib.load_split(folder, s) for s in ("train", "val", "test"))
+model = joblib.load(common.out_dir() / "ch09" / "models" / "champion.joblib")
+
+
+def report(name, ref, cur):
+    stat, p = ks_2samp(ref, cur)
+    print(f"{name:34s} PSI={lib.psi(ref, cur):.3f}  KS={stat:.3f} (p={p:.3g})")
+
+
+# --- 1) monitor two cheap signals: message length and the model's score ---
+len_tr, len_va, len_te = (d.text.str.len().to_numpy() for d in (train, val, test))
+sc_tr, sc_va, sc_te = (model.predict_proba(d.text)[:, 1] for d in (train, val, test))
+print("-- real splits (no big drift expected) --")
+report("length  train vs val", len_tr, len_va)
+report("length  train vs test", len_tr, len_te)
+# Reference scores come from VAL: the model has never seen it (train scores are over-confident).
+report("score   val vs test", sc_va, sc_te)
+
+# --- 2) simulated incident: a spam campaign triples the spam share ---
+spam, ham = test[test.label == 1], test[test.label == 0]
+campaign = np.concatenate([spam.text.sample(300, replace=True, random_state=1),
+                           ham.text.sample(700, replace=True, random_state=1)])
+sc_camp = model.predict_proba(campaign)[:, 1]
+print("-- simulated campaign (30% spam instead of ~13%) --")
+report("score   val vs campaign", sc_va, sc_camp)
+print("rule of thumb for PSI: <0.1 stable, 0.1-0.25 watch, >0.25 investigate")
+
+# --- 3) river ADWIN on a stream of 'predicted spam' bits ---
+stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] > 0.5),
+                         (sc_camp > 0.5)]).astype(float)
+adwin = drift.ADWIN(delta=0.002)
+for i, x in enumerate(stream):
+    adwin.update(x)
+    if adwin.drift_detected:
+        print(f"ADWIN drift at message {i} (campaign starts at 2000)")
+        break
+else:
+    print("ADWIN: no drift detected")
+
+# --- 4) river online learning: learn one message at a time (prequential evaluation) ---
+online = compose.Pipeline(feature_extraction.BagOfWords(ngram_range=(1, 2)),
+                          linear_model.LogisticRegression())
+acc, rec = metrics.Accuracy(), metrics.Recall()
+for text, y in zip(train.text, train.label):  # test-then-train: predict first, then learn
+    p = online.predict_one(text)
+    if p is not None:
+        acc.update(bool(y), bool(p))
+        rec.update(bool(y), bool(p))
+    online.learn_one(text, bool(y))
+print("river prequential on train stream:", acc, rec)
+ok = [online.predict_one(t) == bool(y) for t, y in zip(test.text, test.label)]
+print("river accuracy on frozen test: %.3f" % np.mean(ok))
+```
+
+```text
+-- real splits (no big drift expected) --
+length  train vs val               PSI=0.025  KS=0.054 (p=0.0376)
+length  train vs test              PSI=0.016  KS=0.040 (p=0.222)
+score   val vs test                PSI=0.008  KS=0.025 (p=0.914)
+-- simulated campaign (30% spam instead of ~13%) --
+score   val vs campaign            PSI=0.209  KS=0.178 (p=2.98e-14)
+rule of thumb for PSI: <0.1 stable, 0.1-0.25 watch, >0.25 investigate
+ADWIN drift at message 2015 (campaign starts at 2000)
+river prequential on train stream: Accuracy: 88.85% Recall: 22.30%
+river accuracy on frozen test: 0.936
+```
+
+<div dir="rtl">
+
+### تفسیر و محدودیت‌ها
+
+- روی split‌های واقعی تفاوت کوچک است (PSI حدود 0.01 تا 0.03)؛ پس رانش بزرگی نداریم. توجه کن که امتیاز مرجع را از **val** گرفتیم نه train، چون مدل روی train آموزش دیده و امتیازهایش بیش‌ازحد مطمئن است.
+- KS برای طول پیام train در برابر val، مقدار p برابر 0.0376 داد (زیر 0.05، یعنی «تفاوت معنادار») در حالی که PSI فقط 0.025 و خودِ آماره‌ی KS فقط 0.054 است: p-value با بزرگ‌شدن نمونه زودتر کوچک می‌شود، حتی وقتی تفاوت عملاً ناچیز است؛ برای همین کنار آن اندازه‌ی اثر را هم می‌خوانیم.
+- **کمپین اسپم شبیه‌سازی است**: 30٪ اسپم به‌جای حدود 13٪ (با نمونه‌گیری با جایگزینی از test). PSI به 0.209 رسید (زیر نظر) و KS معنادار شد.
+- ADWIN تغییری را که از پیام 2000 شروع می‌شود، در پیام **2015** تشخیص داد. (این جریان هم ساختگی است: 2000 پیام عادی بعد از آن کمپین.)
+- مدل آنلاین river در prequential روی train دقت 88.85٪ ولی recall فقط 22.30٪ داشت، یعنی با تنظیمات پیش‌فرض (و بدون آماده‌سازی ویژگی‌ها) ضعیف است. روی test منجمد دقت 0.936 داد، ولی فقط حدود 13٪ test اسپم است و دقت ([accuracy](12-glossary.md#term-accuracy)) به‌تنهایی گمراه‌کننده است: یک مدل «همیشه ham» هم حدود 0.87 می‌گیرد. یادگیری آنلاین ابزار خوبی برای تطبیق مداوم است، ولی تنظیم و ارزیابی‌اش جدی‌تر از چیزی است که این demo نشان می‌دهد.
+
+</div>
+
+---
+
+<a id="privacy"></a>
+
+<div dir="rtl">
+
+## 6. حریم خصوصی: masking و k-anonymity
+
+</div>
+
+<div dir="rtl">
+
+دو خطر وجود دارد: (1) اطلاعات شناسایی‌پذیر شخصی ([PII](12-glossary.md#term-pii)؛ مثل شماره، ایمیل، لینک) در داده‌ی آموزش یا لاگ بماند؛ (2) مدل یا **واژه‌نامه‌ای** ([lexicon](12-glossary.md#term-lexicon)؛ فهرست کلمه‌ها) که برای کلاینت می‌فرستیم، توکن‌های نادر و قابل‌ردیابی یک کاربر را لو بدهد. توکن همان تکه‌ی متن است، معمولاً یک کلمه.
+
+- **[Masking](12-glossary.md#term-masking)**: قبل از ذخیره یا آموزش، الگوهای PII را با برچسب عوض کن (`<PHONE>`, `<EMAIL>`, `<URL>`, `<NUM>`). [regex](12-glossary.md#term-regex)‌ها کامل نیستند؛ یک لایه‌اند نه تضمین.
+- **[k-anonymity](12-glossary.md#term-k-anonymity) برای واژه‌نامه**: هر توکن را فقط وقتی ارسال کن که **حداقل k کاربر متفاوت** آن را به کار برده باشند. توکنی که فقط یک نفر نوشته (مثلاً اسم یا شماره‌ی ناقص) شناسه‌ی آن شخص است. مهم: شمردن *کاربر متفاوت* است، نه تعداد دفعات؛ یک کاربر پرحرف نباید آستانه را رد کند.
+
+یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.
+
+</div>
+
+```python
+"""Chapter 09 / part 5: PII masking and a k-anonymity filter for shipped lexicons."""
+import re
+from collections import defaultdict
+
+import numpy as np
+
+import ch09_lib as lib
+import common
+
+# ---- 1) mask obvious PII BEFORE anything is stored or used for training ----
+PII = [
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "<EMAIL>"),
+    (re.compile(r"(?:https?://|www\.)\S+", re.I), "<URL>"),
+    (re.compile(r"\+?\d[\d\s().-]{7,}\d"), "<PHONE>"),   # 9+ digits, with separators allowed
+    (re.compile(r"\b\d{4,}\b"), "<NUM>"),                 # other long numbers (ids, codes)
+]
+
+
+def mask(text: str) -> str:
+    for rx, token in PII:
+        text = rx.sub(token, text)
+    return text
+
+
+for t in ["Call me on 07123 456789 or mail bob@example.com",
+          "Visit www.win-prizes.co.uk now, code 884217",
+          "ok see you at 6"]:
+    print(repr(t), "->", repr(mask(t)))
+
+# ---- 2) k-anonymity for a shipped lexicon: keep a token only if >= k DISTINCT users used it ----
+df = lib.load_sms()
+df["text"] = df.text.map(mask)
+rng = np.random.default_rng(common.SEED)
+df["user"] = rng.integers(0, 300, len(df))  # SYNTHETIC user ids: the dataset has no sender field
+
+token_rx = re.compile(r"[a-z0-9<>]+")
+users_of = defaultdict(set)
+for text, user in zip(df.text.str.lower(), df.user):
+    for tok in set(token_rx.findall(text)):
+        users_of[tok].add(user)
+
+print("distinct tokens:", len(users_of))
+for k in (1, 5, 10, 20):
+    kept = [t for t, u in users_of.items() if len(u) >= k]
+    print(f"k={k:2d}: tokens kept={len(kept):5d} ({len(kept) / len(users_of):.1%})")
+
+dropped = sorted(t for t, u in users_of.items() if len(u) == 1)[:8]
+print("examples of single-user tokens (would be dropped):", dropped)
+```
+
+```text
+'Call me on 07123 456789 or mail bob@example.com' -> 'Call me on <PHONE> or mail <EMAIL>'
+'Visit www.win-prizes.co.uk now, code 884217' -> 'Visit <URL> now, code <NUM>'
+'ok see you at 6' -> 'ok see you at 6'
+distinct tokens: 8240
+k= 1: tokens kept= 8240 (100.0%)
+k= 5: tokens kept= 1663 (20.2%)
+k=10: tokens kept=  952 (11.6%)
+k=20: tokens kept=  531 (6.4%)
+examples of single-user tokens (would be dropped): ['000pes', '077xxx', '078', '0789xxxxxxx', '0796xxxxxx', '0a', '0quit', '1000call']
+```
+
+<div dir="rtl">
+
+با k=10 فقط 11.6٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: `user` در این اسکریپت **ساختگی** است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.
+
+</div>
+
+---
+
+<a id="ts-serving"></a>
+
+<div dir="rtl">
+
+## 7. فرستادن مدل به یک سرویس TypeScript
+
+</div>
+
+<div dir="rtl">
+
+دو راه داریم و هر دو را اجرا کردیم:
+
+**راه الف: وزن‌ها در JSON، امتیازدهی با TypeScript.** برای مدل خطی (tf-idf + logistic regression) کل مدل چند [آرایه](12-glossary.md#term-array) است: [vocabulary](12-glossary.md#term-vocabulary) (فهرست کلمه‌ها)، idf (وزن نادربودن هر کلمه)، ضرایب (وزن هر ویژگی) و intercept (عدد ثابت). در TS همان فرمول را می‌نویسیم (در فرمول، tf یعنی تعداد دفعاتی که آن کلمه در پیام آمده و ‖x‖₂ یعنی طول بردار؛ تقسیم بر آن، یعنی L2 [normalization](12-glossary.md#term-normalization)، طول همه‌ی بردارها را 1 می‌کند تا پیام بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد):
+
+</div>
+
+```
+tokens   = lowercase(text).match(/[a-z0-9]+/g)    (runs of Latin letters/digits)
+terms    = unigrams + bigrams (joined by a space)
+x[i]     = tf * idf[i]         (only terms found in vocab)
+x        = x / ||x||2          (L2 normalisation)
+z        = intercept + sum(x[i] * coef[i])
+p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
+```
+
+<div dir="rtl">
+
+مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 244 کیلوبایت. ریسک: هر جا [tokenization](12-glossary.md#term-token) پایتون و TS فرق کند، جواب فرق می‌کند. راه‌حل: **[golden samples](12-glossary.md#term-golden-samples)** — فایل ورودی‌ها به‌همراه احتمالی که پایتون داد؛ تست TS باید همان را بازتولید کند. در این نمونه‌ها رشته‌ی خالی، فاصله، ایموجی و حرف‌های غیر [ASCII](12-glossary.md#term-ascii) هم گذاشته‌ایم.
+
+**راه ب: [ONNX](12-glossary.md#term-onnx).** یک فرمت استاندارد برای ذخیره‌ی مدل است که مستقل از کتابخانه‌ی آموزش کار می‌کند. با `skl2onnx` مدل را به این فرمت تبدیل می‌کنیم و با `onnxruntime` (موتور اجرای فایل‌های ONNX؛ در پایتون یا به‌صورت `onnxruntime-node`) اجرا می‌کنیم. برای مدل‌های پیچیده‌تر ([ensemble](12-glossary.md#term-ensemble)، یعنی ترکیب چند مدل، یا خط‌لوله‌ی چندمرحله‌ای) راحت‌تر است.
+
+### یک کشف مهم (و چرا golden test واجب است)
+
+اول مدل را با `sublinear_tf=True` ساختیم (این گزینه شمارش هر کلمه را به `1 + log(شمارش)` تبدیل می‌کند). نتیجه: ONNX با sklearn تا **0.0104** اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با `sublinear_tf=False` اختلاف **<bdi>1.09e-07</bdi>** شد (فقط گرد شدن [float32](12-glossary.md#term-float32)). نتیجه‌ی تجربی: در این نسخه‌ها، تبدیل‌گر تنظیم `sublinear_tf` را عملاً اعمال نکرد (علت داخلی را در کد کتابخانه بررسی نکردیم؛ فقط اختلاف را اندازه گرفتیم). درس: **هر تبدیل را با نمونه‌های طلایی تست کن**؛ در صفحه‌ی «supported» مستندات skl2onnx که ما خواندیم اشاره‌ای به این محدودیت ندیدیم. برای همین در اسکریپت `SUBLINEAR = False` گذاشته‌ایم (می‌توانی آن را `True` کنی و اختلاف را خودت ببینی). نسخه‌ی JSON/TS هر دو حالت را درست حساب می‌کند.
+
+</div>
+
+```python
+"""Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX)."""
+import json
+import time
+
+import numpy as np
+import pandas as pd
+import onnxruntime as ort
+from skl2onnx import to_onnx
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
+from sklearn.pipeline import make_pipeline
+
+import ch09_lib as lib
+import common
+
+SUBLINEAR = False  # set True to see the ONNX mismatch discussed in the chapter
+folder = common.out_dir() / "ch09" / "dataset_v1"
+train = lib.load_split(folder, "train")
+val = lib.load_split(folder, "val")
+test = lib.load_split(folder, "test")
+fit = pd.concat([train, val], ignore_index=True)
+
+# A model that is easy to port: lowercase -> tokens [a-z0-9]+ -> word 1-2 grams -> tf-idf -> LR.
+vec = TfidfVectorizer(token_pattern=r"[a-z0-9]+", ngram_range=(1, 2), min_df=3, sublinear_tf=SUBLINEAR)
+clf = LogisticRegression(C=10, max_iter=1000)
+pipe = make_pipeline(vec, clf).fit(fit.text, fit.label)
+p_test = pipe.predict_proba(test.text)[:, 1]
+print("vocabulary size:", len(vec.vocabulary_), "| test average precision: %.3f" % average_precision_score(test.label, p_test))
+
+# ---- 1) JSON export: everything the scorer needs, nothing else ----
+artifact = {
+    "version": "sms-tfidf-lr-1",
+    "tokenPattern": "[a-z0-9]+",
+    "ngramRange": [1, 2],
+    "sublinearTf": SUBLINEAR,
+    "vocab": {term: int(i) for term, i in vec.vocabulary_.items()},
+    "idf": [float(x) for x in vec.idf_],
+    "coef": [float(x) for x in clf.coef_[0]],
+    "intercept": float(clf.intercept_[0]),
+    "threshold": 0.5,
+}
+out = common.out_dir() / "ch09"
+(out / "sms_model.json").write_text(json.dumps(artifact), encoding="utf-8")
+print("sms_model.json size: %.1f KB" % ((out / "sms_model.json").stat().st_size / 1024))
+
+# Golden samples: inputs + the probability Python produced. The TS test must reproduce them.
+edge = ["", "   ", "FREE entry!!! Call 08001234567 NOW", "café İstanbul \U0001F600 win cash", "URGENT! you have won 1000"]
+texts = edge + list(test.text.head(300))
+golden = [{"text": t, "p": float(p)} for t, p in zip(texts, pipe.predict_proba(texts)[:, 1])]
+(out / "sms_golden.json").write_text(json.dumps(golden), encoding="utf-8")
+print("golden samples:", len(golden))
+
+# ---- 2) ONNX export + check against scikit-learn ----
+onx = to_onnx(pipe, np.array(["hello world"]), options={id(clf): {"zipmap": False}}, target_opset=17)
+(out / "sms_model.onnx").write_bytes(onx.SerializeToString())
+print("sms_model.onnx size: %.1f KB" % ((out / "sms_model.onnx").stat().st_size / 1024))
+sess = ort.InferenceSession(str(out / "sms_model.onnx"), providers=["CPUExecutionProvider"])
+inp = sess.get_inputs()[0]
+print("onnx input:", inp.name, inp.shape, inp.type, "| outputs:", [o.name for o in sess.get_outputs()])
+texts_arr = np.array(list(test.text.head(300)))
+labels, probs = sess.run(None, {inp.name: texts_arr})
+p_onnx = probs[:, 1]
+p_skl = pipe.predict_proba(list(test.text.head(300)))[:, 1]
+print("max |onnx - sklearn| on 300 messages: %.2e" % np.abs(p_onnx - p_skl).max())
+
+# ---- 3) how fast is one message? (single-message latency, the service use case) ----
+t0 = time.perf_counter()
+for t in test.text.head(300):
+    pipe.predict_proba([t])
+t1 = time.perf_counter()
+for t in test.text.head(300):
+    sess.run(None, {inp.name: np.array([t])})
+t2 = time.perf_counter()
+print("per message: sklearn %.2f ms | onnxruntime %.2f ms" % ((t1 - t0) / 300 * 1e3, (t2 - t1) / 300 * 1e3))
+```
+
+```text
+vocabulary size: 4405 | test average precision: 0.967
+sms_model.json size: 244.4 KB
+golden samples: 305
+sms_model.onnx size: 135.0 KB
+onnx input: X [None] tensor(string) | outputs: ['label', 'probabilities']
+max |onnx - sklearn| on 300 messages: 1.09e-07
+per message: sklearn 0.68 ms | onnxruntime 0.05 ms
+```
+
+<div dir="rtl">
+
+دو گزینه‌ی `to_onnx`: `options={id(clf): {"zipmap": False}}` می‌گوید احتمال‌ها را به‌صورت آرایه‌ی ساده برگردان، نه فهرستی از دیکشنری‌ها؛ و `target_opset=17` نسخه‌ی مجموعه‌ی عملگرهای ONNX را ثابت می‌کند تا فایل با runtimeهای معمول بخوانده شود. خروجی `max |onnx - sklearn|` همان بررسی «golden» برای مسیر ONNX است.
+
+حالا اسکریپت TypeScript. چند نکته‌ی طراحی:
+
+- Node نسخه‌ی 24 و بالاتر (ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم) فایل `.ts` را مستقیم اجرا می‌کند (**type stripping**: فقط تایپ‌ها پاک می‌شوند). پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: `enum`، parameter property (`constructor(private x)`) و namespace با کد اجرایی خطا می‌دهند؛ ما اول با parameter property نوشتیم و خطای `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX` گرفتیم، سپس اصلاح کردیم.
+- برای `import`/`export` به سبک ESM (سیستم ماژول استاندارد جاوااسکریپت) در فایل `.ts`، نزدیک‌ترین `package.json` باید `"type": "module"` داشته باشد (فایل `code/package.json` همین را دارد).
+- `predict` تابعی خالص (pure) است؛ حالت قابل‌تغییر ندارد پس هم‌زمانی مشکلی ایجاد نمی‌کند.
+- `Map` به‌جای شیء ساده برای vocabulary، تا توکن‌هایی مثل `constructor` به prototype برخورد نکنند.
+
+</div>
+
+```ts
+// Scores messages with the JSON artifact exported by ch09_06_export.py and checks parity
+// with the probabilities Python produced. Run: node code/ch09_score.ts   (Node >= 24 strips types)
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+type Artifact = {
+  version: string;
+  tokenPattern: string;
+  ngramRange: [number, number];
+  sublinearTf: boolean;
+  vocab: Record<string, number>;
+  idf: number[];
+  coef: number[];
+  intercept: number;
+  threshold: number;
+};
+
+export class LinearTextModel {
+  private readonly a: Artifact;
+  private readonly vocab: Map<string, number>;
+  private readonly tokenRx: RegExp;
+
+  // No "parameter properties": Node's type stripping only supports erasable TypeScript syntax.
+  constructor(a: Artifact) {
+    this.a = a;
+    this.vocab = new Map(Object.entries(a.vocab)); // Map: no prototype-key surprises ("constructor")
+    this.tokenRx = new RegExp(a.tokenPattern, "g");
+  }
+
+  /** Probability of the positive class. Pure function: safe to call concurrently. */
+  predict(text: string): number {
+    const tokens = text.toLowerCase().match(this.tokenRx) ?? [];
+    const counts = new Map<number, number>();
+    const [lo, hi] = this.a.ngramRange;
+    for (let n = lo; n <= hi; n++) {
+      for (let i = 0; i + n <= tokens.length; i++) {
+        const idx = this.vocab.get(tokens.slice(i, i + n).join(" "));
+        if (idx !== undefined) counts.set(idx, (counts.get(idx) ?? 0) + 1);
+      }
+    }
+    // tf-idf with L2 normalisation, exactly like TfidfVectorizer
+    let sumSq = 0;
+    const weights: [number, number][] = [];
+    for (const [idx, tf] of counts) {
+      const w = (this.a.sublinearTf ? 1 + Math.log(tf) : tf) * this.a.idf[idx];
+      weights.push([idx, w]);
+      sumSq += w * w;
+    }
+    const norm = Math.sqrt(sumSq) || 1;
+    let z = this.a.intercept;
+    for (const [idx, w] of weights) z += (w / norm) * this.a.coef[idx];
+    return 1 / (1 + Math.exp(-z));
+  }
+}
+
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = join(here, "..", "outputs", "ch09");
+const model = new LinearTextModel(JSON.parse(readFileSync(join(dir, "sms_model.json"), "utf8")));
+const golden: { text: string; p: number }[] = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
+
+let maxDiff = 0;
+for (const g of golden) maxDiff = Math.max(maxDiff, Math.abs(model.predict(g.text) - g.p));
+console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
+
+const t0 = performance.now();
+for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
+const per = (performance.now() - t0) / (20 * golden.length);
+console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
+console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
+
+if (maxDiff > 1e-9) {
+  console.error("PARITY FAILED");
+  process.exit(1);
+}
+```
+
+```text
+samples: 305, max |ts - python| = 3.33e-16
+avg latency per message: 7.5 us
+spam? true
+```
+
+<div dir="rtl">
+
+روی 305 نمونه، بیشینه‌ی اختلاف TS و پایتون <bdi>3.33e-16</bdi> است (یعنی تا دقت ماشین یکی). سرعت: بسته به ماشین و اجرا، از چند میکروثانیه تا چند ده میکروثانیه برای هر پیام در Node (در دو اجرای ما 7.5 و 16.2 میکروثانیه). (اعداد [latency](12-glossary.md#term-latency) ماشین‌به‌ماشین فرق می‌کنند؛ فقط رتبه‌ی بزرگی مهم است. در اجرای ما sklearn برای یک پیام حدود 0.7 تا 2 میلی‌ثانیه و onnxruntime-python حدود 0.05 تا 0.15 میلی‌ثانیه بود، چون هزینه‌ی sklearn بیشتر سربار فراخوانی پایتون است.)
+
+<a id="onnx"></a>
+
+### ONNX در Node
+
+اسکریپت `code/ch09_score_onnx.mjs` را با `onnxruntime-node` اجرا کردیم. نصب (یک بار):
+
+</div>
+
+```bash
+cd code
+npm install onnxruntime-node
+node ch09_score_onnx.mjs
+```
+
+```js
+// Scores messages with the ONNX file through onnxruntime-node and compares with Python.
+// Setup (once):  cd code && npm install onnxruntime-node      Run: node code/ch09_score_onnx.mjs
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as ort from "onnxruntime-node";
+
+const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "outputs", "ch09");
+const golden = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
+const session = await ort.InferenceSession.create(join(dir, "sms_model.onnx"));
+
+let maxDiff = 0;
+for (const g of golden.slice(5)) { // skip the 5 hand-written edge cases (empty strings etc.)
+  const input = new ort.Tensor("string", [g.text], [1]);
+  const out = await session.run({ [session.inputNames[0]]: input });
+  const probs = out.probabilities.data; // [P(ham), P(spam)] as float32
+  maxDiff = Math.max(maxDiff, Math.abs(Number(probs[1]) - g.p));
+}
+console.log(`inputs: ${session.inputNames} outputs: ${session.outputNames}`);
+console.log(`samples: ${golden.length - 5}, max |onnx-node - python| = ${maxDiff.toExponential(2)}`);
+```
+
+```text
+inputs: X outputs: label,probabilities
+samples: 300, max |onnx-node - python| = 1.40e-7
+```
+
+<div dir="rtl">
+
+بیشینه‌ی اختلاف <bdi>1.40e-7</bdi> است (float32). نسخه‌ی npm که نصب شد 1.31.1 بود در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد. (`npm` همراه Node نصب می‌شود. `npm install` پوشه‌ی `code/node_modules` را می‌سازد و یک خط `dependencies` به `code/package.json` اضافه می‌کند؛ این‌ها بخشی از خودِ این آزمایش‌اند و اگر نخواستی، می‌توانی بعداً پاکشان کنی. در نصب ممکن است npm هشدار `install-scripts` بدهد؛ اگر خروجی بالا را گرفتی، نصب درست بوده است.)
+
+**کدام را انتخاب کنم؟** مدل خطی ساده → JSON + TS (کوچک، شفاف). چند مرحله‌ای یا غیرخطی (درخت، ensemble) → ONNX. در هر دو حالت golden test نگه دار. ضمناً برای فرستادن مدل به سرویس دیگر یا به کاربر از `pickle` و `joblib` استفاده نکن: فایل [pickle](12-glossary.md#term-pickle) هنگام خواندن می‌تواند کد دلخواه اجرا کند (مستندات sklearn درباره‌ی persistence هم همین هشدار را می‌دهد).
+
+</div>
+
+---
+
+<a id="sec-9"></a>
+
+<div dir="rtl">
+
+## چک‌لیست ارزیابی درست
+
+</div>
+
+<div dir="rtl">
+
+- split زمانی، نه تصادفی (وقتی زمان وجود دارد).
+- تکراری‌ها و نشت بین train/test را حذف کن (و بشمار).
+- همه‌ی tuning‌ها با val؛ test فقط یک بار.
+- مقایسه‌ی مدل‌ها با بازه‌ی اطمینان (bootstrap جفتی)، نه یک عدد.
+- threshold را روی داده‌ی کافی انتخاب کن و بعد از deploy واقعیت را مانیتور کن.
+- هر export (ONNX/JSON) را با golden samples تست کن.
+
+</div>
+
+<a id="sec-10"></a>
+
+<div dir="rtl">
+
+## اشتباهات رایج
+
+</div>
+
+<div dir="rtl">
+
+1. **ویرایش یک shard قدیمی** («فقط یک ردیف»): manifest را بی‌اعتبار می‌کند و بازتولیدپذیری را از بین می‌برد. هر تغییری باید در یک shard جدید بیاید.
+2. **استفاده از test برای tuning** و بعد گزارش همان عدد.
+3. **promote بدون rollback آماده**: اگر نمی‌توانی در یک دقیقه برگردی، آماده‌ی promote نیستی.
+4. **promote هم‌زمان بدون بررسی نسخه** (دو نفر، دو مدل)؛ `expected_current` برای جلوگیری از همین است.
+5. **اعتماد به p-value در نمونه‌ی بزرگ** برای تشخیص drift؛ اندازه‌ی اثر و PSI را هم ببین.
+6. **امتیاز مرجع از داده‌ی آموزش**: بیش‌ازحد مطمئن است؛ از val بگیر.
+7. **فرض اینکه export درست است**، بدون golden test (نمونه‌اش: اختلاف بی‌صدای 0.0104).
+8. **فرستادن همه‌ی توکن‌ها** به کلاینت بدون فیلتر k-anonymity.
+
+</div>
+
+<a id="sec-11"></a>
+
+<div dir="rtl">
+
+## تمرین‌ها
+
+</div>
+
+<div dir="rtl">
+
+حل‌ها در `code/ch09_exercises.py` هست و خروجی زیر از اجرای واقعی آن است:
+
+</div>
+
+```text
+E1 bins= 5 PSI=0.124
+E1 bins=10 PSI=0.209
+E1 bins=20 PSI=0.238
+E2 k= 5: tokens kept  1691, share of all token occurrences covered 87.1%
+E2 k=10: tokens kept   961, share of all token occurrences covered 81.1%
+E2 k=50: tokens kept   220, share of all token occurrences covered 60.9%
+E3 delta=0.1   : first detection at message 2079
+E3 delta=0.002 : first detection at message 2207
+E3 delta=1e-05 : first detection at message 2271
+```
+
+<div dir="rtl">
+
+**تمرین 1.** PSI کمپین شبیه‌سازی‌شده را با 5، 10 و 20 bin حساب کن. چه می‌بینی و یعنی چه؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+با `lib.psi(s_val, s_camp, bins=bins)` (نام‌ها از `code/ch09_exercises.py`؛ همان امتیازهای val و کمپین بخش 5): نتیجه‌ها 0.124، 0.209 و 0.238 بود (خطوط E1 در خروجی). PSI به تعداد bin‌ها وابسته است و با bin بیشتر بزرگ‌تر می‌شود، پس آستانه‌ی «0.1 / 0.25» را برای هر سیستم با bin ثابت و مشخص اعمال کن، و در گزارش بنویس چند bin داشتی.
+
+</details>
+
+**تمرین 2.** با k برابر 5، 10 و 50 حساب کن چند توکن می‌ماند و این توکن‌ها چند درصد از *کل رخدادهای توکن* در متن‌ها را پوشش می‌دهند.
+
+<details>
+<summary dir="rtl">حل</summary>
+
+برای هر توکن دو چیز نگه می‌داریم: مجموعه‌ی کاربرانش و تعداد کل رخدادش. نتیجه (خطوط E2): k=5 → 1691 توکن و 87.1٪ پوشش؛ k=10 → 961 توکن و 81.1٪؛ k=50 → 220 توکن و 60.9٪. یعنی با نگه‌داشتن کمتر از 12٪ توکن‌ها (k=10) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی `[a-z0-9]+` است و `<PHONE>` و امثالش را جدا نمی‌کند.)
+
+</details>
+
+**تمرین 3.** پارامتر `delta` در ADWIN را روی 0.1، 0.002 و 1e-5 بگذار (جریان: 2000 پیام با نرخ اسپم 13٪ و بعد 1000 پیام با 30٪). اولین تشخیص کجاست؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+نتیجه (خطوط E3): delta=0.1 در پیام 2079، delta=0.002 در 2207، و delta=1e-05 در 2271. `delta` بزرگ‌تر یعنی حساس‌تر: زودتر هشدار می‌دهد ولی احتمال هشدار اشتباه بیشتر است. هر سه بعد از شروع تغییر (پیام 2000) هشدار دادند؛ هیچ‌کدام قبل از آن. (اعداد با پیام 2015 بخش 5 یکی نیست، چون آن جریان از خروجی واقعی مدل ساخته شده بود و این یکی از بیت‌های تصادفی با نرخ اسپم داده‌شده؛ فقط ترتیب «delta بزرگ‌تر، تشخیص زودتر» را مقایسه کن.)
+
+</details>
+
+**تمرین 4 (فکری).** چرا در نسخه‌ی v2 ما shard تست را عوض نکردیم؟ اگر عوض می‌کردیم چه می‌شد؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+اگر test عوض شود، عدد مدل‌های v1 و v2 با دو خط‌کش مختلف اندازه گرفته می‌شود و مقایسه‌ی «v2 بهتر است» بی‌معناست. test را فقط وقتی عوض کن که آگاهانه یک [benchmark](12-glossary.md#term-benchmark) جدید بسازی و *همه‌ی مدل‌ها* (champion هم) را دوباره روی آن بسنجی.
+
+</details>
+
+</div>
+
+<a id="sec-12"></a>
+
+<div dir="rtl">
+
+## منابع
+
+</div>
+
+<div dir="rtl">
+
+- scikit-learn — [TfidfVectorizer](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)، [precision_recall_curve](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html)، [Model persistence](https://scikit-learn.org/stable/modules/model_persistence.html) (نسخه‌ی 1.9.1 در این پروژه)
+- SciPy — [`scipy.stats.ks_2samp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html) (نسخه‌ی 1.18.1)
+- river — [ADWIN](https://riverml.xyz/latest/api/drift/ADWIN/)، [LogisticRegression](https://riverml.xyz/latest/api/linear-model/LogisticRegression/)، [BagOfWords](https://riverml.xyz/latest/api/feature-extraction/BagOfWords/) (نسخه‌ی 0.27.0)
+- sklearn-onnx — [مستندات](https://onnx.ai/sklearn-onnx/) (نسخه‌ی 1.20.0)
+- ONNX Runtime — [Node.js](https://onnxruntime.ai/docs/get-started/with-javascript/node.html)
+- Node.js — [Running TypeScript natively](https://nodejs.org/api/typescript.html)
+- Python — [hashlib](https://docs.python.org/3/library/hashlib.html)
+- k-anonymity — Sweeney، [مقاله‌ی اصلی](https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf) و [توضیح ویکی‌پدیا](https://en.wikipedia.org/wiki/K-anonymity)
+- ADWIN — Bifet & Gavaldà (2007)، «Learning from time-changing data with adaptive windowing» (به نقل از مستندات river)
+- داده: [SMS Spam Collection (UCI)](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) — مجوز CC BY 4.0 طبق صفحه‌ی UCI
+
+</div>
+
+<!-- nav-footer -->
+---
+
+<div dir="rtl">
+
+قبلی: [فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)](08-calibration.md) · [فهرست دوره](README.md) · بعدی: [فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)](10-capstone.md)
+
+<sub>[یادستان](https://yaadestan.com) — <bdi>https://yaadestan.com</bdi></sub>
+
+</div>
+<!-- /nav-footer -->

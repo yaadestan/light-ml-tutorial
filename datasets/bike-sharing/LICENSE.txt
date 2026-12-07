@@ -1,0 +1,16 @@
+Bike Sharing (Capital Bikeshare, Washington DC)
+
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+
+Licence statement (quoted from the official source):
+  This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.
+
+Source page: https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
+Original download: https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip
+
+Attribution / how to cite:
+  Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894
+
+This folder holds an unmodified copy of the original files (SHA-256 checked against code/datasets_registry.py),
+included only so the tutorial works offline. Ownership stays with the creators named above.

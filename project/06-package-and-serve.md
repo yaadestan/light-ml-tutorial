@@ -1,0 +1,772 @@
+<div dir="rtl">
+
+# چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم
+
+</div>
+
+<div dir="rtl">
+
+> **هدف:** مدلی که در Python آموزش دیده را به یک فایل [JSON](../12-glossary.md#term-json) حدود 80 کیلوبایتی تبدیل کنیم، آن را در یک سرویس Node/[TypeScript](../12-glossary.md#term-typescript) اجرا کنیم، و با تست خودکار ثابت کنیم که جواب سرویس با جواب Python یکی است.
+
+[برگشت به نقشه‌ی پروژه](README.md) · [چالش قبل: تحلیل خطا و drift](05-errors-and-drift.md)
+
+<a id="sec-1"></a>
+
+## ماجرا
+
+بک‌اند شرکت با TypeScript نوشته شده است. تیم زیرساخت نمی‌خواهد برای یک مدل کوچک یک سرویس Python جدا، یک صف و یک Docker image نگه‌داری کند. پرسش این است: «آیا می‌شود مدل را همان‌جا در Node اجرا کرد؟». برای یک [مدل خطی](../12-glossary.md#term-linear-model) جواب بله است، به شرط این‌که سه خطر را کنترل کنیم: اندازه‌ی مدل، تفاوت ظریف بین دو زبان، و رفتار سرویس در برابر ورودی بد.
+
+<a id="sec-2"></a>
+
+## مفاهیم این فصل
+
+- **مدل خطی چیست؟** مدل ما (یک مدل خطی، مثل [LogisticRegression](../12-glossary.md#term-logistic-regression)) برای هر [ویژگی](../12-glossary.md#term-feature) یک **وزن** دارد. امتیاز یک نظر = مجموع وزن‌های ویژگی‌هایی که نظر دارد + یک عدد ثابت ([intercept](../12-glossary.md#term-weight)، یعنی همان bias). بعد با تابع [sigmoid](../12-glossary.md#term-sigmoid) (که هر عدد را به بازه‌ی 0 تا 1 می‌برد) به احتمال تبدیل می‌شود. جزئیات: [مبانی، sigmoid](../01-stats-ml-fundamentals.md#sigmoid). یعنی مدل در عمل فقط **یک فهرست از اعداد** است و اجرای آن چند خط کد است.
+- **[pruning](../12-glossary.md#term-pruning) (هرس):** وزن‌هایی که قدر مطلقشان کوچک است تقریباً اثری ندارند. صفرشان می‌کنیم و فقط وزن‌های مهم را نگه می‌داریم.
+- **[quantization](../12-glossary.md#term-quantization) (کوانتیزه‌کردن):** به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، یک عدد صحیح بین منفی 127 و مثبت 127 (در حد یک بایت، یعنی int8) نگه می‌داریم و یک ضریب مقیاس مشترک برای همه (`scale = بزرگ‌ترین |وزن| ÷ 127`؛ هر وزن تقسیم بر `scale` و گرد می‌شود). مثال: وزن 0.3070 با مقیاس 0.1535 می‌شود 2 (چون 2 × 0.1535 = 0.307).
+- **[hashing trick](../12-glossary.md#term-hashing-trick):** هر [n-gram](../12-glossary.md#term-ngram) با یک تابع [hash](../12-glossary.md#term-hash) به یکی از 262144 خانه نگاشت می‌شود، پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم. جزئیات: [فصل 2](../02-text-classification.md). برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash ([MurmurHash3](../12-glossary.md#term-murmurhash)) را دقیقاً با همان جزئیات پیاده کنیم.
+- **[parity test](../12-glossary.md#term-parity-test):** تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل **golden** (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید همان را بدهد.
+- **[idempotent](../12-glossary.md#term-idempotent) بودن:** اگر یک درخواست دوبار برسد (retry شبکه)، جواب یکی است و هیچ حالتی عوض نمی‌شود. سرویس ما فقط یک تابع خالص از متن است، پس این ویژگی رایگان است.
+- **چرا JSON و نه [ONNX](../12-glossary.md#term-onnx)؟** در [فصل 9](../09-model-lifecycle.md#onnx) ONNX را دیدیم، قالب استانداردی که مدل را در زبان‌های دیگر اجرا می‌کند. برای یک مدل خطی لازم نیست: یک کتابخانه‌ی اجرایی بزرگ به سرویس اضافه می‌کند، و پیش‌پردازش متن (نرمال‌سازی و hash) را باز هم باید خودمان در TypeScript بنویسیم. با JSON تمام منطق در حدود 100 خط کد می‌ماند که می‌شود خواند و تست کرد. اگر مدل بزرگ‌تر و غیرخطی بود، ONNX انتخاب بهتری می‌شد.
+- **Node و TypeScript:** نسخه‌ی 24 Node فایل‌های `.ts` را مستقیم اجرا می‌کند، با این شرط که فقط «نوع‌ها» را حذف می‌کند و سینتکس‌های مخصوص TypeScript که کد تولید می‌کنند (مثل `enum` یا نوشتن `private` در پارامتر constructor) پشتیبانی نمی‌شوند. همین باعث شد در `router.ts` ویژگی‌ها را صریحاً تعریف کنیم.
+
+</div>
+
+<!-- data-box: snappfood-comments -->
+
+<div dir="rtl">
+
+**داده‌ها.** دانلود و بررسی [SHA-256](../12-glossary.md#term-sha-256) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:
+
+</div>
+
+| `snappfood-comments` | SnappFood comments and vendors (fa) |
+|---|---|
+| Source page | <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors> |
+| Direct file URL | <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv><br><https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv> |
+| Licence | Apache-2.0 (per Hugging Face card metadata) - <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors> |
+| Size | 476.3 MB download, 476.3 MB on disk (LARGE) |
+| Command | `uv run python code/get_data.py snappfood-comments` |
+| Manual download | save as `data/snappfood-comments/comments.csv`<br>save as `data/snappfood-comments/vendors.csv` |
+| Offline copy | none (the licence does not clearly allow redistribution, so the data is only downloaded) |
+
+<div dir="rtl">
+
+اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر `data/<name>/` بگذار؛ بعد `uv run python code/get_data.py --verify` را اجرا کن تا هش فایل‌ها چک شود.
+
+</div>
+
+<!-- /data-box -->
+
+<div dir="rtl">
+
+<a id="prune-quantize"></a>
+
+## قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON
+
+اسکریپت `p06_package.py` مدل [champion](../12-glossary.md#term-champion-challenger) را آموزش می‌دهد (روی داده‌ی 2020 تا 2022)، [threshold](../12-glossary.md#term-threshold) را با کمترین هزینه روی [validation](../12-glossary.md#term-train-val-test) انتخاب می‌کند، و بعد وزن‌ها را هرس و کوانتیزه می‌کند. **هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم:** بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.
+
+</div>
+
+```python
+"""Project chapter 6: make the model small and export it for the TypeScript service.
+
+Steps: train the champion, prune near-zero weights, quantize to int8, write model.json + golden.json,
+and prove that a pure-Python scorer working from the JSON gives the same probabilities as scikit-learn.
+Run: uv run python code/project/p06_package.py      (needs p03_split_baselines.py first)
+"""
+import gzip
+import json
+import sys
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.utils import murmurhash3_32
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plib  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
+tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+va, te = va[va.rating != 6], te[te.rating != 6]
+Xtr, Xva, Xte = (plib.featurize(d.norm) for d in (tr, va, te))
+yv, yt = va.y.to_numpy(), te.y.to_numpy()
+C_FP, C_FN = 1.0, 8.0                                  # the invented costs of challenge 4
+cost = lambda y, flag: float(C_FP * ((flag == 1) & (y == 0)).sum() + C_FN * ((flag == 0) & (y == 1)).sum()) / len(y) * 1000
+
+model = LogisticRegression(C=4, max_iter=300).fit(Xtr, tr.y)
+grid = np.linspace(0.02, 0.98, 97)
+pv = model.predict_proba(Xva)[:, 1]
+tau = float(grid[int(np.argmin([cost(yv, (pv >= t).astype(int)) for t in grid]))])   # cost-optimal on validation
+print(f"champion trained on {len(tr)} rows; decision threshold (lowest validation cost): {tau:.2f}")
+
+w, b = model.coef_[0], float(model.intercept_[0])
+nz = int((w != 0).sum())
+joblib.dump(model, plib.OUT / "model_sklearn.joblib")
+print(f"weights: {len(w)} slots, {nz} non-zero | scikit-learn pickle {(plib.OUT / 'model_sklearn.joblib').stat().st_size / 1e6:.2f} MB")
+
+
+def decisions(Xm, W, bias):
+    p = 1 / (1 + np.exp(-(Xm @ W + bias)))
+    return p, (p >= tau).astype(int)
+
+
+p_full, d_full = decisions(Xte, w, b)
+print(f"full model on test: cost/1000 {cost(yt, d_full):.1f}, F1 {plib.prf(yt, d_full)[2]:.3f}")
+
+# ---- prune: drop weights with a tiny absolute value; keep the biggest pruning that costs <= 0.5% on VALIDATION ----
+base_val = cost(yv, decisions(Xva, w, b)[1])
+chosen = 0.0
+print("\nprune threshold | kept weights | validation cost/1000 (full model: %.1f)" % base_val)
+for min_abs in (0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5):
+    keep = np.abs(w) > min_abs
+    c = cost(yv, decisions(Xva, np.where(keep, w, 0.0), b)[1])
+    print(f"  |w| > {min_abs:<4}   {int(keep.sum()):9d}      {c:.1f}")
+    if c <= base_val * 1.005:
+        chosen = min_abs
+keep = np.abs(w) > chosen
+index = np.flatnonzero(keep)
+scale = float(np.abs(w[index]).max() / 127)
+q = np.round(w[index] / scale).astype(int)                 # int8 range [-127, 127]
+w_q = np.zeros_like(w)
+w_q[index] = q * scale
+p_q, d_q = decisions(Xte, w_q, b)
+print(f"\nchosen prune threshold {chosen}: {len(index)} weights kept; int8 scale {scale:.5f}")
+print(f"after prune + int8 on test: cost/1000 {cost(yt, d_q):.1f} (full {cost(yt, d_full):.1f}), "
+      f"decisions that changed {np.mean(d_q != d_full):.4f}, max |p - p_full| {np.abs(p_q - p_full).max():.4f}")
+
+# ---- write the artifact ---------------------------------------------------------------------------------------------
+artifact = {"name": "review-triage", "version": "1.0.0", "features": "v1", "nFeatures": plib.N_FEATURES,
+            "intercept": b, "scale": scale, "index": index.tolist(), "q": q.tolist(), "threshold": tau,
+            "trainedOn": f"{tr.ts.min():%Y-%m-%d}..{tr.ts.max():%Y-%m-%d}", "trainRows": int(len(tr))}
+path = plib.OUT / "model.json"
+path.write_text(json.dumps(artifact, separators=(",", ":")), encoding="utf-8")
+print(f"model.json: {path.stat().st_size / 1e3:.0f} KB")
+print(f"model.json gzip: {len(gzip.compress(path.read_bytes())) / 1e3:.0f} KB")
+
+# ---- a Python scorer that reads ONLY the JSON (the reference for the TypeScript twin) --------------------
+art = json.loads(path.read_text(encoding="utf-8"))
+dense = np.zeros(art["nFeatures"])
+dense[art["index"]] = np.array(art["q"]) * art["scale"]
+hasher = plib.make_hasher()
+
+
+def score(texts):
+    z = hasher.transform([plib.prepare(t) for t in texts]) @ dense + art["intercept"]
+    return 1 / (1 + np.exp(-z))
+
+
+# ---- golden samples: tricky inputs + real test comments, with the probabilities Python computes ----------------
+tricky = ["غذا عالی بود، ممنون!", "غذا سرد بود و دیر رسید", "كيفيت بد بود ۱۲۳", "می‌خواستم بگم  افتضاح بود", "", "   ", "!!!",
+          "عالییییییی", "good food, bad delivery", "سرد😡😡", "İstanbul kebab", "ab" * 400, "خیلی بد " * 80, "٠١٢٣ ۴۵۶۷ 89", "ي" * 5]
+golden_texts = tricky + te.text.sample(300, random_state=plib.SEED).tolist()
+golden = [{"text": t, "p": float(p)} for t, p in zip(golden_texts, score(golden_texts))]
+# Hash vectors computed by scikit-learn: the TypeScript MurmurHash3 must reproduce them exactly.
+hash_inputs = ["", "a", "hello", "c: ک", "w:عالی", "w:خیلی بد", "c:ال", "تست ۱۲۳", "x" * 37]
+hashes = [{"s": s_, "h": int(murmurhash3_32(s_, seed=0, positive=False))} for s_ in hash_inputs]
+(plib.OUT / "golden.json").write_text(json.dumps({"samples": golden, "hashes": hashes}, ensure_ascii=False), encoding="utf-8")
+print(f"golden.json: {len(golden)} samples, {len(hashes)} hash vectors")
+p_ref = score(te.text.tolist())
+print(f"JSON-only Python scorer vs in-memory pruned+int8 model on {len(te)} test rows: max |diff| = {np.abs(p_ref - p_q).max():.2e}")
+
+# ---- speed and memory (order of magnitude only; the numbers vary between machines) ---------------------------
+sample = te.text.sample(500, random_state=plib.SEED).tolist()
+t0 = time.perf_counter()
+for t in sample:
+    model.predict_proba(hasher.transform([plib.prepare(t)]))
+t_sk = (time.perf_counter() - t0) / len(sample) * 1000
+t0 = time.perf_counter()
+for t in sample:
+    score([t])
+t_js = (time.perf_counter() - t0) / len(sample) * 1000
+print(f"single-comment latency in Python: scikit-learn {t_sk:.2f} ms | JSON scorer {t_js:.2f} ms (the TypeScript twin is timed in bench.ts)")
+```
+
+<div dir="rtl">
+
+خروجی:
+
+</div>
+
+```text
+champion trained on 150000 rows; decision threshold (lowest validation cost): 0.14
+weights: 262144 slots, 210682 non-zero | scikit-learn pickle 2.10 MB
+full model on test: cost/1000 116.9, F1 0.817
+
+prune threshold | kept weights | validation cost/1000 (full model: 123.1)
+  |w| > 0.0       210682      123.1
+  |w| > 0.02      112013      123.1
+  |w| > 0.05       63060      123.2
+  |w| > 0.1        31176      123.3
+  |w| > 0.2        13825      123.5
+  |w| > 0.3         8805      123.7
+  |w| > 0.5         4901      124.1
+
+chosen prune threshold 0.3: 8805 weights kept; int8 scale 0.15355
+after prune + int8 on test: cost/1000 118.1 (full 116.9), decisions that changed 0.0044, max |p - p_full| 0.1141
+model.json: 81 KB
+model.json gzip: 30 KB
+golden.json: 315 samples, 9 hash vectors
+JSON-only Python scorer vs in-memory pruned+int8 model on 53074 test rows: max |diff| = 0.00e+00
+single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (the TypeScript twin is timed in bench.ts)
+```
+
+<div dir="rtl">
+
+### خواندن خروجی
+
+مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است؛ فایل [pickle](../12-glossary.md#term-pickle) در [scikit-learn](../12-glossary.md#term-scikit-learn) حدود 2.1 مگابایت می‌شود. هرس تقریباً بی‌هزینه است: حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند. بعد از کوانتیزه‌کردن به int8، فایل `model.json` فقط **81 کیلوبایت** است (30 کیلوبایت بعد از فشرده‌سازی با gzip، همان فشرده‌سازی‌ای که سرور وب معمولاً روی پاسخ‌ها اعمال می‌کند). اثر آن روی test: هزینه‌ی هر 1000 نظر از 116.9 به 118.1 می‌رود، 0.44٪ از تصمیم‌ها عوض می‌شود، و بیشترین فاصله‌ی احتمال یک نظر منفرد با مدل کامل 0.114 است. این فاصله برای یک نظر مرزی ممکن است تصمیم را عوض کند؛ برای همین هزینه‌ی کلی را معیار گرفتیم و نه فاصله‌ی تک‌تک احتمال‌ها.
+
+یک نکته: F1 این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است، چون آن عدد با threshold بهترین F1 (0.43) بود و این‌جا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و [precision](../12-glossary.md#term-precision) را پایین می‌آورد ([چالش 4](04-threshold-and-calibration.md)).
+
+سطر آخر: یک [scorer](../12-glossary.md#term-scorer) پایتونی که **فقط از `model.json` می‌خواند** دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است. سرعت یک نظر در Python با sklearn حدود 1 میلی‌ثانیه (در اجراهای ما بین 0.9 و 1.2) و با scorer مبتنی بر JSON حدود 0.8 میلی‌ثانیه است (این اعداد بین اجراها و ماشین‌ها کمی فرق می‌کنند).
+
+<a id="sec-4"></a>
+
+## قدم دوم: کد TypeScript
+
+برای اجرای این بخش Node نسخه‌ی 24 یا بالاتر لازم است ([فصل 0](../00-setup.md)). با `node --version` در ترمینال چک کن؛ باید `v24` یا بالاتر چاپ شود.
+
+سه فایل داریم: `router.ts` (هسته‌ی امتیازدهی)، `server.ts` (سرویس [HTTP](../12-glossary.md#term-http)) و `router.test.ts` (تست‌ها). `router.ts` شش چیز را دقیقاً مثل Python انجام می‌دهد: نرمال‌سازی، کوتاه‌کردن حرف‌های تکراری (collapse؛ «عالیییی» می‌شود «عالیی»)، برش به 400 نویسه، ساخت n-gram‌ها، MurmurHash3 و جمع وزن‌ها.
+
+اگر TypeScript را می‌شناسی، این جدول را رد کن و مستقیم برو سراغ کد. اگر بیشتر Python بلدی، این جدول برای خواندن TypeScript کافی است؛ لازم نیست هر خط را حفظ کنی، هدف دیدن «همان کار Python با نوشتار دیگر» است.
+
+| Python | TypeScript |
+|---|---|
+| `def f(x: str) -> int:` | `function f(x: string): number {` (تایپ بعد از نام می‌آید و بلوک‌ها با `{ }` هستند) |
+| `d.get(k, 0)` روی dict | `m.get(k) ?? 0` روی `Map` (`??` یعنی «اگر خالی بود این را بگذار») |
+| `for w in words:` | `for (const w of words) {` |
+| `import x` | `import { x } from "..."`؛ `export` یعنی «از بیرون فایل قابل استفاده است» |
+| `re.compile("...")` | `/.../gu` ([regex](../12-glossary.md#term-regex) بین دو `/` نوشته می‌شود) |
+| `list[str]` | `string[]` (فهرستی از رشته‌ها)؛ `type X = {...}` فقط شکل یک شیء را توصیف می‌کند |
+
+در بخش MurmurHash3، عملگرهای `<<`، `>>>` و `^` عمل‌های بیتی روی اعداد 32 بیتی‌اند؛ لازم نیست آن‌ها را بفهمی: همین تابع را با تست خودکار (پایین‌تر) در برابر scikit-learn می‌سنجیم.
+
+</div>
+
+```typescript
+// The scoring core of the review-triage service. It must give the SAME probability as the Python
+// scorer (code/project/p06_package.py): same normalization, same features, same hashing.
+import { readFileSync } from "node:fs";
+
+export type Artifact = {
+  name: string;
+  version: string;
+  features: string;
+  nFeatures: number;
+  intercept: number;
+  scale: number;
+  index: number[];
+  q: number[];
+  threshold: number;
+};
+
+export type Decision = { p: number; route: "support" | "auto"; modelVersion: string };
+
+// ---- 1) text preparation (mirror of plib.normalize + collapse_repeats + [:400]) ----------------
+const CHAR_MAP: Record<string, string> = {
+  "ي": "ی", "ى": "ی", "ك": "ک", "‌": " ", "‍": " ",
+};
+const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const JUNK = /[ً-ْـ]/gu;
+const NOT_WORD = /[^ء-غف-يپچژکگی0-9a-z ]/gu;
+
+function asciiDigit(ch: string): string {
+  const p = PERSIAN_DIGITS.indexOf(ch);
+  if (p >= 0) return String(p);
+  const a = ARABIC_DIGITS.indexOf(ch);
+  return a >= 0 ? String(a) : ch;
+}
+
+export function normalize(text: string): string {
+  let t = Array.from(text).map(asciiDigit).join("").toLowerCase();
+  t = Array.from(t).map((ch) => CHAR_MAP[ch] ?? ch).join("");
+  t = t.replace(JUNK, "").replace(NOT_WORD, " ").replace(/ +/g, " ");
+  return t.trim();
+}
+
+export function prepare(text: string): string {
+  return normalize(text).replace(/(.)\1{2,}/gsu, "$1$1").slice(0, 400);
+}
+
+// ---- 2) features v1: char 2-4 grams inside words + words + word bigrams ---------------------------------
+export function analyzer(norm: string): string[] {
+  const words = norm ? norm.split(" ") : [];
+  const feats: string[] = [];
+  for (const w of words) {
+    const padded = Array.from(` ${w} `); // code points, like Python string indexing
+    for (const n of [2, 3, 4]) {
+      for (let i = 0; i + n <= padded.length; i++) feats.push("c:" + padded.slice(i, i + n).join(""));
+    }
+  }
+  for (const w of words) feats.push("w:" + w);
+  for (let i = 0; i + 1 < words.length; i++) feats.push("w:" + words[i] + " " + words[i + 1]);
+  return feats;
+}
+
+// ---- 3) MurmurHash3 x86 32-bit, seed 0, signed result (what scikit-learn's HashingVectorizer uses) -----------
+export function murmur3(str: string, seed = 0): number {
+  const data = new TextEncoder().encode(str);
+  let h = seed >>> 0;
+  const nblocks = data.length >> 2;
+  for (let i = 0; i < nblocks; i++) {
+    let k = data[4 * i] | (data[4 * i + 1] << 8) | (data[4 * i + 2] << 16) | (data[4 * i + 3] << 24);
+    k = Math.imul(k, 0xcc9e2d51);
+    k = (k << 15) | (k >>> 17);
+    k = Math.imul(k, 0x1b873593);
+    h ^= k;
+    h = (h << 13) | (h >>> 19);
+    h = (Math.imul(h, 5) + 0xe6546b64) | 0;
+  }
+  let k1 = 0;
+  const tail = nblocks * 4;
+  switch (data.length & 3) {
+    case 3: k1 ^= data[tail + 2] << 16; // falls through
+    case 2: k1 ^= data[tail + 1] << 8; // falls through
+    case 1:
+      k1 ^= data[tail];
+      k1 = Math.imul(k1, 0xcc9e2d51);
+      k1 = (k1 << 15) | (k1 >>> 17);
+      k1 = Math.imul(k1, 0x1b873593);
+      h ^= k1;
+  }
+  h ^= data.length;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h | 0;
+}
+
+// ---- 4) the model ---------------------------------------------------------------------------------------------
+export class TriageModel {
+  private readonly weights = new Map<number, number>();
+  private readonly a: Artifact;
+
+  // No "parameter property" shorthand: Node strips types but does not compile TypeScript-only syntax.
+  constructor(a: Artifact) {
+    this.a = a;
+  }
+
+  static load(path: string): TriageModel {
+    const a = JSON.parse(readFileSync(path, "utf8")) as Artifact;
+    if (a.features !== "v1" || a.index.length !== a.q.length) throw new Error("unsupported or corrupt model file");
+    return new TriageModel(a).init();
+  }
+
+  init(): this {
+    this.a.index.forEach((idx, i) => this.weights.set(idx, this.a.q[i] * this.a.scale));
+    return this;
+  }
+
+  get version(): string {
+    return this.a.version;
+  }
+
+  score(text: string): number {
+    const x = new Map<number, number>();
+    for (const f of analyzer(prepare(text))) {
+      const h = murmur3(f);
+      const idx = Math.abs(h) % this.a.nFeatures; // abs of the signed hash, like scikit-learn
+      x.set(idx, (x.get(idx) ?? 0) + (h >= 0 ? 1 : -1)); // alternate_sign
+    }
+    let sq = 0;
+    for (const v of x.values()) sq += v * v;
+    const norm = Math.sqrt(sq) || 1; // empty text: all-zero vector, avoid dividing by zero
+    let z = this.a.intercept;
+    for (const [idx, v] of x) z += (v / norm) * (this.weights.get(idx) ?? 0);
+    return 1 / (1 + Math.exp(-z));
+  }
+
+  route(text: string): Decision {
+    const p = this.score(text);
+    return { p, route: p >= this.a.threshold ? "support" : "auto", modelVersion: this.a.version };
+  }
+}
+```
+
+<div dir="rtl">
+
+چند نکته‌ی ریز که اگر درست نباشند، سرویس بی‌صدا جواب متفاوت می‌دهد:
+
+- در Python رشته‌ها بر اساس **code point** (شماره‌ی یکتای هر نویسه در [Unicode](../12-glossary.md#term-unicode)) اندیس‌گذاری می‌شوند. در JavaScript `string.length` بر اساس واحدهای UTF-16 است. به همین دلیل با `Array.from` به code point‌ها تبدیل می‌کنیم. (بعد از [نرمال‌سازی](../12-glossary.md#term-normalization) همه‌ی نویسه‌ها در BMP هستند، ولی این کد برای ورودی خام هم باید درست باشد.)
+- MurmurHash3 بیت‌به‌بیت پیاده شده و خروجی آن **عدد علامت‌دار 32 بیتی** است؛ scikit-learn از قدر مطلق این عدد برای انتخاب خانه و از علامتش برای علامت مقدار استفاده می‌کند (`alternate_sign`).
+- یک نظر خالی بردار صفر می‌دهد؛ طول بردار صفر است و تقسیم بر صفر خطا می‌دهد، پس `|| 1` گذاشته‌ایم.
+
+سرویس HTTP برنامه‌ای است که روی یک **پورت** (مثلاً 8099) منتظر درخواست می‌ماند. هر درخواست یک **متد** (`GET` برای خواندن، `POST` برای فرستادن داده) و یک مسیر (`/route`) دارد، و هر پاسخ یک **کد وضعیت** که می‌گوید چه شد: 200 یعنی موفق، 4xx یعنی خطای کلاینت (ورودی بد) و 5xx خطای سرور؛ کدهای این سرویس را در فهرست بعد از کد می‌بینی ([HTTP](../12-glossary.md#term-http)).
+
+</div>
+
+```typescript
+// A tiny HTTP service around the model. Run:  node code/project/service/server.ts [port]
+// POST /route  {"text": "..."}  ->  {"p": 0.93, "route": "support", "modelVersion": "1.0.0"}
+// GET  /health ->  {"status": "ok", "modelVersion": "1.0.0"}
+import { createServer, type Server } from "node:http";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { TriageModel } from "./router.ts";
+
+const MAX_BODY_BYTES = 16 * 1024; // protects memory: a comment is never this big
+const MAX_TEXT_CHARS = 5000;
+
+function send(res: import("node:http").ServerResponse, status: number, body: unknown): void {
+  const data = JSON.stringify(body);
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(data) });
+  res.end(data);
+}
+
+export function createService(model: TriageModel): Server {
+  const server = createServer((req, res) => {
+    if (req.url === "/health" && req.method === "GET") return send(res, 200, { status: "ok", modelVersion: model.version });
+    if (req.url !== "/route") return send(res, 404, { error: "not_found" });
+    if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
+    if (!(req.headers["content-type"] ?? "").startsWith("application/json")) return send(res, 415, { error: "json_required" });
+
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let rejected = false;
+    req.on("data", (c: Buffer) => {
+      size += c.length;
+      if (size > MAX_BODY_BYTES && !rejected) {
+        rejected = true;
+        send(res, 413, { error: "body_too_large" });
+        req.destroy(); // stop reading: never buffer an unbounded body
+      } else if (!rejected) chunks.push(c);
+    });
+    req.on("end", () => {
+      if (rejected) return;
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      } catch {
+        return send(res, 400, { error: "invalid_json" });
+      }
+      const text = (body as { text?: unknown } | null)?.text;
+      if (typeof text !== "string") return send(res, 422, { error: "text_must_be_a_string" });
+      if (text.length > MAX_TEXT_CHARS) return send(res, 413, { error: "text_too_long" });
+      send(res, 200, model.route(text)); // pure function of the text: retries and duplicates are harmless
+    });
+  });
+  server.requestTimeout = 5000; // never wait forever for a slow client
+  server.headersTimeout = 3000;
+  return server;
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const model = TriageModel.load(process.env.MODEL_PATH ?? join(here, "..", "..", "..", "outputs", "project", "model.json"));
+  const port = Number(process.argv[2] ?? 8080);
+  const server = createService(model).listen(port, () => console.log(`triage service on :${port}, model ${model.version}`));
+  process.on("SIGTERM", () => server.close(() => process.exit(0))); // finish running requests, then stop
+}
+```
+
+<div dir="rtl">
+
+سرویس چند محافظ ساده دارد که هر کدام جلوی یک خطر واقعی را می‌گیرد:
+
+- **ورودی نامعتبر** در مرز سیستم رد می‌شود: JSON خراب (400)، `text` که رشته نیست (422)، متن بیش از 5000 نویسه (413)، نوع محتوای اشتباه (415)، متد اشتباه (405).
+- **بدنه‌ی بزرگ:** سرویس بیش از 16 کیلوبایت از بدنه را نمی‌خواند و اتصال را قطع می‌کند؛ پس یک کلاینت بدخواه نمی‌تواند حافظه را پر کند.
+- **timeout:** `requestTimeout` و `headersTimeout` جلوی کلاینت‌های کند را می‌گیرند.
+- **خاموشی تمیز:** با `SIGTERM` درخواست‌های در حال اجرا تمام می‌شوند و بعد فرایند بسته می‌شود.
+- **حریم خصوصی:** متن نظر لاگ نمی‌شود.
+
+حالا تست‌ها:
+
+</div>
+
+```typescript
+// Run:  node --test code/project/service/router.test.ts   (after p06_package.py created outputs/project/model.json)
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { dirname, join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createService } from "./server.ts";
+import { murmur3, normalize, prepare, TriageModel } from "./router.ts";
+
+const out = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "outputs", "project");
+const model = TriageModel.load(join(out, "model.json"));
+const golden = JSON.parse(readFileSync(join(out, "golden.json"), "utf8")) as {
+  samples: { text: string; p: number }[];
+  hashes: { s: string; h: number }[];
+};
+
+describe("parity with Python", () => {
+  test("MurmurHash3 matches scikit-learn", () => {
+    for (const { s, h } of golden.hashes) assert.equal(murmur3(s), h, `hash of ${JSON.stringify(s)}`);
+  });
+
+  test("probabilities match on every golden sample", () => {
+    let maxDiff = 0;
+    for (const g of golden.samples) maxDiff = Math.max(maxDiff, Math.abs(model.score(g.text) - g.p));
+    assert.ok(maxDiff < 1e-9, `max difference ${maxDiff}`);
+  });
+});
+
+describe("text preparation", () => {
+  test("Arabic letters, ZWNJ and digits are unified", () => {
+    assert.equal(normalize("كيفيت ۱۲۳ می‌شود"), "کیفیت 123 می شود");
+  });
+  test("repeated letters are collapsed and long text is cut", () => {
+    assert.equal(prepare("عالییییی"), "عالیی");
+    assert.equal(prepare("a".repeat(1000)).length, 2);
+    assert.equal(prepare("ab ".repeat(500)).length, 400);
+  });
+  test("empty input does not crash and is deterministic", () => {
+    assert.equal(model.score(""), model.score("   "));
+    assert.equal(model.score("!!!"), model.score(""));
+  });
+});
+
+describe("HTTP service", () => {
+  const server = createService(model);
+  let base = "";
+  before(async () => {
+    await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  after(() => server.close());
+
+  const post = (body: string, type = "application/json") =>
+    fetch(`${base}/route`, { method: "POST", headers: { "content-type": type }, body });
+
+  test("routes a clear complaint to support and praise to auto", async () => {
+    const bad = await (await post(JSON.stringify({ text: "غذا سرد و بیات بود، افتضاح" }))).json();
+    const good = await (await post(JSON.stringify({ text: "عالی بود، ممنون" }))).json();
+    assert.equal(bad.route, "support");
+    assert.equal(good.route, "auto");
+    assert.equal(bad.modelVersion, model.version);
+  });
+
+  test("same request, same answer (safe to retry)", async () => {
+    const a = await (await post(JSON.stringify({ text: "دیر رسید" }))).json();
+    const b = await (await post(JSON.stringify({ text: "دیر رسید" }))).json();
+    assert.deepEqual(a, b);
+  });
+
+  test("rejects bad input at the boundary", async () => {
+    assert.equal((await post("{not json")).status, 400);
+    assert.equal((await post(JSON.stringify({ text: 5 }))).status, 422);
+    assert.equal((await post(JSON.stringify({ text: "x".repeat(6000) }))).status, 413);
+    assert.equal((await post("{}", "text/plain")).status, 415);
+    assert.equal((await fetch(`${base}/route`)).status, 405);
+    assert.equal((await fetch(`${base}/nope`)).status, 404);
+  });
+
+  test("a huge body is refused (413, or the connection is cut)", async () => {
+    // The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.
+    const outcome = await post(JSON.stringify({ text: "x".repeat(40_000) })).then((r) => r.status, () => "reset");
+    assert.ok(outcome === 413 || outcome === "reset", String(outcome));
+  });
+
+  test("health endpoint", async () => {
+    const h = await (await fetch(`${base}/health`)).json();
+    assert.deepEqual(h, { status: "ok", modelVersion: model.version });
+  });
+});
+```
+
+<div dir="rtl">
+
+اجرای تست‌ها (بعد از اجرای `p06_package.py`):
+
+<div dir="ltr">
+
+```bash
+node --test code/project/service/router.test.ts
+```
+
+</div>
+
+</div>
+
+```text
+▶ parity with Python
+  ✔ MurmurHash3 matches scikit-learn (0.8727ms)
+  ✔ probabilities match on every golden sample (49.8651ms)
+✔ parity with Python (51.9521ms)
+▶ text preparation
+  ✔ Arabic letters, ZWNJ and digits are unified (0.2008ms)
+  ✔ repeated letters are collapsed and long text is cut (0.4282ms)
+  ✔ empty input does not crash and is deterministic (0.156ms)
+✔ text preparation (1.0793ms)
+▶ HTTP service
+  ✔ routes a clear complaint to support and praise to auto (38.2062ms)
+  ✔ same request, same answer (safe to retry) (4.7482ms)
+  ✔ rejects bad input at the boundary (8.2554ms)
+  ✔ a huge body is refused (413, or the connection is cut) (2.8145ms)
+  ✔ health endpoint (4.2337ms)
+✔ HTTP service (75.1796ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 421.0949
+```
+
+<div dir="rtl">
+
+سه گروه تست داریم. **Parity:** 9 بردار hash که با scikit-learn تولید شده‌اند و 315 نمونه‌ی golden (15 ورودی دست‌ساز که بعضی عمداً عجیب‌اند: رشته‌ی خالی، ایموجی، `İ` ترکی، 800 نویسه‌ی تکراری، ارقام عربی و فارسی؛ و 300 نظر واقعی test) باید با اختلاف کمتر از `1e-9` برابر شوند؛ و هر دو بخش پاس شدند. **آماده‌سازی متن:** نمونه‌های کوچک. **سرویس HTTP:** مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد. تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال)، چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.
+
+<a id="run-service"></a>
+
+### اجرای سرویس
+
+<div dir="ltr">
+
+```bash
+node code/project/service/server.ts 8099
+```
+
+</div>
+
+سرویس تا وقتی ترمینال باز است کار می‌کند (با `Ctrl+C` بسته می‌شود). از یک ترمینال دیگر، با [`curl`](../12-glossary.md#term-curl) (ابزار خط فرمان برای فرستادن درخواست HTTP) آن را صدا بزن. نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند (ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076). به‌جایش JSON را با Python در یک فایل بنویس (`json.dump` فارسی را به `\uXXXX` تبدیل می‌کند که فقط [ASCII](../12-glossary.md#term-ascii) است):
+
+<div dir="ltr">
+
+```bash
+uv run python -c "import json; json.dump({'text': 'غذا سرد و بیات بود، افتضاح'}, open('bad.json', 'w'))"
+uv run python -c "import json; json.dump({'text': 'عالی بود، ممنون'}, open('good.json', 'w'))"
+curl -s -X POST localhost:8099/route -H "content-type: application/json" -d @bad.json
+```
+
+</div>
+
+(در PowerShell به‌جای `curl` بنویس `curl.exe`، چون `curl` در آن یک نام مستعار برای فرمان دیگری است.) نتیجه‌ی واقعی این اجرا:
+
+</div>
+
+```text
+$ curl -s localhost:8099/health
+{"status":"ok","modelVersion":"1.0.0"}
+$ curl -s -X POST localhost:8099/route -H "content-type: application/json" -d @bad.json   # complaint
+{"p":0.9974239395332606,"route":"support","modelVersion":"1.0.0"}
+$ ... same for a praise
+{"p":0.0000019999328371694236,"route":"auto","modelVersion":"1.0.0"}
+$ ... invalid JSON
+{"error":"invalid_json"} (HTTP 400)
+$ ... text is a number
+{"error":"text_must_be_a_string"} (HTTP 422)
+```
+
+<div dir="rtl">
+
+نظر «غذا سرد و بیات بود، افتضاح» به `support` می‌رود (احتمال 0.997) و «عالی بود، ممنون» به `auto` (احتمال 0.000002). فایل `bench.ts` زمان یک امتیازدهی را در TypeScript اندازه می‌گیرد:
+
+</div>
+
+```text
+load model: 2 ms
+score one comment: 0.111 ms (315 different texts x 20 rounds)
+memory: rss 84 MB
+```
+
+<div dir="rtl">
+
+بارگذاری مدل چند میلی‌ثانیه است، امتیازدهی هر نظر کسری از میلی‌ثانیه (حدود 0.1 میلی‌ثانیه در اجرای ما) و حافظه‌ی کل فرایند حدود 80 مگابایت که بیشتر مال خود Node است. اعداد زمان بین اجراها تغییر می‌کنند؛ آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.
+
+<a id="sec-5"></a>
+
+## اشتباهات رایج
+
+- **پیاده‌سازی تقریباً یکسان.** اگر در normalize فقط یک نویسه فرق کند، یک n-gram به خانه‌ی دیگری می‌رود و جواب‌ها آرام آرام از هم دور می‌شوند. [golden test](../12-glossary.md#term-golden-samples) برای همین است.
+- **کوانتیزه‌کردن بدون اندازه‌گیری هزینه.** هر مرحله‌ی کوچک‌سازی باید با معیار واقعی (اینجا هزینه) ارزیابی شود، نه با «حس» اینکه اندازه‌ی فایل مهم‌تر است.
+- **اعتماد به `string.length`.** برای متن فارسی و ایموجی، تعداد code point و تعداد واحد UTF-16 یکی نیست.
+- **سرویسی که ورودی را باور می‌کند.** هر فیلد را در مرز سیستم اعتبارسنجی کن، حتی در یک سرویس «داخلی».
+- **نگه‌داشتن مدل و تست در دو جا.** `model.json` و `golden.json` باید با هم تولید و با هم نسخه‌بندی شوند (این‌ها را در [فصل 9](../09-model-lifecycle.md) با [manifest](../12-glossary.md#term-data-versioning) و [checksum](../12-glossary.md#term-checksum) می‌بینی).
+
+<a id="sec-6"></a>
+
+## تمرین‌ها
+
+**تمرین 1.** هرس را سخت‌تر کن: 0.5 و 1.0. چند وزن می‌ماند (یعنی فایل چقدر کوچک می‌شود) و [F1](../12-glossary.md#term-f1) روی test چه می‌شود؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+<div dir="ltr">
+
+```text
+|w| > 0.3:   8805 weights, test F1 0.814, flagged 0.276
+|w| > 0.5:   4901 weights, test F1 0.815, flagged 0.274
+|w| > 1.0:   1816 weights, test F1 0.809, flagged 0.277
+```
+
+</div>
+
+با آستانه‌ی 0.5 فقط 4901 وزن می‌ماند و F1 روی test تقریباً همان است (0.815 در برابر 0.814)؛ با 1.0 فقط 1816 وزن می‌ماند و F1 به 0.809 می‌رسد. پس برای این مدل می‌توان خیلی سخت‌تر هرس کرد، ولی ما با قاعده‌ی «حداکثر 0.5٪ هزینه‌ی بیشتر روی validation» همان 0.3 را انتخاب کردیم. اگر اندازه‌ی فایل برایت مهم‌تر است، قاعده را عوض کن و دوباره اندازه بگیر.
+
+</details>
+
+**تمرین 2.** یک تست به `router.test.ts` اضافه کن که ثابت کند متنی که عبارت «abc » در آن 200 بار تکرار شده و متنی که همان عبارت در آن 300 بار تکرار شده احتمال یکسان می‌دهند. چرا باید برابر شوند؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+متن بعد از `prepare` به 400 نویسه بریده می‌شود، پس هر متنی که 400 نویسه‌ی اول آن همان باشد (بعد از نرمال‌سازی و collapse) همان بردار را می‌سازد. یک راه نوشتن تست:
+
+<div dir="ltr">
+
+```ts
+test("long inputs are cut at 400 characters", () => {
+  assert.equal(model.score("abc ".repeat(200)), model.score("abc ".repeat(300)));
+});
+```
+
+</div>
+
+(اگر این تست در پیاده‌سازی خودت رد شد، ترتیب سه مرحله‌ی `normalize`، collapse و `slice` را بررسی کن؛ این ترتیب نباید عوض شود.)
+
+</details>
+
+**تمرین 3 (فکری).** اگر بخواهیم همین سرویس را برای یک مدل با «ویژگی‌های نسخه‌ی 2» (چالش 5) به‌روز کنیم، چه چیزهایی باید همزمان عوض شوند؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+سه چیز: (1) تابع analyzer در `router.ts` (افزودن ویژگی‌های `a:`)، (2) فیلد `features` در فایل مدل و بررسی آن در `TriageModel.load`، و (3) فایل golden. چون `load` الان فقط `features: "v1"` را می‌پذیرد، اگر کسی فایل v2 را به سرویس قدیمی بدهد به‌جای جواب اشتباه، خطای صریح می‌گیرد؛ این همان فایده‌ی نسخه‌دار بودن قرارداد است.
+
+</details>
+
+</div>
+
+<a id="sec-7"></a>
+
+<div dir="rtl">
+
+## منابع
+
+</div>
+
+<div dir="rtl">
+
+- Node.js — [Running TypeScript natively](https://nodejs.org/api/typescript.html)، [`node:test`](https://nodejs.org/api/test.html)، [`node:http`](https://nodejs.org/api/http.html)
+- scikit-learn — [`HashingVectorizer`](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html)، [`murmurhash3_32`](https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html)
+- MurmurHash3 — [مشخصات الگوریتم](https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp)
+- MDN — [`Math.imul`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/imul)، [`Array.from`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from)
+
+</div>
+
+<!-- nav-footer -->
+---
+
+<div dir="rtl">
+
+قبلی: [چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟](05-errors-and-drift.md) · [فهرست دوره](../README.md) · بعدی: [چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ](07-promotion-and-monitoring.md)
+
+<sub>[یادستان](https://yaadestan.com) — <bdi>https://yaadestan.com</bdi></sub>
+
+</div>
+<!-- /nav-footer -->

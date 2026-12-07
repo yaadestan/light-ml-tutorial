@@ -1,0 +1,449 @@
+<div dir="rtl">
+
+# چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ
+
+</div>
+
+<div dir="rtl">
+
+> **هدف:** برای تصمیم «مدل جدید جای مدل فعلی را بگیرد یا نه» یک قاعده‌ی از پیش‌نوشته و قابل‌دفاع داشته باشیم، یک راه امن برای برگشت داشته باشیم، و مدل زنده را هفته‌به‌هفته مانیتور کنیم تا اگر دنیا عوض شد زود بفهمیم.
+
+[برگشت به نقشه‌ی پروژه](README.md) · [چالش قبل: بسته‌بندی و سرویس](06-package-and-serve.md)
+
+<a id="sec-1"></a>
+
+## ماجرا
+
+یک سال گذشته و داده‌ی تازه‌ای داریم (2023). یک همکار مدل جدیدی با داده‌ی بیشتر آموزش داده و [F1](../12-glossary.md#term-f1) آن روی [test](../12-glossary.md#term-train-val-test) کمی بالاتر است (0.822 در برابر 0.817). آیا باید جایگزین شود؟ یک مهندس محتاط می‌پرسد: «این بهبود واقعی است یا نویز؟ اگر بدتر شد چطور برمی‌گردیم؟ و اصلاً از کجا بفهمیم دنیا عوض شده؟»
+
+<a id="concepts"></a>
+
+## مفاهیم این فصل
+
+- **[champion](../12-glossary.md#term-champion-challenger) و challenger:** champion مدلی است که الان در [production](../12-glossary.md#term-production) کار می‌کند؛ challenger مدل نامزد.
+- **[shadow deployment](../12-glossary.md#term-shadow-mode):** challenger هم روی همان ترافیک واقعی امتیاز می‌دهد، ولی تصمیمش به مشتری نمی‌رسد؛ فقط ثبت می‌شود تا با champion مقایسه شود. اینجا آن را با بازپخش test شبیه‌سازی می‌کنیم.
+- **paired [bootstrap](../12-glossary.md#term-bootstrap):** برای فهمیدن اینکه تفاوت دو مدل نویز است یا واقعی، هزار بار از همین ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید؛ هر بار برای هر دو مدل **همان** ردیف‌ها)، تفاوت را حساب می‌کنیم و بازه‌ی 95٪ می‌سازیم. مثال: اگر بازه‌ی تفاوت هزینه `[-3.07, +1.21]` باشد، چون صفر داخل آن است نمی‌توانیم بگوییم تفاوت واقعی است.
+- **قاعده‌ی [promotion](../12-glossary.md#term-promotion):** شرط‌هایی که **قبل از دیدن نتیجه** نوشته می‌شوند. مثلاً: «فقط وقتی جایگزین کن که تمام بازه‌ی تفاوت هزینه زیر صفر باشد و [recall](../12-glossary.md#term-recall) بیش از 0.01 افت نکرده باشد».
+- **[registry](../12-glossary.md#term-registry) و [compare-and-set](../12-glossary.md#term-compare-and-set):** فایلی که می‌گوید کدام نسخه زنده است. هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام»؛ اگر در این فاصله کس دیگری تغییرش داده باشد، تغییر رد می‌شود. این جلوی *lost update* را می‌گیرد (دو نفر همزمان یک نسخه‌ی قدیمی را عوض کنند).
+- **rollback:** برگشت به نسخه‌ی قبلی، که آن هم یک تغییر ثبت‌شده با همان قاعده‌ی compare-and-set است.
+- **[label delay](../12-glossary.md#term-label-delay):** [برچسب](../12-glossary.md#term-label) واقعی (مثلاً امتیاز) بعداً می‌رسد، ولی ورودی‌ها و خروجی‌های مدل همان لحظه در دسترس‌اند. پس دو دسته مانیتور داریم: بدون برچسب ([PSI](../12-glossary.md#term-psi) امتیازها، سهم [OOV](../12-glossary.md#term-oov)، سهم ارسال به پشتیبانی) که فوری‌اند، و با برچسب (recall و F1) که دیر می‌رسند.
+- **PSI و OOV:** PSI عددی است که جابه‌جایی توزیع را می‌سنجد و OOV سهم کلمه‌های ندیده‌شده است؛ هر دو در [چالش 5](05-errors-and-drift.md) توضیح داده شده‌اند.
+- **قاعده‌ی هشدار:** فقط وقتی هشدار می‌دهیم که شرط بد دو هفته‌ی پشت‌سرهم برقرار باشد، تا یک هفته‌ی غیرعادی هشدار الکی ندهد.
+
+</div>
+
+<!-- data-box: snappfood-comments -->
+
+<div dir="rtl">
+
+**داده‌ها.** دانلود و بررسی [SHA-256](../12-glossary.md#term-sha-256) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:
+
+</div>
+
+| `snappfood-comments` | SnappFood comments and vendors (fa) |
+|---|---|
+| Source page | <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors> |
+| Direct file URL | <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv><br><https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv> |
+| Licence | Apache-2.0 (per Hugging Face card metadata) - <https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors> |
+| Size | 476.3 MB download, 476.3 MB on disk (LARGE) |
+| Command | `uv run python code/get_data.py snappfood-comments` |
+| Manual download | save as `data/snappfood-comments/comments.csv`<br>save as `data/snappfood-comments/vendors.csv` |
+| Offline copy | none (the licence does not clearly allow redistribution, so the data is only downloaded) |
+
+<div dir="rtl">
+
+اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر `data/<name>/` بگذار؛ بعد `uv run python code/get_data.py --verify` را اجرا کن تا هش فایل‌ها چک شود.
+
+</div>
+
+<!-- /data-box -->
+
+<div dir="rtl">
+
+<a id="promotion-rule"></a>
+
+## بخش اول: champion در برابر challenger
+
+این بخش اسکریپت `p07_promotion.py` است.
+
+</div>
+
+```python
+"""Project chapter 7 (part 1): champion vs challenger. Shadow comparison, paired bootstrap, promotion rule, rollback.
+
+Run: uv run python code/project/p07_promotion.py     (needs p06_package.py first)
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plib  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
+tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+tr_new = pd.concat([tr, va[va.rating != 6]])          # challenger = same recipe + one more year of data
+te = te[te.rating != 6].reset_index(drop=True)
+tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
+champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+Xte = plib.featurize(te.norm)
+challenger = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(tr_new.norm), tr_new.y)
+print(f"champion: trained on {len(tr)} rows (2020-2022) | challenger: {len(tr_new)} rows (2020-2023) | same threshold {tau:.2f}")
+
+y = te.y.to_numpy()
+fc = (champion.predict_proba(Xte)[:, 1] >= tau).astype(int)
+fh = (challenger.predict_proba(Xte)[:, 1] >= tau).astype(int)
+C_FP, C_FN = 1.0, 8.0
+loss = lambda flag: C_FP * ((flag == 1) & (y == 0)) + C_FN * ((flag == 0) & (y == 1))    # cost of each row
+
+# ---- 1) shadow view: both models score the same stream, only the champion's decision is used ------------------
+dis = fc != fh
+print(f"\n[1] shadow: {len(te)} comments, the two models disagree on {dis.sum()} ({dis.mean():.2%})")
+print(f"    on the disagreements the champion is right {np.mean(fc[dis] == y[dis]):.3f} of the time, the challenger {np.mean(fh[dis] == y[dis]):.3f}")
+
+# ---- 2) paired bootstrap: resample the SAME rows for both models ---------------------------------------------------------
+rng = np.random.default_rng(plib.SEED)
+d_cost = (loss(fh) - loss(fc))
+rec = lambda flag, idx: ((flag[idx] == 1) & (y[idx] == 1)).sum() / max(1, (y[idx] == 1).sum())
+diffs_cost, diffs_rec = [], []
+for _ in range(1000):
+    idx = rng.integers(0, len(y), len(y))
+    diffs_cost.append(d_cost[idx].mean() * 1000)
+    diffs_rec.append(rec(fh, idx) - rec(fc, idx))
+lo, hi = np.percentile(diffs_cost, [2.5, 97.5])
+rlo, rhi = np.percentile(diffs_rec, [2.5, 97.5])
+print(f"\n[2] cost per 1000 comments: champion {loss(fc).mean() * 1000:.1f}, challenger {loss(fh).mean() * 1000:.1f}")
+print(f"    paired bootstrap of (challenger - champion): cost {d_cost.mean() * 1000:+.2f}, 95% interval [{lo:+.2f}, {hi:+.2f}]")
+print(f"    recall difference {np.mean(diffs_rec):+.4f}, 95% interval [{rlo:+.4f}, {rhi:+.4f}]")
+print(f"    champion F1 {plib.prf(y, fc)[2]:.3f} | challenger F1 {plib.prf(y, fh)[2]:.3f}")
+
+# ---- 3) the promotion rule is written BEFORE looking at the result ---------------------------------------------------------
+promote = hi < 0 and rlo > -0.01
+print(f"\n[3] rule: promote only if the whole cost interval is below 0 and recall does not drop by more than 0.01")
+print(f"    decision: {'PROMOTE the challenger' if promote else 'KEEP the champion (no clear gain)'}")
+
+
+# ---- 4) a registry with compare-and-set and rollback ----------------------------------------------------------------------
+class Registry:
+    """Which model version is live. `promote` only succeeds if the caller saw the current state (no lost updates)."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        if not path.exists():
+            self._write({"revision": 0, "current": None, "history": []})
+
+    def read(self) -> dict:
+        return json.loads(self.path.read_text(encoding="utf-8"))
+
+    def _write(self, state: dict) -> None:
+        tmp = self.path.with_suffix(".part")
+        tmp.write_text(json.dumps(state), encoding="utf-8")
+        os.replace(tmp, self.path)                               # atomic: readers never see half a file
+
+    def promote(self, version: str, expected_revision: int) -> None:
+        s = self.read()
+        if s["revision"] != expected_revision:
+            raise RuntimeError(f"conflict: registry is at revision {s['revision']}, you saw {expected_revision}")
+        self._write({"revision": s["revision"] + 1, "current": version,
+                     "history": s["history"] + ([s["current"]] if s["current"] else [])})
+
+    def rollback(self, expected_revision: int) -> None:
+        s = self.read()
+        if s["revision"] != expected_revision or not s["history"]:
+            raise RuntimeError("conflict or nothing to roll back to")
+        self._write({"revision": s["revision"] + 1, "current": s["history"][-1], "history": s["history"][:-1]})
+
+
+(plib.OUT / "registry.json").unlink(missing_ok=True)   # start the demo from an empty registry
+reg = Registry(plib.OUT / "registry.json")
+reg.promote("1.0.0", 0)
+seen = reg.read()["revision"]                         # two operators both look at revision 1 ...
+reg.promote("1.1.0", seen)                              # ... the first one wins
+try:
+    reg.promote("1.1.1", seen)                          # ... the second one is told to look again
+except RuntimeError as e:
+    print(f"\n[4] second promote refused: {e}")
+print("    state after promote:", reg.read())
+reg.rollback(reg.read()["revision"])
+print("    state after rollback:", reg.read())
+```
+
+<div dir="rtl">
+
+خروجی:
+
+</div>
+
+```text
+champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-2023) | same threshold 0.14
+
+[1] shadow: 53074 comments, the two models disagree on 428 (0.81%)
+    on the disagreements the champion is right 0.308 of the time, the challenger 0.692
+
+[2] cost per 1000 comments: champion 116.9, challenger 115.9
+    paired bootstrap of (challenger - champion): cost -0.98, 95% interval [-3.07, +1.21]
+    recall difference -0.0015, 95% interval [-0.0028, -0.0004]
+    champion F1 0.817 | challenger F1 0.822
+
+[3] rule: promote only if the whole cost interval is below 0 and recall does not drop by more than 0.01
+    decision: KEEP the champion (no clear gain)
+
+[4] second promote refused: conflict: registry is at revision 2, you saw 1
+    state after promote: {'revision': 2, 'current': '1.1.0', 'history': ['1.0.0']}
+    state after rollback: {'revision': 3, 'current': '1.0.0', 'history': []}
+```
+
+<div dir="rtl">
+
+### خواندن نتیجه
+
+- **shadow:** روی 53074 نظر، دو مدل فقط در 428 مورد (0.81٪) تصمیم متفاوت دارند. در همین موارد challenger 69.2٪ درست می‌گوید و champion 30.8٪. این نشانه‌ی خوبی است.
+- **هزینه:** champion 116.9 و challenger 115.9 به ازای هر 1000 نظر. تفاوت `-0.98` است، ولی بازه‌ی 95٪ آن `[-3.07, +1.21]` صفر را شامل می‌شود؛ پس نمی‌توان گفت واقعی است.
+- **recall:** تفاوت `-0.0015` و بازه‌ی `[-0.0028, -0.0004]`: challenger اندکی recall کمتر دارد. مقدارش در حد قاعده‌ی ماست (افت بیش از 0.01 نمی‌خواستیم)، ولی جهتش مثبت نیست.
+- **تصمیم طبق قاعده‌ی از پیش‌نوشته:** `KEEP the champion`. F1 بالاتر (0.822 در برابر 0.817) در همان ابتدا وسوسه‌انگیز بود، ولی F1 در [threshold](../12-glossary.md#term-threshold) 0.14 همه‌ی ماجرا نیست؛ هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.
+
+این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم: بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد. دو محدودیت صادقانه: threshold مدل challenger را روی [validation](../12-glossary.md#term-train-val-test) دوباره تنظیم نکردیم (همان 0.14 را گذاشتیم)، و این مقایسه فقط روی ردیف‌های با برچسب روشن است.
+
+### registry و rollback
+
+بخش چهارم اسکریپت یک registry کوچک می‌سازد. دو اپراتور هر دو revision شماره‌ی 1 را می‌بینند. اولی نسخه‌ی `1.1.0` را زنده می‌کند و revision به 2 می‌رسد. دومی با همان دیدِ قدیمی تلاش می‌کند و پیام `conflict` می‌گیرد: باید دوباره وضعیت را ببیند. بعد از یک rollback، `current` دوباره `1.0.0` است و revision به 3 رسیده است (ثبت می‌شود که یک برگشت اتفاق افتاده، نه اینکه تاریخچه پاک شود). نوشتن فایل با `os.replace` اتمیک است و خواننده هرگز نیمه‌فایل نمی‌بیند. (این registry فقط یک دمو است؛ در یک سیستم واقعی همین قرارداد را روی پایگاه داده با `UPDATE ... WHERE revision = ?` پیاده کن.)
+
+<a id="sec-4"></a>
+
+## بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده
+
+در [چالش 5](05-errors-and-drift.md) دیدیم که در داده‌ی واقعی [drift](../12-glossary.md#term-data-drift) مهمی وجود ندارد. ولی مانیتورینگی که هرگز نشان داده نشده که کار می‌کند، فقط امید است. پس یک تغییر **ساختگی** تزریق می‌کنیم: از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند («عالی» به «aali»، «خوب» به «khob»، «ممنون» به «mamnoon»، «خوشمزه» به «khoshmaze»). نظرها واقعی‌اند ولی این تغییر املا را خودمان وارد می‌کنیم؛ پس **شبیه‌سازی** است و نتیجه‌اش را نباید به‌عنوان یافته‌ی واقعی درباره‌ی مشتری‌ها خواند. چیزی که واقعی است، رفتار کد مانیتورینگ است. این بخش اسکریپت `p08_monitoring.py` است.
+
+</div>
+
+```python
+"""Project chapter 7 (part 2): monitor the live model week by week, catch a (simulated) vocabulary shift, decide on retraining.
+
+Real comments are replayed in time order. From week 30 of the stream we SIMULATE a shift: customers start
+writing four very common words in Latin letters ("aali" instead of "عالی"). The drift is artificial, but the
+monitoring code and the numbers it produces are real.
+Run: uv run python code/project/p08_monitoring.py      (needs p06_package.py first)
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plib  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
+tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+va, te = va[va.rating != 6], te[te.rating != 6].sort_values("ts").reset_index(drop=True)
+tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
+champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+
+SHIFT = {"عالی": "aali", "خوب": "khob", "ممنون": "mamnoon", "خوشمزه": "khoshmaze"}
+pat = re.compile("|".join(SHIFT))
+shift = lambda s: pat.sub(lambda m: SHIFT[m.group(0)], s)
+te["week"] = ((te.ts - te.ts.min()).dt.days // 7).astype(int)
+te["norm_live"] = [shift(s) if w >= 30 else s for s, w in zip(te.norm, te.week)]   # what the service would see
+
+# ---- reference statistics, frozen at deployment time (computed on the validation year) ---------------------------------
+ref_p = champion.predict_proba(plib.featurize(va.norm))[:, 1]
+vocab = {w for s in tr.norm for w in s.split()}
+print(f"reference: {len(va)} validation comments, vocabulary of {len(vocab)} words, threshold {tau:.2f}")
+
+te["p"] = champion.predict_proba(plib.featurize(te.norm_live))[:, 1]
+rows = []
+for w, g in te.groupby("week"):
+    if len(g) < 200:      # the last weeks of the sample are too small to judge
+        continue
+    toks = [t for s in g.norm_live for t in s.split()]
+    flag = (g.p >= tau).astype(int)
+    rows.append({"week": w, "n": len(g), "flagged": flag.mean(), "psi": plib.psi(ref_p, g.p.to_numpy()),
+                 "oov": float(np.mean([t not in vocab for t in toks])), "recall": plib.prf(g.y, flag)[1],
+                 "f1": plib.prf(g.y, flag)[2]})
+mon = pd.DataFrame(rows)
+print("\n[1] weekly monitor (inputs are available at once; recall/F1 need labels that arrive later)")
+print(mon.iloc[[0, 10, 20, 28, 29, 30, 31, 32, 35, 40]].round(3).to_string(index=False))
+
+# ---- alert rule: PSI above 0.1 or OOV rate above twice the reference level, in two weeks in a row -----------------
+base_oov = mon[mon.week < 30].oov.mean()
+bad = (mon.psi > 0.1) | (mon.oov > 2 * base_oov)
+alert = bad & bad.shift(1, fill_value=False)
+print(f"\n[2] reference OOV rate {base_oov:.3f}; first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
+single = bad                                                                 # variant: alert after ONE bad week
+print(f"    variant 'one bad week is enough': first alert at week {int(mon[single].week.min())}, "
+      f"false alerts before week 30: {int(single[mon.week < 30].sum())}")
+before, after = mon[mon.week < 30], mon[mon.week >= 30]
+print(f"    false alerts before week 30: {int(alert[mon.week < 30].sum())} | weeks flagged after: {int(alert[mon.week >= 30].sum())} of {len(after)}")
+print(f"    mean recall before {before.recall.mean():.3f} -> after {after.recall.mean():.3f}; mean F1 {before.f1.mean():.3f} -> {after.f1.mean():.3f}")
+
+# ---- the retraining decision: train again on data that includes the new spelling ----------------------------------
+rng = np.random.default_rng(plib.SEED)
+aug = tr.copy()
+pick = rng.random(len(aug)) < 0.3                                       # 30% of the old comments, rewritten the new way
+aug.loc[pick, "norm"] = [shift(s) for s in aug.norm[pick]]
+fix = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(pd.concat([tr, aug[pick]]).norm), pd.concat([tr, aug[pick]]).y)
+late = te[te.week >= 30]
+for name, m in (("champion (not retrained)", champion), ("retrained with the new spelling", fix)):
+    f = (m.predict_proba(plib.featurize(late.norm_live))[:, 1] >= tau).astype(int)
+    P, R, F = plib.prf(late.y, f)
+    print(f"[3] {name:34s} on the shifted weeks: precision {P:.3f} recall {R:.3f} F1 {F:.3f}")
+early = te[te.week < 30]
+for name, m in (("champion", champion), ("retrained", fix)):
+    f = (m.predict_proba(plib.featurize(early.norm))[:, 1] >= tau).astype(int)
+    print(f"    {name:10s} on the UNshifted weeks (retraining must not hurt them): F1 {plib.prf(early.y, f)[2]:.3f}")
+```
+
+<div dir="rtl">
+
+خروجی:
+
+</div>
+
+```text
+reference: 43953 validation comments, vocabulary of 29738 words, threshold 0.14
+
+[1] weekly monitor (inputs are available at once; recall/F1 need labels that arrive later)
+ week    n  flagged   psi   oov  recall    f1
+    0  920    0.278 0.008 0.012   0.974 0.843
+   10  970    0.306 0.011 0.011   0.983 0.856
+   20  921    0.271 0.008 0.012   0.970 0.771
+   28  904    0.306 0.014 0.010   0.972 0.850
+   29 1064    0.304 0.005 0.011   0.983 0.842
+   30 1117    0.346 1.569 0.021   0.985 0.686
+   31 1050    0.347 1.733 0.022   0.987 0.764
+   32 1073    0.322 1.357 0.021   0.981 0.741
+   35  980    0.307 1.553 0.022   0.994 0.695
+   40 1116    0.303 1.982 0.021   0.971 0.740
+
+[2] reference OOV rate 0.010; first alert at week 31 (the shift starts at week 30)
+    variant 'one bad week is enough': first alert at week 30, false alerts before week 30: 0
+    false alerts before week 30: 0 | weeks flagged after: 23 of 24
+    mean recall before 0.980 -> after 0.982; mean F1 0.824 -> 0.715
+[3] champion (not retrained)           on the shifted weeks: precision 0.566 recall 0.981 F1 0.718
+[3] retrained with the new spelling    on the shifted weeks: precision 0.692 recall 0.974 F1 0.809
+    champion   on the UNshifted weeks (retraining must not hurt them): F1 0.825
+    retrained  on the UNshifted weeks (retraining must not hurt them): F1 0.830
+```
+
+<div dir="rtl">
+
+### خواندن نتیجه
+
+- **قبل از هفته‌ی 30** همه‌چیز آرام است: PSI حدود 0.005 تا 0.014، OOV حدود 0.01، و هیچ هشدار الکی‌ای نداریم. (F1 هفتگی حتی بدون drift نوسان دارد: هفته‌ی 20 فقط 0.771 است، چون سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10) و [precision](../12-glossary.md#term-precision) به سهم کلاس‌ها حساس است؛ برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.)
+- **از هفته‌ی 30** PSI ناگهان به بازه‌ی 1.3 تا 2.0 می‌رسد (بسیار بالاتر از 0.25 که «تغییر بزرگ» حساب می‌شود)، و سهم OOV دو برابر می‌شود (0.021). اولین هشدار طبق قاعده‌ی «دو هفته‌ی پشت‌سرهم» در هفته‌ی 31 صادر می‌شود، یعنی با یک هفته تأخیر نسبت به شروع تغییر؛ این قیمت جلوگیری از هشدار الکی است. بعد از آن 23 هفته از 24 هفته هشدار فعال است.
+- **اثر روی کیفیت** (با برچسب‌هایی که دیرتر می‌رسند): recall تقریباً ثابت می‌ماند (0.980 و بعد 0.982)، ولی [precision](../12-glossary.md#term-precision) سقوط می‌کند (0.566) و F1 [میانگین](../12-glossary.md#term-mean) از 0.824 به 0.715 می‌رسد. علت محتمل (فرضیه، چون آن را جداگانه اندازه نگرفته‌ایم): «عالی» و «خوب» که قبلاً قوی‌ترین نشانه‌های مثبت بودند حالا برای مدل ناشناخته‌اند، پس نظرهای مثبت دیگر به‌اندازه‌ی قبل از threshold پایین نمی‌مانند و بیشتر آن‌ها بی‌دلیل به پشتیبانی می‌رسند. این همان خرابی ساکت است که بدون مانیتورینگ ماه‌ها پنهان می‌ماند: recall سالم است و فقط صف پشتیبانی پر از نظرهای بی‌مورد می‌شود.
+- **تصمیم [retrain](../12-glossary.md#term-retrain):** با اضافه‌کردن نسخه‌ی بازنویسی‌شده‌ی 30٪ از نظرهای قدیمی به داده‌ی آموزش، با املای جدید (به این کار [augmentation](../12-glossary.md#term-augmentation) می‌گویند: ساختن مثال‌های تازه از مثال‌های موجود) و آموزش دوباره، F1 روی هفته‌های تغییریافته از 0.718 به 0.809 می‌رسد و روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.825). پس در این سناریو retrain می‌ارزد؛ ولی قبل از انتشار باید همان مسیر بخش اول (قاعده‌ی promotion و shadow) را طی کند.
+
+<a id="sec-5"></a>
+
+## جمع‌بندی پروژه
+
+در هفت چالش دیدیم: داده‌ی خام را بازجویی کردیم (چالش 1)، نشت ستاره و تکراری‌ها را گرفتیم و [برچسب‌های مبهم](../12-glossary.md#term-label-noise) را کنار گذاشتیم (2)، تقسیم و [baseline](../12-glossary.md#term-baseline) را درست انتخاب کردیم و دیدیم Naive [Bayes](../12-glossary.md#term-bayes) ساده F1 برابر 0.826 می‌گیرد (3)، threshold را از هزینه ساختیم و [calibration](../12-glossary.md#term-calibration) را سنجیدیم (4)، خطاها را خواندیم و فهمیدیم بخشی از «[false alarm](../12-glossary.md#term-false-alarm)»ها شکایت پنهان‌اند و در داده‌ی بعد از آموزش (2023 تا ژانویه‌ی 2025) [drift](../12-glossary.md#term-drift) مهمی نیست (5)، مدل را به 81 کیلوبایت رساندیم و در [Node](../12-glossary.md#term-typescript) بردیم (6)، و برای انتشار و مانیتورینگ قاعده نوشتیم (7). مهم‌تر از هر عدد، **روش** است: هر تصمیم با یک اندازه‌گیری و یک قاعده‌ی از پیش‌نوشته.
+
+<a id="sec-6"></a>
+
+## اشتباهات رایج
+
+- **نوشتن قاعده‌ی promotion بعد از دیدن نتیجه.** هر قاعده‌ای که بعد از دیدن عدد نوشته شود، به‌طور ناخودآگاه به نفع مدل جدید خم می‌شود.
+- **مقایسه‌ی دو مدل با ردیف‌های متفاوت.** paired bootstrap فقط وقتی معنا دارد که هر دو مدل روی یک ردیف‌ها ارزیابی شوند.
+- **انتظار برای برچسب.** برچسب دیر می‌رسد؛ مانیتور بدون برچسب (PSI، OOV، میانگین امتیاز) را از روز اول بگذار.
+- **هشدار روی یک هفته.** یک هفته‌ی غیرعادی (تعطیلات) هشدار الکی می‌دهد؛ شرط «دو هفته‌ی پشت‌سرهم» یا میانگین متحرک بگذار.
+- **retrain بی‌دلیل یا دیرهنگام.** هر دو خطرناک‌اند. شواهد (PSI، OOV، کیفیت) تعیین‌کننده‌اند، نه تقویم.
+
+<a id="sec-7"></a>
+
+## تمرین‌ها
+
+**تمرین 1.** وقتی drift‌ای نداریم، PSI یک «هفته‌ی» 1000 نظری از دوره‌ی test چند بار از 0.1 رد می‌شود؟ (200 هفته‌ی تصادفی بساز.)
+
+<details>
+<summary dir="rtl">حل</summary>
+
+<div dir="ltr">
+
+```python
+# pv: model scores of the validation rows (the PSI reference), pt: scores of the test rows (as in p04)
+rng = np.random.default_rng(42)
+fals = 0
+for _ in range(200):
+    cur = rng.choice(pt, 1000, replace=False)       # a random "week" of 1000 test comments
+    fals += plib.psi(pv, cur) > 0.1
+print(f"weeks with PSI > 0.1 out of 200 random 1000-comment weeks drawn from the test period: {fals}")
+```
+
+</div>
+
+(نسخه‌ی کامل در `p09_exercises.py`.) خروجی:
+
+<div dir="ltr">
+
+```text
+weeks with PSI > 0.1 out of 200 random 1000-comment weeks drawn from the test period: 0
+```
+
+</div>
+
+صفر بار از 200. یعنی آستانه‌ی 0.1 برای هفته‌های 1000 نظری در این مسئله هشدار الکی نمی‌دهد. اگر داده‌ی هفتگی تو کمتر است (مثلاً 100 نظر)، PSI نویز بیشتری دارد و باید آستانه را بالاتر ببری؛ همین آزمایش را با نمونه‌ی کوچک‌تر تکرار کن.
+
+</details>
+
+**تمرین 2.** قاعده‌ی هشدار را از «دو هفته‌ی پشت‌سرهم» به «یک هفته» تغییر بده. اولین هشدار چه زمانی می‌آید و آیا هشدار الکی هم پیدا می‌شود؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+خود اسکریپت این حالت را هم چاپ می‌کند (خط `variant`): با قاعده‌ی «یک هفته‌ی بد کافی است» اولین هشدار در هفته‌ی 30 می‌آید (یک هفته زودتر از قاعده‌ی دو هفته‌ای که هفته‌ی 31 بود) و قبل از هفته‌ی 30 هیچ هشدار الکی‌ای هم ندارد (0 مورد). یعنی در این داده حساسیت بیشتر بدون هزینه بود. ولی در داده‌ی تو که هفته‌های پرنوسان (مثل تعطیلات) دارد ممکن است نباشد؛ هر دو را روی چند ماه گذشته امتحان کن و تعداد هشدار الکی را بشمار.
+
+</details>
+
+**تمرین 3 (فکری).** اگر challenger به‌جای 193953 نظر روی همان 150000 نظر قبلی با یک هایپرپارامتر ([hyperparameter](../12-glossary.md#term-hyperparameter)؛ تنظیمی مثل `C` که پیش از آموزش تعیین می‌شود) دیگر آموزش دیده باشد، قاعده‌ی promotion را عوض می‌کنی؟
+
+<details>
+<summary dir="rtl">حل</summary>
+
+نه. قاعده به منشأ challenger کاری ندارد؛ فقط به شواهد روی داده‌ی نگه‌داشته‌شده نگاه می‌کند. اگر هم‌زمان چند challenger آزمودی، باید حواست به «تعدد مقایسه‌ها» باشد: هرچه تعداد نامزدها بیشتر باشد، شانس اینکه یکی فقط از روی اقبال خوب به نظر برسد بیشتر است؛ آستانه را سخت‌تر کن یا تأییدش را روی یک بخش تازه‌ی دیگر از زمان تکرار کن.
+
+</details>
+
+</div>
+
+<a id="sec-8"></a>
+
+<div dir="rtl">
+
+## منابع
+
+</div>
+
+<div dir="rtl">
+
+- NumPy — [`numpy.random.Generator.integers`](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.integers.html) (نمونه‌گیری bootstrap)
+- Python — [`os.replace`](https://docs.python.org/3/library/os.html#os.replace) (تعویض اتمیک فایل)
+- scikit-learn — [`LogisticRegression`](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
+- جزئیات champion/challenger، shadow و drift با مثال کوچک‌تر: [فصل 9](../09-model-lifecycle.md)
+
+</div>
+
+<!-- nav-footer -->
+---
+
+<div dir="rtl">
+
+قبلی: [چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم](06-package-and-serve.md) · [فهرست دوره](../README.md) · بعدی: [فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست](../11-what-next.md)
+
+<sub>[یادستان](https://yaadestan.com) — <bdi>https://yaadestan.com</bdi></sub>
+
+</div>
+<!-- /nav-footer -->

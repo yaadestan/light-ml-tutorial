@@ -1,0 +1,573 @@
+<div dir="rtl">
+
+# فصل 0: راه‌اندازی و ذهنیت «مدل سبک»
+
+> **هدف این فصل:** محیط کار را آماده کنیم، اولین اسکریپت را اجرا کنیم و بفهمیم **چرا** اصلاً سراغ مدل‌های سبک می‌رویم. در پایان یک مقایسه‌ی عملی می‌بینی بین سه روش روی نظرهای واقعی فارسی: یک قاعده‌ی دستی ([rule](12-glossary.md#term-rule))، یک آمار ساده و یک مدل کوچک.
+
+[فهرست دوره](README.md) · فصل قبل: [مقدمه](00-introduction.md) · فصل بعد: [00a، پایتون برای داده](00a-python-for-data.md)
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="setup-env"></a>
+
+## 1. راه‌اندازی محیط
+
+همه‌ی دوره با <bdi>[uv](12-glossary.md#term-uv)</bdi> (ابزاری برای مدیریت بسته‌ها و پروژه‌های پایتون) اجرا می‌شود. لازم نیست `pip` (ابزار قدیمی‌تر نصب کتابخانه‌های پایتون) یا `venv` را دستی بسازی: `uv` خودش یک **محیط مجازی** (virtual environment؛ پوشه‌ای جدا که کتابخانه‌های همین پروژه را نگه می‌دارد تا با بقیه‌ی برنامه‌های سیستمت قاطی نشود) در پوشه‌ی `.venv` می‌سازد و نسخه‌ی دقیق کتابخانه‌ها (کتابخانه یعنی کدِ آماده‌ای که دیگران نوشته‌اند و ما `import` می‌کنیم؛ مثل numpy یا scikit-learn) را از فایل `uv.lock` می‌خواند، پس همه‌ی ما دقیقاً نسخه‌های یکسانی داریم.
+
+پیش‌نیازها:
+
+- <bdi>uv</bdi> نصب‌شده (نسخه‌ی مورد استفاده‌ی ما `0.13.9` بود). روش نصب برای Windows، Linux و macOS در [فهرست دوره](README.md#setup) آمده است.
+- پایتون. ما با پایتون `3.14.7` کار کردیم و **همه‌ی کتابخانه‌های این دوره روی همین نسخه نصب و اجرا شدند**؛ اگر پایتون مناسبی نداشته باشی، خود `uv` آن را نصب می‌کند. اگر روزی کتابخانه‌ای برای نسخه‌ی جدید پایتون هنوز بسته‌ی آماده‌ی نصب (wheel) نداشت، راهش این است که `uv python pin 3.12` را اجرا کنی و دوباره `uv sync` بزنی؛ ما به این کار نیاز پیدا نکردیم. (wheel یعنی بسته‌ی از پیش ساخته‌شده؛ اگر نباشد، pip باید کتابخانه را روی دستگاه خودت کامپایل کند.)
+
+**ترمینال:** دستورهای این دوره را در یک ترمینال می‌زنی (در ویندوز PowerShell یا Windows Terminal، در macOS برنامه‌ی Terminal). اول با `cd` وارد پوشه‌ی دوره شو (مثلاً `cd C:\Users\you\light-ml-tutorial`)؛ اگر فایل `pyproject.toml` را در خروجی `ls` (در PowerShell: `dir`) دیدی، در جای درست هستی. این پوشه «ریشه‌ی پروژه» است و هر دستور بعدی از همین‌جا اجرا می‌شود.
+- (اختیاری) <bdi>Node.js</bdi> فقط برای بخش «اجرای مدل داخل [سرویس TypeScript](12-glossary.md#term-typescript)» در فصل‌های [9](09-model-lifecycle.md) و [10](10-capstone.md). ما با نسخه‌ی `v24.21.0` اجرا کردیم؛ نسخه‌ی 24 یا بالاتر لازم است.
+
+</div>
+
+```bash
+# run from the root of the light-ml-tutorial folder
+uv sync                       # create .venv and install the locked versions
+uv run python --version       # should print 3.14.x (or the version you pinned)
+uv run python -c "import sklearn, pandas; print(sklearn.__version__, pandas.__version__)"
+```
+
+```text
+Python 3.14.7
+1.9.1 3.1.2
+```
+
+<div dir="rtl">
+
+دستور اول (`uv sync`) در اجرای اول چند دقیقه طول می‌کشد، چون پایتون و کتابخانه‌ها را دانلود می‌کند، و روی صفحه فقط پیام پیشرفت می‌نویسد. دو خط بالا خروجی دو دستور بعدی‌اند. اگر ترمینال نوشت `uv: command not found`، یعنی `uv` نصب نشده یا ترمینال بعد از نصب بازنشده؛ نصب را از [فهرست دوره](README.md#setup) انجام بده و ترمینال را ببند و دوباره باز کن.
+
+</div>
+
+<div dir="rtl">
+
+این‌ها نسخه‌هایی هستند که با `uv run` از خود پروژه خواندیم؛ همه‌ی عددهای دوره با همین نسخه‌ها به دست آمده‌اند:
+
+</div>
+
+| Library | Version |
+|---|---|
+| Python | 3.14.7 |
+| [numpy](12-glossary.md#term-numpy) | 2.5.5 |
+| [pandas](12-glossary.md#term-pandas) | 3.1.2 |
+| [polars](12-glossary.md#term-polars) | 2.2.0 |
+| scipy | 1.18.1 |
+| scikit-learn | 1.9.1 |
+| statsmodels | 0.15.0 |
+| statsforecast | 2.0.1 |
+| mapie | 1.6.0 |
+| rapidfuzz | 3.14.7 |
+| river | 0.27.0 |
+| skl2onnx | 1.20.0 |
+| onnxruntime | 1.32.0 |
+| matplotlib | 3.11.2 |
+
+<div dir="rtl">
+
+### اجرای یک اسکریپت
+
+همیشه از **ریشه‌ی پروژه** اجرا کن، با دستور `uv run python code/<نام فایل>.py`. اسکریپت‌ها داخل پوشه‌ی `code/` هستند. فایل کمکی `common.py` (دانلود داده و [seed](12-glossary.md#term-seed) ثابت) را با `import common` می‌خوانند و بدون هیچ تنظیم اضافه‌ای کار می‌کند، چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند.
+
+**نکته‌ی ویندوز:** کنسول ویندوز گاهی متن فارسی را خراب نشان می‌دهد یا خطای encoding می‌دهد. اسکریپت‌های ما خودشان `sys.stdout.reconfigure(encoding="utf-8")` را اجرا می‌کنند، و برای اطمینان بیشتر می‌توانی متغیر محیطی `PYTHONUTF8=1` را هم تنظیم کنی (در PowerShell: `$env:PYTHONUTF8=1`؛ در Git Bash: `export PYTHONUTF8=1`؛ این تنظیم فقط برای همان پنجره‌ی ترمینال می‌ماند).
+
+</div>
+
+<div dir="rtl">
+
+### ساختار پوشه‌ها
+
+</div>
+
+```text
+light-ml-tutorial/
+  README.md                 index and learning path
+  00-setup.md ... 12-glossary.md   one file per chapter
+  pyproject.toml, uv.lock   dependencies (uv)
+  code/                     every runnable script (chXX_*.py, plus common.py)
+  code/get_data.py          downloads + verifies every dataset (SHA-256), see --list
+  code/datasets_registry.py the dataset list: URLs, hashes, licences
+  data/                     downloaded datasets (cache, git-ignored)
+  datasets/                 small offline copies whose licence allows it (tracked)
+  figures/                  the pictures used in the chapters
+  project/                  the real project, one file per challenge
+  outputs/                  figures and exported artifacts (git-ignored)
+```
+
+<div dir="rtl">
+
+داده‌ها را یک‌جا با `uv run python code/get_data.py all` بگیر (فهرست کامل با `--list`؛ مجموعه‌داده‌های خیلی بزرگ فقط با `--include-large`). هر فایل با هش [SHA-256](12-glossary.md#term-checksum) بررسی می‌شود (یعنی از سالم‌بودن و تغییرنکردن فایل مطمئن می‌شویم)، دانلود نیمه‌تمام ادامه پیدا می‌کند و اگر سایت اصلی در دسترس نبود، از یک آدرس جایگزین (mirror) استفاده می‌شود. اگر دانلود را فراموش کنی هم مشکلی نیست: اسکریپت‌ها خودشان با `common.dataset_dir` مجموعه‌داده لازم را می‌گیرند. مجموعه‌داده‌های کوچکی که مجوزشان اجازه‌ی بازتوزیع می‌دهد، در پوشه‌ی `datasets/` هم هستند تا بدون اینترنت کار کنی. پوشه‌های `data/` و `outputs/` در `.gitignore` هستند، یعنی [git](https://git-scm.com) (ابزار نسخه‌بندی کد) آن‌ها را در تاریخچه‌ی پروژه نمی‌گذارد؛ برای تو فقط یعنی «پوشه‌های دانلودی و خروجی‌اند و می‌شود پاکشان کرد».
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="light-mindset"></a>
+
+## 2. ذهنیت «مدل سبک»
+
+وقتی می‌گوییم <bdi>ML</bdi> (یادگیری ماشین، یعنی ساختن برنامه‌ای که رفتارش را به‌جای قاعده‌های دستی از روی داده‌های نمونه یاد می‌گیرد)، خیلی‌ها یاد مدل‌های بزرگ و [GPU](12-glossary.md#term-gpu) می‌افتند. ولی در محصول‌های واقعی، بخش بزرگی از «هوشی» که کاربر می‌بیند با چیزهای خیلی کوچک‌تر ساخته می‌شود:
+
+- یک **rule** (قاعده‌ی دستی که خودت می‌نویسی): «اگر کلمه‌ی افتضاح در متن بود، منفی».
+- یک **آمار ساده**: «[میانه](12-glossary.md#term-median)‌ی هزینه‌ی هفتگی به‌علاوه‌ی یک حاشیه‌ی اطمینان».
+- یک **مدل سبک**: برنامه‌ای کوچک که وزن‌هایش را از روی داده یاد می‌گرفته است؛ مثلاً یک [مدل خطی](12-glossary.md#term-linear-model) با چند ده هزار وزن که کل آن چند صد کیلوبایت است و داخل همان پروسه‌ی سرویس اجرا می‌شود. (**مدل خطی** مدلی است که برای هر ورودی یک وزن دارد و نمره‌ی نهایی را با جمع وزن‌دار ورودی‌ها می‌سازد. جزئیاتش در [فصل 1](01-stats-ml-fundamentals.md#sigmoid) است؛ اینجا همین تصویر کافی است.)
+
+به همه‌ی این‌ها «مدل سبک» (light model) می‌گوییم. چهار دلیل خوب برای شروع از اینجا:
+
+1. **توضیح‌پذیری (explainability):** برای یک مدل خطی می‌توانی دقیقاً بگویی کدام کلمه نمره را بالا برد، و برای یک rule که اصلاً نیازی به توضیح نیست، چون خودت آن را نوشته‌ای.
+2. **هزینه‌ی عملیاتی:** مدل چند صد کیلوبایتی را مثل یک فایل [JSON](12-glossary.md#term-json) داخل سرویس Node بارگذاری می‌کنی؛ بدون GPU، بدون سرویس جدا و بدون شبکه. تأخیرش در حد میلی‌ثانیه است و تا وقتی سرویس بالاست، مدل هم بالاست.
+3. **سرعت یادگیری و آزمایش:** آموزش روی لپ‌تاپ در چند ثانیه تمام می‌شود، پس می‌شود ده‌ها آزمایش کرد.
+4. **ریسک کمتر:** رفتارش قابل‌پیش‌بینی و آزمون‌پذیر است و می‌شود آن را به نسخه‌ی قبلی برگرداند ([rollback](12-glossary.md#term-promotion)). در [فصل 9](09-model-lifecycle.md) نشان می‌دهیم چطور.
+
+<a id="decision-ladder"></a>
+
+### نردبان تصمیم
+
+قبل از هر مدلی از پایین نردبان شروع کن و فقط وقتی یک پله بالا برو که **اندازه گرفته‌ای** پله‌ی پایین کافی نیست:
+
+</div>
+
+```text
+1. Do nothing / constant baseline     (always predict the majority class, or the median)
+2. A hand-written rule                (cheap, explainable, easy to audit)
+3. A robust statistic                 (median, MAD, quantiles; chapters 04, 07)
+4. A light model                      (linear model on hashed n-grams, ETS = exponential smoothing, ...)
+5. A bigger model                     (gradient boosting, embeddings, transformers; chapter 11)
+```
+
+<div dir="rtl">
+
+(اسم‌های پله‌ی 3 تا 5 را الان لازم نیست بلد باشی؛ هر کدام در فصل خودش توضیح داده می‌شود.)
+
+هر پله باید **از پله‌ی قبلی بهتر باشد، روی یک مجموعه‌ی آزمون مشترک (test set) و با یک معیار مشخص**. اگر نبود، پله‌ی ساده‌تر برنده است؛ چون ساده‌تر یعنی کد کمتر، باگ کمتر و نگهداری ارزان‌تر. (test set بخشی از داده است که فقط برای امتحان نهایی کنار می‌گذاریم و مدل هرگز آن را موقع یادگیری نمی‌بیند؛ در [فصل 1](01-stats-ml-fundamentals.md#train-val-test) کامل‌تر توضیح داده شده است.)
+
+### هزینه‌ی واقعی ML در production
+
+یک مدل فقط یک فایل نیست. با خودش این مسئله‌ها را می‌آورد، و برای هر کدام باید از قبل جوابی داشته باشی:
+
+- **داده:** از کجا می‌آید؟ چطور نسخه‌بندی می‌شود؟ آیا اطلاعات شخصی دارد؟
+- **ارزیابی:** با چه معیاری می‌فهمی مدل بهتر شده است؟ (در [فصل 1](01-stats-ml-fundamentals.md) معیارها را یاد می‌گیری.)
+- **[drift](12-glossary.md#term-data-drift) (رانش):** وقتی دنیا عوض می‌شود (کاربرها، فصل‌ها، کمپین‌ها)، مدل کم‌کم بدتر می‌شود؛ چه کسی متوجه می‌شود؟
+- **rollout** (جایگزینی نسخه‌ی قدیمی با جدید): مدل جدید را چطور بدون خطر جایگزین می‌کنی و در صورت مشکل چطور برمی‌گردی؟
+- **خطا و اعتماد:** وقتی مدل مطمئن نیست چه می‌شود؟ «نمی‌دانم» گفتن ([abstain](12-glossary.md#term-abstain)) یک [ویژگی](12-glossary.md#term-feature) است، نه ضعف.
+
+مدل بزرگ‌تر همه‌ی این هزینه‌ها را **بیشتر** می‌کند، نه کمتر. برای همین سؤال درست این نیست که «کدام مدل قوی‌تر است»؛ سؤال درست این است که «کوچک‌ترین چیزی که کار را به اندازه‌ی کافی خوب انجام می‌دهد کدام است؟»
+
+### یک مثال کوچک با دست
+
+فرض کن می‌خواهی نظرهای مشتری‌ها را به «منفی» و «مثبت» تقسیم کنی. ساده‌ترین rule ممکن این است: «اگر کلمه‌ی افتضاح در نظر بود، منفی؛ وگرنه مثبت». این rule روی سه نظر زیر چنین رفتاری دارد:
+
+</div>
+
+<div dir="rtl">
+
+| Text | Rule: contains "افتضاح" -> negative, otherwise positive | Verdict |
+|---|---|---|
+| `افتضاح بود` | negative | correct |
+| `عالی بود` | positive (no match, so the default) | correct |
+| `اصلا افتضاح نبود، عالی بود` | negative | **wrong** ([negation](12-glossary.md#term-negation)) |
+
+</div>
+
+<div dir="rtl">
+
+(این rule ابتدایی با rule آزمایش پایین فرق دارد: آنجا چند کلمه‌ی منفی و مثبت را می‌شماریم و اگر هیچ‌کدام نبود، جواب «منفی» است.) این rule ساده و سریع است، ولی در نظر سوم شکست می‌خورد: کلمه‌ی «افتضاح» را پیدا می‌کند و به «نبود» که معنا را برعکس کرده (نفی یا [negation](12-glossary.md#term-negation)) توجهی ندارد. آیا مدل خطی بهتر عمل می‌کند؟ برای جواب دادن باید بدانیم این مدل متن را چطور می‌بیند، پس سه مفهوم را همین‌جا در حد لازم می‌گوییم:
+
+- **ویژگی‌ها (features):** مدل خطی متن را مستقیم نمی‌فهمد؛ ابتدا متن را به تعدادی عدد می‌شکنیم و به هر عدد یک وزن می‌دهیم. این عددها را ویژگی می‌نامیم.
+- **[n-gram کاراکتری](12-glossary.md#term-char-ngram):** یعنی تکه‌های n حرفیِ پشت‌سرهم از متن. برای کلمه‌ی «کتاب» تکه‌های سه‌حرفی (3-gram) می‌شوند «کتا» و «تاب». هر تکه یک ویژگی است که می‌شمریم: چند بار در متن آمده؟ مزیتش این است که غلط املایی کوچک یا پسوند (مثل «کتاب‌ها») فقط چند تکه را عوض می‌کند و بقیه سر جایشان می‌مانند. (توضیح کامل در [فصل 1](01-stats-ml-fundamentals.md#ngram).)
+- **وزن:** مدل در مرحله‌ی آموزش از روی هزاران نظر [برچسب](12-glossary.md#term-label)‌خورده یاد می‌گیرد که کدام تکه نمره‌ی «مثبت» را بالا می‌برد (وزن مثبت) و کدام پایین می‌آورد (وزن منفی). نمره‌ی نهایی جمع وزن‌های تکه‌هایی است که در نظر آمده‌اند.
+
+مدل خطی نفی را به‌صورت کامل نمی‌فهمد، چون ترتیب جمله را نمی‌بیند. اما اگر تکه‌هایی مثل «نبود» در داده‌های آموزشی بیشتر کنار نظرهای مثبت دیده شده باشند، وزن مثبت می‌گیرند و می‌توانند نمره‌ی «افتضاح» را جبران کنند. این‌که در عمل **چقدر** کمک می‌کند را فقط اندازه‌گیری می‌تواند بگوید؛ پس برویم سراغ آزمایش.
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="experiment"></a>
+
+## 3. آزمایش: rule، آمار و مدل کوچک روی نظرهای فارسی
+
+**مجموعه‌داده:** نظرهای کاربران دیجی‌کالا و اسنپ‌فود (`hezarai/sentiment-dksf` روی <bdi>Hugging Face</bdi>، سایتی که مجموعه‌داده‌ها و مدل‌های عمومی را میزبانی می‌کند)، حدود 28 هزار نظر آموزشی با سه برچسب: منفی، مثبت و خنثی. دستور `get_data.py dksf-sentiment` (یا خود اسکریپت) فایل‌های <bdi>[parquet](12-glossary.md#term-parquet)</bdi> را می‌گیرد (parquet یک فرمت فشرده‌ی ستونی برای جدول‌هاست؛ در [فصل 0a](00a-python-for-data.md) بیشتر می‌بینی). جزئیات در کادر «داده‌ها» پایین‌تر آمده است. **مجوز:** صفحه‌ی مجموعه‌داده مجوزی اعلام نکرده است، پس فقط برای آموزش استفاده کن و آن را بازتوزیع نکن.
+
+برای ساده ماندن، فعلاً فقط **منفی در برابر مثبت** را بررسی می‌کنیم و برچسب خنثی را کنار می‌گذاریم. مثل هر آزمایش ML، داده را دو بخش می‌کنیم: بخش **[train](12-glossary.md#term-train-val-test)** که روش‌ها از آن یاد می‌گیرند یا تنظیم می‌شوند، و بخش **test** که فقط برای امتحان نهایی روی نظرهایی است که روش قبلاً ندیده. سه روش را مقایسه می‌کنیم:
+
+1. **Rule:** هفت کلمه‌ی منفی و پنج کلمه‌ی مثبت که خودمان نوشته‌ایم. هر طرف که کلمه‌ی بیشتری در متن داشته باشد برنده است؛ اگر مساوی بود (از جمله وقتی هیچ‌کدام نیامده)، جواب «منفی» است. جست‌وجو به‌صورت «تکه‌ای از متن» است، پس `بد` در «بدتر» هم پیدا می‌شود.
+2. **آمار ([lexicon](12-glossary.md#term-lexicon)):** برای هر کلمه یک نمره می‌سازیم که فقط از شمارش به دست می‌آید. (به هر تکه‌ای که متن را به آن می‌شکنیم، معمولاً یک کلمه، [token](12-glossary.md#term-token) می‌گویند و خودِ شکستن متن به این تکه‌ها را [tokenize](12-glossary.md#term-tokenize) کردن؛ مثلاً «این کتاب عالی بود» می‌شود چهار token: «این»، «کتاب»، «عالی» و «بود».) فرض کن (عددها فقط برای مثال‌اند) کلمه‌ی «عالی» در 90٪ نظرهای مثبت اما فقط در 3٪ نظرهای منفی آمده باشد، نمره‌اش مثبت و بزرگ است؛ برای «افتضاح» برعکس. نمره‌ی هر کلمه لگاریتمِ نسبتِ «سهم نظرهای مثبتی که کلمه را دارند» به «سهم نظرهای منفی‌ای که کلمه را دارند» است (لگاریتم نسبت‌ها را قرینه می‌کند: نسبت 1، یعنی کلمه‌ی بی‌طرف، نمره‌ی 0 می‌شود؛ برای «عالی» در مثال بالا نسبت 90÷3 = 30 است و لگاریتم طبیعی‌اش حدود +3.4؛ کلمه‌ی منفی‌گرا نمره‌ی منفیِ هم‌اندازه می‌گیرد)؛ این کمیت خویشاوند [log-odds](12-glossary.md#term-log-odds) است (در [فصل 1](01-stats-ml-fundamentals.md#sigmoid) می‌خوانی)؛ نام دقیق‌ترش لگاریتم نسبت درست‌نمایی است، ولی در این دوره همان «نمره‌ی log-odds» را می‌گوییم. برای جلوگیری از تقسیم بر صفر (کلمه‌ای که در یک کلاس هرگز نیامده) به شمارش‌ها 1 اضافه می‌کنیم (smoothing)، و کلمه‌هایی که در کل کمتر از 5 نظر آمده‌اند را کنار می‌گذاریم چون شمارششان قابل‌اعتماد نیست. جمع نمره‌ی کلمه‌های یک نظر تصمیم را می‌گیرد: اگر جمع مثبت بود، نظر «مثبت» است و اگر منفی بود، «منفی». این روش فقط شمارش است و «آموزش» پیچیده‌ای ندارد.
+3. **مدل سبک:** ابتدا <bdi>[HashingVectorizer](12-glossary.md#term-hashing-trick)</bdi> متن را به [n-gramها](12-glossary.md#term-ngram)ی کاراکتری 2 تا 4 حرفی می‌شکند. (برای «عالی»، 2-gramها «عا»، «ال» و «لی» هستند.) هش کردن یعنی هر تکه را با یک تابع ریاضی به یکی از 65536 خانه‌ی ثابت می‌فرستیم، بدون اینکه فهرست تکه‌ها را نگه داریم. نتیجه برای هر متن یک بردار (فهرستی از عددها) با 65536 درایه است که فقط چند ده‌تایش غیرصفر است؛ بردار یا ماتریسی که بیشترِ درایه‌هایش صفر است [sparse](12-glossary.md#term-sparse) (تُنُک) نام دارد و کتابخانه‌ها فقط جای درایه‌های غیرصفر و مقدارشان را ذخیره می‌کنند، پس حافظه و زمان کمی می‌گیرد. بعد <bdi>[LogisticRegression](12-glossary.md#term-logistic-regression)</bdi> برای هر خانه یک وزن یاد می‌گیرد (همان مدل خطی که بالا گفتیم). جزئیاتش در [فصل 2](02-text-classification.md) می‌آید؛ اینجا فقط ببین چقدر کوچک است.
+
+قبل از همه‌ی این‌ها هر متن را با تابع `normalize` یکدست می‌کنیم: «ي» و «ك» عربی به «ی» و «ک» فارسی تبدیل می‌شوند و نیم‌فاصله فاصله می‌شود (چون کیبوردهای مختلف این حرف‌ها را متفاوت می‌نویسند؛ [نرمال‌سازی](12-glossary.md#term-normalization) فارسی در [فصل 2](02-text-classification.md#normalize-fa) کامل‌تر است).
+
+دو نکته‌ی ارزیابی همین ابتدا رعایت شده است (دلیلشان در [فصل 1](01-stats-ml-fundamentals.md#leakage) می‌آید). اول، متن‌های تکراری حذف می‌شوند. دوم، هر متنی از test که **عیناً** در train هم بوده کنار گذاشته می‌شود؛ وگرنه مدل به‌جای یادگیری، جواب را «حفظ» می‌کند و عدد نهایی خوش‌بینانه می‌شود. به این اشتباه [data leakage](12-glossary.md#term-leakage) (نشت داده) می‌گویند.
+
+</div>
+
+<!-- data-box: dksf-sentiment -->
+
+<div dir="rtl">
+
+**داده‌ها.** دانلود و بررسی [SHA-256](12-glossary.md#term-sha-256) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:
+
+</div>
+
+| `dksf-sentiment` | Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa) |
+|---|---|
+| Source page | <https://huggingface.co/datasets/hezarai/sentiment-dksf> |
+| Direct file URL | <https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet><br><https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet> |
+| Licence | Not stated on the dataset card - <https://huggingface.co/datasets/hezarai/sentiment-dksf> |
+| Size | 3.7 MB download, 3.7 MB on disk |
+| Command | `uv run python code/get_data.py dksf-sentiment` |
+| Manual download | save as `data/dksf-sentiment/train.parquet`<br>save as `data/dksf-sentiment/test.parquet` |
+| Offline copy | none (the licence does not clearly allow redistribution, so the data is only downloaded) |
+
+<div dir="rtl">
+
+اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر `data/<name>/` بگذار؛ بعد `uv run python code/get_data.py --verify` را اجرا کن تا هش فایل‌ها چک شود.
+
+</div>
+
+<!-- /data-box -->
+
+```python
+"""Chapter 00: rule vs statistic vs tiny model on Persian sentiment (Digikala/SnappFood).
+
+Binary task: negative (0) vs positive (1). Neutral rows are dropped to keep it simple.
+Run:  uv run python code/ch00_rule_vs_model.py
+"""
+import math
+import pickle
+import re
+import sys
+import time
+from collections import Counter
+
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import HashingVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
+
+import common
+
+sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles: print Persian safely
+
+
+def normalize(text: str) -> str:
+    """Minimal Persian normalization: Arabic ي/ك -> ی/ک, ZWNJ -> space, collapse spaces."""
+    text = text.replace("ي", "ی").replace("ك", "ک").replace("‌", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def load():
+    tr = pd.read_parquet(common.dataset_file("dksf-sentiment", "train.parquet"))
+    te = pd.read_parquet(common.dataset_file("dksf-sentiment", "test.parquet"))
+    for d in (tr, te):
+        d["text"] = d["text"].map(normalize)
+    tr = tr.drop_duplicates("text")
+    te = te.drop_duplicates("text")
+    te = te[~te["text"].isin(set(tr["text"]))]  # no test text may appear in train (leakage)
+    tr = tr[tr["label"].isin([0, 1])]
+    te = te[te["label"].isin([0, 1])]
+    return tr.reset_index(drop=True), te.reset_index(drop=True)
+
+
+# ---- 1) a hand-written rule -------------------------------------------------
+NEG_WORDS = ["افتضاح", "بد", "ضعیف", "نخرید", "زباله", "پشیمون", "بدتر"]
+POS_WORDS = ["عالی", "خوب", "راضی", "عالیه", "پیشنهاد"]
+
+
+def rule_predict(text: str) -> int:
+    neg = sum(w in text for w in NEG_WORDS)
+    pos = sum(w in text for w in POS_WORDS)
+    return 1 if pos > neg else 0  # ties go to 0 (negative)
+
+
+# ---- 2) a statistic: smoothed log-odds per word, summed ----------------------
+def fit_lexicon(texts, labels, min_count=5):
+    pos, neg = Counter(), Counter()
+    for t, y in zip(texts, labels):
+        (pos if y == 1 else neg).update(set(t.split()))
+    n_pos, n_neg = sum(labels == 1), sum(labels == 0)
+    lex = {}
+    for w in sorted(set(pos) | set(neg)):  # sorted: ties break the same way on every run
+        if pos[w] + neg[w] >= min_count:
+            lex[w] = math.log((pos[w] + 1) / (n_pos + 2)) - math.log((neg[w] + 1) / (n_neg + 2))
+    return lex
+
+
+def lexicon_predict(lex, text: str) -> int:
+    return 1 if sum(lex.get(w, 0.0) for w in set(text.split())) > 0 else 0
+
+
+def main():
+    tr, te = load()
+    print(f"train={len(tr)} test={len(te)}  positive share in test={te.label.mean():.3f}")
+    y = te["label"].to_numpy()
+
+    pred_rule = np.array([rule_predict(t) for t in te["text"]])
+    lex = fit_lexicon(tr["text"], tr["label"].to_numpy())
+    pred_lex = np.array([lexicon_predict(lex, t) for t in te["text"]])
+
+    # ---- 3) a tiny model: hashed char n-grams + logistic regression ----------
+    vec = HashingVectorizer(analyzer="char_wb", ngram_range=(2, 4), n_features=2**16,
+                            alternate_sign=False, norm="l2")
+    clf = LogisticRegression(C=3, max_iter=1000, random_state=common.SEED)
+    clf.fit(vec.transform(tr["text"]), tr["label"])
+    pred_lr = clf.predict(vec.transform(te["text"]))
+
+    majority = int(tr["label"].mean() >= 0.5)
+    print(f"\nmajority-class baseline accuracy: {accuracy_score(y, [majority] * len(y)):.3f}")
+    print(f"{'method':<28}{'accuracy':>9}{'macro-F1':>10}")
+    for name, p in [("rule (12 keywords)", pred_rule), ("lexicon log-odds", pred_lex),
+                    ("hashed char n-grams + LR", pred_lr)]:
+        print(f"{name:<28}{accuracy_score(y, p):>9.3f}{f1_score(y, p, average='macro'):>10.3f}")
+
+    # ---- cost side: size and latency ----------------------------------------
+    sizes = {
+        "rule": len(pickle.dumps((NEG_WORDS, POS_WORDS))),
+        "lexicon": len(pickle.dumps(lex)),
+        "LR weights": clf.coef_.astype(np.float32).nbytes,
+    }
+    print("\nartifact size (bytes):", sizes)
+    sample = te["text"].iloc[:500].tolist()
+    t0 = time.perf_counter()
+    for t in sample:
+        rule_predict(t)
+    t_rule = (time.perf_counter() - t0) / len(sample) * 1e6
+    t0 = time.perf_counter()
+    for t in sample:
+        clf.predict_proba(vec.transform([t]))
+    t_lr = (time.perf_counter() - t0) / len(sample) * 1e6
+    print(f"per-message latency: rule {t_rule:.1f} us, LR {t_lr:.0f} us (order of magnitude only)")
+
+    # ---- explainability: top lexicon words ------------------------------------
+    top = sorted(lex.items(), key=lambda kv: (kv[1], kv[0]))  # (score, word): deterministic ties
+    print("most negative words:", [w for w, _ in top[:6]])
+    print("most positive words:", [w for w, _ in top[-6:]])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<div dir="rtl">
+
+اجرا (از ریشه‌ی پروژه):
+
+</div>
+
+```bash
+uv run python code/ch00_rule_vs_model.py
+```
+
+```text
+train=19567 test=1661  positive share in test=0.518
+
+majority-class baseline accuracy: 0.482
+method                       accuracy  macro-F1
+rule (12 keywords)              0.732     0.730
+lexicon log-odds                0.818     0.816
+hashed char n-grams + LR        0.870     0.870
+
+artifact size (bytes): {'rule': 168, 'lexicon': 130017, 'LR weights': 262144}
+per-message latency: rule 2.6 us, LR 544 us (order of magnitude only)
+most negative words: ['پشیمونم', 'افتضاح', 'متاسفم', 'افتضاحه', 'نخرید.', 'نخورید']
+most positive words: ['سپاسگزارم', 'راضیم', 'عالیه.', 'دمتون', 'راضیم.', 'عالی.']
+```
+
+<div dir="rtl">
+
+چند خط کد را که شاید اولین بار می‌بینی این‌طور بخوان:
+
+- `(pos if y == 1 else neg).update(set(t.split()))`: کلمه‌های متفاوتِ هر نظر را (`t.split()` متن را با فاصله می‌شکند، `set` تکرارها را حذف می‌کند) به شمارنده‌ی مثبت‌ها یا منفی‌ها اضافه کن، بسته به برچسب نظر.
+- `HashingVectorizer(analyzer="char_wb", ngram_range=(2, 4), n_features=2**16, ...)`: n-gramهای 2 تا 4 حرفی را فقط داخل مرز هر کلمه بساز (`char_wb`)، و آن‌ها را در `2**16` = 65536 خانه هش کن. `alternate_sign=False` یعنی شمارش‌ها همیشه صفر یا مثبت بمانند، و `norm="l2"` طول بردار هر نظر را 1 می‌کند تا نظر بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد.
+- `LogisticRegression(C=3, max_iter=1000, random_state=common.SEED)`: `C` تعیین می‌کند مدل چقدر آزاد باشد وزن‌های بزرگ بگیرد (بزرگ‌تر یعنی آزادتر؛ در [فصل 2](02-text-classification.md) توضیح و تنظیم می‌شود، اینجا فقط یک مقدار معقول است)، `max_iter` سقف تعداد گام‌های یادگیری است، و `random_state` همان seed ثابت است.
+- بخش «cost side»: `pickle.dumps(...)` اندازه‌ی بایتیِ ذخیره‌شده‌ی یک شیء پایتون را می‌دهد، و وزن‌های مدل 65536 عدد float32 هستند، یعنی 65536 × 4 = 262144 بایت.
+
+### نتیجه را بخوان
+
+</div>
+
+| Method | [Accuracy](12-glossary.md#term-accuracy) | Macro-F1 | Artifact |
+|---|---|---|---|
+| majority-class [baseline](12-glossary.md#term-baseline) | 0.482 | - | nothing |
+| rule (12 keywords) | 0.732 | 0.730 | 168 bytes |
+| lexicon log-odds | 0.818 | 0.816 | 130017 bytes ([pickle](12-glossary.md#term-pickle)) |
+| [hashed](12-glossary.md#term-hash) char n-grams + LR | 0.870 | 0.870 | 262144 bytes ([float32](12-glossary.md#term-float32) weights) |
+
+<div dir="rtl">
+
+چند نکته:
+
+- **[baseline](12-glossary.md#term-baseline) مهم است.** baseline یعنی ساده‌ترین روش ممکن؛ اینجا «همیشه منفی بگو». این روش به [accuracy](12-glossary.md#term-accuracy) برابر 0.482 می‌رسد (اکثریت train منفی است، پس پاسخ ثابت «منفی» است؛ در test اتفاقاً 51.8٪ نظرها مثبت‌اند و برای همین عدد زیر 0.5 می‌شود). **accuracy** سهم پیش‌بینی‌های درست است. هر روشی که از baseline بهتر نباشد بی‌ارزش است. <bdi>[macro-F1](12-glossary.md#term-f1)</bdi> معیار دومی است که برای هر کلاس (منفی و مثبت) جدا یک نمره‌ی F1 حساب می‌کند (F1 دو چیز را با هم می‌سنجد: از آنچه «مثبت» گفتیم چقدرش واقعاً مثبت بود، و از مثبت‌های واقعی چقدرش را پیدا کردیم) و [میانگین](12-glossary.md#term-mean) می‌گیرد، پس به [نامتوازن](12-glossary.md#term-class-imbalance)‌بودن کلاس‌ها حساس‌تر از accuracy است (تعریف دقیقش در [فصل 1](01-stats-ml-fundamentals.md#precision-recall) است).
+- یک rule با دوازده کلمه، در 168 بایت، به accuracy برابر 0.732 می‌رسد. برای یک هشدار اولیه شاید کافی باشد.
+- آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و **کاملاً خواناست**. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: `پشیمونم`، `افتضاح` و `متاسفم` در طرف منفی، و `سپاسگزارم` و `راضیم` در طرف مثبت.
+- مدل خطی با n-gramهای کاراکتری 0.870 می‌گیرد؛ یعنی حدود پنج امتیاز درصد (0.05) بهتر از lexicon. (با حدود 1661 نمونه‌ی test، نوسان تصادفی accuracy در حد ±1.7 امتیاز است، پس فاصله‌های 5 تا 9 امتیازی بین این سه روش واقعی‌اند، نه شانس؛ فاصله‌ی زیر 1 تا 2 امتیاز را جدی نگیر.) وزن‌هایش (65536 عدد [float32](12-glossary.md#term-float32)) حدود 256 کیلوبایت است و می‌شود آن را در یک فایل کنار سرویس گذاشت.
+- **تأخیر ([latency](12-glossary.md#term-latency)):** پیش‌بینی با rule در حد چند میکروثانیه (هر میکروثانیه یک میلیونیم ثانیه؛ در خروجی `us`) و با مدل (که در این اسکریپت هر پیام را جداگانه به ویژگی تبدیل می‌کند) حدود نیم تا یک‌ونیم میلی‌ثانیه است (در اجراهای ما بین 0.5 و 1.2 میلی‌ثانیه؛ بسته به بار ماشین). عددهای دقیق از اجرایی به اجرای دیگر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی مهم است.
+
+یک نکته‌ی ریز در خروجی: در فهرست کلمه‌ها هم `عالی.` و هم `عالیه.` با نقطه آمده‌اند. lexicon متن را فقط با فاصله به کلمه‌ها می‌شکند (همان tokenize که بالا گفتیم)، پس «عالی» و «عالی.» برایش دو کلمه‌ی متفاوت‌اند. n-gramهای کاراکتری از این مشکل کمتر آسیب می‌بینند: نقطه فقط چند تکه را عوض می‌کند و بقیه‌ی تکه‌ها سر جایشان می‌مانند. در تمرین 1 اثر پاک‌کردن نقطه‌گذاری را روی خود lexicon اندازه می‌گیریم.
+
+</div>
+
+<div dir="rtl">
+
+### کلام آخر این آزمایش
+
+مدل سبک اینجا «برنده» شد، ولی نه با فاصله‌ی زیاد. اگر هزینه‌ی نگهداری برایت مهم است، lexicon با 0.818 و شفافیت کامل گزینه‌ی جدی است. تصمیم را **عددها و هزینه‌ها** می‌گیرند، نه سلیقه.
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="sec-4"></a>
+
+## 4. اشتباه‌های رایج
+
+- **شروع از مدل بزرگ بدون baseline.** اگر نمی‌دانی «همیشه اکثریت» یا یک rule ساده چقدر می‌گیرد، نمی‌توانی بفهمی مدلت ارزش دارد یا نه.
+- **مقایسه روی داده‌ی متفاوت.** همه‌ی روش‌ها باید روی **همان** test set و با همان معیار سنجیده شوند.
+- **نشت داده (leakage).** در این مجموعه‌داده، 653 نظر از 2315 نظر test (مجموعه‌ی آزمون رسمی) عیناً در train هم هستند. اگر آن‌ها را حذف نکنی، همه‌ی عددها بهتر از واقعیت دیده می‌شوند. در [فصل 2](02-text-classification.md) این را دقیق‌تر اندازه می‌گیریم.
+- **تنظیم کردن روی test.** اگر ده بار تنظیمات مدل ([hyperparameter](12-glossary.md#term-hyperparameter)) را عوض کنی و هر بار نتیجه را روی test ببینی، آن test دیگر test نیست. برای این کار بخش سومی به نام validation لازم است که در [فصل 1](01-stats-ml-fundamentals.md#train-val-test) می‌بینی.
+- **نادیده گرفتن هزینه‌ی کل.** تأخیر، حافظه، نگهداری، و اینکه وقتی مدل خراب شد چه کسی باید رسیدگی کند، همه جزو مقایسه‌اند.
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="sec-5"></a>
+
+## 5. تمرین‌ها
+
+کد جواب‌ها در `code/ch00_exercises.py` است و همه اجرا شده‌اند. اول خودت امتحان کن.
+
+</div>
+
+**Exercise 1.**
+
+<div dir="rtl">
+
+در lexicon، قبل از ساختن نمره‌ها علامت‌های نقطه‌گذاری را از متن حذف کن (`عالی.` بشود `عالی`؛ راهنما: `re.sub`). accuracy چقدر تغییر می‌کند؟ فکر می‌کنی چرا کم یا زیاد شد؟
+
+</div>
+
+<details>
+<summary>Solution</summary>
+
+<div dir="rtl">
+
+اگر `re.sub(r"[^\w\s]", " ", t)` (یعنی «هر نویسه‌ای که حرف، رقم یا فاصله نیست را با فاصله عوض کن») را قبل از `fit_lexicon` و قبل از پیش‌بینی اجرا کنی، accuracy از 0.818 به **0.819** می‌رسد، یعنی تقریباً تغییری نمی‌کند. توضیح محتمل این است که کلمه‌های پرتکرار هر دو شکل (با نقطه و بدون نقطه) را به تعداد کافی در داده دیده‌اند و lexicon برای هر دو شکل نمره‌ی تقریباً یکسانی ساخته بود؛ پاک‌سازی فقط تعداد مدخل‌های lexicon را کم می‌کند. (این توضیح را آزمایش نکرده‌ایم.) درس: «تمیزکاری» همیشه معجزه نیست؛ **اندازه بگیر**، حدس نزن.
+
+</div>
+
+</details>
+
+**Exercise 2.**
+
+<div dir="rtl">
+
+در تمرین، rule را طوری عوض کن که وقتی تعداد کلمه‌های مثبت و منفی برابر است «نمی‌دانم» بگوید (abstain). پوشش ([coverage](12-glossary.md#term-coverage)، یعنی سهم نظرهایی که rule برایشان تصمیم گرفته) و accuracy روی همان نظرها چقدر است؟
+
+</div>
+
+<details>
+<summary>Solution</summary>
+
+<div dir="rtl">
+
+این rule فقط برای `0.530` از نظرها تصمیم می‌گیرد و accuracy آن روی همین نظرها `0.826` است (در برابر 0.732 وقتی مجبور بود همه را جواب بدهد). یعنی وقتی rule اجازه دارد ساکت بماند، روی نظرهایی که جواب می‌دهد دقیق‌تر است؛ این همان ایده‌ی abstain است که در [فصل 2](02-text-classification.md) جدی‌تر می‌شود.
+
+</div>
+
+</details>
+
+**Exercise 3.**
+
+<div dir="rtl">
+
+یک ترکیب بساز: اگر rule تصمیم گرفت، همان را قبول کن؛ وگرنه از مدل خطی بپرس. آیا نتیجه از خود مدل بهتر است؟
+
+</div>
+
+<details>
+<summary>Solution</summary>
+
+<div dir="rtl">
+
+نه. accuracy مدل تنهاست `0.870` و ترکیب `0.832`. دلیلش این است که روی همان نظرهایی که rule تصمیم می‌گیرد، rule فقط 0.826 accuracy دارد ولی مدل 0.898؛ یعنی rule ضعیف‌تر از مدل است و ما بیش از حد به آن اعتماد کرده‌ایم. قاعده‌ی کلی: **rule را فقط وقتی جلوی مدل بگذار که نرخ درستی‌اش در تصمیم‌هایی که می‌گیرد ([precision](12-glossary.md#term-precision) اندازه‌گیری‌شده) از مدل بیشتر باشد.** precision را در [فصل 1](01-stats-ml-fundamentals.md#precision-recall) تعریف می‌کنیم و در [فصل 2](02-text-classification.md) همین کار را روی SMS انجام می‌دهیم.
+
+</div>
+
+</details>
+
+---
+
+<div dir="rtl">
+
+<a id="sec-6"></a>
+
+## 6. نقشه‌ی مسیر یادگیری
+
+هر فصل فقط از چیزهایی استفاده می‌کند که در فصل‌های قبلی یاد گرفته‌ای، و هر جا لازم باشد به همان بخش پیوند دارد. ستون آخر مجموعه‌داده‌ی اصلی هر فصل را نشان می‌دهد؛ مجموعه‌داده‌های فارسی در اولویت‌اند.
+
+| فصل | موضوع | مفاهیمی که یاد می‌گیری | مجموعه‌داده‌ی اصلی |
+|---|---|---|---|
+| [مقدمه](00-introduction.md) | نقشه‌ی دوره | چرا و به چه ترتیب | - |
+| [0](00-setup.md) | راه‌اندازی و ذهنیت | نردبان rule، آمار، مدل | نظرهای فارسی دیجی‌کالا و اسنپ‌فود |
+| [0a](00a-python-for-data.md) | پایتون برای داده | numpy، pandas، polars، matplotlib | همان نظرها و Bike Sharing |
+| [1](01-stats-ml-fundamentals.md) | آمار و مبانی ML | میانگین و میانه، [quantile](12-glossary.md#term-percentile)، [split](12-glossary.md#term-split)، metric | نظرهای فارسی، SMS، Telco، Bike Sharing |
+| [2](02-text-classification.md) | طبقه‌بندی متن | n-gram، [threshold](12-glossary.md#term-threshold)، abstain | تیتر خبرهای فارسی، نظرهای فارسی، SMS Spam |
+| [3](03-fuzzy-matching.md) | [تطبیق فازی](12-glossary.md#term-fuzzy-matching) نام‌ها | similarity، [blocking](12-glossary.md#term-blocking)، [clustering](12-glossary.md#term-clustering) | نام‌های فارسی (ArmanPersoNER)، Abt-Buy |
+| [4](04-anomaly-detection.md) | تشخیص [ناهنجاری](12-glossary.md#term-anomaly-detection) | [MAD](12-glossary.md#term-mad)، فصلی‌بودن، [IsolationForest](12-glossary.md#term-isolation-forest) | PM2.5 تهران، [NAB](12-glossary.md#term-nab) |
+| [5](05-forecasting.md) | پیش‌بینی [سری زمانی](12-glossary.md#term-time-series) | [ETS](12-glossary.md#term-ets)، [backtest](12-glossary.md#term-backtest)، بازه‌ی پیش‌بینی | PM2.5 تهران، Bike Sharing |
+| [6](06-recurring-events.md) | رویدادهای تکرارشونده | [cadence](12-glossary.md#term-cadence) و [tolerance](12-glossary.md#term-tolerance) | نظرهای اسنپ‌فود، Online Retail II |
+| [7](07-quantile-suggestions.md) | پیشنهاد بر پایه‌ی quantile | percentile، رُند کردن | PM2.5 تهران، Household Power |
+| [8](08-calibration.md) | [calibration](12-glossary.md#term-calibration) | [Brier](12-glossary.md#term-brier-score)، آستانه‌ی بهینه | نظرهای اسنپ‌فود، Telco [Churn](12-glossary.md#term-churn) |
+| [9](09-model-lifecycle.md) | چرخه‌ی عمر مدل | نسخه‌بندی، drift، ارسال به TypeScript | SMS Spam |
+| [10](10-capstone.md) | پروژه‌ی جمع‌بندی | همه‌ی قطعات کنار هم | نظرهای فارسی |
+| [پروژه](project/README.md) | پروژه‌ی واقعی | چالش‌های داده و مدل در یک سرویس کامل | نظرهای اسنپ‌فود |
+| [11](11-what-next.md) | بعد از این چه؟ | کجا مدل سبک کافی نیست | - |
+| [12](12-glossary.md) | واژه‌نامه | اصطلاح‌های انگلیسی و توضیح فارسی | - |
+
+اگر پایتون داده را بلد نیستی، از [0a](00a-python-for-data.md) ادامه بده؛ اگر بلدی، برو سراغ [1](01-stats-ml-fundamentals.md).
+
+</div>
+
+---
+
+<div dir="rtl">
+
+<a id="sec-7"></a>
+
+## منابع
+
+- uv، مستندات: <https://docs.astral.sh/uv/>
+- uv، پروژه‌ها (`uv sync`, `uv run`): <https://docs.astral.sh/uv/guides/projects/>
+- uv، نسخه‌های پایتون و `uv python pin`: <https://docs.astral.sh/uv/concepts/python-versions/>
+- scikit-learn، `HashingVectorizer`: <https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html>
+- مجموعه‌داده‌ی نظرهای دیجی‌کالا و اسنپ‌فود: <https://huggingface.co/datasets/hezarai/sentiment-dksf> (بدون مجوز اعلام‌شده)
+
+</div>
+
+<!-- nav-footer -->
+---
+
+<div dir="rtl">
+
+قبلی: [فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری](00-introduction.md) · [فهرست دوره](README.md) · بعدی: [فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript](00a-python-for-data.md)
+
+<sub>[یادستان](https://yaadestan.com) — <bdi>https://yaadestan.com</bdi></sub>
+
+</div>
+<!-- /nav-footer -->

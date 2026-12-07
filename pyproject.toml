@@ -1,0 +1,23 @@
+[project]
+name = "light-ml-tutorial"
+version = "0.1.0"
+description = "Hands-on tutorial: light machine-learning models with public datasets"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy",
+  "pandas",
+  "polars",
+  "scikit-learn",
+  "scipy",
+  "statsmodels",
+  "statsforecast",
+  "rapidfuzz",
+  "mapie",
+  "river",
+  "skl2onnx",
+  "onnxruntime",
+  "matplotlib",
+  "openpyxl",
+  "requests",
+  "truststore",
+]

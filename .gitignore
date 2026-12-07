@@ -1,0 +1,36 @@
+# downloaded datasets (reproducible with: uv run python code/get_data.py all)
+/data/
+# NOTE: /datasets/ (small, licence-checked offline copies) is tracked on purpose
+
+# script outputs: figures, trained models, exported artifacts
+/outputs/
+*.onnx
+*.pkl
+*.joblib
+*.parquet
+!/datasets/**/*.parquet
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# node (chapters 09 and 10)
+node_modules/
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# model artifacts
+*.npz
+*.bin
+*.safetensors
+*.npy
+*.h5
+*.pt

@@ -1,0 +1,38 @@
+Numenta Anomaly Benchmark (NAB) - realKnownCause + labels
+
+Licence: MIT (repository LICENSE.txt, Copyright 2014-2024 Numenta Inc.)
+Licence URL: https://github.com/numenta/NAB/blob/master/LICENSE.txt
+
+Licence statement (quoted from the official source):
+  Copyright 2014-2024 Numenta Inc. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software ... (MIT License)
+
+Source page: https://github.com/numenta/NAB
+Original download: https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/nyc_taxi.csv
+
+Attribution / how to cite:
+  Lavin, A. & Ahmad, S. (2015). Evaluating Real-time Anomaly Detection Algorithms - the Numenta Anomaly Benchmark. IEEE ICMLA. https://arxiv.org/abs/1510.03336
+
+This folder holds an unmodified copy of the original files (SHA-256 checked against code/datasets_registry.py),
+included only so the tutorial works offline. Ownership stays with the creators named above.
+
+----- Full text of LICENSE.txt from https://github.com/numenta/NAB (master) -----
+
+Copyright 2014-2024 Numenta Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
