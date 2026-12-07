@@ -145,34 +145,6 @@
 
 </div>
 
-<a id="term-augmentation"></a>
-
-### data augmentation
-
-<div dir="rtl">
-
-ساختن مثال‌های تازه از مثال‌های موجود، با تغییری که معنای برچسب را عوض نکند، تا مدل شکل‌های بیشتری از ورودی را ببیند.
-
-مثال: نسخه‌ی بازنویسی‌شده‌ی 30٪ نظرهای قدیمی، با «aali» به‌جای «عالی»، به داده‌ی آموزش اضافه می‌شود و مدل املای تازه را هم یاد می‌گیرد.
-
-آموزش کامل: [بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده](project/07-promotion-and-monitoring.md#sec-4)
-
-</div>
-
-<a id="term-linkage"></a>
-
-### average linkage
-
-<div dir="rtl">
-
-قاعده‌ی خوشه‌بندی سلسله‌مراتبی: فاصله‌ی دو خوشه برابر میانگین فاصله‌ی همه‌ی جفت‌های بین آن‌هاست.
-
-مثال: خوشه‌ی A دو عضو و خوشه‌ی B یک عضو دارد؛ اگر فاصله‌ی عضوهای A تا عضو B برابر 0.2 و 0.4 باشد، فاصله‌ی دو خوشه 0.3 است.
-
-آموزش کامل: [گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)](03-fuzzy-matching.md#dedupe-clustering)
-
-</div>
-
 
 <a id="letter-b"></a>
 
@@ -657,6 +629,20 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 
 ## D
 
+<a id="term-augmentation"></a>
+
+### data augmentation
+
+<div dir="rtl">
+
+ساختن مثال‌های تازه از مثال‌های موجود، با تغییری که معنای برچسب را عوض نکند، تا مدل شکل‌های بیشتری از ورودی را ببیند.
+
+مثال: نسخه‌ی بازنویسی‌شده‌ی 30٪ نظرهای قدیمی، با «aali» به‌جای «عالی»، به داده‌ی آموزش اضافه می‌شود و مدل املای تازه را هم یاد می‌گیرد.
+
+آموزش کامل: [بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده](project/07-promotion-and-monitoring.md#sec-4)
+
+</div>
+
 <a id="term-data-drift"></a>
 
 ### data drift
@@ -761,7 +747,7 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 
 برنامه‌ای که برای هر نقطه‌ی داده تصمیم می‌گیرد غیرعادی هست یا نه.
 
-مثال: قاعده‌ی «اگر z > 4 هشدار بده» یک detector ساده است.
+مثال: قاعده‌ی «اگر `z > 4` بود هشدار بده» یک detector ساده است.
 
 آموزش کامل: [ناهنجاری چیست](04-anomaly-detection.md#anomaly-idea)
 
@@ -1237,7 +1223,7 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 
 تبدیل هر رشته به یک عدد ثابت با یک تابع. در hashing trick از آن برای تعیین اینکه هر n-gram به کدام ستون می‌رود استفاده می‌کنیم.
 
-مثال: `sha256` متن «تست» همیشه همان رشته‌ی 64 رقمی است، و از آن رشته نمی‌شود مستقیم «تست» را بازسازی کرد.
+مثال: `sha256` متن «تست» همیشه همان رشته‌ی 64 نویسه‌ای (مبنای 16) است، و از آن رشته نمی‌شود مستقیم «تست» را بازسازی کرد.
 
 آموزش کامل: [شهود: متن چطور عدد می‌شود؟](02-text-classification.md#text-to-numbers)
 
@@ -1591,7 +1577,7 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 
 برچسب‌هایی که خودشان غلط یا مبهم‌اند؛ سقف کیفیت مدل را پایین می‌آورند.
 
-مثال: نظر «کیک بیات و سفت بود» با امتیاز 6 برچسب «راضی» می‌گیرد، با اینکه شکایت است (چالش 2 پروژه).
+مثال: نظر «کیک سفت و مونده بود» با امتیاز 6 برچسب «راضی» می‌گیرد، با اینکه شکایت است (چالش 2 پروژه).
 
 آموزش کامل: [E — برچسب‌های مبهم](project/02-labels-and-leakage.md#ambiguous-labels)
 
@@ -1619,9 +1605,9 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 
 زمانی که یک درخواست تا جواب طول می‌کشد.
 
-مثال: امتیازدهی یک نظر در سرویس TypeScript پروژه حدود 0.13 میلی‌ثانیه طول می‌کشد.
+مثال: امتیازدهی یک نظر در سرویس TypeScript پروژه حدود 0.1 میلی‌ثانیه طول می‌کشد (در اجرای ما 0.111).
 
-آموزش کامل: [فرستادن مدل به یک سرویس TypeScript](09-model-lifecycle.md#ts-serving)
+آموزش کامل: [فرستادن مدل به یک سرویس TypeScript](09-model-lifecycle.md#ts-serving)؛ اندازه‌گیری پروژه‌ی واقعی: [اجرای سرویس](project/06-package-and-serve.md#run-service)
 
 </div>
 
@@ -1674,6 +1660,20 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 مدلی که امتیاز را به‌صورت مجموع وزن‌دار ویژگی‌ها حساب می‌کند: امتیاز = وزن1×ویژگی1 + وزن2×ویژگی2 + ... + عدد ثابت.
 
 آموزش کامل: [مدل خطی و sigmoid](02-text-classification.md#linear-model)
+
+</div>
+
+<a id="term-linkage"></a>
+
+### linkage / average linkage
+
+<div dir="rtl">
+
+«linkage» در تطبیق نام‌ها دو معنا دارد. record linkage نام دیگر [entity resolution](#term-entity-resolution) است: وصل‌کردن رکوردهایی که به یک موجودیت اشاره می‌کنند. average linkage قاعده‌ی خوشه‌بندی سلسله‌مراتبی است: فاصله‌ی دو خوشه برابر میانگین فاصله‌ی همه‌ی جفت‌های بین آن‌هاست.
+
+مثال: خوشه‌ی A دو عضو و خوشه‌ی B یک عضو دارد؛ اگر فاصله‌ی عضوهای A تا عضو B برابر 0.2 و 0.4 باشد، فاصله‌ی دو خوشه 0.3 است.
+
+آموزش کامل: [گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)](03-fuzzy-matching.md#dedupe-clustering)
 
 </div>
 
@@ -1810,7 +1810,7 @@ median absolute deviation: میانه‌ی فاصله‌ی داده‌ها از 
 
 پوشاندن اطلاعات شخصی (شماره، ایمیل، لینک) قبل از ذخیره یا آموزش.
 
-مثال: «به 09121234567 زنگ بزنید» تبدیل می‌شود به «به <PHONE> زنگ بزنید».
+مثال: «به 09121234567 زنگ بزنید» تبدیل می‌شود به «به `<PHONE>` زنگ بزنید».
 
 آموزش کامل: [حریم خصوصی: masking و k-anonymity](09-model-lifecycle.md#privacy)
 
@@ -2409,7 +2409,7 @@ calibration با برازش یک sigmoid روی امتیاز مدل؛ ساده �
 
 مثال: «مدل در production» یعنی همان فایلی که سرویس Node بارگذاری می‌کند.
 
-آموزش کامل: [ذهنیت مدل سبک](00-setup.md#light-mindset)
+آموزش کامل: [فصل 9: چرخه‌ی عمر مدل در production](09-model-lifecycle.md)
 
 </div>
 
@@ -2647,7 +2647,7 @@ promotion یعنی جایگزین کردن champion با challenger؛ rollback �
 
 مثال: بعد از drift املایی، مدل را با 30٪ نظرهای بازنویسی‌شده دوباره آموزش دادیم: F1 روی هفته‌های تغییریافته از 0.718 به 0.809 رسید.
 
-آموزش کامل: [آیا زمان مدل را خراب می‌کند؟](project/05-errors-and-drift.md#does-time-hurt)
+آموزش کامل: [بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده](project/07-promotion-and-monitoring.md#sec-4)
 
 </div>
 
@@ -2764,9 +2764,9 @@ backtest که مبدأ پیش‌بینی را مرحله‌به‌مرحله ج�
 
 <div dir="rtl">
 
-تابعی که شباهت دو رشته را به یک عدد تبدیل می‌کند (مثل `token_sort_ratio` در RapidFuzz).
+تابعی که ورودی را به یک امتیاز عددی تبدیل می‌کند. در تطبیق نام‌ها شباهت دو رشته را می‌دهد (مثل `token_sort_ratio` در RapidFuzz)؛ در پروژه‌ی واقعی تابعی است که از روی فایل `model.json` احتمال «منفی» بودن یک نظر را حساب می‌کند (scorer پایتونی و همتای TypeScript آن).
 
-آموزش کامل: [گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی](03-fuzzy-matching.md#similarity-measures)
+آموزش کامل: [گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی](03-fuzzy-matching.md#similarity-measures)؛ در پروژه: [قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON](project/06-package-and-serve.md#prune-quantize)
 
 </div>
 
@@ -3456,15 +3456,15 @@ TypeScript زبان برنامه‌نویسی‌ای است که روی JavaScri
 
 <a id="term-fa-seri-zamani"></a>**سری زمانی**: ← <bdi>[time series](#term-time-series)</bdi>
 
-<a id="term-fa-satl"></a>**سطل**: ← <bdi>[seasonal bucket](#term-seasonal-bucket)</bdi>
+<a id="term-fa-satl"></a>**سطل**: ← <bdi>[bucket](#term-bucket)</bdi>
 
 <a id="term-fa-sath-bandi"></a>**سطل‌بندی**: ← <bdi>[bin / binning](#term-bin)</bdi>
 
 <a id="term-fa-sadak"></a>**صدک**: ← <bdi>[percentile / quantile](#term-percentile)</bdi>
 
-<a id="term-fa-tabaqebnd"></a>**طبقه‌بند**: ← <bdi>[classifier](#term-classifier)</bdi>
+<a id="term-fa-tabaqebandi"></a>**طبقه‌بند**: ← <bdi>[classifier](#term-classifier)</bdi>
 
-<a id="term-fa-faraKhani"></a>**فراخوانی**: ← <bdi>[recall](#term-recall)</bdi>
+<a id="term-fa-farakhani"></a>**فراخوانی**: ← <bdi>[recall](#term-recall)</bdi>
 
 <a id="term-fa-fasli"></a>**فصلی‌بودن**: ← <bdi>[seasonality / trend](#term-seasonality)</bdi>
 
@@ -3523,6 +3523,8 @@ TypeScript زبان برنامه‌نویسی‌ای است که روی JavaScri
 <a id="term-fa-hars"></a>**هرس**: ← <bdi>[pruning](#term-pruning)</bdi>
 
 <a id="term-fa-hash"></a>**هش‌کردن**: ← <bdi>[hash / hashing](#term-hash)</bdi>
+
+<a id="term-fa-hoshdar-kazeb"></a>**هشدار کاذب**: ← <bdi>[false alarm](#term-false-alarm)</bdi>
 
 <a id="term-fa-hambastegi"></a>**همبستگی**: ← <bdi>[correlation](#term-correlation)</bdi>
 

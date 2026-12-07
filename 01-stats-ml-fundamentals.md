@@ -74,6 +74,55 @@
 
 <!-- /data-box -->
 
+<div dir="rtl">
+
+### فایل کمکی مشترک: `ch01_common.py`
+
+اسکریپت‌های این فصل داده را با چند تابع کوچک از `code/ch01_common.py` می‌خوانند (کل فایل را پایین ببین؛ لازم نیست جزئیاتش را حفظ کنی). هر تابع یک DataFrame برمی‌گرداند: `load_dksf_train()` نظرهای فارسی (ستون‌های `text` و `label`)، `load_sms()` پیامک‌های انگلیسی (ستون `y` برابر 1 یعنی spam)، `load_bike_day()` داده‌ی روزانه‌ی دوچرخه (ستون `dteday` تاریخ است) و `load_telco()` جدول Telco. در فایل خام Telco ستون `TotalCharges` متن است و برای چند مشتری خالی؛ `pd.to_numeric(..., errors="coerce")` آن را عدد می‌کند و هر جای خالی را `NaN` می‌گذارد. در `load_sms`، `quoting=3` یعنی علامت نقل‌قول را حرف معمولی بخوان (پیامک‌ها گاهی `"` دارند). `SEED` همان عدد ثابت 42 از `common.py` است و بلوک `sys.stdout.reconfigure` فقط برای چاپ درست فارسی در کنسول ویندوز است ([فصل 0](00-setup.md)).
+
+</div>
+
+```python
+"""Small loaders shared by the chapter 01 scripts."""
+from __future__ import annotations
+
+import sys
+
+import pandas as pd
+
+from common import SEED, dataset_dir, dataset_file
+
+# Windows consoles default to cp1252: make printing Persian text safe.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def load_dksf_train() -> pd.DataFrame:
+    """Digikala/SnappFood comments. label: 0 negative, 1 positive, 2 neutral."""
+    path = dataset_file("dksf-sentiment", "train.parquet")
+    return pd.read_parquet(path)
+
+
+def load_sms() -> pd.DataFrame:
+    folder = dataset_dir("sms-spam")
+    df = pd.read_csv(folder / "SMSSpamCollection", sep="\t", header=None,
+                     names=["label", "text"], quoting=3, encoding="utf-8")
+    df["y"] = (df["label"] == "spam").astype(int)
+    return df
+
+
+def load_bike_day() -> pd.DataFrame:
+    folder = dataset_dir("bike-sharing")
+    return pd.read_csv(folder / "day.csv", parse_dates=["dteday"])
+
+
+def load_telco() -> pd.DataFrame:
+    path = dataset_file("telco-churn", "Telco-Customer-Churn.csv")
+    df = pd.read_csv(path)
+    df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
+    return df
+```
+
 ---
 
 <div dir="rtl">
@@ -100,7 +149,7 @@ median = sorted -> [10, 11, 12, 13, 500] -> middle = 12
 
 <div dir="rtl">
 
-یک مقدار پرت ([outlier](12-glossary.md#term-outlier)، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ چند خط پایین‌تر در خروجی، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.
+یک مقدار پرت ([outlier](12-glossary.md#term-outlier)، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ در بخش breakdown خروجی همین بخش، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.
 
 <a id="variance-std"></a>
 
@@ -284,7 +333,7 @@ label
 - در آزمایش breakdown، یک مقدار 100000 میانگین را از 10.2 به 8342.7 و std را از 1.8 به 28864.6 رساند؛ median فقط از 10.0 به 10.5 رفت.
 - تعداد `!` در هر نظر: mean برابر 0.148 ولی variance برابر 0.623 است. یک نمونه‌ی Poisson واقعی با همان mean تقریباً همان variance را دارد، پس این داده overdispersed است.
 - Pearson روی منحنی یکنوا 0.821 است ولی Spearman دقیقاً 1.000. با یک نقطه‌ی خراب، Pearson به 0.269 می‌افتد و Spearman هنوز 0.806 است.
-- طول متن و [برچسب](12-glossary.md#term-label): نظرهای neutral از همه بلندترند (میانگین 28.90 کلمه) و positive از همه کوتاه‌تر (22.71). تفاوت میانگین‌ها (حدود 6 کلمه) در برابر std برابر 31 کوچک است؛ پس طول متن یک ویژگی ضعیف اما غیرصفر است. (برچسب‌ها: 0 منفی، 1 مثبت، 2 خنثی.)
+- طول متن و [برچسب](12-glossary.md#term-label): نظرهای خنثی از همه بلندترند (میانگین 28.90 کلمه) و نظرهای مثبت از همه کوتاه‌تر (22.71). تفاوت میانگین‌ها (حدود 6 کلمه) در برابر std برابر 31 کوچک است؛ پس طول متن یک ویژگی ضعیف اما غیرصفر است. (برچسب‌ها: 0 منفی، 1 مثبت، 2 خنثی.)
 
 </div>
 

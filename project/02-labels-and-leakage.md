@@ -83,6 +83,8 @@
 
 **`prf(y, pred)`** سه عدد [precision](../12-glossary.md#term-precision)، [recall](../12-glossary.md#term-recall) و F1 را برای کلاس «منفی» (برچسب 1) حساب می‌کند: `tp` منفی‌هایی که درست گرفتیم، `fp` نظرهای راضی که اشتباهاً منفی اعلام کردیم، `fn` منفی‌هایی که از دست دادیم؛ precision = tp / (tp + fp)، recall = tp / (tp + fn) و F1 = 2PR / (P + R). `psi` و `analyzer_v2` را در [چالش 5](05-errors-and-drift.md) می‌بینیم.
 
+بقیه‌ی فایل جزئیات همان سه تابع است. `normalize` و `collapse_repeats` مرحله‌های 1 تا 5 چالش 1 را اجرا می‌کنند: `CHAR_MAP` جدول تبدیل حرف‌هاست (ي و ك عربی به ی و ک فارسی، نیم‌فاصله به فاصله)، `DIGITS` ارقام فارسی و عربی را به لاتین برمی‌گرداند، `JUNK` اعراب و کشیده را پیدا می‌کند و `NOT_WORD` هر نویسه‌ای را که حرف فارسی، رقم، حرف کوچک لاتین یا فاصله نیست. `make_hasher` همان `HashingVectorizer` را با تنظیم‌های بالا می‌سازد، و `ANALYZERS` نسخه‌ی ویژگی‌ها را (1 یا 2) به تابعش وصل می‌کند.
+
 <details>
 <summary dir="rtl">فایل کامل plib.py</summary>
 

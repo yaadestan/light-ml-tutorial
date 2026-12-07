@@ -191,10 +191,6 @@ print("\nextractOne:", process.extractOne(query, choices, processor=normalize_fa
 print("score_cutoff=99 ->", process.extractOne(query, choices, processor=normalize_fa, score_cutoff=99))
 ```
 
-<div dir="rtl">
-
-</div>
-
 ```bash
 uv run python code/ch03_a_similarity_basics.py
 ```
@@ -541,10 +537,6 @@ for q, e in wrong[:3]:
     print("  linked:", test.master.name[e], "| should be:", test.master.name[int(test.queries.entity[q])])
 ```
 
-<div dir="rtl">
-
-</div>
-
 ```bash
 uv run python code/ch03_b_persian_benchmark.py
 ```
@@ -603,7 +595,7 @@ wrong links: 37; three of them:
 - **چرا token sort برنده شد؟** چون در این benchmark حدود یک‌چهارم queryها ترتیب کلمه‌هایشان عوض شده (552 از 2200) و token sort دقیقاً همین را حل می‌کند. روش‌های char n-gram با ترکیب نویز دیگری (مثلاً غلط تایپی زیاد و ترتیب ثابت) ممکن است برنده شوند. در Abt-Buy (بخش 6) cosine روی TF-IDF برنده است. **scorer جادویی وجود ندارد؛ روی داده‌ی خودت بسنج.**
 - **نویز سخت:** پایین‌ترین recall مربوط به `add_prefix` است (0.779، یعنی وقتی «شرکت» به اول نام اضافه شده؛ کلمه‌ی اضافه طول رشته را زیاد می‌کند و امتیاز را پایین می‌آورد)، بعد `drop_word` (0.837) و `zwnj` (0.846). `reorder` راحت‌تر است (0.978) و کیبورد عربی هم، چون normalize شده (0.960). تمرین 1 همین ضعف `add_prefix` را امتحان می‌کند. تعداد نمونه‌ی `digits` فقط 7 است، پس recall برابر 1.000 آن را جدی نگیر.
 - **ناشناخته‌ها:** 46 query از 200 query ناشناخته (23 درصد) اشتباهاً به یک اسم وصل شد. این همان «هر چیزی را به نزدیک‌ترین اسم وصل کن» است. با بالا بردن threshold این عدد کم می‌شود ولی recall هم می‌افتد؛ انتخاب با هزینه‌ی خطای شماست.
-- **خطاهای نمونه:** در نمونه‌ها می‌بینی که بعضی خطاها «ابهام واقعی» هستند. مثلاً «نرويژ» به «نروژ» وصل شد، در حالی که truth «نروژی» بود؛ هر دو در فهرست master هستند و فقط یک حرف فرق دارند. فهرست master هم‌نام‌های نزدیک دارد و هیچ scorer نمی‌تواند این را کاملاً حل کند. راه‌حل این‌جور موردها آدم است: جفت‌های مرزی (امتیاز نزدیک به threshold) را به review انسانی بسپار.
+- **خطاهای نمونه:** در نمونه‌ها می‌بینی که بعضی خطاها «ابهام واقعی» هستند. مثلاً «نرويژ» به «نروژ» وصل شد، در حالی که truth «نروژی» بود؛ هر دو در فهرست master هستند و فقط یک حرف فرق دارند. فهرست master هم‌نام‌های نزدیک دارد و هیچ scorer نمی‌تواند این را کاملاً حل کند. راه‌حل این‌گونه موردها آدم است: جفت‌های مرزی (امتیاز نزدیک به threshold) را به review انسانی بسپار.
 
 </div>
 
@@ -702,10 +694,6 @@ for cid, grp in df.groupby("cluster"):
             print("      -", text)
         shown += 1
 ```
-
-<div dir="rtl">
-
-</div>
 
 ```bash
 uv run python code/ch03_c_persian_dedupe.py
@@ -835,10 +823,6 @@ for name, sim in sims.items():
     p, r, f = pair_metrics(predict(sim, ~is_dev, best_t), truth_for(~is_dev))
     print(f"{name:20s} {best_t:8d}  {dev_f1:6.3f}  |       {p:9.3f} {r:6.3f} {f:6.3f}")
 ```
-
-<div dir="rtl">
-
-</div>
 
 ```bash
 uv run python code/ch03_d_abtbuy_scorers.py
@@ -975,10 +959,6 @@ p, r, f = pair_metrics(pairs(test_ids, best_t), truth_for(test_ids))
 print(f"\nblocking + cosine + code boost: threshold(dev)={best_t}  test precision={p:.3f} recall={r:.3f} F1={f:.3f}")
 ```
 
-<div dir="rtl">
-
-</div>
-
 ```bash
 uv run python code/ch03_e_abtbuy_blocking.py
 ```
@@ -1092,10 +1072,6 @@ for cid, grp in records.groupby("cluster"):
         shown += 1
 ```
 
-<div dir="rtl">
-
-</div>
-
 ```bash
 uv run python code/ch03_f_abtbuy_clustering.py
 ```
@@ -1200,7 +1176,7 @@ cluster 11: canonical = 'LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: Whit
 **تمرین 1.** در benchmark فارسی، کلمه‌ی عمومی «شرکت» را قبل از مقایسه از هر دو طرف حذف کن (با `token_sort_ratio` روی متن normalize‌شده). آیا recall نوع نویز `add_prefix` بهتر می‌شود؟ F1 کل چه تغییری می‌کند؟
 
 <details>
-<summary dir="rtl">جواب</summary>
+<summary dir="rtl">راه‌حل</summary>
 
 با همان پروتکل dev/test، recall نوع `add_prefix` از 0.779 به 0.957 رسید و F1 کل روی test از 0.954 به 0.959 (recall از 0.950 به 0.961 و precision همان 0.958). بهبود F1 کل کوچک است، چون «شرکت» فقط در حدود 7 درصد queryها اضافه شده و بقیه‌ی اسم‌ها هم گاهی «شرکت» دارند. نکته‌ی طراحی: حذف کلمه‌های عمومی (مثل «شرکت»، «سازمان»، «موسسه») یک قانون دستی است. اگر همه را حذف کنی، اسم‌هایی که فقط در همین کلمه فرق دارند یکی می‌شوند، پس اثرش را روی dev بسنج. توجه: این بهبود با یک بار اجرا و روی 2000 جفت اندازه‌گیری شده و کوچک است؛ نباید آن را قطعی دانست.
 
@@ -1209,7 +1185,7 @@ cluster 11: canonical = 'LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: Whit
 **تمرین 2.** آیا اضافه کردن `description` به متن TF-IDF در Abt-Buy کمک می‌کند؟
 
 <details>
-<summary dir="rtl">جواب</summary>
+<summary dir="rtl">راه‌حل</summary>
 
 بله. با همان پروتکل dev/test، F1 روی test از 0.820 (فقط name) به 0.852 (name به‌علاوه‌ی description) رسید (precision برابر 0.860 و recall برابر 0.844). توضیح‌ها مشخصات بیشتری دارند (مثل ظرفیت و رنگ) که نام کوتاه ندارد. هزینه: بردارها بزرگ‌تر و کندتر می‌شوند و threshold بهینه هم عوض می‌شود (از 32 به 24).
 
@@ -1218,7 +1194,7 @@ cluster 11: canonical = 'LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: Whit
 **تمرین 3.** دو نام «شرکت بازرگانی کاوه» (یکی با کیبورد عربی و یک نیم‌فاصله‌ی اضافه) را با `fuzz.ratio` قبل و بعد از `normalize_fa` مقایسه کن. (راهنما: `to_arabic_keyboard` و `ZWNJ` را از `ch03_common` بگیر، مثل بخش 2.)
 
 <details>
-<summary dir="rtl">جواب</summary>
+<summary dir="rtl">راه‌حل</summary>
 
 قبل از normalize امتیاز 81.1 شد و بعد از آن 100.0. همچنین `process.extractOne` با `processor=normalize_fa` برای query «بازرگانی کاوه» (با کیبورد عربی) بهترین کاندید را «شرکت بازرگانی کاوه» با امتیاز 95.0 پیدا کرد. (`processor` روی هر دو طرف اجرا می‌شود، ولی نتیجه‌ی برگردانده‌شده همان choice اصلی است.)
 
@@ -1227,7 +1203,7 @@ cluster 11: canonical = 'LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: Whit
 **تمرین 4 (فکری).** در بخش 6.3 بهترین threshold برای average linkage برابر 0.5 بود و F1 برابر 0.603. چرا این عدد را نباید به‌عنوان کیفیت واقعی گزارش کنیم؟ چه می‌کنی؟
 
 <details>
-<summary dir="rtl">جواب</summary>
+<summary dir="rtl">راه‌حل</summary>
 
 چون threshold را با دیدن همان ground truth انتخاب کردیم (برخلاف بخش 4 و 6.1 که dev و test جدا داشتیم)، عدد خوش‌بینانه است. راه درست: ground truth را به دو بخش تقسیم کن (بر اساس entity، نه بر اساس جفت)، threshold را روی یک بخش انتخاب کن و روی دیگری گزارش بده. چون فقط یک پارامتر (threshold) تنظیم شده، خطای خوش‌بینی معمولاً کوچک می‌ماند، ولی باید آن را بدانی و در گزارش ذکر کنی. در بخش 5 همین کار را کردیم.
 
@@ -1322,10 +1298,6 @@ print("  normalized ratio =", round(fuzz.ratio(normalize_fa(a), normalize_fa(b))
 cands = ["شرکت بازرگانی کاوه", "شرکت حمل و نقل البرز", "بازرگانی آریا"]
 print("  best match:", process.extractOne(to_arabic_keyboard("بازرگانی کاوه"), cands, processor=normalize_fa))
 ```
-
-<div dir="rtl">
-
-</div>
 
 ```bash
 uv run python code/ch03_g_exercises.py
