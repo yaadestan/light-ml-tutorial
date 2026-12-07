@@ -74,7 +74,20 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 <div dir="rtl">
 
-**2. گرفتن پروژه و نصب وابستگی‌ها** (از ریشه‌ی پوشه‌ی آموزش)
+**2. گرفتن پروژه و نصب وابستگی‌ها**
+
+اگر پوشه‌ی آموزش را هنوز نداری، آن را با git بگیر (یا از صفحه‌ی GitHub مخزن، فایل ZIP را دانلود و باز کن) و وارد پوشه شو:
+
+</div>
+
+```bash
+git clone https://github.com/yaadestan/light-ml-tutorial.git
+cd light-ml-tutorial
+```
+
+<div dir="rtl">
+
+بعد، از ریشه‌ی همین پوشه (جایی که `pyproject.toml` هست):
 
 </div>
 

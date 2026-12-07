@@ -643,19 +643,19 @@ node code/project/service/server.ts 8099
 ```bash
 uv run python -c "import json; json.dump({'text': 'غذا سرد و بیات بود، افتضاح'}, open('bad.json', 'w'))"
 uv run python -c "import json; json.dump({'text': 'عالی بود، ممنون'}, open('good.json', 'w'))"
-curl -s -X POST localhost:8099/route -H "content-type: application/json" -d @bad.json
+curl -s -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"
 ```
 
 </div>
 
-(در PowerShell به‌جای `curl` بنویس `curl.exe`، چون `curl` در آن یک نام مستعار برای فرمان دیگری است.) نتیجه‌ی واقعی این اجرا:
+(در PowerShell به‌جای `curl` بنویس `curl.exe`، چون `curl` در آن یک نام مستعار برای فرمان دیگری است؛ و `"@bad.json"` را حتماً داخل کوتیشن بگذار، چون `@` به‌تنهایی در PowerShell معنای دیگری دارد.) نتیجه‌ی واقعی این اجرا:
 
 </div>
 
 ```text
 $ curl -s localhost:8099/health
 {"status":"ok","modelVersion":"1.0.0"}
-$ curl -s -X POST localhost:8099/route -H "content-type: application/json" -d @bad.json   # complaint
+$ curl -s -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"   # complaint
 {"p":0.9974239395332606,"route":"support","modelVersion":"1.0.0"}
 $ ... same for a praise
 {"p":0.0000019999328371694236,"route":"auto","modelVersion":"1.0.0"}
