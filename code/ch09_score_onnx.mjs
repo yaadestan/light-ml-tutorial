@@ -1,5 +1,5 @@
 // Scores messages with the ONNX file through onnxruntime-node and compares with Python.
-// Setup (once):  cd code && npm install onnxruntime-node      Run: node code/ch09_score_onnx.mjs
+// Setup (once):  cd code && npm install (onnxruntime-node 1.31.1, pinned in package.json)   Run: node code/ch09_score_onnx.mjs
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

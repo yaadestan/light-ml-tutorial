@@ -1066,19 +1066,19 @@ spam? true
 
 ### ONNX در Node
 
-اسکریپت `code/ch09_score_onnx.mjs` را با `onnxruntime-node` اجرا کردیم. نصب (یک بار):
+اسکریپت `code/ch09_score_onnx.mjs` را با `onnxruntime-node` اجرا کردیم. نسخه‌ی این بسته (<bdi>1.31.1</bdi>) در `code/package.json` ثابت شده و `code/package-lock.json` نسخه‌ی دقیق همه‌ی وابستگی‌هایش را نگه می‌دارد، پس `npm install` همان نسخه‌ای را نصب می‌کند که خروجی‌های این فصل با آن گرفته شده‌اند. این بسته حدود 300 مگابایت است و فقط همین اسکریپت به آن نیاز دارد؛ بقیه‌ی اسکریپت‌های Node بدون آن کار می‌کنند. نصب (یک بار):
 
 </div>
 
 ```bash
 cd code
-npm install onnxruntime-node
+npm install
 node ch09_score_onnx.mjs
 ```
 
 ```js
 // Scores messages with the ONNX file through onnxruntime-node and compares with Python.
-// Setup (once):  cd code && npm install onnxruntime-node      Run: node code/ch09_score_onnx.mjs
+// Setup (once):  cd code && npm install (onnxruntime-node 1.31.1, pinned in package.json)   Run: node code/ch09_score_onnx.mjs
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
