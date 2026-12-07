@@ -26,7 +26,7 @@ def take(mask, n):
 
 
 # Time order: train = 2020-2022, validation = 2023, test (frozen) = 2024 and later.
-# 6-star rows are ambiguous (challenge 3): never used for training, and reported separately.
+# 6-star rows are ambiguous (challenge 2): never used for training, and reported separately.
 tr = take((df.year <= 2022) & (df.rating != 6), 150_000)
 va = take(df.year == 2023, 50_000)
 te = take(df.year >= 2024, 60_000)

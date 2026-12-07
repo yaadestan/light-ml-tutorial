@@ -94,10 +94,10 @@ z = +2  ->  p = 0.881
 | فرستادیم | TP (درست مثبت) | [FP](12-glossary.md#term-false-positive) (مثبت کاذب) |
 | نفرستادیم | FN (منفی کاذب) | TN (درست منفی) |
 
-- `precision = TP / (TP + FP)`: از نظرهایی که فرستادیم، چند درصد واقعاً ناراضی بودند؟
-- `recall = TP / (TP + FN)`: از همه‌ی نظرهای ناراضی، چند درصد را گرفتیم؟
+- [precision](12-glossary.md#term-precision) یعنی `TP / (TP + FP)`: از نظرهایی که فرستادیم، چند درصد واقعاً ناراضی بودند؟
+- [recall](12-glossary.md#term-recall) یعنی `TP / (TP + FN)`: از همه‌ی نظرهای ناراضی، چند درصد را گرفتیم؟
 
-`threshold` بالاتر یعنی [precision](12-glossary.md#term-precision) بیشتر و [recall](12-glossary.md#term-recall) کمتر، و برعکس. هیچ `threshold` «درست» جهانی وجود ندارد؛ هزینه‌ها تعیینش می‌کنند.
+`threshold` بالاتر یعنی precision بیشتر و recall کمتر، و برعکس. هیچ `threshold` «درست» جهانی وجود ندارد؛ هزینه‌ها تعیینش می‌کنند.
 
 <a id="calibration-scores"></a>
 

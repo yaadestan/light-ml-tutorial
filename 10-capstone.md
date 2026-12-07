@@ -66,7 +66,11 @@
 
 </div>
 
+<div dir="rtl">
+
 اول پایتون را اجرا کن (فایل‌های مدل را در `outputs/ch10/` می‌سازد)، بعد TypeScript را (Node.js نسخه‌ی 24 یا بالاتر؛ [راه‌اندازی](00-setup.md)). اجرای کامل پایتون چند دقیقه طول می‌کشد.
+
+</div>
 
 ```bash
 uv run python code/ch10_pipeline.py

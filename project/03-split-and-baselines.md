@@ -91,7 +91,7 @@ def take(mask, n):
 
 
 # Time order: train = 2020-2022, validation = 2023, test (frozen) = 2024 and later.
-# 6-star rows are ambiguous (challenge 3): never used for training, and reported separately.
+# 6-star rows are ambiguous (challenge 2): never used for training, and reported separately.
 tr = take((df.year <= 2022) & (df.rating != 6), 150_000)
 va = take(df.year == 2023, 50_000)
 te = take(df.year >= 2024, 60_000)
@@ -176,7 +176,7 @@ for yr in sorted(tt.year.unique()):
 
 <div dir="rtl">
 
-چند نکته برای خواندن کد. `take(mask, n)` از ردیف‌های انتخاب‌شده با `mask` یک نمونه‌ی تصادفی `n` تایی می‌گیرد. `pd.concat([...])` سه جدول train و validation و test را زیر هم می‌گذارد و `assign(split=...)` به هر کدام ستونی با نام بخش اضافه می‌کند؛ همین جدول در `split_sample.parquet` ذخیره می‌شود. `f1_at(y, p, t)` یعنی «اگر هر نظری که احتمالش از `t` کمتر نیست را منفی بدانیم، [F1](../12-glossary.md#term-f1) چند می‌شود»، و `best_threshold` همه‌ی `t`‌های 0.02 تا 0.98 (با گام 0.01) را امتحان می‌کند و آن را که بیشترین F1 را می‌دهد برمی‌گرداند؛ این کار **فقط روی validation** انجام می‌شود. `CountVectorizer(token_pattern=r"\S+", min_df=2, binary=True)` متن را به کلمه‌ها می‌شکند (هر تکه‌ی بدون فاصله یک کلمه است)، کلمه‌هایی را که در کمتر از دو نظر آمده‌اند کنار می‌گذارد و فقط «هست یا نیست» را ثبت می‌کند؛ `MultinomialNB(alpha=1.0)` همان Naive Bayes است (`alpha=1` یعنی به شمارش هر کلمه یک واحد اضافه می‌کنیم تا کلمه‌ی ندیده احتمال صفر نگیرد). `*plib.prf(...)` سه عدد [precision](../12-glossary.md#term-precision) و [recall](../12-glossary.md#term-recall) و F1 را در همان ردیف جدول می‌گذارد.
+چند نکته برای خواندن کد. `take(mask, n)` از ردیف‌های انتخاب‌شده با `mask` یک نمونه‌ی تصادفی `n` تایی می‌گیرد. `pd.concat([...])` سه جدول train و validation و test را زیر هم می‌گذارد و `assign(split=...)` به هر کدام ستونی با نام بخش اضافه می‌کند؛ همین جدول در `split_sample.parquet` ذخیره می‌شود. `f1_at(y, p, t)` یعنی «اگر هر نظری که احتمالش از `t` کمتر نیست را منفی بدانیم، [F1](../12-glossary.md#term-f1) چند می‌شود»، و `best_threshold` همه‌ی `t`‌های 0.02 تا 0.98 (با گام 0.01) را امتحان می‌کند و آن را که بیشترین F1 را می‌دهد برمی‌گرداند؛ این کار **فقط روی validation** انجام می‌شود. `CountVectorizer(token_pattern=r"\S+", min_df=2, binary=True)` متن را به کلمه‌ها می‌شکند (هر تکه‌ی بدون فاصله یک کلمه است)، کلمه‌هایی را که در کمتر از دو نظر آمده‌اند کنار می‌گذارد (کلمه‌ی تک‌بار چیزی برای تعمیم به نظر تازه نمی‌دهد و فقط واژگان را بزرگ می‌کند) و فقط «هست یا نیست» را ثبت می‌کند؛ `MultinomialNB(alpha=1.0)` همان Naive Bayes است (`alpha=1` یعنی به شمارش هر کلمه یک واحد اضافه می‌کنیم تا کلمه‌ی ندیده احتمال صفر نگیرد). `next(t for t in ts if شرط)` در بخش 3 اولین `t` از فهرست `ts` را برمی‌گرداند که شرط برایش برقرار است (چون `ts` صعودی است، کوچک‌ترین threshold را می‌دهد). `*plib.prf(...)` سه عدد [precision](../12-glossary.md#term-precision) و [recall](../12-glossary.md#term-recall) و F1 را در همان ردیف جدول می‌گذارد.
 
 خروجی:
 
@@ -259,7 +259,7 @@ rows with clear labels: val 43953, test 53074
 <div dir="ltr">
 
 ```python
-for k in KEYWORDS:   # KEYWORDS از p03؛ va همان validation بدون ردیف‌های ستاره‌ی 6 است (p09: va = va[va.rating != 6])
+for k in KEYWORDS:   # KEYWORDS is defined in p03; va = validation rows without 6-star rows (p09: va = va[va.rating != 6])
     hit = va.norm.str.contains(k)                       # substring
     whole = va.norm.map(lambda s: f" {k} " in f" {s} ")   # whole word
     print(k, hit.sum(), va.y[hit].mean(), whole.sum(), va.y[whole].mean())
