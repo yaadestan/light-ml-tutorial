@@ -1,0 +1,5 @@
+# Everything is text with LF in the repository...
+* text=auto eol=lf
+*.png binary
+# ...except the datasets: they are pinned by SHA-256, so store them byte for byte.
+datasets/** -text
