@@ -88,18 +88,56 @@ P80 with the default method ("linear"):
 
 - در **[pandas](12-glossary.md#term-pandas)**: `Series.quantile(q, interpolation=...)` با پنج گزینه‌ی `linear` (پیش‌فرض)، `lower`، `higher`، `midpoint` و `nearest`.
 - در **[numpy](12-glossary.md#term-numpy)**: `np.quantile(a, q, method=...)` با 13 گزینه. فهرست کامل در [مستندات numpy](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html) (نسخه‌ی 2.5.5) است: 9 روش Hyndman و Fan، به‌اضافه‌ی `lower` و `higher` و `midpoint` و `nearest`. پیش‌فرض `linear` است. ما در کد پایین فقط چند روش را امتحان می‌کنیم:
-  - `lower` و `higher`: همسایه‌ی پایین‌تر یا بالاتر را برمی‌دارند.
-  - `nearest`: نزدیک‌ترین همسایه را برمی‌دارد.
-  - `midpoint`: میانگین دو همسایه را برمی‌دارد.
-  - `inverted_cdf` و `weibull`: دو فرمول معروف دیگرند.
-- اگر عدد باید حتماً یکی از مقدارهای واقعی باشد، `inverted_cdf` یا `higher` را انتخاب کن. `higher` محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی `linear` نمی‌دهد.
+
+با همان ده عدد بالا (`position = 7.2`، همسایه‌ها `sorted[7] = 53` و `sorted[8] = 54`) هر روش این‌طور به یک عدد می‌رسد:
+
+</div>
+
+```text
+method        how it picks                                          P80
+linear        53 + 0.2 * (54 - 53)  (slide 20% of the way up)       53.2
+lower         the lower neighbour                                    53.0
+higher        the upper neighbour                                    54.0
+nearest       the closer neighbour (7.2 is closer to 7 than to 8)    53.0
+midpoint      (53 + 54) / 2                                          53.5
+inverted_cdf  smallest value with at least 80% of data at or        53.0
+              below it (8 of 10 values are <= 53, and 8/10 = 0.8)
+weibull       position q * (n + 1) = 8.8 (counting from 1) ->        53.8
+              53 + 0.8 * (54 - 53)
+```
+
+<div dir="rtl">
+
+دامنه‌ی کل 53 تا 54 است، یعنی کمتر از 2٪ حول 53.2. روی 10 داده این تفاوت دیده می‌شود، ولی روی هزاران داده همسایه‌ها آن‌قدر به هم نزدیک‌اند که روش‌ها عملاً یک عدد می‌دهند. در کار واقعی دو قاعده کافی است:
+
+- **پیش‌فرض `linear`** برای بیشتر کارها. عددی نرم می‌دهد و همه‌جا (numpy، pandas) همین است.
+- **`higher` یا `inverted_cdf`** وقتی عدد باید حتماً یکی از مقدارهای واقعاً دیده‌شده باشد (مثلاً «بودجه برابر مصرف واقعی یک هفته»). `higher` محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی `linear` نمی‌دهد. `lower` و `nearest` ممکن است سقف را زیر `linear` بگذارند و نرخ عبور را کمی بالا ببرند.
 
 **خلاصه‌ی مقاوم** ([robust](12-glossary.md#term-robust) summary): آماری که با چند نقطه‌ی پرت خراب نمی‌شود.
 
-- **median**: عدد وسط داده‌ی مرتب‌شده.
-- **[trimmed mean](12-glossary.md#term-winsorizing)**: میانگین بعد از حذف درصدی از دو سر داده (`scipy.stats.trim_mean`).
-- **[winsorized mean](12-glossary.md#term-winsorized)**: به‌جای حذف، مقدارهای دو سر داده را با نزدیک‌ترین مقدارِ باقی‌مانده جایگزین می‌کند و بعد میانگین می‌گیرد (`scipy.stats.mstats.winsorize`).
-- **[MAD](12-glossary.md#term-mad)** و **[IQR](12-glossary.md#term-iqr)** را در [فصل 1](01-stats-ml-fundamentals.md#robust-statistics) دیدی: `IQR` فاصله‌ی `P25` تا `P75` است.
+توضیح کامل و مثال‌های هرکدام در [فصل 1](01-stats-ml-fundamentals.md#robust-statistics) آمده است. اینجا همه را روی همان ده عدد مصرف هفتگی می‌بینیم، که هفته‌ی پنجمش (مقدار 4) تعطیلات بود:
+
+</div>
+
+```text
+sorted = [4, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+
+mean                = 463 / 10 = 46.3          <- dragged down by the 4
+std (ddof=1)        = 15.09                    <- inflated by the same 4
+median              = (50 + 51) / 2 = 50.5
+10% trimmed mean    = drop 4 and 55 -> 404 / 8 = 50.5
+10% winsorized mean = replace 4 by 47 and 55 by 54 -> 505 / 10 = 50.5
+MAD                 : distances to 50.5 = [46.5, 3.5, 2.5, 1.5, 0.5, 0.5, 1.5, 2.5, 3.5, 4.5]
+                      sorted = [0.5, 0.5, 1.5, 1.5, 2.5, 2.5, 3.5, 3.5, 4.5, 46.5]
+                      MAD = (2.5 + 2.5) / 2 = 2.5 -> x 1.4826 = 3.71 (robust sigma)
+IQR                 : P25 = 48.25, P75 = 52.75 -> IQR = 4.5
+```
+
+<div dir="rtl">
+
+- **median**، **[trimmed mean](12-glossary.md#term-winsorizing)** (`scipy.stats.trim_mean`) و **[winsorized mean](12-glossary.md#term-winsorized)** (`scipy.stats.mstats.winsorize`) هر سه روی 50.5 ماندند و فقط mean به 46.3 افتاد. فرق دو آخر: trimmed mean دو سر را دور می‌ریزد (8 داده می‌ماند) و winsorized آن‌ها را به نزدیک‌ترین مقدار سالم می‌چسباند (10 داده می‌ماند).
+- **[MAD](12-glossary.md#term-mad)** و **[IQR](12-glossary.md#term-iqr)** پراکندگی را می‌سنجند: `3.71` و `4.5` در برابر std برابر `15.09`. بنابراین «سقف نرمال مقاوم» `median + 0.84 × 3.71 = 53.62` می‌شود، نه 76.47 که فرمول `mean + 2 std` می‌دهد.
+- **کی کدام؟** برای وسط داده median یا trimmed mean؛ برای پراکندگی MAD (وقتی می‌خواهی با std مقایسه کنی) یا IQR (وقتی می‌خواهی بازه‌ی میانی را نشان بدهی). trimmed و winsorized وقتی لازم‌اند که واقعاً «میانگین» بخواهی. هیچ‌کدام جای quantile را نمی‌گیرند: سقف را همان `P80` یا `P90` تعیین می‌کند و این خلاصه‌ها فقط کمک می‌کنند ببینی داده‌ات تمیز است یا نه.
 
 **نرخ عبور** ([exceed rate](12-glossary.md#term-exceed-rate)): فرض کن سطح هشدار آلودگی را برابر `P90` تاریخچه گذاشته‌ای. انتظار داری در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهایی که از سطح بالاتر رفته‌اند را «exceed rate» می‌نامیم. (`1 - exceed rate` همان [coverage](12-glossary.md#term-coverage) یا پوشش است که در [فصل 5](05-forecasting.md) دیدی.)
 

@@ -457,7 +457,7 @@ def ch05_error_metrics() -> None:
     ax.set_ylim(85, 138)
     ax.set_title("errors [4, 4, 3, 6]  ->  MAE = 17/4 = 4.25   WAPE = 17/451 = 0.038   MASE = 4.25 / 3.5 = 1.214", fontsize=9)
     ax.set_ylabel("value")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="lower left")
     save(fig, "ch05_error_metrics.png")
 
 
@@ -499,7 +499,7 @@ def ch05_rolling_origin() -> None:
     ax.set_xlim(0, 100)
     ax.set_title(f"rolling-origin backtest: {n_origins} origins x {h} days = {n_origins * h} scored forecasts (first {shown} drawn)", fontsize=9)
     assert n_origins * h == 840
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="lower left")
     save(fig, "ch05_rolling_origin.png")
 
 
@@ -700,7 +700,7 @@ def ch09_drift() -> None:
     ax.set_xlabel("model score")
     ax.set_ylabel("share of messages with score <= x")
     ax.set_title("KS: the biggest gap between the two cumulative curves", fontsize=9)
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="lower left")
     save(fig, "ch09_drift.png")
 
 
@@ -746,7 +746,276 @@ def p04_cost_threshold() -> None:
     save(fig, "p04_cost_threshold.png")
 
 
+def ch01_robust() -> None:
+    """Ten ticket resolution times with one forgotten ticket: which statistics move, and how many bad values each survives."""
+    from scipy import stats
+
+    clean = np.array([1, 1, 1.5, 2, 2, 2, 2.5, 3, 3, 3])
+    dirty = clean.copy()
+    dirty[-1] = 500
+    def summary(d):
+        return {"mean": d.mean(), "std": d.std(ddof=1), "median": np.median(d),
+                "MAD x 1.4826": stats.median_abs_deviation(d, scale="normal"), "IQR": stats.iqr(d),
+                "10% trimmed mean": stats.trim_mean(d, 0.1)}
+    before, after = summary(clean), summary(dirty)
+    assert round(after["mean"], 1) == 51.8 and after["median"] == 2 and round(after["std"], 1) == 157.5
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.9))
+    names = list(before)
+    y = np.arange(len(names))
+    a.barh(y + 0.2, [before[n] for n in names], 0.4, color=TEAL, label="9 normal tickets + one 3 h ticket")
+    a.barh(y - 0.2, [after[n] for n in names], 0.4, color=ORANGE, label="the 3 h ticket becomes 500 h")
+    for i, n in enumerate(names):
+        a.text(after[n] * 1.15, i - 0.2, f"{before[n]:.2f} -> {after[n]:.2f}", va="center", fontsize=8)
+    a.set_xscale("log"); a.set_xlim(0.3, 3000)
+    a.set_yticks(y, names); a.invert_yaxis()
+    a.set_xlabel("value in hours (log scale)")
+    a.set_title("one bad value: mean and std explode, the robust ones barely move", fontsize=9)
+    a.legend(fontsize=7, loc="lower right")
+    ks = np.arange(0, 7)
+    means, medians = [], []
+    for k in ks:
+        d = clean.copy()
+        if k:
+            d[-k:] = 500
+        means.append(d.mean()); medians.append(np.median(d))
+    b.plot(ks, means, "o-", color=ORANGE, label="mean")
+    b.plot(ks, medians, "s-", color=TEAL, label="median")
+    b.axvspan(4.5, 6.5, color=GREY, alpha=0.15)
+    b.text(4.6, 6, "half the data is bad:\nthe median breaks too", fontsize=8, color=GREY)
+    b.set_yscale("log")
+    b.set_xlabel("how many of the 10 tickets are 500 h")
+    b.set_ylabel("hours (log scale)")
+    b.set_title("breakdown point: mean breaks at 1 bad value, median only at 5 of 10", fontsize=9)
+    b.legend(fontsize=8, loc="upper left")
+    save(fig, "ch01_robust.png")
+
+
+def ch01_auc_pairs() -> None:
+    """The six-message example: 9 (spam, ham) pairs, the share where spam wins, and the ROC curve."""
+    from sklearn.metrics import roc_auc_score, roc_curve
+
+    spam, ham = [0.90, 0.60, 0.35], [0.70, 0.30, 0.10]
+    wins = np.array([[1.0 if s > h else 0.5 if s == h else 0.0 for h in ham] for s in spam])
+    auc = wins.sum() / wins.size
+    y = [1] * 3 + [0] * 3
+    scores = spam + ham
+    assert wins.sum() == 7 and wins.size == 9 and round(auc, 2) == 0.78
+    assert abs(roc_auc_score(y, scores) - auc) < 1e-9  # counting pairs is the same number as the library AUC
+    fpr, tpr, _ = roc_curve(y, scores)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw={"width_ratios": [1.15, 1]})
+    a.imshow(wins, cmap="Greens", vmin=0, vmax=1.4, aspect="equal")
+    for i in range(3):
+        for j in range(3):
+            a.text(j, i, "spam wins" if wins[i, j] == 1 else "ham wins" if wins[i, j] == 0 else "tie", ha="center", va="center",
+                   fontsize=9, color="white" if wins[i, j] == 1 else "black")
+    a.set_xticks(range(3), [f"ham {h:.2f}" for h in ham])
+    a.set_yticks(range(3), [f"spam {s:.2f}" for s in spam])
+    a.set_title(f"9 (spam, ham) pairs: spam wins in 7, ham in 2\nROC-AUC = 7 / 9 = {auc:.2f}", fontsize=10)
+    b.plot(fpr, tpr, color=TEAL, lw=2.5, marker="o")
+    b.plot([0, 1], [0, 1], color=GREY, ls="--", lw=1)
+    b.fill_between(fpr, tpr, color=TEAL, alpha=0.12)
+    b.set_xlabel("false positive rate (ham flagged / all ham)")
+    b.set_ylabel("true positive rate (spam caught / all spam)")
+    b.set_title(f"ROC curve of the 6 messages: area = {auc:.2f}", fontsize=10)
+    save(fig, "ch01_auc_pairs.png")
+
+
+def ch01_pearson_outlier() -> None:
+    """Five temperature/sales days, with and without the typo day (temperature 22, sales 500)."""
+    from scipy import stats
+
+    t = np.array([20, 24, 28, 32, 36])
+    s = np.array([30, 45, 50, 70, 85])
+    t2, s2 = np.append(t, 22), np.append(s, 500)
+    r1, r2 = stats.pearsonr(t, s)[0], stats.pearsonr(t2, s2)[0]
+    sp1, sp2 = stats.spearmanr(t, s)[0], stats.spearmanr(t2, s2)[0]
+    assert round(r1, 2) == 0.99 and round(r2, 2) == -0.30 and round(sp2, 2) == 0.43 and round(sp1, 2) == 1.0
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
+    for ax, (x, y), r, sp, title in ((axes[0], (t, s), r1, sp1, "five clean days"), (axes[1], (t2, s2), r2, sp2, "plus one typo day (sales 500 instead of about 50)")):
+        ax.scatter(x, y, s=50, color=TEAL, zorder=3)
+        slope, icpt = np.polyfit(x, y, 1)
+        xs = np.array([18, 38])
+        ax.plot(xs, slope * xs + icpt, color=GREY, lw=1.8, ls="--")
+        ax.set_title(f"{title}\nPearson = {r:.2f}   Spearman = {sp:.2f}", fontsize=10)
+        ax.set_xlabel("temperature (C)")
+    axes[1].scatter([22], [500], s=80, color=ORANGE, zorder=4)
+    axes[1].annotate("typo: 22 C, sales 500", (22, 500), xytext=(25, 430), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
+    axes[0].set_ylabel("ice creams sold")
+    axes[0].set_ylim(-20, 540)
+    save(fig, "ch01_pearson_outlier.png")
+
+
+def ch10_abstain_tau() -> None:
+    """Capstone worked table: coverage and accuracy on the accepted comments as tau moves."""
+    conf = np.array([0.95, 0.90, 0.85, 0.80, 0.70, 0.65, 0.60, 0.55, 0.50, 0.45])
+    ok = np.array([1, 1, 1, 1, 1, 0, 1, 0, 0, 1])
+    taus = np.sort(conf)  # the accepted set only changes at a confidence value
+    cov = np.array([(conf >= t).mean() for t in taus])
+    acc = np.array([ok[conf >= t].mean() for t in taus])
+
+    def lowest_passing(target):
+        return min(t for t, a in zip(taus, acc) if a >= target)
+
+    assert lowest_passing(0.85) == 0.60 and lowest_passing(0.95) == 0.70
+    i = list(taus).index(0.60)
+    assert round(cov[i], 2) == 0.70 and round(acc[i], 3) == 0.857
+    assert round(acc[list(taus).index(0.65)], 3) == 0.833 and round(acc[list(taus).index(0.55)], 2) == 0.75
+    assert round(cov[list(taus).index(0.70)], 2) == 0.50
+    fig, ax = plt.subplots(figsize=(8, 3.9))
+    ax.plot(taus, cov, color=GREY, lw=2, marker="s", label="coverage (share answered automatically)")
+    ax.plot(taus, acc, color=TEAL, lw=2.5, marker="o", label="accuracy on accepted")
+    ax.axhline(0.85, color=ORANGE, ls="--", lw=1.3)
+    ax.text(0.86, 0.865, "target 0.85", color=ORANGE, fontsize=9)
+    ax.axvline(0.60, color=ORANGE, lw=1.3)
+    ax.scatter([0.60], [acc[i]], s=120, facecolors="none", edgecolors=ORANGE, linewidths=2, zorder=4)
+    ax.annotate(f"lowest tau that passes: 0.60\ncoverage {cov[i]:.2f}, accuracy 6/7 = {acc[i]:.3f}", (0.60, acc[i]),
+                xytext=(0.455, 0.36), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
+    ax.annotate("0.65: 5/6 = 0.833, just below", (0.65, 5 / 6), xytext=(0.70, 0.58), fontsize=8, color=GREY, arrowprops=dict(arrowstyle="->", color=GREY))
+    ax.set_xlabel("tau (abstain below this confidence)")
+    ax.set_ylabel("share")
+    ax.set_ylim(0.0, 1.1)
+    ax.legend(fontsize=8, loc="lower left")
+    ax.set_title("ten val comments: raising tau trades coverage for accuracy, and the accuracy is not monotone", fontsize=9)
+    save(fig, "ch10_abstain_tau.png")
+
+
+def p07_psi_alert() -> None:
+    """Five weekly PSI values: weeks 2, 4, 5 are bad; the alert needs two bad weeks in a row."""
+    psi = [0.05, 0.12, 0.04, 0.13, 0.15]
+    limit = 0.1
+    bad = [v > limit for v in psi]
+    weeks = list(range(1, 6))
+    alert = [w for w, k in zip(weeks, range(5)) if bad[k] and k > 0 and bad[k - 1]]
+    assert [w for w, b in zip(weeks, bad) if b] == [2, 4, 5] and alert == [5]
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    ax.plot(weeks, psi, color=GREY, lw=1.5, zorder=2)
+    ax.axhline(limit, color=GREY, ls="--", lw=1)
+    ax.text(5.9, limit + 0.004, "PSI = 0.1", va="bottom", ha="right", fontsize=9, color=GREY)
+    ax.scatter(weeks, psi, s=80, color=[ORANGE if b else TEAL for b in bad], zorder=3)
+    for w, v in zip(weeks, psi):
+        ax.text(w, v + 0.009, f"{v:.2f}", ha="center", fontsize=9)
+    ax.annotate("bad week, but alone\n(week 3 is good): no alert", (2, 0.12), xytext=(1.1, 0.172), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
+    ax.axvspan(3.7, 5.3, color=ORANGE, alpha=0.1)
+    ax.annotate("weeks 4 and 5 both bad:\nALERT in week 5", (5, 0.15), xytext=(3.55, 0.185), fontsize=9, color=ORANGE, fontweight="bold",
+                arrowprops=dict(arrowstyle="->", color=ORANGE))
+    ax.scatter([5], [0.15], s=260, facecolors="none", edgecolors=ORANGE, linewidths=2, zorder=4)
+    ax.set_xticks(weeks, [f"week {w}" for w in weeks])
+    ax.set_xlim(0.7, 5.9)
+    ax.set_ylim(0, 0.21)
+    ax.set_ylabel("weekly PSI of the scores")
+    ax.set_title("alert rule: PSI above 0.1 in two weeks in a row (orange = bad week)", fontsize=10)
+    save(fig, "p07_psi_alert.png")
+
+
+def ch06_tolerance_cap() -> None:
+    """Two customers' gaps against their on-time bands; the 25% cap on the irregular one."""
+    def band(gaps):
+        g = np.array(gaps, float)
+        period = np.median(g)
+        mad = np.median(np.abs(g - period))
+        sigma = 1.4826 * mad
+        raw = 2 * sigma
+        tol = max(2.0, min(raw, 0.25 * period))
+        return period, raw, tol
+
+    g1 = [7, 8, 6, 7, 7, 9, 7, 21]
+    g2 = [30, 45, 14, 60, 28, 75, 31, 16]
+    p1, raw1, t1 = band(g1)
+    p2, raw2, t2 = band(g2)
+    assert p1 == 7 and t1 == 2 and p2 == 30.5 and round(raw2) == 43 and round(t2, 1) == 7.6
+    n1 = sum(abs(g - p1) <= t1 for g in g1)
+    n_unc = sum(abs(g - p2) <= raw2 for g in g2)
+    n_cap = sum(abs(g - p2) <= t2 for g in g2)
+    assert (n1, n_unc, n_cap) == (7, 7, 3)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(9, 5.2), sharex=False)
+    a.axvspan(p1 - t1, p1 + t1, color=TEAL, alpha=0.18)
+    a.axvline(p1, color=TEAL, ls="--", lw=1.3)
+    ins = [abs(g - p1) <= t1 for g in g1]
+    a.scatter(g1, np.zeros(len(g1)) + np.linspace(-0.08, 0.08, len(g1)), s=70, color=[TEAL if k else ORANGE for k in ins], zorder=3)
+    a.set_xlim(0, 25); a.set_ylim(-0.4, 0.4); a.set_yticks([])
+    a.set_title(f"customer 1: period 7, tolerance 2 (band 5 to 9) -> on time {n1} of 8 (share {n1 / 8:.3f})", fontsize=10)
+    a.set_xlabel("gap between two purchases (days)")
+    b.axvspan(p2 - raw2, p2 + raw2, color=ORANGE, alpha=0.12, label=f"no cap: 30.5 +- {raw2:.0f}  ->  {n_unc} of 8 on time")
+    b.axvspan(p2 - t2, p2 + t2, color=TEAL, alpha=0.3, label=f"cap 25%: 30.5 +- {t2:.1f}  ->  {n_cap} of 8 on time (share {n_cap}/8)")
+    b.axvline(p2, color=TEAL, ls="--", lw=1.3)
+    capped_in = [abs(g - p2) <= t2 for g in g2]
+    b.scatter(g2, np.linspace(-0.12, 0.12, len(g2)), s=70, color=[TEAL if k else ORANGE for k in capped_in], zorder=3)
+    b.set_xlim(-15, 80); b.set_ylim(-0.75, 0.4); b.set_yticks([])
+    b.set_xlabel("gap between two purchases (days)")
+    b.set_title("customer 2: gaps [30, 45, 14, 60, 28, 75, 31, 16]; without the cap everything but 75 counts as regular", fontsize=9)
+    b.legend(fontsize=8, loc="lower center")
+    save(fig, "ch06_tolerance_cap.png")
+
+
+def ch03_scorers_variants() -> None:
+    """Chapter 3 section 1: five scorers on the three same-company variants and the different company."""
+    from rapidfuzz import fuzz
+    from rapidfuzz.distance import Levenshtein
+
+    master = "شرکت ملی نفت ایران"
+    variants = {"A reordered": "ملی نفت ایران شرکت", "B word dropped": "شرکت نفت ایران", "C typo": "شرکت ملی نفت ایرن",
+                "D DIFFERENT company": "شرکت ملی گاز ایران"}
+
+    def grams(x):
+        x = f" {x} "
+        return {x[i:i + 3] for i in range(len(x) - 2)}
+
+    def jac(x, y):
+        return len(grams(x) & grams(y)) / len(grams(x) | grams(y))
+
+    scorers = {
+        "1 - Levenshtein / 18": lambda a, b: 100 * (1 - Levenshtein.distance(a, b) / 18),
+        "ratio": fuzz.ratio, "token_sort": fuzz.token_sort_ratio, "token_set": fuzz.token_set_ratio,
+        "Jaccard 3-gram x100": lambda a, b: 100 * jac(a, b),
+    }
+    val = {v: {n: f(master, t) for n, f in scorers.items()} for v, t in variants.items()}
+    assert [Levenshtein.distance(master, t) for t in variants.values()] == [10, 4, 1, 3]
+    assert [round(val[v]["ratio"], 1) for v in variants] == [72.2, 87.5, 97.1, 83.3]
+    assert [round(val[v]["token_sort"], 1) for v in variants] == [100.0, 87.5, 97.1, 83.3]
+    assert [round(val[v]["token_set"], 1) for v in variants] == [100.0, 100.0, 97.1, 87.5]
+    assert [round(val[v]["Jaccard 3-gram x100"] / 100, 3) for v in variants] == [0.895, 0.684, 0.75, 0.565]
+    colors = ["#5eaaa3", TEAL, "#0a4f4a", ORANGE]
+    fig, ax = plt.subplots(figsize=(10.5, 4.2))
+    width = 0.2
+    for k, (v, c) in enumerate(zip(variants, colors)):
+        xs = np.arange(len(scorers)) + (k - 1.5) * width
+        vals = [val[v][n] for n in scorers]
+        bars = ax.bar(xs, vals, width, color=c, label=v)
+        ax.bar_label(bars, fmt="%.0f", fontsize=7, padding=1)
+    ax.set_xticks(range(len(scorers)), list(scorers))
+    ax.set_ylabel("score (0 to 100)")
+    ax.set_ylim(0, 125)
+    ax.legend(fontsize=8, ncol=4, loc="upper center")
+    ax.set_title("no scorer puts every same-company variant above the different company D (orange)", fontsize=10)
+    save(fig, "ch03_scorers_variants.png")
+
+
+def ch08_handmade_reliability() -> None:
+    """The ten hand-made reviews: three bins against the diagonal, with ECE."""
+    p = np.array([0.1, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 0.9, 0.9])
+    y = np.array([0, 0, 0, 1, 0, 1, 0, 1, 1, 0])
+    groups = [slice(0, 4), slice(4, 7), slice(7, 10)]
+    mp = [p[g].mean() for g in groups]
+    fr = [y[g].mean() for g in groups]
+    w = [len(p[g]) / len(p) for g in groups]
+    ece = sum(wi * abs(a - b) for wi, a, b in zip(w, mp, fr))
+    assert [round(m, 3) for m in mp] == [0.175, 0.5, 0.867] and [round(f, 3) for f in fr] == [0.25, 0.333, 0.667]
+    assert round(ece, 2) == 0.14 and round(float(np.mean((p - y) ** 2)), 3) == 0.218
+    fig, ax = plt.subplots(figsize=(5.6, 5.2))
+    ax.plot([0, 1], [0, 1], color=GREY, ls="--", lw=1.2, label="perfectly calibrated")
+    ax.plot(mp, fr, color=TEAL, lw=2, marker="o", ms=9, label="the 3 bins")
+    for m, f, n, name in zip(mp, fr, (4, 3, 3), ("low", "mid", "high")):
+        ax.annotate(f"{name} ({n} reviews)\n({m:.3f}, {f:.2f})", (m, f), textcoords="offset points", xytext=(8, -26) if name != "low" else (6, -42), fontsize=8)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    ax.set_xlabel("mean predicted probability in the bin")
+    ax.set_ylabel("actual share of unhappy in the bin")
+    ax.legend(fontsize=8, loc="upper left")
+    ax.set_title(f"ten hand-made reviews: ECE = {ece:.2f}\nmid and high bins sit below the diagonal: over-confident", fontsize=10)
+    save(fig, "ch08_handmade_reliability.png")
+
+
 if __name__ == "__main__":
+    ch01_robust()
     ch01_mean_median()
     ch01_std()
     ch01_percentile()
@@ -773,3 +1042,10 @@ if __name__ == "__main__":
     ch09_drift()
     ch10_temperature()
     p04_cost_threshold()
+    ch01_auc_pairs()
+    ch01_pearson_outlier()
+    ch10_abstain_tau()
+    p07_psi_alert()
+    ch06_tolerance_cap()
+    ch03_scorers_variants()
+    ch08_handmade_reliability()

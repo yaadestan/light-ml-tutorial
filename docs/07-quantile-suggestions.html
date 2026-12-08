@@ -182,22 +182,47 @@ P80 with the default method (&quot;linear&quot;):
 <p><strong>روش درون‌یابی</strong> (interpolation method): در مثال بالا <code>position</code> برابر 7.2 شد، یعنی بین دو عدد افتاد. باید از بین آن دو یک مقدار را انتخاب کنیم، و روش‌های مختلف این کار را متفاوت انجام می‌دهند. روی داده‌ی کم این تفاوت دیده می‌شود و روی داده‌ی زیاد تقریباً دیده نمی‌شود.</p>
 <ul>
 <li>در <strong><a href="12-glossary.html#term-pandas" class="term">pandas</a></strong>: <code>Series.quantile(q, interpolation=...)</code> با پنج گزینه‌ی <code>linear</code> (پیش‌فرض)، <code>lower</code>، <code>higher</code>، <code>midpoint</code> و <code>nearest</code>.</li>
-<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه. فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a> (نسخه‌ی 2.5.5) است: 9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>. پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند روش را امتحان می‌کنیم:
-<ul>
-<li><code>lower</code> و <code>higher</code>: همسایه‌ی پایین‌تر یا بالاتر را برمی‌دارند.</li>
-<li><code>nearest</code>: نزدیک‌ترین همسایه را برمی‌دارد.</li>
-<li><code>midpoint</code>: میانگین دو همسایه را برمی‌دارد.</li>
-<li><code>inverted_cdf</code> و <code>weibull</code>: دو فرمول معروف دیگرند.</li>
+<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه. فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a> (نسخه‌ی 2.5.5) است: 9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>. پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند روش را امتحان می‌کنیم:</li>
 </ul>
-</li>
-<li>اگر عدد باید حتماً یکی از مقدارهای واقعی باشد، <code>inverted_cdf</code> یا <code>higher</code> را انتخاب کن. <code>higher</code> محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی <code>linear</code> نمی‌دهد.</li>
+<p>با همان ده عدد بالا (<code>position = 7.2</code>، همسایه‌ها <code>sorted[7] = 53</code> و <code>sorted[8] = 54</code>) هر روش این‌طور به یک عدد می‌رسد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">method        how it picks                                          P80
+linear        53 + 0.2 * (54 - 53)  (slide 20% of the way up)       53.2
+lower         the lower neighbour                                    53.0
+higher        the upper neighbour                                    54.0
+nearest       the closer neighbour (7.2 is closer to 7 than to 8)    53.0
+midpoint      (53 + 54) / 2                                          53.5
+inverted_cdf  smallest value with at least 80% of data at or        53.0
+              below it (8 of 10 values are &lt;= 53, and 8/10 = 0.8)
+weibull       position q * (n + 1) = 8.8 (counting from 1) -&gt;        53.8
+              53 + 0.8 * (54 - 53)
+</code></pre>
+<div dir="rtl">
+<p>دامنه‌ی کل 53 تا 54 است، یعنی کمتر از 2٪ حول 53.2. روی 10 داده این تفاوت دیده می‌شود، ولی روی هزاران داده همسایه‌ها آن‌قدر به هم نزدیک‌اند که روش‌ها عملاً یک عدد می‌دهند. در کار واقعی دو قاعده کافی است:</p>
+<ul>
+<li><strong>پیش‌فرض <code>linear</code></strong> برای بیشتر کارها. عددی نرم می‌دهد و همه‌جا (numpy، pandas) همین است.</li>
+<li><strong><code>higher</code> یا <code>inverted_cdf</code></strong> وقتی عدد باید حتماً یکی از مقدارهای واقعاً دیده‌شده باشد (مثلاً «بودجه برابر مصرف واقعی یک هفته»). <code>higher</code> محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی <code>linear</code> نمی‌دهد. <code>lower</code> و <code>nearest</code> ممکن است سقف را زیر <code>linear</code> بگذارند و نرخ عبور را کمی بالا ببرند.</li>
 </ul>
 <p><strong>خلاصه‌ی مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> summary): آماری که با چند نقطه‌ی پرت خراب نمی‌شود.</p>
+<p>توضیح کامل و مثال‌های هرکدام در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a> آمده است. اینجا همه را روی همان ده عدد مصرف هفتگی می‌بینیم، که هفته‌ی پنجمش (مقدار 4) تعطیلات بود:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sorted = [4, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+
+mean                = 463 / 10 = 46.3          &lt;- dragged down by the 4
+std (ddof=1)        = 15.09                    &lt;- inflated by the same 4
+median              = (50 + 51) / 2 = 50.5
+10% trimmed mean    = drop 4 and 55 -&gt; 404 / 8 = 50.5
+10% winsorized mean = replace 4 by 47 and 55 by 54 -&gt; 505 / 10 = 50.5
+MAD                 : distances to 50.5 = [46.5, 3.5, 2.5, 1.5, 0.5, 0.5, 1.5, 2.5, 3.5, 4.5]
+                      sorted = [0.5, 0.5, 1.5, 1.5, 2.5, 2.5, 3.5, 3.5, 4.5, 46.5]
+                      MAD = (2.5 + 2.5) / 2 = 2.5 -&gt; x 1.4826 = 3.71 (robust sigma)
+IQR                 : P25 = 48.25, P75 = 52.75 -&gt; IQR = 4.5
+</code></pre>
+<div dir="rtl">
 <ul>
-<li><strong>median</strong>: عدد وسط داده‌ی مرتب‌شده.</li>
-<li><strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong>: میانگین بعد از حذف درصدی از دو سر داده (<code>scipy.stats.trim_mean</code>).</li>
-<li><strong><a href="12-glossary.html#term-winsorized" class="term">winsorized mean</a></strong>: به‌جای حذف، مقدارهای دو سر داده را با نزدیک‌ترین مقدارِ باقی‌مانده جایگزین می‌کند و بعد میانگین می‌گیرد (<code>scipy.stats.mstats.winsorize</code>).</li>
-<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> را در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a> دیدی: <code>IQR</code> فاصله‌ی <code>P25</code> تا <code>P75</code> است.</li>
+<li><strong>median</strong>، <strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong> (<code>scipy.stats.trim_mean</code>) و <strong><a href="12-glossary.html#term-winsorized" class="term">winsorized mean</a></strong> (<code>scipy.stats.mstats.winsorize</code>) هر سه روی 50.5 ماندند و فقط mean به 46.3 افتاد. فرق دو آخر: trimmed mean دو سر را دور می‌ریزد (8 داده می‌ماند) و winsorized آن‌ها را به نزدیک‌ترین مقدار سالم می‌چسباند (10 داده می‌ماند).</li>
+<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> پراکندگی را می‌سنجند: <code>3.71</code> و <code>4.5</code> در برابر std برابر <code>15.09</code>. بنابراین «سقف نرمال مقاوم» <code>median + 0.84 × 3.71 = 53.62</code> می‌شود، نه 76.47 که فرمول <code>mean + 2 std</code> می‌دهد.</li>
+<li><strong>کی کدام؟</strong> برای وسط داده median یا trimmed mean؛ برای پراکندگی MAD (وقتی می‌خواهی با std مقایسه کنی) یا IQR (وقتی می‌خواهی بازه‌ی میانی را نشان بدهی). trimmed و winsorized وقتی لازم‌اند که واقعاً «میانگین» بخواهی. هیچ‌کدام جای quantile را نمی‌گیرند: سقف را همان <code>P80</code> یا <code>P90</code> تعیین می‌کند و این خلاصه‌ها فقط کمک می‌کنند ببینی داده‌ات تمیز است یا نه.</li>
 </ul>
 <p><strong>نرخ عبور</strong> (<a href="12-glossary.html#term-exceed-rate" class="term">exceed rate</a>): فرض کن سطح هشدار آلودگی را برابر <code>P90</code> تاریخچه گذاشته‌ای. انتظار داری در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهایی که از سطح بالاتر رفته‌اند را «exceed rate» می‌نامیم. (<code>1 - exceed rate</code> همان <a href="12-glossary.html#term-coverage" class="term">coverage</a> یا پوشش است که در <a href="05-forecasting.html">فصل 5</a> دیدی.)</p>
 <p>برای فهمیدن اینکه این انتظار درست درمی‌آید یا نه، باید روزهای <strong>بعد از</strong> تاریخچه را بشماری. این دوره <strong><a href="12-glossary.html#term-held-out" class="term">held-out</a></strong> نام دارد: دوره‌ای که کنار گذاشته‌ایم و موقع ساختن سطح ندیده‌ایم. روی خودِ تاریخچه تقریباً همیشه همان 10٪ درمی‌آید، چون سطح را از همان داده ساخته‌ایم؛ پس چیزی را ثابت نمی‌کند.</p>

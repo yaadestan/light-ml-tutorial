@@ -385,6 +385,24 @@ mean: nan | nanmean: 2.0
 <li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>). از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <code>[0 0 0]</code> و <code>[1 1 1]</code>). <code>m.mean(axis=0)</code> شکل <code>(3,)</code> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
 <li>در <code>axis</code>، آرایه‌ی <code>[[1, 2], [3, 4]]</code> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<code>1+3</code> و <code>2+4</code>، یعنی <code>[4 6]</code>) و با <code>axis=1</code> ردیف‌ها را (<code>[3 7]</code>).</li>
 </ul>
+<h4 id="broadcasting-گامبهگام">broadcasting گام‌به‌گام</h4>
+<p>قاعده‌ی broadcasting را با یک مثال کوچک ببین: می‌خواهیم میانگین هر ستون را از ستون کم کنیم (همان کار بخش 5 اسکریپت، ولی با 2 ردیف و 3 ستون):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">m            shape (2, 3)  = [[1, 2, 3],
+                              [4, 5, 6]]
+m.mean(axis=0) shape (3,)  = [2.5, 3.5, 4.5]
+
+compare shapes from the right:   (2, 3)
+                                    (3,)   -&gt; treated as (1, 3)
+3 vs 3: equal         -&gt; ok
+2 vs 1: the 1 is stretched to 2 -&gt; the row [2.5, 3.5, 4.5] is repeated for both rows
+
+m - m.mean(axis=0) = [[-1.5, -1.5, -1.5],
+                      [ 1.5,  1.5,  1.5]]
+</code></pre>
+<div dir="rtl">
+<p>اگر شکل‌ها سازگار نباشند، numpy با خطا جلوی کار را می‌گیرد: جمع <code>np.ones(3) + np.ones(4)</code> پیام <code>operands could not be broadcast together with shapes (3,) (4,)</code> می‌دهد، چون 3 و 4 نه برابرند و نه یکی‌شان 1 است. این خطا مفید است، چون می‌گوید ابعادت را اشتباه فهمیده‌ای.</p>
+<p><strong>تله‌ی رایج:</strong> گاهی broadcasting بی‌صدا چیزی غیرمنتظره می‌سازد. جمع آرایه‌ی <code>(3, 1)</code> با آرایه‌ی <code>(3,)</code> خطا نمی‌دهد و نتیجه‌ی <code>(3, 3)</code> می‌دهد (هر ترکیب دو‌به‌دو)، در حالی که شاید می‌خواستی جمع عنصر به عنصر انجام شود. وقتی نتیجه شکل عجیبی دارد، اول <code>.shape</code> ورودی‌ها را چاپ کن.</p>
 </div>
 <hr>
 <div dir="rtl">
@@ -652,17 +670,52 @@ shape: (2, 2)
 <li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم. در فصل‌های بعد با آن کار می‌کنیم.</li>
 <li><code>import common</code> ماژول کمکی <code>code/common.py</code> است. فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند. <code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است. تابع <code>common.out_dir()</code> پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.</li>
 <li>ستون <code>label_name</code> با <code>map(LABELS)</code> از روی عدد برچسب ساخته شد. <code>agg(n=(&quot;text&quot;, &quot;size&quot;), ...)</code> یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام <code>n</code> بده». در polars <code>pl.len()</code> همان شمارش است و نوع <code>u32</code> یعنی عدد صحیح بدون علامت.</li>
-<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. محاسبه‌ی مجموع وزن‌ها بعد از این فهرست آمده است.</li>
+<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها: فقط برچسب خنثی وزن 2 دارد و بقیه وزن 1، پس <code>10206 + 9587 + 2 * 8809 = 37411</code>.</li>
 <li>در بخش گمشده‌ها، میانه‌ی <code class="fa">3، 1، 5</code> برابر 3 است. برای همین هر دو جای خالی با 3 پر شدند.</li>
 <li><code>rolling(7)</code> در 6 سطر اول <code>NaN</code> دارد، چون پنجره هنوز پر نشده است.</li>
 <li><code>resample(&quot;MS&quot;)</code> در pandas و <code>group_by_dynamic(every=&quot;1mo&quot;)</code> در polars هر دو جمع ماهانه‌ی یکسان تولید کردند (assert در کد این را بررسی می‌کند).</li>
 <li>در polars، <code>scan_parquet</code> فقط «برنامه» می‌سازد و <code>.collect()</code> آن را اجرا می‌کند. برای فایل‌های بزرگ فقط ستون‌ها و ردیف‌هایی خوانده می‌شوند که لازم‌اند.</li>
 </ul>
-<p>مجموع وزن‌ها در join: فقط برچسب خنثی وزن 2 دارد و بقیه وزن 1:</p>
+<h4 id="groupby-join-rolling-و-resample-با-جدولهای-کوچک">groupby، join، rolling و resample با جدول‌های کوچک</h4>
+<p>این چهار عملیات در تمام فصل‌ها تکرار می‌شوند. هرکدام را یک بار روی جدولی که بشود در ذهن دنبالش کرد می‌بینیم (عددها ساختگی‌اند و خروجی‌ها را با pandas اجرا کرده‌ایم).</p>
+<p><strong>groupby: تقسیم، خلاصه، چسباندن.</strong> جدول پنج سفارش:</p>
 </div>
-<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">10206 + 9587 + 2 * 8809 = 37411
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">id  city    amount
+1   Tehran  100
+2   Tehran  300
+3   Shiraz   50
+4   Tehran  200
+5   Shiraz  150
+
+df.groupby(&quot;city&quot;).agg(n=(&quot;amount&quot;, &quot;size&quot;), median=(&quot;amount&quot;, &quot;median&quot;), total=(&quot;amount&quot;, &quot;sum&quot;))
+
+city    n  median  total
+Shiraz  2   100     200      &lt;- rows 3, 5:  median(50, 150) = 100
+Tehran  3   200     600      &lt;- rows 1, 2, 4: median(100, 200, 300) = 200
 </code></pre>
 <div dir="rtl">
+<p>pandas ردیف‌ها را بر اساس <code>city</code> به گروه‌ها تقسیم می‌کند، هر گروه را با یک تابع به یک عدد خلاصه می‌کند و نتیجه‌ها را در یک جدول می‌چسباند. کاربرد: «میانه‌ی طول نظر برای هر برچسب» در خروجی بالا همین بود (negative 96، positive 71). خطای رایج: <code>groupby</code> ستون گروه را به‌صورت ایندکس برمی‌گرداند، نه ستون معمولی؛ اگر ستون معمولی می‌خواهی <code>reset_index()</code> بزن.</p>
+<p><strong>join: چسباندن دو جدول.</strong> جدول سفارش‌ها (سمت چپ) و جدول منطقه‌ی هر شهر (سمت راست). شهر Tabriz در جدول سمت راست نیست:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">orders: (id, city) = (1, Tehran) (2, Shiraz) (3, Tabriz) (6, Tehran)
+regions: (city, region) = (Tehran, north) (Shiraz, south)
+
+how=&quot;left&quot;  : all 4 orders stay.        id 3 gets region = NaN (no match)
+how=&quot;inner&quot; : only orders with a match. id 3 is dropped, 3 rows remain
+</code></pre>
+<div dir="rtl">
+<p>با <code>left</code> هیچ ردیفی از جدول اصلی گم نمی‌شود و جای خالی <code>NaN</code> می‌ماند؛ با <code>inner</code> ردیف‌های بدون جفت بی‌صدا حذف می‌شوند. این حذف بی‌صدا یک منبع واقعی باگ است: بعد از هر join تعداد ردیف‌ها را با <code>len(df)</code> بررسی کن.</p>
+<p><strong>rolling و resample: پنجره‌ی متحرک و تجمیع زمانی.</strong> <code>rolling(3).mean()</code> میانگین هر عنصر و دو عنصر قبلش را می‌دهد. <code>resample(&quot;MS&quot;).sum()</code> ردیف‌های یک ماه را جمع می‌کند:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">x = [10, 20, 30, 40, 50]
+x.rolling(3).mean() = [NaN, NaN, 20, 30, 40]     (10+20+30)/3 = 20, (20+30+40)/3 = 30, ...
+the first 2 are NaN because the window of 3 is not full yet
+
+daily  : Jan 30 = 5, Jan 31 = 7, Feb 1 = 3, Feb 2 = 4
+resample(&quot;MS&quot;).sum():  Jan = 5 + 7 = 12,  Feb = 3 + 4 = 7
+</code></pre>
+<div dir="rtl">
+<p>کاربرد: rolling برای صاف کردن نوسان روزانه (در نمودار دوچرخه، میانگین 28 روزه روند را نشان می‌دهد) و resample برای تبدیل داده‌ی روزانه به ماهانه. این دو فقط وقتی کار می‌کنند که ستون تاریخ از نوع تاریخ باشد، نه رشته؛ برای همین <code>parse_dates</code> مهم است.</p>
 </div>
 <hr>
 <div dir="rtl">

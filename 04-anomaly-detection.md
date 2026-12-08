@@ -154,6 +154,24 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 
 اینکه کدام سطل‌بندی درست است را از داده می‌فهمیم، نه از حدس؛ این همان کاری است که در اولین اسکریپت می‌کنیم.
 
+**مثال با عدد.** فرض کن از 5 سال گذشته، غلظت ساعت 18 در آذر این پنج عدد را داشته و ساعت 18 در اردیبهشت پنج عدد دیگر. حالا در هر دو سطل عدد 60 می‌رسد:
+
+</div>
+
+```text
+bucket "Azar, 18:00"       values = [78, 92, 85, 70, 88]
+  median = 85    |deviations| = [7, 7, 0, 15, 3]   MAD = 7    sigma = 1.4826 * 7 = 10.38
+  robust z of 60 = (60 - 85) / 10.38 = -2.41      -> a bit LOW for Azar, nothing strange
+
+bucket "Ordibehesht, 18:00"   values = [18, 22, 15, 20, 25]
+  median = 20    |deviations| = [2, 2, 5, 0, 5]   MAD = 2    sigma = 1.4826 * 2 = 2.97
+  robust z of 60 = (60 - 20) / 2.97 = +13.49      -> far above normal: alert
+```
+
+<div dir="rtl">
+
+یک عدد، دو حکم. با یک baseline سراسری (مثلاً median همه‌ی ساعت‌ها) هر دو حالت یک score می‌گرفتند و یا هر زمستان alert می‌دادیم یا ناهنجاری بهار را از دست می‌دادیم. کاربردش در کار واقعی: هر سری که ریتم روزانه یا سالانه دارد (ترافیک سایت، مصرف برق، تراکنش بانکی) سطل‌بندی لازم دارد. محدودیتش داده است: هر سطل فقط چند مشاهده دارد (اینجا 5)، پس هرچه سطل‌ها ریزتر شوند (مثلاً «ماه × روز هفته × ساعت»)، median و MAD هر سطل نویزی‌تر می‌شود. این همان معامله‌ی «سطل دقیق‌تر» در برابر «داده‌ی کافی در سطل» است.
+
 </div>
 
 <a id="isolation-forest"></a>
@@ -182,6 +200,21 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 
 مدل از مفهوم «ساعت» و «فصل» خبر ندارد، مگر خودمان آن‌ها را به‌عنوان **[ویژگی](12-glossary.md#term-feature)** (`feature`، یعنی ستون ورودی مدل) بدهیم.
 
+**مثال با عدد.** همان هشت عدد قبلی را در نظر بگیر: `[10, 11, 9, 10, 12, 10, 11, 95]`. در یک بعد، «برش» یعنی انتخاب یک عدد تصادفی بین کوچک‌ترین و بزرگ‌ترین عدد گروه فعلی و نگه‌داشتن طرفی که نقطه‌ی مورد نظر در آن است. هر بار تا وقتی نقطه تنها بماند برش می‌زنیم و تعداد برش‌ها را می‌شماریم. این کار را برای هر نقطه 20 هزار بار شبیه‌سازی کردیم و میانگین گرفتیم:
+
+</div>
+
+```text
+point    average number of random cuts to isolate it
+95       1.03     <- almost always one cut: any cut between 12 and 95 separates it
+12       2.84
+10       3.48     <- sits in the middle of the crowd: needs more cuts
+```
+
+<div dir="rtl">
+
+`IsolationForest` همین را با صدها درخت و روی چند ویژگی انجام می‌دهد و میانگین تعداد برش را (با یک نرمال‌سازی) به score تبدیل می‌کند: هرچه برش کمتر، score عجیب‌تر. کاربردش وقتی است که «معمول» را نمی‌شود با یک جمله تعریف کرد، مثلاً ده‌ها ویژگی داری و baseline‌ای که بشود با median و MAD ساخت وجود ندارد. محدودیت‌هایش: score توضیح نمی‌دهد «چرا عجیب است» (برخلاف «انتظار داشتیم 19، دیدیم 88»)؛ مقدار خام را با فصل و ساعت اشتباه می‌گیرد مگر ویژگی فصلی یا residual بدهیم؛ و آستانه‌اش را باید خودمان از روی داده‌ی calibration بگذاریم.
+
 </div>
 
 <a id="alert-recall"></a>
@@ -208,6 +241,38 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 - **false alerts per week**: در هفته چند alert دادیم که ناهنجاری واقعی نبود؟
 
 این دو، مثل [precision](12-glossary.md#term-precision) و recall در [فصل 1](01-stats-ml-fundamentals.md#precision-recall)، با هم معامله دارند: آستانه‌ی پایین‌تر recall را بالا می‌برد و false alert را هم.
+
+**مثال با عدد.** فرض کن ساعت‌های flag‌شده‌ی یک هفته (شماره‌ی ساعت از ابتدای هفته) این‌ها باشند:
+
+</div>
+
+```text
+flagged hours = [3, 4, 5, 8, 9, 20, 22, 40]          (8 flagged hours)
+
+merge rule: a flagged hour joins the previous alert if it is at most 3 hours after the last flagged hour
+  3, 4, 5      -> gaps 1, 1                 -> one alert
+  8            -> gap 8 - 5 = 3 (<= 3)      -> same alert, so hours 3..9 are one alert
+  9            -> gap 1                     -> same alert
+  20           -> gap 20 - 9 = 11 (> 3)     -> a NEW alert
+  22           -> gap 2                     -> same alert (hours 20..22)
+  40           -> gap 18                    -> a NEW alert
+result: 3 alerts: [3..9], [20..22], [40]      (8 flagged hours become 3 messages)
+```
+
+<div dir="rtl">
+
+حالا دو معیار را با یک مثال فرضی حساب کن. فرض کن 40 ناهنجاری تزریق کرده‌ایم و detector برای 19 تای آن‌ها alert داده است، و روی 156 هفته‌ی داده‌ی واقعی 9 alert داده که ناهنجاری شناخته‌شده‌ای کنارشان نبوده:
+
+</div>
+
+```text
+recall = 19 / 40 = 0.475
+false alerts per week = 9 / 156 = 0.058      (about one false alert every 17 weeks)
+```
+
+<div dir="rtl">
+
+اگر آستانه را پایین بیاوریم، شاید recall به 0.60 برسد، ولی false alert هم مثلاً به 0.3 در هفته (تقریباً هر سه هفته یک بار) می‌رسد. اینکه کدام نقطه بهتر است تصمیم محصول است، نه آمار: برای هشدار آلودگی که فقط یک ایمیل است false alert ارزان است، ولی برای هشداری که پیجر یک مهندس را به صدا درمی‌آورد گران است و آدم‌ها بعد از چند هشدار اشتباه آن را نادیده می‌گیرند. محدودیت فاصله‌ی 3 ساعت: اگر کوچک‌تر باشد یک رویداد چندبخشی چند alert می‌شود و اگر بزرگ‌تر باشد دو رویداد جدا یکی می‌شوند.
 
 </div>
 
@@ -1152,6 +1217,22 @@ The 6 strongest alerts of detector C, with the explanation a human needs
 
 - `thr`: همان آستانه‌ی z.
 - `k`: تعداد نقطه‌ی پشت‌سرهمی که باید بالای آستانه باشند تا alert بدهیم (`k = 1` یعنی یک نقطه کافی است).
+
+مثال برای `k`: فرض کن scoreهای هشت نقطه‌ی پشت‌سرهم `[9, 3, 9, 9, 2, 9, 9, 9]` است و آستانه 8:
+
+</div>
+
+```text
+point:        1  2  3  4  5  6  7  8
+score:        9  3  9  9  2  9  9  9
+over thr:     Y  N  Y  Y  N  Y  Y  Y
+k = 1 -> flagged points 1, 3, 4, 6, 7, 8        (a single spike is enough: noisy)
+k = 3 -> only point 8 is flagged                (it is the first time 3 points in a row are over: 6, 7, 8)
+```
+
+<div dir="rtl">
+
+`k` بزرگ‌تر، نوسان‌های کوتاه و تک‌نقطه‌ای را حذف می‌کند و false alert را کم می‌کند، ولی هر alert دیرتر می‌رسد (اینجا در نقطه‌ی 8 به‌جای 1) و رویدادهای خیلی کوتاه اصلاً دیده نمی‌شوند. اگر رویداد مهم تو در چند دقیقه تمام می‌شود، `k` بزرگ آن را از دست می‌دهد.
 
 اجرا: `uv run python code/ch04_f_nab_entities.py`.
 

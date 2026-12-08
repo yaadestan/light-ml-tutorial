@@ -219,31 +219,152 @@ query  : ملی نفت ایران شرکت
 </tbody>
 </table></div></div>
 <div dir="rtl">
-<p>تعریف‌ها، هرکدام با یک مثال کوچک:</p>
-<ul>
-<li><strong>edit distance (Levenshtein):</strong> حداقل تعداد ویرایش‌های تک‌حرفی که یک رشته را به رشته‌ی دیگر تبدیل می‌کند. فاصله‌ی «تهران» و «طهران» برابر 1 است (یک حرف جایگزین می‌شود).</li>
-<li><strong><a href="12-glossary.html#term-token" class="term">token</a> sort:</strong> کلمه‌ها (token) را مرتب می‌کند و بعد مقایسه می‌کند. پس «شرکت ملی نفت» و «ملی نفت شرکت» برابر می‌شوند.</li>
-<li><strong>token set:</strong> هر دو متن را به مجموعه‌ای از کلمه‌ها تبدیل می‌کند و اشتراکشان را جدا می‌سنجد. اگر همه‌ی کلمه‌های یک متن داخل متن دیگر باشد، امتیاز 100 می‌دهد. مثلاً همه‌ی کلمه‌های «شرکت نفت» داخل «شرکت ملی نفت ایران» هست، پس امتیاز 100 می‌گیرد.</li>
-<li><strong>Jaccard:</strong> تعداد تکه‌های مشترک دو رشته تقسیم بر تعداد تکه‌های متمایزی که در مجموع هر دو رشته دارند. 1 یعنی یکسان و 0 یعنی هیچ اشتراکی نیست. تکه‌ها اینجا char n-gram هستند (در <a href="02-text-classification.html#char-ngrams">فصل 2</a> دیدی: «کتاب» دارای 3-gramهای «کتا» و «تاب» است).</li>
-<li><strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a>:</strong> به هر n-gram وزنی می‌دهیم که هرچه در کل داده کمیاب‌تر باشد، بزرگ‌تر است. «شرکت» در همه‌جا هست و ارزش کمی دارد، ولی «کاوه» فقط در چند رکورد است و ارزش زیادی دارد. با این وزن‌ها هر نام به یک <strong>بردار</strong> تبدیل می‌شود (فهرستی از عددها، یک عدد برای هر n-gram).</li>
-<li><strong>cosine similarity:</strong> شباهت دو بردار را می‌سنجد. 1 یعنی دو نام همان n-gramها را با همان نسبت دارند (هم‌جهت‌اند) و 0 یعنی هیچ n-gram مشترکی ندارند.</li>
-<li><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a>:</strong> شباهتی بین 0 و 1 که فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند.</li>
-<li><strong>Jaro-Winkler:</strong> نسخه‌ای از Jaro که اگر ابتدای دو رشته یکی باشد، امتیاز را کمی بالاتر می‌برد. برای نام‌ها مناسب است، چون غلط تایپی معمولاً در آخر نام است. مثلاً «شرکت» و «شرکتی»: Jaro حدود 0.93 و Jaro-Winkler حدود 0.96. هر دو در RapidFuzz هستند: <code>rapidfuzz.distance.Jaro</code> و <code>rapidfuzz.distance.JaroWinkler</code>.</li>
-<li><strong>ratio:</strong> امتیاز شباهت دو رشته بین 0 و 100. 100 یعنی دو رشته یکسان‌اند. فرمولش از تعداد درج و حذف لازم برای تبدیل یکی به دیگری ساخته می‌شود و بعد از این فهرست آمده است.</li>
-<li><strong>partial_ratio:</strong> رشته‌ی کوتاه‌تر را با بهترین تکه‌ی هم‌اندازه از رشته‌ی بلندتر مقایسه می‌کند. پس برای متنی که داخل متن بلندتر آمده، امتیاز بالا می‌دهد.</li>
-<li><strong>WRatio:</strong> چند معیار بالا را با وزن‌هایی که خود RapidFuzz تعیین کرده ترکیب می‌کند و بزرگ‌ترین امتیاز را برمی‌گرداند.</li>
-</ul>
+<p><strong>مثال این بخش:</strong> شرکت master با نام «شرکت ملی نفت ایران» در فهرست ما ثبت است و چهار نوشته‌ی دیگر از دنیای واقعی به دستمان رسیده است. اولی و دومی و سومی همان شرکت‌اند و چهارمی شرکتی دیگر است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">master : شرکت ملی نفت ایران
+A      : ملی نفت ایران شرکت        (same company, words reordered)
+B      : شرکت نفت ایران            (same company, one word dropped)
+C      : شرکت ملی نفت ایرن         (same company, one-letter typo)
+D      : شرکت ملی گاز ایران        (a DIFFERENT company)
+</code></pre>
+<div dir="rtl">
+<p>هدف این است که A و B و C را به master وصل کنیم و D را رد کنیم. هر ابزار پایین را روی همین چهار نوشته حساب می‌کنیم تا ببینیم کجا کمک می‌کند و کجا گول می‌خورد. (عددها را با RapidFuzz حساب کرده‌ایم و با خروجی <a href="#similarity-measures">بخش 2</a> هم‌خوان‌اند.)</p>
+<h4 id="edit-distance-levenshtein-چند-حرف-باید-عوض-شود">edit distance (Levenshtein): چند حرف باید عوض شود؟</h4>
+<p><strong>edit distance</strong> کمترین تعداد ویرایش‌های تک‌حرفی (حذف، درج یا جایگزینی یک حرف) است که یک رشته را به رشته‌ی دیگر تبدیل می‌کند. مثال کوچک: «تهران» و «طهران» فقط در حرف اول فرق دارند، پس یک جایگزینی («ت» به «ط») کافی است و فاصله 1 است. جدول زیر همین را حرف به حرف نشان می‌دهد.</p>
 </div>
 <p><img src="figures/ch03_edit_distance.svg" alt="جدول فاصله‌ی ویرایش بین «تهران» و «طهران» با نتیجه‌ی 1" loading="lazy"></p>
 <div dir="rtl">
-<p>فرمول ratio، با مثال «تهران» و «طهران». برای تبدیل یکی به دیگری دو ویرایش لازم است (حذف «ت» و درج «ط»):</p>
+<p>روی مثال این بخش، فاصله‌ی هر نوشته از master این است. برای تبدیل فاصله به شباهت، آن را بر طول رشته‌ی بلندتر (اینجا 18) تقسیم و از 1 کم می‌کنیم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">          edits needed                              distance   similarity = 1 - distance / 18
+C         delete one letter (&quot;ایرن&quot; -&gt; &quot;ایران&quot;)         1          0.944
+D         replace 3 letters (&quot;نفت&quot; -&gt; &quot;گاز&quot;)            3          0.833
+B         delete &quot;ملی &quot; (4 characters)                  4          0.778
+A         move a whole word                            10          0.444
+</code></pre>
+<div dir="rtl">
+<p>نتیجه برای این مثال: غلط تایپی C تقریباً صفر ویرایش می‌خواهد و عالی است، ولی نکته‌ی مهم این است که <strong>شرکت متفاوت D از B که همان شرکت است به master نزدیک‌تر درآمده</strong>. edit distance معنی را نمی‌فهمد، فقط حرف‌ها را می‌شمارد. جابه‌جایی کلمه‌ها (A) را هم خراب می‌بیند، چون برای آن باید دهها حرف عوض شود.</p>
+<p><strong>کاربرد واقعی:</strong> اصلاح غلط تایپی اسم‌های کوتاه (شهر، نام خانوادگی، کد) و سنجیدن «چند حرف اشتباه است؟». <strong>دام:</strong> برای نام‌های چندکلمه‌ای ترتیب و کلمه‌ی حذف‌شده را تحمل نمی‌کند.</p>
+<h4 id="ratio-همان-edit-distance-در-مقیاس-0-تا-100">ratio: همان edit distance در مقیاس 0 تا 100</h4>
+<p><strong>ratio</strong> معیار پیش‌فرض RapidFuzz است و عددی بین 0 و 100 می‌دهد. فرقش با Levenshtein این است که جایگزینی را یک حذف به‌علاوه‌ی یک درج حساب می‌کند، پس <code>edits</code> در فرمول زیر فقط تعداد درج و حذف است:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ratio = 100 * (1 - edits / (len_a + len_b))
 
-ratio(&#x27;تهران&#x27;, &#x27;طهران&#x27;) = 100 * (1 - 2 / (5 + 5)) = 80
+ratio(&#x27;تهران&#x27;, &#x27;طهران&#x27;) = 100 * (1 - 2 / (5 + 5))   = 80      # replace = 1 delete + 1 insert
+ratio(master, C)        = 100 * (1 - 1 / (18 + 17)) = 97.1    # one deletion
+ratio(master, D)        = 100 * (1 - 6 / (18 + 18)) = 83.3    # 3 replacements = 6 edits
 </code></pre>
 <div dir="rtl">
-<p>در این فرمول <code>edits</code> تعداد درج و حذف است و <code>len_a</code> و <code>len_b</code> طول دو رشته‌اند.</p>
+<p>یعنی D با 83.3 هنوز «شبیه» master است. این عدد را فقط وقتی معنی می‌شود داد که threshold را از روی داده انتخاب کرده باشیم (بخش‌های بعدی). <strong>کاربرد واقعی:</strong> مقایسه‌ی سریع دو نام که ترتیب کلمه‌هایشان ثابت است. <strong>دام:</strong> ratio هم مثل edit distance به ترتیب کلمه‌ها حساس است (A فقط 72.2 می‌گیرد).</p>
+<h4 id="token-sort-و-token-set-تحمل-ترتیب-و-کلمهی-اضافه">token sort و token set: تحمل ترتیب و کلمه‌ی اضافه</h4>
+<p><strong>token sort</strong> اول هر نوشته را به کلمه‌ها (token) می‌شکند، کلمه‌ها را مرتب می‌کند، دوباره به هم می‌چسباند و روی نتیجه ratio می‌گیرد. در مثال ما:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">master sorted : ایران شرکت ملی نفت
+A      sorted : ایران شرکت ملی نفت      -&gt; identical -&gt; token_sort = 100
+B      sorted : ایران شرکت نفت
+token_sort(master, B) = ratio(&quot;ایران شرکت ملی نفت&quot;, &quot;ایران شرکت نفت&quot;) = 87.5
+</code></pre>
+<div dir="rtl">
+<p>پس ترتیب عوض‌شده (A) دیگر مشکل نیست. ولی کلمه‌ی حذف‌شده (B) را token sort حل نمی‌کند، چون بعد از مرتب کردن هم دو رشته فرق دارند.</p>
+<p><strong>token set</strong> برای همین ساخته شده است. دو نوشته را به مجموعه‌ی کلمه تبدیل می‌کند و سه رشته می‌سازد: کلمه‌های مشترک، مشترک به‌علاوه‌ی باقی‌مانده‌ی اولی، و مشترک به‌علاوه‌ی باقی‌مانده‌ی دومی. بزرگ‌ترین ratio بین این سه رشته نتیجه است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">master = {شرکت, ملی, نفت, ایران}      B = {شرکت, نفت, ایران}
+common   = &quot;ایران شرکت نفت&quot;
+t_master = common + &quot; ملی&quot;            (what master has extra)
+t_B      = common                     (B has nothing extra)
+
+ratio(common, t_B) = 100             -&gt; token_set(master, B) = 100
+token_set(master, D) = 87.5          (the words &quot;نفت&quot; and &quot;گاز&quot; differ, so no free 100)
+</code></pre>
+<div dir="rtl">
+<p>یعنی اگر همه‌ی کلمه‌های یک نوشته داخل نوشته‌ی دیگر باشد، امتیاز 100 است. این برای B دقیقاً همان چیزی است که می‌خواستیم. <strong>دام:</strong> همین رفتار خطرناک هم هست. نوشته‌ی کوتاه «نفت» با master امتیاز 100 می‌گیرد و با هر نام دیگری هم که کلمه‌ی «نفت» داشته باشد. پس token set را برای نوشته‌های بسیار کوتاه بدون احتیاط استفاده نکن.</p>
+<p><strong>کاربرد واقعی:</strong> تطبیق نام شرکت‌ها و آدم‌ها که ترتیب و پیشوند و پسوند در آن‌ها آزاد است («شرکت ... سهامی عام»).</p>
+<h4 id="jaccard-روی-char-n-gram-تحمل-غلط-تایپی-از-راه-تکههای-مشترک">Jaccard روی char n-gram: تحمل غلط تایپی از راه تکه‌های مشترک</h4>
+<p>اینجا رشته را به تکه‌های سه‌حرفی (3-gram) می‌شکنیم، همان کاری که در <a href="02-text-classification.html#char-ngrams">فصل 2</a> کردیم، و دو مجموعه‌ی تکه را مقایسه می‌کنیم. <strong>Jaccard</strong> = تعداد تکه‌های مشترک تقسیم بر تعداد تکه‌های متمایز مجموع دو طرف. 1 یعنی یکسان و 0 یعنی هیچ اشتراکی نیست. فاصله‌های دور رشته مرز کلمه را نشان می‌دهند. مثال کوچک «تهران» و «طهران»:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">3-grams of &quot;تهران&quot;: { &quot; ته&quot;, &quot;تهر&quot;, &quot;هرا&quot;, &quot;ران&quot;, &quot;ان &quot; }     5 pieces
+3-grams of &quot;طهران&quot;: { &quot; طه&quot;, &quot;طهر&quot;, &quot;هرا&quot;, &quot;ران&quot;, &quot;ان &quot; }     5 pieces
+common = { &quot;هرا&quot;, &quot;ران&quot;, &quot;ان &quot; }                              3 pieces
+union  = 5 + 5 - 3 = 7 pieces
+Jaccard = 3 / 7 = 0.429
+</code></pre>
+<div dir="rtl">
+<p>روی مثال شرکت‌ها:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">master vs A : 17 common / 19 in union = 0.895   (reordered: almost all pieces survive)
+master vs C : 15 / 20 = 0.750                   (typo: only the pieces around the typo are lost)
+master vs B : 13 / 19 = 0.684
+master vs D : 13 / 23 = 0.565
+</code></pre>
+<div dir="rtl">
+<p>دو چیز را ببین. اول، ترتیب کلمه‌ها (A) تقریباً به Jaccard آسیب نمی‌زند، چون تکه‌ها داخل کلمه‌اند. دوم، یک غلط تایپی در نام کوتاه («تهران») عدد را به 0.429 می‌رساند، چون کل تکه‌ها کم است و یک حرف سه تکه را خراب می‌کند. <strong>کاربرد واقعی:</strong> پیدا کردن سریع کاندیدها از میان میلیون‌ها نام (فقط جفت‌هایی که تکه‌ی مشترک دارند)؛ در بخش‌های بعدی به این <strong>blocking</strong> می‌گوییم. <strong>دام:</strong> تکه‌های رایج («شرکت») بخش بزرگی از اشتراک را می‌سازند و D را هم بالا می‌برند، که نقطه‌ی شروع ابزار بعدی است.</p>
+<h4 id="tf-idf-و-cosine-تکههای-کمیاب-مهمترند">TF-IDF و cosine: تکه‌های کمیاب مهم‌ترند</h4>
+<p>در D و master سه کلمه‌ی «شرکت» و «ملی» و «ایران» مشترک است و فقط «نفت» و «گاز» فرق دارد، ولی همه‌ی کلمه‌ها یک‌قدر مهم نیستند. «شرکت» در تقریباً هر نامی هست و چیزی نمی‌گوید، اما «نفت» یا «کاوه» هویت شرکت را مشخص می‌کند. <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به هر تکه وزنی می‌دهد که هرچه در کل فهرست کمیاب‌تر باشد بزرگ‌تر است. مثال کوچک با چهار نام و کلمه‌ها به‌جای n-gram (در کد از char n-gram استفاده می‌شود و اصل همان است):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">names: 1 &quot;شرکت ملی نفت ایران&quot;   2 &quot;شرکت ملی گاز ایران&quot;
+       3 &quot;شرکت بازرگانی کاوه&quot;   4 &quot;شرکت حمل و نقل البرز&quot;
+
+weight = ln((1 + n) / (1 + df)) + 1        n = 4 names, df = how many names contain the word
+
+word      df    weight
+شرکت       4    ln(5/5) + 1 = 1.000     &lt;- everywhere: lowest weight
+ملی        2    ln(5/3) + 1 = 1.511
+ایران      2    1.511
+نفت        1    ln(5/2) + 1 = 1.916     &lt;- rare: highest weight
+گاز        1    1.916
+</code></pre>
+<div dir="rtl">
+<p>حالا هر نام یک <strong>بردار</strong> است (یک عدد برای هر کلمه). <strong>cosine similarity</strong> زاویه‌ی دو بردار را می‌سنجد: 1 یعنی هم‌جهت (همان تکه‌ها با همان نسبت) و 0 یعنی هیچ تکه‌ی مشترکی نیست. محاسبه برای نام 1 و نام 2 (هر بردار را اول بر طول خودش تقسیم می‌کنیم):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">vector 1 = [شرکت 1.000, ملی 1.511, ایران 1.511, نفت 1.916]
+vector 2 = [شرکت 1.000, ملی 1.511, ایران 1.511, گاز 1.916]
+
+dot product (shared words only) = 1.000^2 + 1.511^2 + 1.511^2 = 5.565
+length^2 of each vector         = 5.565 + 1.916^2             = 9.237
+cosine = 5.565 / 9.237 = 0.60
+</code></pre>
+<div dir="rtl">
+<p>بدون وزن (هر کلمه 1) همین دو نام cosine برابر 0.75 دارند. وزن‌دهی آن را به 0.60 رساند، چون دو کلمه‌ای که فرق دارند (و کمیاب‌اند) حالا بیشتر دیده می‌شوند. نام 1 و نام 3 هم از 0.289 به 0.114 می‌رسد. <strong>کاربرد واقعی:</strong> تطبیق یک نام با فهرست master بزرگ؛ همین ابزار را در بخش‌های 4 و 6 به کار می‌بریم. <strong>دام:</strong> وزن‌ها به فهرستی که روی آن <code>fit</code> شده بستگی دارند (با فهرست دیگر، «شرکت» ممکن است کمیاب شود)، پس cosine را بین مدل‌هایی که روی فهرست‌های متفاوت fit شده‌اند مقایسه نکن.</p>
+<h4 id="jaro-و-jaro-winkler-مخصوص-نامهای-کوتاه">Jaro و Jaro-Winkler: مخصوص نام‌های کوتاه</h4>
+<p><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a></strong> فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند. فرمول: <code>(m/|a| + m/|b| + (m - t)/m) / 3</code> که در آن <code>m</code> تعداد حرف‌های جفت‌شده و <code>t</code> تعداد جابه‌جایی‌های ترتیب است. برای «شرکت» و «شرکتی»:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">a = &quot;شرکت&quot; (4 letters)   b = &quot;شرکتی&quot; (5 letters)
+m = 4 matching letters, t = 0 swaps
+Jaro = (4/4 + 4/5 + 4/4) / 3 = 0.933
+
+Jaro-Winkler = Jaro + l * p * (1 - Jaro)
+  l = common prefix length (at most 4) = 4,   p = 0.1 (standard)
+  = 0.933 + 4 * 0.1 * 0.067 = 0.96
+</code></pre>
+<div dir="rtl">
+<p><strong>Jaro-Winkler</strong> اگر ابتدای دو رشته یکی باشد امتیاز را کمی بالاتر می‌برد، با این فرض که غلط تایپی معمولاً در آخر نام است. هر دو در RapidFuzz هستند (<code>rapidfuzz.distance.Jaro</code> و <code>rapidfuzz.distance.JaroWinkler</code>). <strong>کاربرد واقعی:</strong> نام و نام خانوادگی افراد، که کوتاه و تک‌کلمه‌ای‌اند. <strong>دام:</strong> برای نام شرکت‌ها که همه با «شرکت» شروع می‌شوند، پاداش پیشوند بی‌معنی است (D را هم بالا می‌برد)، پس اینجا مناسب نیست.</p>
+<h4 id="partial_ratio-و-wratio">partial_ratio و WRatio</h4>
+<p><strong>partial_ratio</strong> رشته‌ی کوتاه‌تر را با همه‌ی تکه‌های هم‌اندازه‌ی رشته‌ی بلندتر مقایسه می‌کند و بهترین را برمی‌گرداند. برای نوشته‌ی «نفت» در برابر master:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ratio(&quot;نفت&quot;, master)         = 28.6    # lengths 3 vs 18: mostly &quot;missing&quot; letters
+partial_ratio(&quot;نفت&quot;, master) = 100     # the 3-letter slice &quot;نفت&quot; inside master matches exactly
+</code></pre>
+<div dir="rtl">
+<p><strong>کاربرد واقعی:</strong> وقتی نام کوتاه داخل متن بلند آمده (مثلاً اسم شرکت داخل شرح یک تراکنش). <strong>دام:</strong> مثل token set، هر نوشته‌ی کوتاه که داخل نام بلند باشد 100 می‌گیرد.</p>
+<p><strong>WRatio</strong> چند معیار بالا را با وزن‌های ثابت ترکیب می‌کند و بزرگ‌ترین را برمی‌گرداند. وقتی دو رشته هم‌اندازه‌اند، تقریباً <code>max(ratio, token_sort <bdi>یا</bdi> token_set × 0.95)</code> است؛ وقتی یکی خیلی بلندتر است، <code>partial_ratio × 0.9</code> را هم در نظر می‌گیرد. برای همین A و B هر دو 95 می‌گیرند (<code>100 × 0.95</code>) و «نفت» با master برابر 90 می‌شود (<code>100 × 0.9</code>). <strong>دام:</strong> WRatio نشان نمی‌دهد کدام معیار برنده شد؛ برای همین دو حالت کاملاً متفاوت می‌توانند عدد یکسان بدهند و <code>extractOne</code> به‌طور پیش‌فرض از آن استفاده می‌کند.</p>
+<h4 id="جمعبندی-روی-چهار-نوشته">جمع‌بندی: روی چهار نوشته</h4>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">              Levenshtein   ratio   token_sort   token_set   Jaccard(3-gram)
+A  reordered      10         72.2      100.0       100.0         0.895
+B  dropped         4         87.5       87.5       100.0         0.684
+C  typo            1         97.1       97.1        97.1         0.750
+D  different       3         83.3       83.3        87.5         0.565
+</code></pre>
+<p><img src="figures/ch03_scorers_variants.png" alt="نمودار میله‌ای پنج معیار شباهت روی چهار نوشته‌ی A تا D: هیچ معیاری هر سه نوشته‌ی هم‌شرکت را بالاتر از شرکت متفاوت D قرار نمی‌دهد" loading="lazy"></p>
+<div dir="rtl">
+<p>هیچ ستونی به‌تنهایی A و B و C را کامل از D جدا نمی‌کند: edit distance دورتر بودن B را از D نشان می‌دهد و ratio نزدیکی D را، فقط token set و Jaccard D را با فاصله‌ای کم پایین‌تر می‌گذارند. نتیجه‌ی عملی:</p>
+<ul>
+<li>ترتیب کلمه‌ها آزاد است: token sort یا token set.</li>
+<li>کلمه‌ی اضافه یا کم: token set (با احتیاط برای نوشته‌ی کوتاه).</li>
+<li>غلط تایپی در نام کوتاه: Levenshtein یا Jaro-Winkler.</li>
+<li>جست‌وجو در فهرست بزرگ: TF-IDF cosine روی char n-gram.</li>
+<li>همیشه: اول normalize، بعد threshold را از روی داده‌ی برچسب‌خورده انتخاب کن، و جفت‌های مرزی را به آدم بده.</li>
+</ul>
 </div>
 <p><a id="similarity-measures"></a></p>
 <div dir="rtl">
@@ -764,7 +885,34 @@ wrong links: 37; three of them:
 <li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر مؤلفه‌ی همبند یک خوشه است. سریع و ساده است، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: A شبیه B است و B شبیه C، پس A و C هم یک خوشه می‌شوند، حتی اگر شبیه هم نباشند. مثلاً «شرکت نفت ایران» شبیه «شرکت نفت و گاز ایران» است و آن هم شبیه «شرکت گاز ایران». پس هر سه می‌توانند یک خوشه شوند، در حالی که نفت و گاز دو شرکت متفاوت‌اند.</li>
 <li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): خوشه‌ها را از پایین به بالا ادغام می‌کند. فاصله‌ی دو خوشه را <strong>میانگین</strong> فاصله‌ی همه‌ی جفت‌ها می‌گیرد. پس برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند، نه فقط دو عضو. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
 </ol>
+<p><strong>همان مثال زنجیره، با عدد.</strong> سه نام و شباهت <code>ratio</code> (با RapidFuzz حساب شده) بین هر جفت:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">1 = &quot;شرکت نفت ایران&quot;   2 = &quot;شرکت نفت و گاز ایران&quot;   3 = &quot;شرکت گاز ایران&quot;
+
+sim(1, 2) = 82.4      sim(2, 3) = 82.4      sim(1, 3) = 78.6      threshold = 82
+
+connected components: edges 1-2 and 2-3 pass 82  -&gt;  1, 2, 3 are ONE cluster (3 is wrongly glued to 1)
+
+average linkage:
+  step 1: merge the closest pair (1, 2), similarity 82.4 &gt;= 82
+  step 2: similarity of {1,2} to 3 = (sim(1,3) + sim(2,3)) / 2 = (78.6 + 82.4) / 2 = 80.5 &lt; 82  -&gt; stop
+  result: {1, 2} and {3}
+</code></pre>
+<div dir="rtl">
+<p>یعنی connected components فقط به «یک یال» نگاه می‌کند و average linkage به شباهت متوسط با همه‌ی اعضا. <strong>کاربرد واقعی:</strong> connected components وقتی threshold بالاست و خوشه‌ها کوچک‌اند (سریع و برای میلیون‌ها رکورد قابل اجراست)؛ average linkage وقتی کیفیت مهم است و تعداد رکوردها در حد چند هزار است، چون ماتریس فاصله‌ی کامل می‌خواهد (n در n). <strong>دام:</strong> هر دو به threshold حساس‌اند؛ آن را روی dev انتخاب کن، و هیچ‌کدام اجازه نمی‌دهند «نفت» و «گاز» را متفاوت بدانند، مگر اینکه شباهت خودش این را بدهد (بخش 6.3 قانون veto را برای همین کار نشان می‌دهد).</p>
 <p>ارزیابی خوشه‌ها هم با جفت‌هاست. همه‌ی جفت رکوردهایی را که در یک خوشه‌اند می‌شماریم: خوشه‌ای با 3 عضو 3 جفت دارد و خوشه‌ای با 4 عضو 6 جفت. این جفت‌ها را با جفت‌هایی که واقعاً یک entity هستند مقایسه می‌کنیم.</p>
+<p>مثال: پنج رکورد داریم. در truth رکوردهای 1 و 2 و 3 یک entity و رکوردهای 4 و 5 entity دیگری‌اند. الگوریتم رکوردهای 1 تا 4 را در یک خوشه گذاشته و 5 را جدا:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">true pairs      : (1,2) (1,3) (2,3) (4,5)                         = 4 pairs
+predicted pairs : cluster {1,2,3,4} = 6 pairs ; cluster {5} = 0   = 6 pairs
+correct among predicted : (1,2) (1,3) (2,3)                       = 3
+
+precision = 3 / 6 = 0.50
+recall    = 3 / 4 = 0.75
+F1        = 2 * 0.5 * 0.75 / (0.5 + 0.75) = 0.60
+</code></pre>
+<div dir="rtl">
+<p>دقت کن که یک رکورد اشتباهی (4 در خوشه‌ی بد) precision را به 0.50 رساند، چون خوشه‌ی بزرگ جفت‌های زیادی می‌سازد. خوشه‌ی بزرگ و اشتباه گران‌تر از چند خوشه‌ی کوچک و ناقص است.</p>
 <p>بعد از خوشه‌بندی، اسم canonical هر خوشه را <strong><a href="12-glossary.html#term-medoid" class="term">medoid</a></strong> می‌گیریم: عضوی که میانگین شباهتش با بقیه‌ی اعضا بیشترین است. threshold را باز هم روی dev انتخاب می‌کنیم.</p>
 <p>چند نکته برای خواندن کد:</p>
 <ul>
@@ -1000,6 +1148,13 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم. نشان می‌دهد چقدر کار کم شد (کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند).</li>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
 </ul>
+<p>مثال با عدد: دو فهرست 100,000 تایی داریم و 10 میلیارد جفت ممکن. فرض کن blocking 2,000,000 جفت کاندید نگه می‌دارد و از 90,000 جفت درست، 87,300 تایش در کاندیدهاست:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reduction ratio   = 1 - 2,000,000 / 10,000,000,000 = 0.9998   (99.98% of the work is gone)
+pair completeness = 87,300 / 90,000                = 0.97     (2,700 true pairs are lost forever)
+</code></pre>
+<div dir="rtl">
+<p>یعنی بهترین recall ممکن برای مرحله‌ی بعد 0.97 است، هر مدل خوبی که پشتش بگذاریم. <strong>کاربرد واقعی:</strong> کلید blocking را طوری انتخاب کن که pair completeness بالا بماند (مثلاً 0.95 به بالا) و بعد به reduction ratio نگاه کن. <strong>دام:</strong> اگر کد مدل در یکی از دو رکورد غلط تایپ شده باشد، آن جفت از کلید «کد مشترک» نمی‌گذرد؛ برای همین کلید دوم (توکن نادر) را هم می‌گذاریم.</p>
 </div>
 <p><img src="figures/ch03_blocking.png" alt="همه‌ی جفت‌ها در برابر جفت‌های کاندید بعد از blocking؛ کار خیلی کمتر و چند جفت درست که از دست می‌روند" loading="lazy"></p>
 <div dir="rtl">

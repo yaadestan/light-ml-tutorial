@@ -98,6 +98,16 @@
 <ul>
 <li>یک <strong><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a></strong> که هر <a href="12-glossary.html#term-feature" class="term">ویژگی</a> ورودی را یک وزن می‌دهد و نمره‌ی نهایی را با جمع وزن‌دار می‌سازد؛ مثلاً برای دسته‌بندی عنوان خبر. (توضیح کامل در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>.)</li>
 <li>یک <strong>آمار مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> statistic) مثل <a href="12-glossary.html#term-median" class="term">میانه</a> (median) و <a href="12-glossary.html#term-mad" class="term">MAD</a> برای تشخیص رفتار غیرعادی. «مقاوم» یعنی یک <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> آن را خراب نمی‌کند. median عدد وسطِ داده‌های مرتب‌شده است و MAD میانه‌ی فاصله‌ی داده‌ها از median است. مثال: اگر فروش روزانه‌ی یک فروشگاه معمولاً حدود 100 تا 120 باشد و یک روز 5000 ثبت شود، median تقریباً تکان نمی‌خورد. این روش‌ها «آموزش» به معنای رایج ندارند.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">daily sales = [100, 105, 110, 115, 120, 5000]
+mean   = 5550 / 6 = 925        &lt;- one bad day moved it far away from every normal day
+median = (110 + 115) / 2 = 112.5
+MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) = 7.5
+</code></pre>
+<div dir="rtl">
+<p>با median و MAD می‌توانی بگویی «روز عادی حدود 112 است و معمولاً 7 واحد بالا و پایین می‌رود»؛ پس 5000 با فاصله‌ی بسیار زیاد غیرعادی است. با mean و std چنین جمله‌ای بی‌معنا می‌شد. (جزئیات و محاسبه‌ی گام‌به‌گام در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a>.)</p>
+<ul>
 <li>یک <strong>پیش‌بینی ساده‌ی <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a></strong> که با یک <a href="12-glossary.html#term-baseline" class="term">baseline</a> (ساده‌ترین روش ممکن) مقایسه می‌شود و فقط وقتی نمایش داده می‌شود که واقعاً از آن بهتر باشد.</li>
 </ul>
 <p>چرا این‌ها در محصول واقعی مهم‌اند؟</p>
@@ -113,7 +123,7 @@
 <p><a id="sec-3"></a></p>
 <h2 id="3-تا-آخر-دوره-چه-میتوانی-بسازی">3. تا آخر دوره چه می‌توانی بسازی؟</h2>
 <ul>
-<li>یک <strong><a href="12-glossary.html#term-classifier" class="term">طبقه‌بند</a> متن فارسی</strong> با <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی هش‌شده، که می‌تواند «نمی‌دانم» بگوید (<a href="12-glossary.html#term-abstain" class="term">abstain</a>). مثال کاربرد: تشخیص اینکه نظر مشتری مثبت است یا منفی. چند اصطلاح:
+<li>یک <strong><a href="12-glossary.html#term-classifier" class="term">طبقه‌بند</a> متن فارسی</strong> با <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی هش‌شده، که می‌تواند «نمی‌دانم» بگوید (<a href="12-glossary.html#term-abstain" class="term">abstain</a>). مثال کاربرد: تشخیص اینکه نظر مشتری مثبت است یا منفی. اگر مدل فقط 55٪ مطمئن است، بهتر است نظر را به یک انسان بسپارد تا اینکه حدس بزند و اشتباه کند؛ این همان abstain است. چند اصطلاح:
 <ul>
 <li>n-gram یعنی تکه‌های n حرفیِ پشت‌سرهم متن. برای «کتاب» تکه‌های سه‌حرفی «کتا» و «تاب» هستند.</li>
 <li>هش‌شده یعنی هر تکه با یک تابع هش به یک خانه‌ی ثابت از یک <a href="12-glossary.html#term-array" class="term">آرایه</a> نگاشت می‌شود. پس لازم نیست فهرست <a href="12-glossary.html#term-vocabulary" class="term">واژگان</a> نگه داریم.</li>
@@ -124,14 +134,14 @@
 <li>یک <strong>آشکارساز <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a></strong> (anomaly <a href="12-glossary.html#term-detector" class="term">detector</a>) برای آلودگی هوای تهران. کارش این است که بگوید «این مقدار غیرعادی است». ساعت و ماه را هم در نظر می‌گیرد، چون هوای ساعت 3 بامداد با ساعت 8 صبح فرق دارد و زمستان با تابستان.</li>
 <li>یک <strong>پیش‌بینی‌کننده‌ی سری زمانی</strong> با سه جزء:
 <ul>
-<li><a href="12-glossary.html#term-backtest" class="term">backtest</a> درست: یعنی پیش‌بینی را روی گذشته تمرین می‌کنی، با برش‌های زمانی پشت‌سرهم، تا بدانی روش چقدر درست کار می‌کرد.</li>
+<li><a href="12-glossary.html#term-backtest" class="term">backtest</a> درست: یعنی پیش‌بینی را روی گذشته تمرین می‌کنی، با برش‌های زمانی پشت‌سرهم، تا بدانی روش چقدر درست کار می‌کرد. مثال: تا پایان فروردین یاد بگیر و اردیبهشت را پیش‌بینی کن، بعد تا پایان اردیبهشت یاد بگیر و خرداد را پیش‌بینی کن، و خطاها را مقایسه کن. هر بار فقط داده‌ی قبل از زمان پیش‌بینی را می‌بینی.</li>
 <li>«دروازه‌ی پیش‌بینی»: فقط وقتی پیش‌بینی را نشان بده که از baseline بهتر باشد.</li>
 <li>بازه‌ی پیش‌بینی که پوشش واقعی‌اش را اندازه گرفته‌ای.</li>
 </ul>
 </li>
 <li>یک <strong>آشکارساز رفتار تکرارشونده</strong> (مثلاً مشتری‌ای که هر دو هفته یک بار سفارش می‌دهد) و پیش‌بینی تاریخ بعدی.</li>
 <li>یک <strong>پیشنهاددهنده‌ی سقف و آستانه</strong> با <a href="12-glossary.html#term-percentile" class="term">quantile</a> (مثلاً «صدک 80» یعنی مقداری که 80 درصد داده از آن کمترند؛ اگر صدک 80 زمان پاسخ یک سرویس 2 ثانیه باشد، 80 درصد درخواست‌ها زودتر از 2 ثانیه جواب گرفته‌اند) و رُند کردن به عددهای دوست‌داشتنی.</li>
-<li>یک <strong>مدل احتمالی <a href="12-glossary.html#term-calibration" class="term">calibrated</a></strong>: وقتی می‌گوید «80 درصد مطمئنم»، واقعاً در حدود 80 درصد موارد درست باشد.</li>
+<li>یک <strong>مدل احتمالی <a href="12-glossary.html#term-calibration" class="term">calibrated</a></strong>: وقتی می‌گوید «80 درصد مطمئنم»، واقعاً در حدود 80 درصد موارد درست باشد. مثال: از 100 نظری که مدل با اطمینان 80٪ «منفی» دانسته، باید حدود 80 تا واقعاً منفی باشند. اگر فقط 60 تا بودند، مدل بیش‌ازحد مطمئن است و آستانه‌ای که روی آن حساب کرده‌ای غلط از آب درمی‌آید.</li>
 <li>یک <strong>چرخه‌ی عمر مدل</strong>: نسخه‌بندی داده، <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a>، <a href="12-glossary.html#term-champion-challenger" class="term">champion/challenger</a> (مدل فعلی در برابر مدل نامزد)، پایش <a href="12-glossary.html#term-data-drift" class="term">drift</a> (تغییر تدریجی دنیا که مدل را بدتر می‌کند؛ مثلاً مشتری‌ها شروع می‌کنند به نوشتن کلمه‌های تازه) و rollback.</li>
 <li>و در پایان یک <strong>سرویس واقعی TypeScript</strong> که مدل را بدون پایتون اجرا می‌کند و تست دارد؛ نتیجه‌ی <a href="project/index.html">پروژه‌ی واقعی</a>.</li>
 </ul>

@@ -339,7 +339,7 @@ score +4 -&gt; probability 0.982
 <li>«کتاب» و «کتاب‌ها» با Jaccard برابر 0.38 و «کتاب» و «کتابی» با 0.50 شباهت دارند، ولی «کتاب» و «دفتر» هیچ تکه‌ی مشترکی ندارند (0.00). در سطح کلمه، هر سه جفت کاملاً متفاوت دیده می‌شدند.</li>
 <li>نیم‌فاصله (ZWNJ، یعنی نویسه‌ی نامرئی U+200C که بین دو بخش یک کلمه می‌آید): <code>split()</code> کلمه‌ی <code class="fa">می‌خواهم</code> را یکی نگه می‌دارد ولی عبارت منظم <code>\w+</code> آن را سر نیم‌فاصله می‌شکند. پس رفتار <a href="12-glossary.html#term-tokenize" class="term">tokenizer</a> به انتخاب ما بستگی دارد و باید ثابت باشد.</li>
 <li>کیبورد عربی: اگر کسی «کتاب فارسی» را با کیبورد عربی بنویسد، به چشم همان است ولی نویسه‌ها فرق دارند و Jaccard از 1.00 به 0.38 می‌افتد. بعد از normalization دوباره 1.00 می‌شود. تابع normalize را در بخش 2 می‌نویسیم.</li>
-<li><strong>hashing trick:</strong> توضیحش در ادامه آمده است. در خروجی دیدی که bucketهای <code>HashingVectorizer</code> با محاسبه‌ی دستی دقیقاً یکی بود.</li>
+<li><strong>hashing trick:</strong> هر n-gram با یک تابع hash به شماره‌ی یک خانه (bucket) تبدیل می‌شود، بدون اینکه فهرست n-gramها را ذخیره کنیم. در خروجی دیدی که bucketهای <code>HashingVectorizer</code> با محاسبه‌ی دستی دقیقاً یکی بود. گام‌های محاسبه را درست بعد از این فهرست می‌بینی.</li>
 </ul>
 </div>
 <p><img src="figures/ch02_hashing.svg" alt="هر تکه با hash به شماره‌ی یک خانه می‌رود؛ بردار 262144 خانه‌ای فقط چند خانه‌ی غیرصفر دارد و با خانه‌های کمتر برخورد بیشتر می‌شود" loading="lazy"></p>
@@ -373,6 +373,15 @@ P(class) = 1 / (1 + exp(-score))
 </code></pre>
 <div dir="rtl">
 <p>تابع <code>1 / (1 + exp(-score))</code> را <strong><a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a></strong> می‌نامند (توضیح کامل‌تر در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>). امتیاز بزرگ مثبت را به احتمال نزدیک 1 و امتیاز بزرگ منفی را به احتمال نزدیک 0 تبدیل می‌کند؛ پنج خط آخر خروجی همین را نشان می‌دهد. وزن مثبت یعنی «وجود این تکه از متن، احتمال این کلاس را بالا می‌برد». به همین دلیل مدل <strong>توضیح‌پذیر</strong> است و کل مدل فقط یک <a href="12-glossary.html#term-array" class="term">آرایه</a> از وزن‌هاست.</p>
+<p><strong>یک مثال با عدد.</strong> فرض کن مدل «ورزش یا نه» فقط سه وزن دارد (این وزن‌ها برای نشان دادن محاسبه ساخته شده‌اند، نه خروجی واقعی مدل): bias برابر <code>-3.0</code>، وزن تکه‌ی «فوتبال» برابر <code>+2.5</code>، وزن «لیگ» برابر <code>+1.5</code> و وزن «بودجه» برابر <code>-1.8</code>. سه عنوان را امتیاز می‌دهیم. هر تکه‌ای که در عنوان نیست، در جمع نمی‌آید:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">title                  score                          P(sport) = 1 / (1 + exp(-score))
+&quot;فوتبال لیگ&quot;            -3.0 + 2.5 + 1.5  =  +1.0     0.731
+&quot;بودجه فوتبال&quot;          -3.0 + 2.5 - 1.8  =  -2.3     0.091
+&quot;امروز هوا خوب است&quot;      -3.0 (no known piece)  = -3.0   0.047
+</code></pre>
+<div dir="rtl">
+<p>دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. <strong>کاربرد واقعی:</strong> چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم.</p>
 <p>وقتی بیش از دو کلاس داریم (مثل 10 دسته‌ی خبری)، به ازای هر کلاس یک مدل «این کلاس یا بقیه» داریم و بالاترین امتیاز برنده است. اسم این روش <a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a> است.</p>
 <p>دو ابزار برای آموزش این مدل داریم.</p>
 <p><strong><code>LogisticRegression</code></strong>: وزن‌ها را دقیق و قطعی پیدا می‌کند. الگوریتم بهینه‌سازش (<code>solver</code>) به‌طور پیش‌فرض <code>lbfgs</code> است. برای داده‌ی کوچک و متوسط عالی است.</p>
@@ -846,6 +855,19 @@ Sports                0.915
 <li><strong>accuracy روی جواب‌های داده‌شده</strong>: از همان‌ها چند درصد درست بود.</li>
 </ul>
 <p>با بالا بردن threshold، coverage کم و accuracy زیاد می‌شود. هیچ threshold «درستی» وجود ندارد؛ یک معامله است و کسب‌وکار باید انتخاب کند. قانون طلایی: <strong>threshold را روی validation انتخاب کن و فقط یک بار روی test گزارش بده.</strong> اگر روی test تنظیمش کنی، test را «سوزانده‌ای» و عدد نهایی خوش‌بینانه می‌شود.</p>
+<p><strong>یک مثال با 10 عنوان.</strong> مدل برای ده عنوان این اطمینان‌ها را داده است و کنارش نوشته‌ایم جوابش درست بوده یا نه (عددها برای نشان دادن محاسبه ساخته شده‌اند):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">confidence: 0.97  0.93  0.90  0.82  0.74  0.66  0.55  0.48  0.41  0.33
+correct?     yes   yes   yes   yes   NO    yes   NO    NO    yes   NO
+
+threshold   answered   correct among them   coverage   accuracy on answered
+0.00        10         6                    1.00       0.60
+0.50         7         5                    0.70       0.71
+0.70         5         4                    0.50       0.80
+0.75         4         4                    0.40       1.00
+</code></pre>
+<div dir="rtl">
+<p>اگر هدف «accuracy حداقل 0.85 روی جواب‌های داده‌شده» باشد، کم‌ترین threshold که کافی است 0.75 است: coverage برابر 0.40 می‌شود، یعنی چهار عنوان خودکار جواب می‌گیرند و شش عنوان به آدم می‌رسند. اگر کسب‌وکار 0.70 accuracy را قبول داشت، با threshold برابر 0.50 coverage به 0.70 می‌رسید. این همان «معامله» است. <strong>دام:</strong> با ده نمونه نمی‌شود threshold را انتخاب کرد، چون یک جواب غلط بیشتر یا کمتر نتیجه را عوض می‌کند. در کد اصلی thresholdها را روی هزاران عنوان dev می‌سنجیم. این روش فرض می‌کند اطمینان مدل با درستی‌اش هم‌جهت است؛ اگر نبود، <a href="08-calibration.html">فصل calibration</a> را ببین.</p>
 <p>اینجا هدف را «accuracy روی جواب‌های داده‌شده حداقل 0.85» گذاشتیم و کم‌ترین threshold روی dev را پیدا می‌کنیم که به آن می‌رسد. چرا «کم‌ترین»؟ چون هر چه threshold پایین‌تر باشد، coverage بیشتر است. کد این‌طور کار می‌کند:</p>
 <ul>
 <li><code>grid</code> فهرست thresholdهای 0.30 تا 0.98 با گام 0.01 است.</li>
@@ -1293,6 +1315,18 @@ hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
 <li><code>t_hi</code>: کم‌ترین آستانه‌ای که روی validation به precision حداقل 0.99 می‌رسد. بالاتر از آن، پیام را خودکار spam می‌نامیم.</li>
 <li><code>t_lo</code>: آستانه‌ای که زیرش حداکثر 1 درصد از spamهای validation قرار می‌گیرد. زیر آن خودکار ham می‌گوییم. بین این دو، پیام به آدم (review) می‌رسد.</li>
 </ol>
+<p><strong>یک مثال با 12 پیام</strong> (عددها ساخته‌شده‌اند). پیام‌ها را از بالاترین احتمال spam مرتب کرده‌ایم و برچسب واقعی‌شان را کنارش گذاشته‌ایم. فرض کن <code>t_hi</code> برابر 0.90 و <code>t_lo</code> برابر 0.10 باشد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam)   0.99  0.97  0.95  0.90 | 0.72  0.60  0.45  0.20 | 0.08  0.05  0.03  0.01
+truth     spam  spam  spam  spam | spam  ham   spam  ham  | ham   ham   ham   ham
+          auto-spam (&gt;= t_hi)    | human review          | auto-ham (&lt; t_lo)
+
+auto-spam : 4 messages, all spam              -&gt; precision 1.00
+auto-ham  : 4 messages, no spam among them    -&gt; 0 spam missed
+review    : 4 messages (2 spam, 2 ham)        -&gt; 4 / 12 = 33% of the work goes to humans
+</code></pre>
+<div dir="rtl">
+<p>یعنی دو سوم پیام‌ها بدون خطا خودکار تصمیم گرفته شدند و آدم فقط چهار پیام مرزی را می‌بیند. نزدیک کردن <code>t_hi</code> و <code>t_lo</code> به هم کار آدم را کم می‌کند ولی خطای خودکار را زیاد. <strong>دام:</strong> <code>t_hi</code> و <code>t_lo</code> باید روی validation انتخاب شوند، نه روی این‌گونه مثال‌های کوچک.</p>
 </div>
 <p><img src="figures/ch02_threshold_band.png" alt="هیستوگرام امتیاز پیام‌های ham و spam با دو آستانه‌ی t_lo و t_hi و سه ناحیه: ham خودکار، بررسی انسانی، spam خودکار" loading="lazy"></p>
 <div dir="rtl">

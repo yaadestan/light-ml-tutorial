@@ -97,7 +97,12 @@
 <li>نتیجه: مدل در عمل فقط <strong>یک فهرست از اعداد</strong> است و اجرای آن چند خط کد است.</li>
 </ul>
 </li>
-<li><strong><a href="../12-glossary.html#term-pruning" class="term">pruning</a> (هرس):</strong> وزن‌هایی که قدر مطلقشان کوچک است تقریباً اثری ندارند. صفرشان می‌کنیم و فقط وزن‌های مهم را نگه می‌داریم.</li>
+<li><strong><a href="../12-glossary.html#term-pruning" class="term">pruning</a> (هرس):</strong> وزن‌هایی که قدر مطلقشان کوچک است تقریباً اثری ندارند. صفرشان می‌کنیم و فقط وزن‌های مهم را نگه می‌داریم.
+<ul>
+<li>مثال (عددهای فرضی): وزن‌های <code>0.9200</code>، <code>-0.3100</code>، <code>0.0450</code>، <code>0.0004</code> و <code>-0.0001</code> با آستانه‌ی <code>0.01</code> به سه وزن غیرصفر می‌رسند و دو تای آخر حذف می‌شوند. اگر مدل 262144 وزن داشته باشد و بیشترشان کوچک باشند، فایل بسیار کوچک‌تر می‌شود.</li>
+<li>خطر: آستانه‌ی خیلی بزرگ وزن‌های مفید را هم می‌برد. پس بعد از هرس، دقت را دوباره روی validation می‌سنجیم و بزرگ‌ترین آستانه‌ای را نگه می‌داریم که افت قابل‌چشم‌پوشی دارد.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، فقط یک عدد صحیح بین منفی 127 و مثبت 127 نگه می‌داریم. این در حد یک بایت است و int8 نام دارد. برای همه‌ی وزن‌ها یک ضریب مقیاس مشترک هم ذخیره می‌کنیم.
 <ul>
 <li>ضریب مقیاس: <code>scale = <bdi>بزرگ‌ترین</bdi> |<bdi>وزن</bdi>| ÷ 127</code>.</li>
@@ -105,7 +110,11 @@
 <li>مثال: وزن <code>0.3070</code> با مقیاس <code>0.1535</code> می‌شود <code>2</code>. برعکس، <code>2 × 0.1535 = 0.307</code>.</li>
 </ul>
 </li>
-<li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود. پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
+<li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود. پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم.
+<ul>
+<li>هزینه‌اش «برخورد» (collision) است: دو n-gram متفاوت ممکن است به یک خانه بیفتند و وزن مشترک بگیرند. اگر 100,000 n-gram متفاوت را در 262144 خانه بریزیم، حدود 32٪ آن‌ها خانه‌شان را با n-gram دیگری شریک‌اند. معمولاً چون بیشترشان نادر و کم‌اثرند، دقت کم تغییر می‌کند؛ ولی با خانه‌های کمتر این اثر بزرگ‌تر می‌شود. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-parity-test" class="term">parity test</a>:</strong> تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل <strong><a href="../12-glossary.html#term-golden-samples" class="term">golden</a></strong> (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید دقیقاً همان احتمال‌ها را بدهد.</li>
 <li><strong><a href="../12-glossary.html#term-idempotent" class="term">idempotent</a> بودن:</strong> اگر یک درخواست دوبار برسد (مثلاً retry شبکه)، جواب یکی است و هیچ حالتی عوض نمی‌شود. مثل فشردن دکمه‌ی «روشن» یک چراغ که از قبل روشن است. سرویس ما فقط یک تابع خالص از متن است، پس این ویژگی رایگان است.</li>
 <li><strong>چرا JSON و نه <a href="../12-glossary.html#term-onnx" class="term">ONNX</a>؟</strong> در <a href="../09-model-lifecycle.html#onnx">فصل 9</a> ONNX را دیدیم، قالب استانداردی که مدل را در زبان‌های دیگر اجرا می‌کند. برای یک مدل خطی لازم نیست، به دو دلیل:

@@ -213,6 +213,21 @@ node code/ch10_score.ts
 <p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم. تابع hash هر متن را به یک عدد ثابت تبدیل می‌کند. به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند.</p>
 <p>هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>). با اندازه‌ی کافی سطل‌ها این بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد).</p>
 <p>از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (<code>±1</code>) از مثبت یا منفی بودن همان عدد hash می‌آید، تا collision‌ها به‌طور متوسط همدیگر را خنثی کنند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
+<p>برای دیدن مکانیک، فرض کن فقط <strong>8 سطل</strong> داریم (نه 65536) و نظر «عالی بود» شش ویژگی می‌دهد. تابع hash (در scikit-learn: <code>murmurhash3_32</code>) برای هر ویژگی یک عدد صحیح علامت‌دار می‌دهد؛ باقی‌مانده‌ی قدر مطلقش بر 8 شماره‌ی سطل و علامتش <code>±1</code> است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">feature        bucket  sign
+w:عالی           2      -1
+w:بود            0      +1
+c:ال             1      -1
+c:لی             2      +1     &lt;- same bucket as w:عالی
+c:بو             7      +1
+w:عالی بود       1      +1     &lt;- same bucket as c:ال
+
+bucket:  0   1   2   3   4   5   6   7
+value : +1   0   0   0   0   0   0  +1      (1 - 1 in bucket 1, -1 + 1 in bucket 2: cancelled)
+</code></pre>
+<div dir="rtl">
+<p>شش ویژگی فقط دو سطل غیرصفر ساختند و دو جفت collision همدیگر را خنثی کردند: یعنی اطلاعات از دست رفت. با 8 سطل این وضع طبیعی است؛ با <code>2**16</code> سطل و چند ده تا چند صد ویژگی در هر نظر، برخورد دو ویژگی یک نظر نادر است و علامت‌ها جلوی سوگیریِ باقی‌مانده را می‌گیرند. قاعده‌ی کاربردی: اگر دقت با بزرگ‌تر کردن <code>N_FEATURES</code> بهتر شد، collision مشکل بوده است (تمرین 2 همین آزمایش را می‌کند).</p>
 <p>پیاده‌سازی با <a href="12-glossary.html#term-hashingvectorizer" class="term"><code>HashingVectorizer</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> با یک <code>analyzer</code> سفارشی است. هر ویژگی پیشوند <code>c:</code> (char) یا <code>w:</code> (word) می‌گیرد تا هر دو نوع قاطی نشوند. چند نکته درباره‌ی کد زیر:</p>
 <ul>
 <li>عبارت‌های منظم <code>re.compile(...)</code> فقط می‌گویند کدام نویسه‌ها بمانند و کدام به فاصله تبدیل شوند؛ لازم نیست جزئیاتشان را حفظ کنی.</li>
@@ -367,6 +382,28 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <li><strong>Rule در برابر مدل:</strong> قاعده‌ای ساده و دست‌نویس: «اگر یکی از کلمه‌های منفی (افتضاح، مزخرف، ...) در متن بود، نظر منفی است». تصمیم با <a href="12-glossary.html#term-precision" class="term">precision</a> اندازه‌گیری‌شده روی val گرفته می‌شود، نه با سلیقه: روی نظرهایی که rule و مدل با هم اختلاف دارند، هر کدام چند درصد درست می‌گویند؟</li>
 <li><strong>گزارش نهایی</strong> یک بار روی benchmark منجمد.</li>
 </ul>
+<p><strong>مثال عددی temperature (<code>beta</code>).</strong> برای سه کلاس با امتیاز خام <code>[2, 1, 0]</code>، <code>softmax(beta * logits)</code> با سه <code>beta</code> این می‌شود:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">beta = 0.5  -&gt;  [0.506, 0.307, 0.186]   top-class probability 0.51  (less sure)
+beta = 1.0  -&gt;  [0.665, 0.245, 0.090]   top-class probability 0.67  (as the model says)
+beta = 2.0  -&gt;  [0.867, 0.117, 0.016]   top-class probability 0.87  (more sure)
+</code></pre>
+<div dir="rtl">
+<p><code>beta</code> ترتیب کلاس‌ها را عوض نمی‌کند، فقط «اطمینان» را کم یا زیاد می‌کند. در این پروژه <code>beta = 1.025</code> درآمد، یعنی تقریباً هیچ تغییری لازم نبود.</p>
+<p><strong>مثال عددی انتخاب <code>tau</code>.</strong> فرض کن روی ده نظر val، مدل با این confidence جواب داده و درست (1) یا غلط (0) بوده است. هدف دقت پذیرفته‌شده‌ی <bdi>≥ 0.85</bdi> است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">confidence  0.95 0.90 0.85 0.80 0.70 0.65 0.60 0.55 0.50 0.45
+correct       1    1    1    1    1    0    1    0    0    1
+
+tau    accepted   coverage   accuracy on accepted
+0.70      5         0.50        5/5 = 1.000
+0.65      6         0.60        5/6 = 0.833   &lt;- below 0.85
+0.60      7         0.70        6/7 = 0.857   &lt;- lowest tau that passes
+0.55      8         0.80        6/8 = 0.750
+</code></pre>
+<p><img src="figures/ch10_abstain_tau.png" alt="پوشش و دقت روی نظرهای پذیرفته‌شده بر حسب tau برای ده نظر نمونه، با خط هدف 0.85 و tau برابر 0.60 به‌عنوان کمترین آستانه‌ی قابل قبول" loading="lazy"></p>
+<div dir="rtl">
+<p><code>tau = 0.60</code> کمترین آستانه‌ای است که دقت پذیرفته‌شده را به 0.85 می‌رساند. تا اینجا 70٪ نظرها خودکار تصمیم گرفته می‌شوند و 30٪ به انسان می‌روند. دقت بر حسب <code>tau</code> لزوماً یکنوا نیست (در 0.65 پایین و در 0.60 دوباره بالا رفت)، و با ده نمونه این نویز بزرگ است؛ برای همین در پروژه از 2800 نظر val B استفاده شد و <code>tau = 0.61</code> با پوشش 0.70 درآمد. اگر هدف را به 0.95 ببری، <code>tau</code> بالا می‌رود (اینجا 0.70) و بیشتر نظرها (50٪) به انسان می‌رسند: هزینه‌ی انسانی را با دقت معاوضه می‌کنی.</p>
 </div>
 <p><img src="figures/ch10_router.svg" alt="مسیر یک نظر از نرمال‌سازی و مدل و calibration تا abstain و مقصد نهایی" loading="lazy"></p>
 <p><img src="figures/ch10_temperature.png" alt="softmax با beta‌های مختلف روی امتیازهای 2، 1 و 0" loading="lazy"></p>

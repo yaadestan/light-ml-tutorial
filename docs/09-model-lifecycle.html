@@ -482,6 +482,24 @@ v1 still verifies: OK
 <li><strong>rollback</strong> (برگشت به نسخه‌ی قبلی) را <em>قبل از اینکه لازمش شود</em> تمرین می‌کنیم.</li>
 <li><strong>ذخیره‌ی مدل:</strong> <a href="12-glossary.html#term-joblib" class="term">joblib</a> مدل آموزش‌دیده‌ی scikit-learn را روی دیسک می‌نویسد (<code>joblib.dump(model, path)</code>) و برمی‌گرداند (<code>joblib.load(path)</code>). برای استفاده‌ی خودمان روی همین ماشین خوب است. برای فرستادن مدل به جای دیگر راه بهتری در بخش 7 می‌بینی؛ دلیلش این است که فایل joblib/pickle خطر امنیتی دارد.</li>
 </ul>
+<p><strong>مثال دست‌ساز برای bootstrap جفتی.</strong> برای اینکه سه قدم بالا دیده شوند، فرض کن test فقط 6 پیام اسپم دارد (برای سادگی فقط ردیف‌های اسپم را نمونه می‌گیریم، چون recall فقط از آن‌ها ساخته می‌شود). هر مدل هر پیام را گرفته (1) یا نگرفته (0):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">spam message         1  2  3  4  5  6     recall
+champion caught      1  1  1  0  1  0     4/6 = 0.667
+challenger caught    1  1  0  0  0  0     2/6 = 0.333
+difference         0  0 -1  0 -1  0     mean = -0.333  (challenger - champion)
+</code></pre>
+<div dir="rtl">
+<p>«جفتی» یعنی تفاوت را <strong>برای هر پیام</strong> حساب می‌کنیم و بعد نمونه می‌گیریم؛ پس اگر پیامی برای هر دو مدل سخت بود، اثرش در تفاوت خنثی می‌شود. حالا شش پیام را با جایگزینی نمونه می‌گیریم (سه نمونه‌ی نمایشی):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">resample (message numbers)   differences            mean difference
+[5, 1, 2, 2, 2, 5]           [-1,  0,  0,  0,  0, -1]   -0.333
+[6, 4, 1, 1, 2, 3]           [ 0,  0,  0,  0,  0, -1]   -0.167
+[4, 3, 2, 1, 5, 5]           [ 0, -1,  0,  0, -1, -1]   -0.500
+... repeated 2000 times -&gt; the middle 95% of the 2000 means: [-0.667, 0.000]
+</code></pre>
+<div dir="rtl">
+<p>بازه‌ی 95٪ برابر <code>[-0.667, 0.000]</code> شد. قانون promotion را روی آن بخوان: حد پایین (<code>-0.667</code>) از <code>-0.01</code> پایین‌تر است، پس challenger بدتر شده و promote نمی‌شود. بازه‌ی عریض هم یک پیام دارد: با 6 پیام هیچ نتیجه‌ی قابل‌اعتمادی نداریم؛ بازه‌ی کوتاه <code>[-0.129, -0.034]</code> در نتیجه‌ی واقعی پایین فقط با test بزرگ‌تر به دست آمد. پس قبل از bootstrap بپرس test چند نمونه‌ی مثبت دارد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 2: champion vs challenger on the frozen benchmark, promotion rule, rollback.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> json
@@ -717,6 +735,21 @@ PSI = 0.0223 + 0.0182 = 0.0405
 <p><img src="figures/ch09_drift.png" alt="توزیع امتیاز مرجع و داده‌ی تازه، سهم هر bin و PSI، و بیشترین فاصله‌ی دو نمودار تجمعی (KS)" loading="lazy"></p>
 <div dir="rtl">
 <p>آزمون یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم می‌دهد: احتمال دیدن چنین فاصله‌ای، اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند. پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.</p>
+<p>مثال کوچک برای KS: امتیازهای مرجع و داده‌ی تازه، هر کدام 5 عدد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reference = [0.1, 0.2, 0.3, 0.4, 0.5]
+current   = [0.3, 0.5, 0.6, 0.7, 0.9]
+
+value   share of reference &lt;= value   share of current &lt;= value   gap
+0.2            0.4                          0.0                    0.4
+0.3            0.6                          0.2                    0.4
+0.4            0.8                          0.2                    0.6   &lt;- largest
+0.5            1.0                          0.4                    0.6   &lt;- largest
+0.6            1.0                          0.6                    0.4
+KS statistic = 0.6          p-value = 0.357
+</code></pre>
+<div dir="rtl">
+<p>فاصله‌ی 0.6 بزرگ است (داده‌ی تازه به‌وضوح بالاتر رفته)، ولی p-value برابر 0.357 است، چون با 5 نمونه نمی‌شود مطمئن بود. حالت برعکس در نمونه‌ی بزرگ پیش می‌آید: تفاوت ناچیز است اما p کوچک می‌شود (در <a href="10-capstone.html">فصل 10</a> روی طول نظرها PSI برابر 0.030 است ولی p-value آزمون KS برابر 0.00829). استفاده‌ی عملی: KS را روی یک ویژگی یا روی امتیاز مدل در هر هفته بگیر، <strong>اندازه‌ی</strong> آماره (و PSI) را برای هشدار به کار ببر و p-value را فقط به‌عنوان کمک.</p>
 <p><strong><a href="12-glossary.html#term-adwin" class="term">ADWIN</a></strong> (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده کار می‌کند، یعنی داده‌ای که یکی‌یکی می‌رسد، مثل پیام‌هایی که یکی‌یکی وارد سرور می‌شوند. ADWIN یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد. وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، <code>drift_detected</code> را روشن می‌کند. پارامتر <code>delta</code> حساسیت را تعیین می‌کند: <code>delta</code> بزرگ‌تر یعنی حساس‌تر، یعنی زودتر هشدار می‌دهد ولی هشدار اشتباه هم بیشتر می‌شود. تمرین 3 همین را نشان می‌دهد.</p>
 <p><strong>یادگیری آنلاین با river.</strong> در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. پیام‌ها را یکی‌یکی به مدل می‌دهیم (<code>learn_one</code>) و برای ارزیابی از روش <strong><a href="12-glossary.html#term-prequential" class="term">prequential</a></strong> استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هر پیام همیشه پیش از آنکه مدل آن را ببیند امتحان می‌شود، نه بعد از آن.</p>
 </div>
@@ -820,6 +853,16 @@ river accuracy on frozen test: 0.936
 <li><strong><a href="12-glossary.html#term-masking" class="term">Masking</a></strong>: قبل از ذخیره یا آموزش، الگوهای PII را با برچسب عوض کن (<code>&lt;PHONE&gt;</code>, <code>&lt;EMAIL&gt;</code>, <code>&lt;URL&gt;</code>, <code>&lt;NUM&gt;</code>). <a href="12-glossary.html#term-regex" class="term">regex</a>‌ها کامل نیستند؛ یک لایه‌اند نه تضمین.</li>
 <li><strong><a href="12-glossary.html#term-k-anonymity" class="term">k-anonymity</a> برای واژه‌نامه</strong>: هر توکن را فقط وقتی ارسال کن که <strong>حداقل k کاربر متفاوت</strong> آن را به کار برده باشند. توکنی که فقط یک نفر نوشته (مثلاً اسم یا شماره‌ی ناقص) شناسه‌ی آن شخص است. مثلاً اگر k برابر 10 باشد و فقط 2 نفر یک شماره‌ی ناقص را نوشته باشند، آن توکن ارسال نمی‌شود. مهم: شمردن <em>کاربر متفاوت</em> است، نه تعداد دفعات؛ یک کاربر پرحرف نباید آستانه را رد کند.</li>
 </ul>
+<p>مثال با <code>k = 3</code>. چهار توکن داریم؛ برای هرکدام هم تعداد پیام و هم تعداد کاربر متفاوت را می‌شماریم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">token        messages   distinct users   decision (k = 3)
+&quot;free&quot;          40            25          keep   (25 &gt;= 3)
+&quot;prize&quot;          6             3          keep   (3 &gt;= 3)
+&quot;win&quot;            9             2          drop   (2 &lt; 3)
+&quot;0912345&quot;        5             1          drop   (1 &lt; 3)   &lt;- one person&#x27;s partial phone number
+</code></pre>
+<div dir="rtl">
+<p>اگر به‌جای کاربر، پیام می‌شمردیم، <code>&quot;0912345&quot;</code> با 5 پیام و <code>&quot;win&quot;</code> با 9 پیام از آستانه‌ی 3 رد می‌شدند، در حالی که هر دو را فقط یک یا دو نفر نوشته‌اند. دقت کن k بزرگ‌تر حفاظت بیشتر ولی واژه‌نامه‌ی کوچک‌تر (و معمولاً دقت کمی کمتر) می‌دهد؛ k را با اندازه‌ی کاربران و خطر لو رفتن تنظیم کن.</p>
 <p>یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 5: PII masking and a k-anonymity filter for shipped lexicons.&quot;&quot;&quot;</span>

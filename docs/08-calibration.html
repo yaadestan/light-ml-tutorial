@@ -231,6 +231,41 @@ p = 0.99, y = 0  -&gt;  Brier = 0.98 , log loss = 4.61
 </code></pre>
 <div dir="rtl">
 <p>خطای دوم برای Brier حدود 98 برابر خطای اول است، ولی برای log loss حدود 44 برابر؛ و اگر مدل 0.9999 می‌گفت، log loss باز هم بزرگ‌تر می‌شد. Brier هیچ‌وقت از 1 بیشتر نمی‌شود، ولی log loss سقف ندارد.</p>
+<h4 id="ده-نظر-دستساز-reliability-ece-و-auc-با-عدد">ده نظر دست‌ساز: reliability، ECE و AUC با عدد</h4>
+<p>سه ابزار باقی‌مانده (reliability، ECE و AUC) را روی یک مثال کوچک می‌بینیم، تا هر قدم دیده شود. مدل به ده نظر این احتمال‌ها را داده و برچسب واقعی (1 یعنی ناراضی) این است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">review     1    2    3    4    5    6    7    8    9    10
+p (model)  0.1  0.1  0.2  0.3  0.4  0.5  0.6  0.8  0.9  0.9
+y (truth)  0    0    0    1    0    1    0    1    1    0
+</code></pre>
+<div dir="rtl">
+<p>Brier این ده نظر <code>0.218</code> است. پایه‌ی مقایسه، مدلی است که همیشه نرخ ناراضی‌ها (0.4) را می‌گوید: <code>0.4 × 0.6² + 0.6 × 0.4² = 0.24</code>. پس مدل از این baseline کمی بهتر است.</p>
+<p><strong>Reliability و ECE.</strong> نظرها را بر حسب احتمال در سه سطل می‌گذاریم (4 و 3 و 3 نظر)، و در هر سطل میانگین پیش‌بینی را با سهم واقعی ناراضی‌ها مقایسه می‌کنیم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">bin   reviews      mean predicted   actual unhappy share   gap
+low   1,2,3,4      0.175            1/4 = 0.250            0.075
+mid   5,6,7        0.500            1/3 = 0.333            0.167
+high  8,9,10       0.867            2/3 = 0.667            0.200
+
+ECE = 0.4 * 0.075 + 0.3 * 0.167 + 0.3 * 0.200 = 0.030 + 0.050 + 0.060 = 0.140
+</code></pre>
+<div dir="rtl">
+<p>(وزن هر سطل سهم نظرهای آن است: 4 از 10، 3 از 10 و 3 از 10.) در نمودار reliability این سه نقطه <code>(0.175, 0.25)</code>، <code>(0.5, 0.33)</code> و <code>(0.87, 0.67)</code> هستند. دو نقطه‌ی بالایی زیر خط 45 درجه‌اند: مدل در احتمال‌های متوسط و بالا <strong>بیش‌ازحد مطمئن</strong> است (می‌گوید 0.87 ولی فقط دو سوم واقعاً ناراضی‌اند). ECE برابر 0.14 یعنی احتمال‌های مدل به‌طور متوسط 14 درصدِ واحد با واقعیت فاصله دارند. اگر تیم محصول به این 0.87 تکیه کند، سود مورد انتظار را بیش از حد خوش‌بینانه حساب می‌کند.</p>
+</div>
+<p><img src="figures/ch08_handmade_reliability.png" alt="نمودار reliability ده نظر دست‌ساز: سه سطل کم و متوسط و زیاد در برابر خط قطری، که دو سطل بالایی زیر خط‌اند و ECE برابر 0.14 است" loading="lazy"></p>
+<div dir="rtl">
+<p>محدودیت: با فقط ده نظر هر عدد نویزی است و ECE به تعداد سطل‌ها حساس است (با 10 سطل جواب دیگری درمی‌آید). در این فصل با ده‌ها هزار نظر کار می‌کنیم و به ECE به‌تنهایی تکیه نمی‌کنیم، بلکه آن را کنار Brier و جدول reliability می‌خوانیم.</p>
+<p><strong>ROC-AUC و PR-AUC.</strong> ROC-AUC را از شمردن جفت‌ها می‌شود حساب کرد: همه‌ی جفت‌های (ناراضی، راضی) را بساز و ببین در چند جفت نمره‌ی ناراضی بالاتر است (مساوی نیم‌امتیاز). اینجا 4 ناراضی و 6 راضی داریم، یعنی 24 جفت:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">unhappy p = 0.3 beats 0.1, 0.1, 0.2                 -&gt; 3
+unhappy p = 0.5 beats 0.1, 0.1, 0.2, 0.4            -&gt; 4
+unhappy p = 0.8 beats 0.1, 0.1, 0.2, 0.4, 0.6       -&gt; 5
+unhappy p = 0.9 beats the same five, ties with 0.9  -&gt; 5.5
+ROC-AUC = (3 + 4 + 5 + 5.5) / 24 = 17.5 / 24 = 0.729
+</code></pre>
+<div dir="rtl">
+<p>نکته‌ی مهم: AUC فقط <strong>ترتیب</strong> را می‌بیند. اگر همه‌ی احتمال‌ها را به توان 2 برسانیم (<code>0.9 → 0.81</code>، <code>0.1 → 0.01</code>)، ترتیب عوض نمی‌شود و AUC باز هم <code>0.729</code> است، ولی Brier از <code>0.218</code> به <code>0.237</code> بدتر می‌شود. یعنی AUC نمی‌تواند خراب شدن calibration را نشان بدهد؛ برای همین هر دو نوع معیار را جدا نگاه می‌کنیم. استفاده‌ی عملی: ROC-AUC برای «آیا ترتیب صف پشتیبانی خوب است؟» و Brier/ECE برای «آیا می‌شود به خود عدد تکیه کرد؟».</p>
+<p><strong>PR-AUC</strong> (در این مثال <code>average_precision_score = 0.585</code>) همان ایده را روی منحنی precision-recall می‌سنجد. تفاوتش در baseline است: مدل شانسی ROC-AUC برابر 0.5 دارد، ولی PR-AUC مدل شانسی برابر <strong>سهم کلاس مثبت</strong> است (اینجا 0.4). وقتی ناراضی‌ها کمیاب‌اند، مثلاً 2٪، مدل شانسی PR-AUC حدود 0.02 دارد و هر مقدار بالاتر واقعاً معنادار است؛ در همان حالت ROC-AUC ممکن است 0.9 نشان بدهد در حالی که تقریباً همه‌ی هشدارهایی که مدل می‌دهد اشتباه‌اند. پس هر وقت کلاس هدف کمیاب است، PR-AUC را کنار ROC-AUC بخوان.</p>
 <p><a id="calibration-methods"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="سه-روش-calibration">سه روش calibration</h3>
 <p>هر سه یک <strong>نگاشت</strong> از نمره‌ی مدل به احتمال را روی داده‌ای یاد می‌گیرند که مدل با آن آموزش ندیده است:</p>
@@ -239,6 +274,20 @@ p = 0.99, y = 0  -&gt;  Brier = 0.98 , log loss = 4.61
 <li><code>isotonic</code> (<a href="12-glossary.html#term-isotonic" class="term">isotonic regression</a>): یک تابع پله‌ای غیرنزولی. انعطاف‌پذیرتر است، ولی مستعد <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> است. مستندات می‌گویند وقتی نمونه‌ها بیشتر از حدود 1000 باشند، عملکردش مثل <code>sigmoid</code> یا بهتر است. روی داده‌ی کوچک‌تر خطر overfitting دارد.</li>
 <li><code>temperature</code> (<a href="12-glossary.html#term-temperature-scaling" class="term">temperature scaling</a>): فقط <strong>یک</strong> عدد <code>T</code> دارد و نمره‌ها را بر <code>T</code> تقسیم می‌کند. در scikit-learn نسخه‌ی 1.8 اضافه شد. ساده و کم‌ریسک است. ولی چون جابه‌جایی ندارد، نمی‌تواند یک سوگیری ثابت را اصلاح کند، مثلاً بالا رفتن همه‌ی احتمال‌ها. این نکته در نتیجه‌های پایین دیده می‌شود.</li>
 </ul>
+<p>برای اینکه فرق این سه روش دیده شود، همان ده نظر دست‌ساز بالا را با هر سه calibrate می‌کنیم. (فقط برای نمایش: در کار واقعی نگاشت را روی یک بخش جدا از داده‌ی calibration یاد می‌گیریم، نه روی همان ده نظری که با آن ارزیابی می‌کنیم.) نمره‌ی مدل را <code>z = ln(p / (1 - p))</code> می‌گیریم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">raw p            0.10  0.10  0.20  0.30  0.40  0.50  0.60  0.80  0.90  0.90   Brier 0.218
+temperature      0.22  0.22  0.31  0.38  0.44  0.50  0.56  0.69  0.78  0.78   Brier 0.209  (T = 1.72)
+sigmoid (Platt)  0.15  0.15  0.22  0.28  0.34  0.40  0.45  0.60  0.70  0.70   Brier 0.204  (p&#x27; = sigmoid(0.586 z - 0.428))
+isotonic         0.00  0.00  0.00  0.50  0.50  0.50  0.50  0.67  0.67  0.67   Brier 0.167
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>temperature</strong> با <code>T = 1.72</code> همه‌ی احتمال‌ها را به سمت 0.5 جمع می‌کند (0.9 می‌شود 0.78) و نقطه‌ی 0.5 را سر جایش نگه می‌دارد. درمان «بیش‌ازحد مطمئن بودن» است و فقط یک عدد دارد، پس تقریباً امکان overfit ندارد. اگر خطای مدل یک جابه‌جایی ثابت باشد (مثلاً همه‌ی احتمال‌ها 0.1 زیادند)، این روش نمی‌تواند آن را درست کند.</li>
+<li><strong>sigmoid</strong> یک شیب (0.586) و یک جابه‌جایی (<code>-0.428</code>) دارد. اینجا هم شیب کم می‌کند و هم نقطه‌ی 0.5 را به 0.40 می‌آورد، که با نرخ ناراضی‌ها (0.4) جور است. دو پارامتر یعنی با چند صد نمونه هم قابل‌اعتماد است.</li>
+<li><strong>isotonic</strong> پله می‌سازد. Brier درون‌نمونه‌ای‌اش از همه بهتر است (0.167)، ولی این دقیقاً علامت overfitting است: سه نظر اول را «صفر» کرده، یعنی ادعا می‌کند هرگز ناراضی نمی‌شوند. اگر چنین نظری ناراضی باشد، log loss عملاً بی‌نهایت می‌شود. isotonic وقتی خوب است که داده‌ی calibration بزرگ باشد (هزار نمونه به بالا) و رابطه‌ی خراب مدل غیرخطی باشد.</li>
+</ul>
+<p><strong>قاعده‌ی سرانگشتی:</strong> داده‌ی calibration کم (زیر چند صد): <code>temperature</code> یا <code>sigmoid</code>. چندکلاسه: <code>temperature</code>. داده‌ی زیاد و جدول reliability که شکل خمیده‌ی غیر sigmoid دارد: <code>isotonic</code>. در هر حالت، بعد از calibrate کردن دوباره جدول reliability را روی داده‌ی <strong>جدا</strong> بساز و Brier را مقایسه کن؛ اگر بهتر نشد، calibrate نکن.</p>
 </div>
 <p><img src="figures/ch08_reliability_methods.png" alt="نمودار reliability یک مدل بیش‌ازحد مطمئن، پیش از calibration و بعد از sigmoid و isotonic" loading="lazy"></p>
 <div dir="rtl">

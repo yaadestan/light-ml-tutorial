@@ -83,10 +83,20 @@
 <ul>
 <li><strong>تقسیم تصادفی در برابر تقسیم زمانی:</strong> در تقسیم تصادفی، ردیف‌های 2024 در <a href="../12-glossary.html#term-train-val-test" class="term">train</a> و ردیف‌های 2020 در test قرار می‌گیرند؛ یعنی مدل «آینده» را دیده است. در تقسیم زمانی، train قدیمی‌ترین بخش است و test جدیدترین. جزئیات: <a href="../01-stats-ml-fundamentals.html#temporal-split">مبانی، split زمانی</a>.</li>
 <li><strong>train، validation و test:</strong> train برای آموزش، validation برای تنظیم تصمیم‌ها (مثل <a href="../12-glossary.html#term-threshold" class="term">threshold</a>)، و test یک بار و فقط برای گزارش نهایی. تعریف کامل: <a href="../01-stats-ml-fundamentals.html#train-val-test">مبانی، train / validation / test</a>.</li>
-<li><strong>threshold (آستانه):</strong> مدل برای هر نظر یک احتمال می‌دهد. threshold عددی است که اگر احتمال از آن بالاتر باشد، نظر را «منفی» اعلام می‌کنیم.</li>
+<li><strong>threshold (آستانه):</strong> مدل برای هر نظر یک احتمال می‌دهد. threshold عددی است که اگر احتمال از آن بالاتر باشد، نظر را «منفی» اعلام می‌کنیم.
+<ul>
+<li>مثال: نظری با <code>p = 0.35</code>. با <code>threshold = 0.5</code> «مثبت» می‌ماند و شکایتش از دست می‌رود؛ با <code>threshold = 0.3</code> «منفی» اعلام می‌شود و برای پشتیبانی می‌رود. پایین‌تر آوردن threshold recall را بالا می‌برد و false alarm را بیشتر می‌کند.</li>
+<li>چرا روی validation انتخاب می‌شود: اگر آن را روی test تنظیم کنیم، عدد نهایی خوش‌بینانه می‌شود.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-baseline" class="term">baseline</a>:</strong> ساده‌ترین روشی که می‌شود بدون یادگیری ماشین نوشت. اگر مدل نتواند آن را شکست بدهد، ارزشی ندارد. توضیح: <a href="../01-stats-ml-fundamentals.html#baseline">مبانی، baseline</a>.</li>
-<li><strong>قاعده‌ی کلیدواژه (<a href="../12-glossary.html#term-rule" class="term">rule</a>):</strong> فهرستی از کلمه‌ها مثل «سرد»، «دیر»، «افتضاح»؛ هر نظری که یکی از آن‌ها را داشته باشد «منفی» است.</li>
-<li><strong>Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a>:</strong> مدلی بسیار ساده که برای هر کلمه می‌شمارد در نظرهای منفی چند بار آمده و در نظرهای مثبت چند بار؛ بعد این شواهد را کنار هم می‌گذارد. مثال (با عددهای فرضی): اگر «سرد» در نظرهای منفی 10 برابر شایع‌تر از نظرهای مثبت باشد، هر نظری که «سرد» دارد به سمت منفی کشیده می‌شود. «<a href="../12-glossary.html#term-naive" class="term">Naive</a>» (ساده‌لوح) به این دلیل است که مدل فرض می‌کند کلمه‌ها از هم مستقل‌اند. ما از آن به‌عنوان نماینده‌ی «مدل خیلی ساده‌ی آماری» استفاده می‌کنیم.</li>
+<li><strong>قاعده‌ی کلیدواژه (<a href="../12-glossary.html#term-rule" class="term">rule</a>):</strong> فهرستی از کلمه‌ها مثل «سرد»، «دیر»، «افتضاح»؛ هر نظری که یکی از آن‌ها را داشته باشد «منفی» است.
+<ul>
+<li>مثال: «غذا سرد رسید» منفی می‌شود (درست)، ولی «غذا سرد نبود، عالی بود» هم به‌خاطر «سرد» منفی می‌شود (غلط)، چون قاعده نفی را نمی‌فهمد.</li>
+<li>چرا آن را می‌سازیم: ساده، سریع و قابل‌توضیح است و نشان می‌دهد مدل واقعاً چقدر بیشتر از «چند کلمه‌ی بد» می‌فهمد.</li>
+</ul>
+</li>
+<li><strong>Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a>:</strong> مدلی بسیار ساده که برای هر کلمه می‌شمارد در نظرهای منفی چند بار آمده و در نظرهای مثبت چند بار؛ بعد این شواهد را کنار هم می‌گذارد. مثال (با عددهای فرضی): 18٪ نظرها منفی‌اند، «سرد» در 10٪ نظرهای منفی هست و فقط در 1٪ نظرهای مثبت. برای نظری که «سرد» دارد: <code>0.18 × 0.10 = 0.0180</code> در برابر <code>0.82 × 0.01 = 0.0082</code>، پس احتمال منفی بودن <code>0.0180 / (0.0180 + 0.0082) ≈ 0.69</code> است. کلمه‌های بیشتر، هرکدام همین‌طور در هم ضرب می‌شوند. «<a href="../12-glossary.html#term-naive" class="term">Naive</a>» (ساده‌لوح) به این دلیل است که مدل فرض می‌کند کلمه‌ها از هم مستقل‌اند. ما از آن به‌عنوان نماینده‌ی «مدل خیلی ساده‌ی آماری» استفاده می‌کنیم.</li>
 <li><strong>مدل اصلی:</strong> <code>LogisticRegression</code> (مدلی که برای هر <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> یک وزن یاد می‌گیرد؛ توضیح در <a href="02-labels-and-leakage.html">چالش 2</a>) روی <a href="../12-glossary.html#term-ngram" class="term">n-gram</a>‌های <a href="../12-glossary.html#term-hash" class="term">hashed</a>. مفهوم hashing در <a href="../02-text-classification.html">فصل 2</a> توضیح داده شده: به‌جای نگه‌داشتن فهرست همه‌ی n-gram‌ها، با یک تابع hash هر n-gram را به یکی از 262144 خانه نگاشت می‌کنیم. اندازه‌ی مدل ثابت می‌ماند.</li>
 </ul>
 <p><a id="sec-3"></a></p>
