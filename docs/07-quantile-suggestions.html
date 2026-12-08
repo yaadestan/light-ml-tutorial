@@ -164,6 +164,10 @@
 <li>عدد گرد و قابل‌توضیح باشد («65 میکروگرم»، نه «63.214»).</li>
 </ol>
 <p><strong><a href="12-glossary.html#term-percentile" class="term">Quantile</a></strong> دقیقاً همین را جواب می‌دهد. <code>P90</code> یعنی عددی که 90٪ مشاهده‌ها کمتر یا برابر آن بوده‌اند. فرمول «<a href="12-glossary.html#term-mean" class="term">میانگین</a> + 2 <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a>» فرض می‌کند داده تقریباً نرمال (زنگوله‌ای و متقارن) است و یک نقطه‌ی پرت آن را خراب می‌کند. Quantile هیچ فرضی درباره‌ی شکل توزیع نمی‌کند.</p>
+</div>
+<p><img src="figures/ch07_pm25_quantiles.png" alt="توزیع میانگین روزانه‌ی PM2.5 تهران با خط‌های P50 و P90" loading="lazy"></p>
+<div dir="rtl">
+<p>نمودار بالا همه‌ی روزهای معتبر داده‌ی همین فصل است (روزهایی که دست‌کم 18 ساعتشان اندازه‌گیری شده). توزیع کج است: بیشتر روزها بین 20 تا 40 هستند ولی دنباله‌ای از روزهای خیلی آلوده تا بیش از 100 کشیده شده است. P50 وسط داده است و P90 مرزی است که 90٪ روزها زیر آن یا روی آن قرار دارند؛ عدد دقیقشان را کد <code>code/make_figures.py</code> از همین داده حساب می‌کند.</p>
 <p><a id="quantile-concepts"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="چند-مفهوم-قبل-از-شروع">چند مفهوم قبل از شروع</h2>
 <p><strong>Percentile و quantile</strong> دو اسم برای یک چیزند: <code>P80</code> همان quantile با <code>q = 0.8</code> است و <code>P50</code> همان <a href="12-glossary.html#term-median" class="term">median</a>. مثال: ده عدد مصرف هفتگی داریم (هفته‌ی پنجم تعطیلات بود و خانه خالی). این‌ها را مرتب می‌کنیم و <code>P80</code> را حساب می‌کنیم:</p>

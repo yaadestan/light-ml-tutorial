@@ -98,6 +98,14 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 
 </div>
 
+![z کلاسیک و robust z برای هشت عدد مثال؛ نقطه‌ی 95 نارنجی است](figures/ch04_robust_z.png)
+
+<div dir="rtl">
+
+در نمودار چپ، 95 با z برابر 2.47 حتی به خط |z| = 3 هم نمی‌رسد، چون خودش میانگین و std را بالا کشیده است. در نمودار راست، median و MAD از 95 تکان نخورده‌اند، پس 95 با robust z برابر 114.0 کاملاً جدا می‌شود و بقیه‌ی نقطه‌ها نزدیک صفر می‌مانند.
+
+</div>
+
 <a id="seasonal-baseline"></a>
 
 <div dir="rtl">

@@ -452,6 +452,12 @@ def cluster_pair_metrics(pred_label, true_label) -> tuple[float, float, float]:
 
 برای هر query، شباهتش را با همه‌ی 1000 اسم master می‌سنجیم و بهترین را نگه می‌داریم. اگر امتیاز بهترین از یک **threshold** (آستانه) کمتر بود، query را «ناشناخته» می‌گوییم و به هیچ اسمی وصل نمی‌کنیم. مثل [فصل 2](02-text-classification.md#threshold-abstain)، threshold را روی dev انتخاب می‌کنیم و فقط یک بار روی test گزارش می‌دهیم.
 
+</div>
+
+![مسیر وصل کردن اسم‌ها و خطر زنجیره در خوشه‌بندی](figures/ch03_pipeline.svg)
+
+<div dir="rtl">
+
 شش scorer را با دو حالت مقایسه می‌کنیم: روی متن خام و روی متن normalize‌شده. دو شاخص بیشتر هم می‌گیریم: recall به تفکیک نوع نویز (کدام آسیب سخت‌تر است) و تعداد query ناشناخته‌ای که اشتباهاً وصل شد.
 
 چند نکته برای خواندن کد: `process.cdist(q, m, scorer=...)` جدولی (ماتریس) با یک سطر برای هر query و یک ستون برای هر اسم master می‌سازد که خانه‌اش امتیاز آن جفت است (`workers=-1` یعنی از همه‌ی هسته‌های پردازنده استفاده کن). `argmax(axis=1)` در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد. `jaccard_char3` همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی حساب می‌شود، و `sublinear_tf=True` فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند. دلیل اینکه scorerها ابتدا روی dev threshold می‌گیرند در [فصل 2](02-text-classification.md#threshold-abstain) آمده است.

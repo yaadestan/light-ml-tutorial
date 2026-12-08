@@ -527,6 +527,9 @@ _CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">
 </div>
 <div dir="rtl">
 <p>برای هر query، شباهتش را با همه‌ی 1000 اسم master می‌سنجیم و بهترین را نگه می‌داریم. اگر امتیاز بهترین از یک <strong>threshold</strong> (آستانه) کمتر بود، query را «ناشناخته» می‌گوییم و به هیچ اسمی وصل نمی‌کنیم. مثل <a href="02-text-classification.html#threshold-abstain">فصل 2</a>، threshold را روی dev انتخاب می‌کنیم و فقط یک بار روی test گزارش می‌دهیم.</p>
+</div>
+<p><img src="figures/ch03_pipeline.svg" alt="مسیر وصل کردن اسم‌ها و خطر زنجیره در خوشه‌بندی" loading="lazy"></p>
+<div dir="rtl">
 <p>شش scorer را با دو حالت مقایسه می‌کنیم: روی متن خام و روی متن normalize‌شده. دو شاخص بیشتر هم می‌گیریم: recall به تفکیک نوع نویز (کدام آسیب سخت‌تر است) و تعداد query ناشناخته‌ای که اشتباهاً وصل شد.</p>
 <p>چند نکته برای خواندن کد: <code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) با یک سطر برای هر query و یک ستون برای هر اسم master می‌سازد که خانه‌اش امتیاز آن جفت است (<code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن). <code>argmax(axis=1)</code> در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد. <code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی حساب می‌شود، و <code>sublinear_tf=True</code> فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند. دلیل اینکه scorerها ابتدا روی dev threshold می‌گیرند در <a href="02-text-classification.html#threshold-abstain">فصل 2</a> آمده است.</p>
 </div>

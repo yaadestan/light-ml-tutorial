@@ -32,6 +32,12 @@
 
 </div>
 
+![چرخه‌ی عمر مدل: نسخه‌بندی، split زمانی، champion/challenger، shadow، drift، حریم خصوصی، export](figures/ch09_lifecycle.svg)
+
+<div dir="rtl">
+
+</div>
+
 <div dir="rtl">
 
 | اسکریپت | چه می‌کند | به چه نیاز دارد |

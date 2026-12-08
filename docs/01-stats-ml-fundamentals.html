@@ -501,7 +501,9 @@ label
 odds       = p / (1 - p)
 log-odds   = ln(odds)  = z      (sigmoid is the inverse of log-odds)
 </code></pre>
+<p><img src="figures/ch01_sigmoid.png" alt="نمودار sigmoid: نمره‌ی z به احتمالی بین 0 و 1 تبدیل می‌شود" loading="lazy"></p>
 <div dir="rtl">
+<p>در نمودار بالا: نمره‌ی صفر دقیقاً احتمال 0.5 می‌دهد، نمره‌ی 3+ احتمال 0.953 و نمره‌ی 3- احتمال 0.047. هرچه نمره از صفر دورتر شود، احتمال به 0 یا 1 نزدیک‌تر می‌شود ولی هیچ‌وقت به خودشان نمی‌رسد.</p>
 <p><strong><a href="12-glossary.html#term-log-odds" class="term">odds</a></strong> یعنی «شانس»: <code>p=0.9</code> یعنی 9 به 1. <strong>log-odds</strong> لگاریتم همین شانس است و روی کل محور اعداد حقیقی تعریف می‌شود. مدل <strong><a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a></strong> دقیقاً همین است: ابتدا <code>z = bias + w1*x1 + w2*x2 + ...</code> و بعد <code>sigmoid(z)</code>. هر وزنِ مثبت یعنی «این ویژگی احتمال را بالا می‌برد». بزرگی وزن هم مهم است: نمره‌ی z را به‌اندازه‌ی وزن بالا می‌برد و sigmoid آن را به احتمال تبدیل می‌کند. این مدل کوچک و قابل‌توضیح، قلب <a href="02-text-classification.html">فصل 2</a> و <a href="08-calibration.html">فصل 8</a> است.</p>
 <p>sigmoid برای دو گزینه (مثبت یا منفی) است. وقتی گزینه‌ها بیشتر از دو تا باشند (مثلاً ورزشی، سیاسی یا اقتصادی)، مدل برای هر گزینه یک نمره می‌سازد و تابعی به نام <strong><a href="12-glossary.html#term-softmax" class="term">softmax</a></strong> همه‌ی نمره‌ها را یک‌جا به احتمال‌هایی تبدیل می‌کند که هرکدام بین 0 و 1 است و جمعشان دقیقاً 1 می‌شود؛ نمره‌ی بزرگ‌تر، احتمال بزرگ‌تر. مثال: نمره‌های <bdi><code>[2, 1, 0]</code></bdi> می‌شوند حدود <bdi><code>[0.67, 0.24, 0.09]</code></bdi>. softmax همان sigmoid است که برای چند گزینه تعمیم یافته؛ در <a href="10-capstone.html">فصل 10</a> از آن استفاده می‌کنیم.</p>
 <h3 id="اجرا-کن-بخش-ب">اجرا کن: بخش ب</h3>
@@ -691,6 +693,9 @@ char_wb  features=11 shared by both docs=6
 <p><a id="temporal-split"></a></p>
 <h3 id="split-زمانی">Split زمانی</h3>
 <p>وقتی داده زمان دارد (فروش، لاگ، رفتار کاربر)، آینده‌ای که پیش‌بینی می‌کنی همیشه بعد از گذشته است. پس باید train را از قدیمی‌ترین داده‌ها و test را از جدیدترین‌ها بسازی. split تصادفی روزهای همسایه را بین train و test پخش می‌کند (مدل فردا را می‌بیند و دیروز را «پیش‌بینی» می‌کند) و خطا را کمتر از واقعیت نشان می‌دهد. <code>TimeSeriesSplit</code> همین کار را در قالب چند پنجره‌ی پیاپی انجام می‌دهد.</p>
+</div>
+<p><img src="figures/ch01_split.svg" alt="train، validation و test در split تصادفی و split زمانی" loading="lazy"></p>
+<div dir="rtl">
 <p><a id="leakage"></a></p>
 <h3 id="data-leakage">Data leakage</h3>
 <p><strong><a href="12-glossary.html#term-leakage" class="term">Leakage</a></strong> (نشت داده) یعنی اطلاعاتی از test یا از آینده ناخواسته وارد آموزش شود. انواع رایج آن: انتخاب ویژگی یا مقیاس‌بندی (scaling؛ یکسان‌کردن بازه‌ی عددی ستون‌ها) روی کل داده پیش از split، ردیف‌های تکراری که هم در train هستند و هم در test، و ویژگی‌ای که بعد از رخ‌دادن اتفاق ساخته شده (مثلاً «تاریخ لغو اشتراک» برای پیش‌بینی لغو اشتراک). قاعده این است که هر مرحله‌ای که از داده چیزی یاد می‌گیرد (scaler، انتخاب ویژگی، vectorizer) باید داخل یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> باشد؛ <code>Pipeline</code>، ابزاری در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که چند مرحله را پشت‌سرهم می‌چیند و تضمین می‌کند آن مرحله‌ها در هر دور آموزش فقط روی بخش train آموزش ببینند (به آموزش دادن یک مرحله fit می‌گویند). در کد پایین، 2000 ستون نویز و برچسب‌های تصادفی می‌سازیم؛ چون هیچ الگویی وجود ندارد، هیچ روش درستی نباید <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> بیشتر از حدود 50٪ بگیرد.</p>
