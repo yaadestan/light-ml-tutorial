@@ -93,7 +93,9 @@ function rewriteHref(href, fromSrc) {
 let currentSrc = '';
 md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   const href = tokens[idx].attrGet('href') ?? '';
-  const next = rewriteHref(href, currentSrc);
+  let next = rewriteHref(href, currentSrc);
+  // Links to Yaadestan inside the text are tagged too (see `yd` below).
+  if (/^https:\/\/yaadestan\.com/.test(next)) next = yd(next.slice('https://yaadestan.com'.length) || '/', 'content', pageKey(currentSrc));
   tokens[idx].attrSet('href', next);
   if (/^https?:/.test(next) && !next.startsWith(REPO)) {
     tokens[idx].attrSet('target', '_blank');
@@ -111,6 +113,14 @@ md.renderer.rules.image = (tokens, idx) => {
 md.renderer.rules.table_open = () => '<div class="table-wrap"><table>';
 md.renderer.rules.table_close = () => '</table></div>';
 
+function descriptionOf(html) {
+  const paras = html.match(/<p>([\s\S]*?)<\/p>/g) ?? [];
+  for (const para of paras) {
+    const t = stripTags(para).replace(/\s+/g, ' ').trim();
+    if (t.length > 60) return t.length > 158 ? `${t.slice(0, 155).trim()}…` : t;
+  }
+  return 'آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی';
+}
 function titleOf(text) {
   const m = text.match(/^#\s+(.+)$/m);
   return m ? stripTags(m[1]).trim() : 'آموزش';
@@ -136,6 +146,83 @@ function sidebar(current) {
   return `${html}</ul>`;
 }
 
+
+// Yaadestan (the course's home) — related courses and articles, shown at the end of each page.
+const YD = 'https://yaadestan.com';
+const SITE_URL = 'https://yaadestan.github.io/light-ml-tutorial/';
+// Backlinks to Yaadestan point at its exact canonical URLs (https://yaadestan.com + path, no
+// trailing slash, no query string) and are plain followed links (rel="noopener" only: no
+// nofollow, no noreferrer), so search engines credit them in full and Yaadestan's analytics
+// still sees this site as the referrer. `place` and `page` document where a link sits.
+// eslint-disable-next-line no-unused-vars
+const yd = (path, place, page) => (path === '/' ? `${YD}/` : `${YD}${path.replace(/\/$/, '')}`);
+const pageKey = (src) => src.replace(/\.md$/, '').replace('/', '-');
+const C = {
+  sarnakh: ['course', 'sarnakh', 'سرنخ', 'برنامه‌نویسی پایتون برای هوش مصنوعی، از اولین خط'],
+  risheh: ['course', 'risheh', 'ریشه', 'ریاضی از چهار عمل تا هوش مصنوعی'],
+  avand: ['course', 'avand', 'آوند', 'داده: SQL، مدل‌سازی و تحلیل برای تصمیم'],
+  bonyad: ['course', 'bonyad', 'بنیاد', 'الگوریتم، ساختار داده و پیچیدگی'],
+  zharfa: ['course', 'zharfa', 'ژرفا', 'یادگیری عمیق با PyTorch و transformer'],
+  darbast: ['course', 'darbast', 'داربست', 'مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش'],
+  hamhoosh: ['course', 'hamhoosh', 'هم‌هوش', 'هوش مصنوعی بدون دیوار ریاضی و برنامه‌نویسی'],
+  mlExplained: ['blog', 'machine-learning-explained', 'یادگیری ماشین چیست؟', 'وقتی به‌جای نوشتن قاعده، مثال نشان می‌دهیم'],
+  roadmap: ['blog', 'ai-learning-roadmap-teens', 'هوش مصنوعی را از کجا شروع کنیم؟', 'نقشه‌ی راه واقع‌بینانه'],
+  token: ['blog', 'what-is-a-token', 'توکن چیست؟', 'و چرا فارسی برای مدل‌های زبانی گران‌تر است'],
+  hallucination: ['blog', 'ai-hallucination', 'توهم در هوش مصنوعی', 'چرا مدل با اطمینان اشتباه می‌گوید'],
+  llms: ['blog', 'how-llms-work', 'مدل‌های زبانی چطور کار می‌کنند؟', 'بدون ریاضی'],
+  ownData: ['blog', 'model-on-your-own-data', 'مدل روی سندهای خودت', 'چطور مدل از روی سندهای تو جواب بدهد'],
+  fn: ['blog', 'what-is-a-function-math', 'تابع چیست؟', 'ماشینی که ورودی می‌گیرد و خروجی می‌دهد'],
+  slope: ['blog', 'slope-of-a-line', 'شیب چیست؟', 'عددی که تندی هر تغییر را می‌گوید'],
+  extrema: ['blog', 'max-min-of-a-function', 'بیشینه و کمینه چیست؟', 'قله و دره‌ی یک تابع'],
+  percent: ['blog', 'percent-traps', 'دام‌های درصد', 'چرا ۲۰٪ کم و ۲۰٪ زیاد به جای اول برنمی‌گردد'],
+  rereading: ['blog', 'why-rereading-doesnt-work', 'چرا دوباره‌خواندن کار نمی‌کند', 'و به‌جایش چه کنیم'],
+};
+const RELATED = {
+  'README.md': ['mlExplained', 'sarnakh', 'risheh', 'darbast'],
+  '00-introduction.md': ['mlExplained', 'roadmap', 'hamhoosh', 'rereading'],
+  '00-setup.md': ['sarnakh', 'mlExplained', 'token'],
+  '00a-python-for-data.md': ['sarnakh', 'bonyad', 'avand'],
+  '01-stats-ml-fundamentals.md': ['risheh', 'fn', 'slope', 'extrema'],
+  '02-text-classification.md': ['token', 'mlExplained', 'zharfa'],
+  '03-fuzzy-matching.md': ['bonyad', 'avand', 'token'],
+  '04-anomaly-detection.md': ['risheh', 'avand', 'percent'],
+  '05-forecasting.md': ['risheh', 'avand', 'slope'],
+  '06-recurring-events.md': ['avand', 'risheh'],
+  '07-quantile-suggestions.md': ['risheh', 'percent', 'avand'],
+  '08-calibration.md': ['hallucination', 'risheh', 'llms'],
+  '09-model-lifecycle.md': ['darbast', 'avand', 'ownData'],
+  '10-capstone.md': ['darbast', 'zharfa'],
+  '11-what-next.md': ['zharfa', 'darbast', 'llms', 'ownData'],
+  '12-glossary.md': ['hamhoosh', 'mlExplained', 'llms'],
+};
+for (const p of PAGES) if (p.src.startsWith('project/')) RELATED[p.src] = ['darbast', 'avand', 'hallucination'];
+function featureHtml(src) {
+  const page = pageKey(src);
+  if (src === 'README.md') {
+    const step = (k, label) => {
+      const [, slug, title, note] = C[k];
+      return `<a class="path-step" href="${yd(`/courses/${slug}`, 'path', page)}" target="_blank" rel="noopener"><span>${label}</span><strong>${esc(title)}</strong><small>${esc(note)}</small></a>`;
+    };
+    return `<aside class="path" aria-label="مسیر یادگیری"><p class="path-title">جای این آموزش در مسیر یادگیری یادستان</p><div class="path-row">${step('sarnakh', 'پیش از این')}${step('risheh', 'پیش از این')}<span class="path-step here"><span>همین آموزش</span><strong>مدل‌های سبک</strong><small>از داده تا سرویس واقعی</small></span>${step('darbast', 'بعد از این')}${step('zharfa', 'بعد از این')}</div></aside>`;
+  }
+  const key = (RELATED[src] ?? []).find((k) => C[k][0] === 'course');
+  if (!key) return '';
+  const [, slug, title, note] = C[key];
+  return `<aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="${yd(`/courses/${slug}`, 'feature', page)}" target="_blank" rel="noopener"><strong>${esc(title)}</strong></a> را هم ببین: ${esc(note)}.</p></aside>`;
+}
+function relatedHtml(src) {
+  const items = (RELATED[src] ?? []).map((k) => C[k]);
+  if (!items.length) return '';
+  const cards = items
+    .map(([type, slug, title, note]) => {
+      const href = yd(type === 'course' ? `/courses/${slug}` : `/blog/${slug}`, 'related', pageKey(src));
+      const kind = type === 'course' ? 'دوره' : 'مقاله';
+      return `<a class="rel rel-${type}" href="${href}" target="_blank" rel="noopener"><span class="rel-kind">${kind}</span><strong>${esc(title)}</strong><span class="rel-note">${esc(note)}</span></a>`;
+    })
+    .join('');
+  return `<section class="related" aria-label="ادامه‌ی یادگیری در یادستان"><p class="related-title">ادامه‌ی یادگیری در <a href="${yd('/', 'related-title', pageKey(src))}" target="_blank" rel="noopener">یادستان</a></p><div class="rel-grid">${cards}</div></section>`;
+}
+
 const TEMPLATE = readFileSync(join(SITE, 'template.html'), 'utf8');
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
@@ -144,7 +231,10 @@ for (const [i, p] of pages.entries()) {
   slugger = new GithubSlugger();
   headings = [];
   currentSrc = p.src;
-  const body = md.render(p.text);
+  const rendered = md.render(p.text);
+  // The featured block goes right before the first section heading, after the page's introduction.
+  const at = rendered.indexOf('<h2');
+  const body = at < 0 ? rendered : rendered.slice(0, at) + featureHtml(p.src) + rendered.slice(at);
   const base = posix.dirname(p.out);
   const up = base === '.' ? '' : '../';
   const link = (q) => (q ? `<a class="pager-${q === pages[i - 1] ? 'prev' : 'next'}" href="${posix.relative(base, q.out) || posix.basename(q.out)}"><span>${q === pages[i - 1] ? 'قبلی' : 'بعدی'}</span>${esc(q.title)}</a>` : '<span></span>');
@@ -152,14 +242,42 @@ for (const [i, p] of pages.entries()) {
     .filter((h) => h.level === 2 || h.level === 3)
     .map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`)
     .join('');
-  const html = TEMPLATE.replaceAll('{{title}}', esc(p.title))
+  const url = SITE_URL + (p.out === 'index.html' ? '' : p.out);
+  const description = descriptionOf(rendered);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': p.out === 'index.html' ? 'Course' : 'LearningResource',
+    name: p.title,
+    description,
+    inLanguage: 'fa',
+    url,
+    isAccessibleForFree: true,
+    provider: { '@type': 'Organization', name: 'یادستان', url: YD },
+    ...(p.out === 'index.html' ? {} : { isPartOf: { '@type': 'Course', name: pages[0].title, url: SITE_URL } }),
+  };
+  const head = [
+    `<meta name="description" content="${esc(description)}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:type" content="${p.out === 'index.html' ? 'website' : 'article'}">`,
+    `<meta property="og:locale" content="fa_IR">`,
+    `<meta property="og:site_name" content="یادستان">`,
+    `<meta property="og:title" content="${esc(p.title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta name="twitter:card" content="summary">`,
+    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\u003c')}</script>`,
+  ].join('\n');
+  const html = TEMPLATE.replaceAll('{{title}}', () => esc(p.title))
+    .replace('{{head}}', () => head)
     .replaceAll('{{root}}', up)
-    .replace('{{sidebar}}', sidebar(p))
-    .replace('{{toc}}', toc ? `<p class="toc-title">در این صفحه</p><ul>${toc}</ul>` : '')
-    .replace('{{content}}', body)
-    .replace('{{pager}}', link(pages[i - 1]) + link(pages[i + 1]))
+    .replace('{{sidebar}}', () => sidebar(p))
+    .replace('{{toc}}', () => toc ? `<p class="toc-title">در این صفحه</p><ul>${toc}</ul>` : '')
+    .replace('{{content}}', () => body)
+    .replace('{{related}}', () => relatedHtml(p.src))
+    .replace('{{pager}}', () => link(pages[i - 1]) + link(pages[i + 1]))
     .replace('{{source}}', REPO + p.src)
-    .replace('{{mermaid}}', p.text.includes('```mermaid') ? `<script src="${up}assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});</script>` : '');
+    .replace(/\{\{yd:([^|}]*)\|([^}]*)\}\}/g, (_, path, place) => yd(path, place, pageKey(p.src)))
+    .replace('{{mermaid}}', () => p.text.includes('```mermaid') ? `<script src="${up}assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});</script>` : '');
   const file = join(OUT, p.out);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -174,4 +292,12 @@ for (const f of ['arabic-400', 'arabic-700', 'latin-400', 'latin-700'])
 cpSync(join(SITE, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js'), join(OUT, 'assets', 'mermaid.min.js'));
 if (existsSync(join(ROOT, 'figures'))) cpSync(join(ROOT, 'figures'), join(OUT, 'figures'), { recursive: true });
 writeFileSync(join(OUT, '.nojekyll'), '');
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  join(OUT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
+    .map((p) => `  <url><loc>${SITE_URL}${p.out === 'index.html' ? '' : p.out}</loc><lastmod>${today}</lastmod></url>`)
+    .join('\n')}\n</urlset>\n`,
+);
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
 console.log(`built ${pages.length} pages into ${relative(ROOT, OUT)}/`);

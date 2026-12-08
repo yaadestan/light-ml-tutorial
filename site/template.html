@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}} · آموزش مدل‌های سبک یادگیری ماشین</title>
-<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+{{head}}
+<meta name="theme-color" content="#0f766e">
+<link rel="preload" href="{{root}}assets/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}assets/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Applied before paint so the page never flashes the wrong theme.
   (function () {
@@ -28,7 +31,9 @@
     <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
   </a>
   <div class="tools">
-    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <a class="ghost" href="{{yd:/courses|header}}" target="_blank" rel="noopener">دوره‌ها</a>
+    <a class="ghost" href="{{yd:/blog/category/ai-basics|header}}" target="_blank" rel="noopener">مقاله‌های هوش مصنوعی</a>
+    <a class="ghost yd" href="{{yd:/|header}}" target="_blank" rel="noopener">یادستان</a>
     <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
       <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -36,13 +41,29 @@
   </div>
 </header>
 <div class="layout">
-  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها">{{sidebar}}</nav>
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها">{{sidebar}}
+    <div class="side-card">
+      <p>دوره‌های هوش مصنوعی یادستان</p>
+      <a href="{{yd:/courses/sarnakh|sidebar}}" target="_blank" rel="noopener">سرنخ: پایتون برای هوش مصنوعی</a>
+      <a href="{{yd:/courses/zharfa|sidebar}}" target="_blank" rel="noopener">ژرفا: یادگیری عمیق</a>
+      <a href="{{yd:/courses/darbast|sidebar}}" target="_blank" rel="noopener">داربست: مهندسی سامانه‌های AI</a>
+      <a class="side-all" href="{{yd:/courses|sidebar}}" target="_blank" rel="noopener">همه‌ی دوره‌ها ←</a>
+    </div>
+  </nav>
   <main class="main">
     <article class="content">{{content}}</article>
+    {{related}}
     <nav class="pager" aria-label="فصل قبلی و بعدی">{{pager}}</nav>
     <footer class="foot">
-      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
-      <a href="{{source}}" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+      <p>این آموزش متعلق به <a href="{{yd:/|footer}}" target="_blank" rel="noopener">یادستان</a> است؛ خانه‌ی خودآموزهای متنی فارسی برای هوش مصنوعی، برنامه‌نویسی، ریاضی و رباتیک.</p>
+      <p class="foot-links">
+        <a href="{{yd:/courses|footer}}" target="_blank" rel="noopener">همه‌ی دوره‌ها</a>
+        <a href="{{yd:/courses/sarnakh|footer}}" target="_blank" rel="noopener">پایتون برای هوش مصنوعی</a>
+        <a href="{{yd:/courses/risheh|footer}}" target="_blank" rel="noopener">ریاضی تا هوش مصنوعی</a>
+        <a href="{{yd:/courses/darbast|footer}}" target="_blank" rel="noopener">مهندسی سامانه‌های هوش مصنوعی</a>
+        <a href="{{yd:/blog|footer}}" target="_blank" rel="noopener">وبلاگ</a>
+        <a href="{{source}}" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+      </p>
     </footer>
   </main>
   <aside class="toc" aria-label="بخش‌های این صفحه">{{toc}}</aside>

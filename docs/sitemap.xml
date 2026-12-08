@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/00-introduction.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/00-setup.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/00a-python-for-data.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/01-stats-ml-fundamentals.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/02-text-classification.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/03-fuzzy-matching.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/04-anomaly-detection.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/05-forecasting.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/06-recurring-events.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/07-quantile-suggestions.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/08-calibration.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/09-model-lifecycle.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/10-capstone.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/11-what-next.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/index.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/01-messy-data.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/02-labels-and-leakage.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/03-split-and-baselines.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/04-threshold-and-calibration.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/05-errors-and-drift.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/06-package-and-serve.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/project/07-promotion-and-monitoring.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://yaadestan.github.io/light-ml-tutorial/12-glossary.html</loc><lastmod>2026-12-08</lastmod></url>
+</urlset>

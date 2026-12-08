@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router) · آموزش مدل‌های سبک یادگیری ماشین</title>
-<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<meta name="description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…">
+<link rel="canonical" href="https://yaadestan.github.io/light-ml-tutorial/10-capstone.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="یادستان">
+<meta property="og:title" content="فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)">
+<meta property="og:description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…">
+<meta property="og:url" content="https://yaadestan.github.io/light-ml-tutorial/10-capstone.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)","description":"هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/10-capstone.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
+<meta name="theme-color" content="#0f766e">
+<link rel="preload" href="assets/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Applied before paint so the page never flashes the wrong theme.
   (function () {
@@ -28,7 +40,9 @@
     <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
   </a>
   <div class="tools">
-    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <a class="ghost" href="https://yaadestan.com/courses" target="_blank" rel="noopener">دوره‌ها</a>
+    <a class="ghost" href="https://yaadestan.com/blog/category/ai-basics" target="_blank" rel="noopener">مقاله‌های هوش مصنوعی</a>
+    <a class="ghost yd" href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a>
     <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
       <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -36,7 +50,15 @@
   </div>
 </header>
 <div class="layout">
-  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html" class="active" aria-current="page">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html" class="active" aria-current="page">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul>
+    <div class="side-card">
+      <p>دوره‌های هوش مصنوعی یادستان</p>
+      <a href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">سرنخ: پایتون برای هوش مصنوعی</a>
+      <a href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener">ژرفا: یادگیری عمیق</a>
+      <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">داربست: مهندسی سامانه‌های AI</a>
+      <a class="side-all" href="https://yaadestan.com/courses" target="_blank" rel="noopener">همه‌ی دوره‌ها ←</a>
+    </div>
+  </nav>
   <main class="main">
     <article class="content"><div dir="rtl">
 <h1 id="فصل-10-پروژهی-پایانی-مسیریاب-نظرات-فارسی-review-router">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</h1>
@@ -46,7 +68,7 @@
 <p><strong>هدف:</strong> همه‌ی تکه‌هایی که یاد گرفتی را در یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی، <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های <a href="12-glossary.html#term-hash" class="term">hashed</a>، مدل خطی، <a href="12-glossary.html#term-calibration" class="term">calibration</a> (راست‌گو کردن احتمال‌ها)، <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی «نمی‌دانم» (<a href="12-glossary.html#term-abstain" class="term">abstain</a>)، مقایسه‌ی <a href="12-glossary.html#term-rule" class="term">rule</a> (قاعده‌ی دست‌نویس) و مدل، کنترل نشت داده، بررسی <a href="12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده) و در آخر export به <a href="12-glossary.html#term-json" class="term">JSON</a> و اجرای همان مدل در <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>. هر کدام را در همان بخش خودش دوباره توضیح می‌دهیم.</p>
 </blockquote>
 <p><a id="sec-1"></a></p>
-<h2 id="سناریو">سناریو</h2>
+<aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><strong>داربست</strong></a> را هم ببین: مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش.</p></aside><h2 id="سناریو">سناریو</h2>
 <p>یک فروشگاه آنلاین نظرات کاربران (مثل دیجی‌کالا و اسنپ‌فود) را دریافت می‌کند و می‌خواهد خودکار مسیرشان بدهد: نظر <strong>منفی</strong> برود به صف پشتیبانی، <strong>مثبت</strong> و <strong>خنثی</strong> خودکار بسته شود، و هر نظری که مدل مطمئن نیست برود به <strong>بررسی انسانی</strong> (<code>human_review</code>). نیازهای محصول: مدل کوچک باشد (داخل سرویس Node اجرا شود)، قابل‌توضیح باشد، و عددی که می‌دهیم صادقانه باشد.</p>
 <p><strong>داده:</strong> <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Digikala/SnappFood comments sentiment</a> از <code>hezarai</code> روی Hugging Face؛ 28602 نظر <a href="12-glossary.html#term-train-val-test" class="term">train</a> و 2315 نظر test با سه <a href="12-glossary.html#term-label" class="term">برچسب</a>: negative، positive، neutral. مجوز در صفحه‌ی مجموعه‌داده <strong>ذکر نشده</strong>؛ بنابراین فقط برای آموزش و تمرین استفاده کن، بازتوزیع نکن (پوشه‌ی <code>data/</code> هم در <code>.gitignore</code> است). فایل‌ها در قالب parquet (یک قالب فشرده‌ی جدول که <code>pandas</code> مستقیم می‌خواند) هستند. دانلود وقتی کد به آن‌ها نیاز دارد خودکار انجام می‌شود (تابع <code>common.dataset_file</code> در کد) و فایل‌ها در <code>data/dksf-sentiment/</code> می‌مانند.</p>
 <p><a id="sec-2"></a></p>
@@ -791,14 +813,22 @@ fit, val, _, _ = load_splits()
 <hr>
 <div dir="rtl">
 <p>قبلی: <a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></p>
-<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+<p><sub><a href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
 </div>
 <!-- /nav-footer -->
 </article>
+    <section class="related" aria-label="ادامه‌ی یادگیری در یادستان"><p class="related-title">ادامه‌ی یادگیری در <a href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a></p><div class="rel-grid"><a class="rel rel-course" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="rel-kind">دوره</span><strong>داربست</strong><span class="rel-note">مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش</span></a><a class="rel rel-course" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="rel-kind">دوره</span><strong>ژرفا</strong><span class="rel-note">یادگیری عمیق با PyTorch و transformer</span></a></div></section>
     <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="09-model-lifecycle.html"><span>قبلی</span>فصل 9: چرخه‌ی عمر مدل در production</a><a class="pager-next" href="11-what-next.html"><span>بعدی</span>فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></nav>
     <footer class="foot">
-      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
-      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/10-capstone.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+      <p>این آموزش متعلق به <a href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a> است؛ خانه‌ی خودآموزهای متنی فارسی برای هوش مصنوعی، برنامه‌نویسی، ریاضی و رباتیک.</p>
+      <p class="foot-links">
+        <a href="https://yaadestan.com/courses" target="_blank" rel="noopener">همه‌ی دوره‌ها</a>
+        <a href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">پایتون برای هوش مصنوعی</a>
+        <a href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener">ریاضی تا هوش مصنوعی</a>
+        <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">مهندسی سامانه‌های هوش مصنوعی</a>
+        <a href="https://yaadestan.com/blog" target="_blank" rel="noopener">وبلاگ</a>
+        <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/10-capstone.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+      </p>
     </footer>
   </main>
   <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#سناریو">سناریو</a></li><li class="l2"><a href="#پیشنیازها">پیش‌نیازها</a></li><li class="l2"><a href="#فایلها">فایل‌ها</a></li><li class="l2"><a href="#1-نرمالسازی-فارسی">1. نرمال‌سازی فارسی</a></li><li class="l2"><a href="#2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</a></li><li class="l2"><a href="#3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</a></li><li class="l2"><a href="#4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</a></li><li class="l3"><a href="#خروجی-واقعی">خروجی واقعی</a></li><li class="l3"><a href="#تفسیر">تفسیر</a></li><li class="l2"><a href="#5-همتای-typescript">5. همتای TypeScript</a></li><li class="l2"><a href="#چکلیست-انتشار-چیزهایی-که-این-پروژه-رعایت-کرد">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
