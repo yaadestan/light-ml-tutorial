@@ -177,7 +177,8 @@ pre.mermaid { direction: ltr; text-align: center; background: var(--surface); bo
 /* Tables scroll in their own box instead of widening the page */
 .table-wrap { margin: 20px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.8; }
-th, td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+th, td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; unicode-bidi: plaintext; }
+/* each cell takes its direction from its own first letter: English values like "476.3 MB download" stay in order inside RTL pages */
 th { background: var(--sunken); font-weight: 700; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 [dir='ltr'] th, [dir='ltr'] td { text-align: left; }

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/01-messy-data.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -87,7 +87,12 @@
 <li><strong>تکراری (duplicate):</strong> ردیف‌هایی که متنشان عیناً مثل ردیف دیگری است. مثال: «عالی» را 47,314 بار کاربران مختلف نوشته‌اند.</li>
 <li><strong><a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> (normalization):</strong> یکدست‌کردن شکل نوشتن. مثلاً «كيفيت» (با ي و ك عربی) و «کیفیت» (با ی و ک فارسی) برای چشم یکی هستند ولی برای کامپیوتر دو کلمه‌ی متفاوت‌اند. «نیم‌فاصله» (<a href="../12-glossary.html#term-zwnj" class="term">ZWNJ</a>) نویسه‌ی نامرئی‌ای است که حرف‌ها را بدون چسباندن از هم جدا می‌کند، مثل فاصله‌ی وسط «می‌روم». جزئیات این کار در <a href="../01-stats-ml-fundamentals.html#zwnj">مبانی، بخش ZWNJ و نرمال‌سازی</a> آمده است.</li>
 <li><strong><a href="../12-glossary.html#term-parquet" class="term">Parquet</a>:</strong> یک فرمت فایل ستونی و فشرده. خواندن آن معمولاً از <a href="../12-glossary.html#term-csv" class="term">CSV</a> سریع‌تر است و نوع ستون‌ها را هم نگه می‌دارد (عدد، متن و تاریخ دوباره حدس زده نمی‌شوند).</li>
-<li><strong><a href="../12-glossary.html#term-hash" class="term">hash</a>:</strong> تابعی که هر متن را به یک رشته‌ی کوتاه و ثابت تبدیل می‌کند و برگرداندنش به متن اصلی مستقیم ممکن نیست. مثال: یک شناسه‌ی عددی (مثلاً 3311560) همیشه به همان رشته‌ی 12 حرفی می‌رسد، ولی از آن رشته نمی‌شود شناسه را بازسازی کرد. توجه: چون شناسه‌ها عددهای کوتاه‌اند، کسی که salt (رشته‌ی ثابتی که پیش از hash به ورودی اضافه می‌کنیم) را بداند می‌تواند همه‌ی شناسه‌های ممکن را امتحان کند. پس این کار «نام مستعارسازی» (<a href="../12-glossary.html#term-pseudonymization" class="term">pseudonymization</a>) است و نه ناشناس‌سازی کامل؛ برای محافظت جدی‌تر salt را باید مخفی نگه داشت.</li>
+<li><strong><a href="../12-glossary.html#term-hash" class="term">hash</a>:</strong> تابعی که هر متن را به یک رشته‌ی کوتاه و ثابت تبدیل می‌کند. از رشته‌ی نتیجه نمی‌شود به متن اصلی برگشت. مثال: شناسه‌ی 3311560 همیشه به همان رشته‌ی 12 حرفی می‌رسد، ولی از آن رشته نمی‌شود شناسه را بازسازی کرد.
+<ul>
+<li>یک نکته: شناسه‌ها عددهای کوتاه‌اند. کسی که salt را بداند می‌تواند همه‌ی شناسه‌های ممکن را امتحان کند. salt رشته‌ی ثابتی است که پیش از hash به ورودی اضافه می‌کنیم.</li>
+<li>پس این کار «نام مستعارسازی» (<a href="../12-glossary.html#term-pseudonymization" class="term">pseudonymization</a>) است و ناشناس‌سازی کامل نیست. برای محافظت جدی‌تر، salt را باید مخفی نگه داشت.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-seed" class="term">seed</a>:</strong> عدد ثابتی که انتخاب‌های تصادفی را تکرارپذیر می‌کند. وقتی از «نمونه‌ی تصادفی» حرف می‌زنیم، با seed ثابت همیشه همان ردیف‌ها انتخاب می‌شوند (در این آموزش همه‌جا 42).</li>
 <li><strong>حریم خصوصی و <a href="../12-glossary.html#term-pii" class="term">PII</a>:</strong> اطلاعاتی که بتواند یک آدم را مشخص کند (PII) باید محافظت شود. ستون <code>sender</code> نام کوچک مشتری است و <code>customerId</code> شناسه‌ی او. ما <code>sender</code> را اصلاً نمی‌خوانیم و <code>customerId</code> را بلافاصله با یک hash یک‌طرفه به «نام مستعار» تبدیل می‌کنیم. هیچ‌جای این پروژه شناسه‌ی اصلی چاپ نمی‌شود.</li>
 </ul>
@@ -141,7 +146,7 @@
 <h2 id="قدم-صفر-خواندن-فایل-و-پنهانکردن-اطلاعات-شخصی">قدم صفر: خواندن فایل و پنهان‌کردن اطلاعات شخصی</h2>
 <p>اجرا (از ریشه‌ی پروژه، بعد از دانلود داده): <code>uv run python code/project/p00_prepare.py</code>. این اسکریپت فقط ستون‌های لازم را از CSV می‌خواند، شناسه‌ی مشتری را به یک نام مستعار 12 حرفی تبدیل می‌کند و نتیجه را در <code>outputs/project/reviews_raw.parquet</code> می‌نویسد. نوشتن به‌صورت اتمیک است: ابتدا در فایل موقت <code>.part</code> می‌نویسیم و بعد با <code>os.replace</code> نامش را عوض می‌کنیم؛ پس اگر اسکریپت وسط کار قطع شود، فایل نیمه‌کاره‌ای باقی نمی‌ماند که بعداً کسی آن را «سالم» فرض کند.</p>
 <p>یک نکته‌ی کوچک ولی واقعی: بار اول که فایل را خواندیم، pandas هشدار داد که ستون <code>commentId</code> «انواع مختلف دارد». دلیلش این است که همین ستون در دو ردیف به‌جای عدد متن دارد (پایین‌تر می‌بینیم). برای همین نوعش را صریحاً <code>string</code> گذاشتیم.</p>
-<p>چرا فقط 12 حرف از hash؟ 12 حرف در مبنای 16 یعنی 48 بیت. فایل حدود 318 هزار مشتری متمایز دارد و با این طول احتمال اینکه دو مشتری مختلف تصادفاً یک نام مستعار بگیرند حدود 0.02٪ است؛ برای گروه‌بندی مشتری‌ها کافی است و در هر ردیف رشته‌ی کوتاه‌تری ذخیره می‌شود. (اگر کار به شمارش دقیق هویت‌ها می‌رسید، رشته‌ی بلندتر می‌گذاشتیم.)</p>
+<p>چرا فقط 12 حرف از hash؟ 12 حرف در مبنای 16 یعنی 48 بیت. فایل حدود 318 هزار مشتری متمایز دارد. با این طول، احتمال اینکه حتی یک جفت مشتری تصادفاً نام مستعار یکسان بگیرند حدود 0.02٪ است. برای گروه‌بندی مشتری‌ها همین کافی است و در هر ردیف رشته‌ی کوتاه‌تری ذخیره می‌شود. اگر کار به شمارش دقیق هویت‌ها می‌رسید، رشته‌ی بلندتر می‌گذاشتیم.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project step 0: load the raw SnappFood comments once, drop/hash personal fields, cache a compact parquet.
 
@@ -196,7 +201,13 @@ SALT = <span class="hljs-string">&quot;light-ml-tutorial&quot;</span>  <span cla
     main()
 </code></pre>
 <div dir="rtl">
-<p>کد را خط‌به‌خط لازم نیست حفظ کنی؛ سه چیز را بدان: <code>usecols</code> یعنی فقط همین ستون‌ها را بخوان و <code>dtype</code> یعنی نوع این ستون‌ها را خودم تعیین می‌کنم؛ <code>.map(pseudonym)</code> تابع <code>pseudonym</code> را روی هر شناسه‌ی ستون اجرا می‌کند؛ و <code>hexdigest()[:12]</code> فقط 12 حرف اول رشته‌ی hash را نگه می‌دارد. دو خط <code>sys.path.insert</code> و <code>import common</code> فقط برای این‌اند که پایتون فایل کمکی <code>code/common.py</code> را پیدا کند (مسیر پوشه‌ی داده و خروجی را می‌دهد).</p>
+<p>کد را خط‌به‌خط لازم نیست حفظ کنی؛ سه چیز را بدان:</p>
+<ul>
+<li><code>usecols</code> یعنی فقط همین ستون‌ها را بخوان، و <code>dtype</code> یعنی نوع این ستون‌ها را خودم تعیین می‌کنم.</li>
+<li><code>.map(pseudonym)</code> تابع <code>pseudonym</code> را روی هر شناسه‌ی ستون اجرا می‌کند.</li>
+<li><code>hexdigest()[:12]</code> فقط 12 حرف اول رشته‌ی hash را نگه می‌دارد.</li>
+</ul>
+<p>دو خط <code>sys.path.insert</code> و <code>import common</code> فقط برای این‌اند که پایتون فایل کمکی <code>code/common.py</code> را پیدا کند. این فایل مسیر پوشه‌ی داده و خروجی را می‌دهد.</p>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows: 1290549  columns: [&#x27;commentId&#x27;, &#x27;createdDate&#x27;, &#x27;commentText&#x27;, &#x27;rating&#x27;, &#x27;rate&#x27;, &#x27;feeling&#x27;, &#x27;status&#x27;, &#x27;expeditionType&#x27;, &#x27;code&#x27;, &#x27;customer&#x27;]  -&gt; reviews_raw.parquet (94 MB)
@@ -204,7 +215,8 @@ SALT = <span class="hljs-string">&quot;light-ml-tutorial&quot;</span>  <span cla
 <div dir="rtl">
 <p><a id="sec-4"></a></p>
 <h2 id="قدم-اول-بازجویی-و-پاکسازی">قدم اول: بازجویی و پاک‌سازی</h2>
-<p>اجرا: <code>uv run python code/project/p01_clean.py</code>. اسکریپت ابتدا یک مثال کوچک نشان می‌دهد که نرمال‌سازی چه می‌کند، بعد خطاها را می‌شمارد و در آخر یک «آبشار ردیف‌ها» (waterfall) چاپ می‌کند: بعد از هر مرحله‌ی پاک‌سازی چند ردیف باقی می‌ماند. این جدول مهم‌ترین ابزار شفافیت است؛ اگر کسی بپرسد «چرا فقط 1.16 میلیون ردیف از 1.29 میلیون ردیف خام را به‌کار بردید؟»، جوابش در همین جدول است. (در چالش‌های بعد برای سرعت از یک نمونه‌ی تصادفی همین فایل تمیز آموزش می‌دهیم؛ ولی منبع نمونه همیشه همین 1.16 میلیون ردیف است.)</p>
+<p>اجرا: <code>uv run python code/project/p01_clean.py</code>. اسکریپت سه کار می‌کند: اول یک مثال کوچک نشان می‌دهد که نرمال‌سازی چه می‌کند، بعد خطاها را می‌شمارد و در آخر یک «آبشار ردیف‌ها» (waterfall) چاپ می‌کند. آبشار نشان می‌دهد بعد از هر مرحله‌ی پاک‌سازی چند ردیف باقی می‌ماند.</p>
+<p>این جدول مهم‌ترین ابزار شفافیت است. اگر کسی بپرسد «چرا فقط 1.16 میلیون ردیف از 1.29 میلیون ردیف خام را به‌کار بردید؟»، جوابش در همین جدول است. در چالش‌های بعد برای سرعت از یک نمونه‌ی تصادفی همین فایل تمیز آموزش می‌دهیم، ولی منبع نمونه همیشه همین 1.16 میلیون ردیف است.</p>
 <p>در کد بارها <code>plib.prepare(...)</code> می‌بینی. <code>plib.py</code> فایل کمکی مشترک پروژه است (<code>code/project/plib.py</code>؛ در <a href="02-labels-and-leakage.html#plib">چالش 2</a> کامل چاپ شده و بخش به بخش توضیح داده شده است) و <code>prepare</code> «خط لوله‌ی متن» ما است که هر نظر را به ترتیب این مراحل می‌گذراند:</p>
 <ol>
 <li>ارقام فارسی و عربی (۱۲۳، ١٢٣) را به ارقام لاتین (123) تبدیل می‌کند و حرف‌های لاتین را کوچک می‌کند؛</li>
@@ -316,7 +328,23 @@ os.replace(tmp, dest)
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;saved&quot;</span>, dest.name)
 </code></pre>
 <div dir="rtl">
-<p>در کد چند ابزار هست که در فصل 0a نیامده‌اند؛ هر کدام یک خط: <code>raw[mask]</code> فقط ردیف‌هایی را نگه می‌دارد که <code>mask</code> برایشان درست است و <code>~mask</code> معکوس آن است؛ <code>.dt.year</code> سالِ یک ستون تاریخ را می‌دهد؛ <code>.astype(&quot;int8&quot;)</code> نوع ستون را عوض می‌کند؛ <code>rename(columns={...})</code> اسم ستون‌ها را عوض می‌کند؛ <code>{w for s in ... for w in ...}</code> یک «مجموعه» (set) می‌سازد که هر کلمه را فقط یک بار نگه می‌دارد، پس <code>len</code> آن تعداد کلمه‌های متمایز است؛ <code>isna()</code> یعنی «خالی است؟»؛ <code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> یعنی «به عدد تبدیل کن و هرچه نشد را خالی بگذار»؛ <code>value_counts()</code> می‌شمارد هر مقدار چند بار آمده؛ <code>duplicated()</code> برای هر ردیف می‌گوید «این مقدار قبلاً در یک ردیف بالاتر آمده؟»؛ <a href="../12-glossary.html#term-groupby" class="term"><code>groupby</code></a><code>(...).size()</code> ردیف‌ها را گروه‌گروه می‌شمارد؛ <code>pd.crosstab(a, b)</code> جدول شمارش «هر مقدار a با هر مقدار b» را می‌سازد (<code>normalize=&quot;index&quot;</code> شمارش را به سهم هر سطر تبدیل می‌کند)؛ <code>isin([...])</code> می‌پرسد «مقدار در این فهرست هست؟». <code>lambda s: ...</code> تابع کوچک بی‌نام است (<code>share = lambda pat: ...</code> یعنی <code>share</code> تابعی است که یک الگو می‌گیرد). <code>p99</code> یعنی مقداری که 99٪ نظرها از آن کوتاه‌ترند (به آن <a href="../12-glossary.html#term-percentile" class="term">صدک</a> نود و نهم هم می‌گویند).</p>
+<p>در کد چند ابزار هست که در فصل 0a نیامده‌اند. هر کدام یک خط:</p>
+<ul>
+<li><code>raw[mask]</code> فقط ردیف‌هایی را نگه می‌دارد که <code>mask</code> برایشان درست است. <code>~mask</code> معکوس آن است.</li>
+<li><code>.dt.year</code> سالِ یک ستون تاریخ را می‌دهد.</li>
+<li><code>.astype(&quot;int8&quot;)</code> نوع ستون را عوض می‌کند.</li>
+<li><code>rename(columns={...})</code> اسم ستون‌ها را عوض می‌کند.</li>
+<li><code>{w for s in ... for w in ...}</code> یک «مجموعه» (set) می‌سازد که هر کلمه را فقط یک بار نگه می‌دارد. پس <code>len</code> آن تعداد کلمه‌های متمایز است.</li>
+<li><code>isna()</code> یعنی «خالی است؟».</li>
+<li><code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> یعنی «به عدد تبدیل کن و هرچه نشد را خالی بگذار».</li>
+<li><code>value_counts()</code> می‌شمارد هر مقدار چند بار آمده.</li>
+<li><code>duplicated()</code> برای هر ردیف می‌گوید «این مقدار قبلاً در یک ردیف بالاتر آمده؟».</li>
+<li><a href="../12-glossary.html#term-groupby" class="term"><code>groupby</code></a><code>(...).size()</code> ردیف‌ها را گروه‌گروه می‌شمارد.</li>
+<li><code>pd.crosstab(a, b)</code> جدول شمارش «هر مقدار a با هر مقدار b» را می‌سازد. <code>normalize=&quot;index&quot;</code> شمارش را به سهم هر سطر تبدیل می‌کند.</li>
+<li><code>isin([...])</code> می‌پرسد «مقدار در این فهرست هست؟».</li>
+<li><code>lambda s: ...</code> یک تابع کوچک بی‌نام است. <code>share = lambda pat: ...</code> یعنی <code>share</code> تابعی است که یک الگو می‌گیرد.</li>
+</ul>
+<p>یک اصطلاح هم در خروجی هست: <code>p99</code> یعنی مقداری که 99٪ نظرها از آن کوتاه‌ترند. به آن <a href="../12-glossary.html#term-percentile" class="term">صدک</a> نود و نهم هم می‌گویند.</p>
 <p>خروجی کامل:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">cached: reviews_raw.parquet (94 MB)
@@ -373,11 +401,25 @@ saved clean.parquet
 <p><strong>4. طول‌ها دم بلند دارند.</strong> <a href="../12-glossary.html#term-median" class="term">میانه</a>‌ی طول 38 نویسه است (نیمی از نظرها کوتاه‌تر از 38 نویسه‌اند) ولی طولانی‌ترین نظر 1,736 نویسه دارد؛ p99 برابر 276 یعنی فقط 1٪ نظرها از 276 نویسه بلندترند. 484 نظر فقط یک یا دو نویسه‌اند. برای جلوگیری از کندشدن، متن نرمال‌شده را به 400 نویسه می‌بریم (این برش دقیقاً در <a href="../12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم تکرار می‌شود). 99.9٪ نظرها کوتاه‌تر از 481 نویسه‌اند و پس از نرمال‌سازی فقط حدود 0.2٪ ردیف‌ها از 400 نویسه بلندترند، پس تقریباً چیزی از دست نمی‌دهیم.</p>
 <p><strong>5. تکراری‌ها بسیارند: 25.8٪ ردیف‌ها.</strong> «عالی» به‌تنهایی 47,314 بار آمده است. بعد از نرمال‌سازی و حذف ردیف‌های خالی، 29.6٪ ردیف‌ها متنی دارند که قبلاً هم دیده شده است. این تکراری‌ها قضاوت ما را در فصل بعد خراب می‌کنند (<a href="../12-glossary.html#term-leakage" class="term">نشت داده</a> از طریق متن تکراری). فعلاً فقط ستون <code>seen_before</code> را می‌سازیم تا بعداً بشود با آن کار کرد.</p>
 <p><strong>6. یک مشتری گاهی یک جمله را بارها می‌فرستد.</strong> 10,999 جفت (مشتری، متن) وجود دارد که سه بار یا بیشتر تکرار شده است، و بیشترینش 289 بار. این لزوماً هرزنامه نیست؛ بسیاری از مشتری‌های ثابت هر بار همان «متشکرم» را می‌نویسند. ما این ردیف‌ها را حذف نمی‌کنیم، ولی بعداً که داده را تقسیم می‌کنیم، به آن‌ها حواس داریم.</p>
-<p><strong>7. مقیاس امتیاز در سال 2019 عوض شده است.</strong> (ستون <code>rating</code> را از این پس «امتیاز» یا «ستاره» می‌نامیم. مقدارهای بعد از 2019 فقط 2، 4، 6، 8 و 10 هستند؛ احتمالاً یک مقیاس پنج‌ستاره‌ی دوبرابرشده، که فرضیه‌ی ماست و مستندی برایش نداریم.) جدول «scale» نشان می‌دهد تا 2018 همه‌ی امتیازها صفرند (یعنی ثبت نشده)، در 2019 نیمی صفر و نیمی از مقیاس جدید (2، 4، 6، 8، 10) است، و از 2020 به بعد تقریباً همه‌چیز در مقیاس جدید است («تقریباً»، چون در 2020 هنوز 8٪ و در 2021 حدود 3٪ ردیف‌ها امتیاز صفر دارند). اگر نظرهای 2018 را هم نگه می‌داشتیم، <a href="../12-glossary.html#term-label" class="term">برچسب</a>‌هایی با معنای دیگر وارد آموزش می‌شدند. پس فقط از 1 ژانویه‌ی 2020 به بعد را نگه می‌داریم. ردیف‌های امتیاز صفر بعد از 2020 را (11,299 ردیف در فایل تمیز) حذف نمی‌کنیم؛ در چالش 2 می‌بینیم که این امتیاز چیزی درباره‌ی برچسب نمی‌گوید.</p>
+<p><strong>7. مقیاس امتیاز در سال 2019 عوض شده است.</strong> از این پس ستون <code>rating</code> را «امتیاز» یا «ستاره» می‌نامیم. مقدارهای بعد از 2019 فقط 2، 4، 6، 8 و 10 هستند. احتمالاً این یک مقیاس پنج‌ستاره‌ی دوبرابرشده است؛ این فقط فرضیه‌ی ماست و مستندی برایش نداریم.</p>
+<p>جدول «scale» را این‌طور بخوان:</p>
+<ul>
+<li>تا 2018 همه‌ی امتیازها صفرند (یعنی ثبت نشده).</li>
+<li>در 2019 نیمی صفر و نیمی از مقیاس جدید است.</li>
+<li>از 2020 به بعد تقریباً همه‌چیز در مقیاس جدید است. می‌گوییم «تقریباً» چون در 2020 هنوز 8٪ و در 2021 حدود 3٪ ردیف‌ها امتیاز صفر دارند.</li>
+</ul>
+<p>اگر نظرهای 2018 را هم نگه می‌داشتیم، <a href="../12-glossary.html#term-label" class="term">برچسب</a>‌هایی با معنای دیگر وارد آموزش می‌شدند. پس فقط از 1 ژانویه‌ی 2020 به بعد را نگه می‌داریم. ردیف‌های امتیاز صفر بعد از 2020 را (11,299 ردیف در فایل تمیز) حذف نمی‌کنیم. در چالش 2 می‌بینیم که این امتیاز چیزی درباره‌ی برچسب نمی‌گوید.</p>
 <p><a id="sec-6"></a></p>
 <h2 id="نتیجه-آبشار-ردیفها">نتیجه: آبشار ردیف‌ها</h2>
 <p>از 1,290,549 ردیف خام به 1,162,150 ردیف تمیز رسیدیم. بزرگ‌ترین کاهش‌ها از حذف نظرهای بدون متن (39,622 ردیف) و حذف سال‌های قبل از 2020 (85,928 ردیف) آمد. سهم نظرهای منفی 0.184 است، یعنی حدود هر پنجمین نظر؛ این عدد در فصل‌های بعد مهم می‌شود («عدم توازن کلاس‌ها»).</p>
-<p>برچسب هر ردیف (ستون <code>y</code>) را از ستون <code>feeling</code> ساختیم: 1 یعنی <code>SAD</code> (نظر منفی) و 0 یعنی <code>HAPPY</code>. ردیف‌های <code>NOTHING</code> (1,893 ردیف، همه بدون امتیاز و مربوط به 2016 تا 2018) و ردیف‌هایی را که <code>feeling</code> ندارند (798 ردیف) کنار گذاشتیم، چون نه مثبت‌اند نه منفی؛ این دو گروه با هم 2,691 ردیف‌اند و 2 ردیف از آن‌ها پیشتر در مرحله‌های قبلی آبشار حذف شده بود؛ پس کاهش این مرحله 2,689 ردیف است. آخرین مرحله‌ی آبشار (158 ردیف) نظرهایی را کنار می‌گذارد که بعد از نرمال‌سازی کمتر از 2 نویسه می‌مانند، مثلاً نظری که فقط «ا»، یک رقم، چند نقطه یا یک ایموجی بوده است؛ برای مدل متنی چیزی در آن‌ها نیست.</p>
+<p>برچسب هر ردیف (ستون <code>y</code>) را از ستون <code>feeling</code> ساختیم: 1 یعنی <code>SAD</code> (نظر منفی) و 0 یعنی <code>HAPPY</code>.</p>
+<p>دو گروه ردیف را کنار گذاشتیم، چون نه مثبت‌اند نه منفی:</p>
+<ul>
+<li>ردیف‌های <code>NOTHING</code> (1,893 ردیف، همه بدون امتیاز و مربوط به 2016 تا 2018)</li>
+<li>ردیف‌هایی که <code>feeling</code> ندارند (798 ردیف)</li>
+</ul>
+<p>این دو گروه با هم 2,691 ردیف‌اند. 2 ردیف از آن‌ها پیشتر در مرحله‌های قبلی آبشار حذف شده بود؛ پس کاهش این مرحله 2,689 ردیف است.</p>
+<p>آخرین مرحله‌ی آبشار (158 ردیف) نظرهایی را کنار می‌گذارد که بعد از نرمال‌سازی کمتر از 2 نویسه می‌مانند. مثلاً نظری که فقط «ا»، یک رقم، چند نقطه یا یک ایموجی بوده است. برای مدل متنی چیزی در آن‌ها نیست.</p>
 <p><a id="sec-7"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -447,7 +489,7 @@ seen_before=1: rows  343512, negative share 0.053
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

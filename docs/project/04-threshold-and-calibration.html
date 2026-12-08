@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/04-threshold-and-calibration.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -81,14 +81,47 @@
 <p><a id="concepts"></a></p>
 <h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
 <ul>
-<li><strong><a href="../12-glossary.html#term-cost-matrix" class="term">ماتریس هزینه</a> (cost matrix):</strong> برای هر نوع خطا یک عدد. اینجا دو خطا داریم: <em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em> (نظر بی‌خطر را برای پشتیبانی بفرستیم؛ یک agent چند ثانیه وقت تلف می‌کند) و <em>missed complaint</em> (شکایت واقعی را نفرستیم؛ مشتری ناراضی بی‌پاسخ می‌ماند). <strong>هزینه‌های این فصل ساختگی‌اند:</strong> 1 واحد برای false alarm و 8 واحد برای شکایت از دست‌رفته. در شرکت واقعی، این دو عدد را تیم کسب‌وکار باید بدهد.</li>
-<li><strong>هزینه‌ی مورد انتظار و threshold نظری.</strong> در این پروژه «منفی» یعنی نظر شکایت‌دار (برچسب 1)، و مدل برای هر نظر عددی <code>p</code> می‌دهد: احتمال اینکه آن نظر منفی باشد. اگر آن را بفرستیم، با احتمال <code>1-p</code> false alarm داریم و هزینه‌ی مورد انتظارمان <code>(1-p) × 1</code> است. اگر نفرستیم، با احتمال <code>p</code> شکایتی را از دست می‌دهیم و هزینه <code>p × 8</code> است. مثال: اگر <code>p = 0.2</code> باشد، هزینه‌ی مورد انتظار فرستادن 0.8 و نفرستادن 1.6 است؛ پس بفرست. در کل، فرستادن زمانی ارزان‌تر است که <code>(1-p) × 1 &lt; p × 8</code> باشد، یعنی <code>1 &lt; 9p</code>، یعنی <code>p &gt; c_fp / (c_fp + c_fn) = 1/9 ≈ 0.111</code> (<code>c_fp</code> هزینه‌ی false alarm و <code>c_fn</code> هزینه‌ی شکایت از دست‌رفته است). این فرمول فقط وقتی درست است که احتمال‌ها راست بگویند.</li>
-<li><strong>calibration (درست‌بودن احتمال‌ها):</strong> یعنی وقتی مدل می‌گوید «0.8»، تقریباً 80 نظر از هر 100 نظرِ این‌چنینی واقعاً منفی باشند. جزئیات: <a href="../08-calibration.html">فصل 8</a>.</li>
-<li><strong>جدول reliability:</strong> نظرها را بر پایه‌ی احتمال پیش‌بینی‌شده در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) می‌ریزیم و در هر سطل «<a href="../12-glossary.html#term-mean" class="term">میانگین</a> احتمال» را با «نسبت واقعی منفی‌ها» مقایسه می‌کنیم. اگر راست بگویند، این دو برابرند.</li>
-<li><strong><a href="../12-glossary.html#term-brier-score" class="term">Brier score</a>:</strong> میانگین مربع اختلاف احتمال و نتیجه‌ی واقعی (0 یا 1). مثال: پیش‌بینی 0.9 برای نظر منفی خطای <code>(0.9-1)² = 0.01</code> دارد، و 0.4 برای همان نظر <code>0.36</code>. کمتر بهتر است. برای داشتن یک مقیاس: اگر مدل برای همه‌ی نظرها فقط همان نسبت کلی شکایت‌ها (حدود 0.2) را بگوید، Brier حدود 0.16 می‌شود؛ پس 0.04 مدل ما خیلی بهتر است.</li>
-<li><strong><a href="../12-glossary.html#term-log-loss" class="term">log-loss</a>:</strong> معیار دیگری برای کیفیت احتمال که خطاهای مطمئن را بسیار سخت‌تر جریمه می‌کند. مثال: اگر برای نظری که واقعاً منفی است احتمال 0.01 داده باشیم، جریمه‌ی log-loss برابر <code>-ln(0.01) ≈ 4.6</code> است (<code>ln</code> لگاریتم طبیعی است؛ در Python با <code>math.log</code> حساب می‌شود)؛ برای احتمال 0.4 این جریمه <code>-ln(0.4) ≈ 0.92</code> است، یعنی حدود 5 برابر کمتر (در Brier همین دو حالت 0.98 و 0.36 می‌شوند، یعنی فقط حدود 2.7 برابر).</li>
-<li><strong><a href="../12-glossary.html#term-ece" class="term">ECE</a> (expected calibration error):</strong> میانگین وزنی اختلاف «احتمال پیش‌بینی‌شده» و «نسبت واقعی» در سطل‌ها؛ هرچه به صفر نزدیک‌تر، calibration بهتر. مثلاً ECE برابر 0.014 یعنی احتمال گفته‌شده به‌طور میانگین حدود 1.4 درصدواحد با نسبت واقعی فاصله دارد.</li>
-<li><strong>روش‌های calibration:</strong> <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> (یک منحنی S دو پارامتری که روی احتمال‌ها برازش می‌شود) و <a href="../12-glossary.html#term-isotonic" class="term">isotonic</a> (یک تابع پله‌ای صعودی که از داده یاد گرفته می‌شود). هر دو را با <code>CalibratedClassifierCV</code> (کلاسی از <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> که یک مدل را calibrate می‌کند) روی <strong><a href="../12-glossary.html#term-train-val-test" class="term">validation</a></strong> برازش می‌کنیم؛ مدل اصلی را با <code>FrozenEstimator</code> ثابت نگه می‌داریم تا دوباره آموزش نبیند.</li>
+<li><strong><a href="../12-glossary.html#term-cost-matrix" class="term">ماتریس هزینه</a> (cost matrix):</strong> برای هر نوع خطا یک عدد. اینجا دو خطا داریم:
+<ul>
+<li><em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em>: نظر بی‌خطر را برای پشتیبانی بفرستیم. یک agent چند ثانیه وقت تلف می‌کند.</li>
+<li><em>missed complaint</em>: شکایت واقعی را نفرستیم. مشتری ناراضی بی‌پاسخ می‌ماند.</li>
+<li><strong>هزینه‌های این فصل ساختگی‌اند:</strong> 1 واحد برای false alarm و 8 واحد برای شکایت از دست‌رفته. در شرکت واقعی، این دو عدد را تیم کسب‌وکار باید بدهد.</li>
+</ul>
+</li>
+<li><strong>هزینه‌ی مورد انتظار و threshold نظری.</strong> در این پروژه «منفی» یعنی نظر شکایت‌دار (برچسب 1). مدل برای هر نظر عددی به نام <code>p</code> می‌دهد: احتمال اینکه آن نظر منفی باشد. برای هر نظر دو تصمیم داریم:
+<ul>
+<li>اگر آن را بفرستیم، با احتمال <code>1-p</code> false alarm است. هزینه‌ی مورد انتظار می‌شود <code>(1-p) × 1</code>.</li>
+<li>اگر نفرستیم، با احتمال <code>p</code> شکایتی را از دست می‌دهیم. هزینه‌ی مورد انتظار می‌شود <code>p × 8</code>.</li>
+<li>مثال: اگر <code>p = 0.2</code> باشد، فرستادن 0.8 هزینه دارد و نفرستادن 1.6. پس بفرست.</li>
+<li>در کل، فرستادن وقتی ارزان‌تر است که <code>(1-p) × 1 &lt; p × 8</code> باشد. این یعنی <code>1 &lt; 9p</code>، یعنی <code>p &gt; 1/9</code>، که تقریباً 0.111 است.</li>
+<li>فرمول کلی: <code>p &gt; c_fp / (c_fp + c_fn)</code>. اینجا <code>c_fp</code> هزینه‌ی false alarm و <code>c_fn</code> هزینه‌ی شکایت از دست‌رفته است.</li>
+<li>این فرمول فقط وقتی درست است که احتمال‌ها راست بگویند.</li>
+</ul>
+</li>
+<li><strong>calibration (درست‌بودن احتمال‌ها):</strong> یعنی وقتی مدل می‌گوید «0.8»، تقریباً 80 نظر از هر 100 نظرِ این‌چنینی واقعاً منفی باشند. مثل پیش‌بینی هوا: اگر ایستگاه برای 100 روز مختلف «80٪ احتمال باران» گفته، باید حدود 80 روز باران آمده باشد. جزئیات: <a href="../08-calibration.html">فصل 8</a>.</li>
+<li><strong>جدول reliability:</strong> نظرها را بر پایه‌ی احتمال پیش‌بینی‌شده در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) می‌ریزیم. در هر سطل دو عدد را مقایسه می‌کنیم: «<a href="../12-glossary.html#term-mean" class="term">میانگین</a> احتمال» و «نسبت واقعی منفی‌ها». اگر مدل راست بگوید، این دو برابرند.</li>
+<li><strong><a href="../12-glossary.html#term-brier-score" class="term">Brier score</a>:</strong> میانگین مربع اختلاف احتمال و نتیجه‌ی واقعی (0 یا 1). کمتر بهتر است.
+<ul>
+<li>مثال: پیش‌بینی 0.9 برای نظر منفی خطای <code>(0.9-1)² = 0.01</code> دارد، و پیش‌بینی 0.4 برای همان نظر خطای <code>0.36</code>.</li>
+<li>برای داشتن یک مقیاس: اگر مدل برای همه‌ی نظرها فقط همان نسبت کلی شکایت‌ها (حدود 0.2) را بگوید، Brier حدود 0.16 می‌شود. پس 0.04 مدل ما خیلی بهتر است.</li>
+</ul>
+</li>
+<li><strong><a href="../12-glossary.html#term-log-loss" class="term">log-loss</a>:</strong> معیار دیگری برای کیفیت احتمال که خطاهای مطمئن را بسیار سخت‌تر جریمه می‌کند.
+<ul>
+<li>مثال: برای نظری که واقعاً منفی است، احتمال 0.01 داده‌ایم. جریمه‌ی log-loss برابر <code>-ln(0.01) ≈ 4.6</code> است. (<code>ln</code> لگاریتم طبیعی است و در Python با <code>math.log</code> حساب می‌شود.)</li>
+<li>برای احتمال 0.4 جریمه <code>-ln(0.4) ≈ 0.92</code> است. این حدود 5 برابر کمتر است.</li>
+<li>در Brier همین دو حالت 0.98 و 0.36 می‌شوند، یعنی فقط حدود 2.7 برابر فرق دارند.</li>
+</ul>
+</li>
+<li><strong><a href="../12-glossary.html#term-ece" class="term">ECE</a> (expected calibration error):</strong> میانگین وزنی اختلاف «احتمال پیش‌بینی‌شده» و «نسبت واقعی» در سطل‌ها. هرچه به صفر نزدیک‌تر، calibration بهتر. مثلاً ECE برابر 0.014 یعنی احتمال گفته‌شده به‌طور میانگین حدود 1.4 درصدواحد با نسبت واقعی فاصله دارد.</li>
+<li><strong>روش‌های calibration:</strong> دو روش را امتحان می‌کنیم.
+<ul>
+<li><a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a>: یک منحنی S دو پارامتری که روی احتمال‌ها برازش می‌شود.</li>
+<li><a href="../12-glossary.html#term-isotonic" class="term">isotonic</a>: یک تابع پله‌ای صعودی که از داده یاد گرفته می‌شود.</li>
+<li>هر دو را با <code>CalibratedClassifierCV</code> روی <strong><a href="../12-glossary.html#term-train-val-test" class="term">validation</a></strong> برازش می‌کنیم. این کلاسی از <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که یک مدل را calibrate می‌کند.</li>
+<li>مدل اصلی را با <code>FrozenEstimator</code> ثابت نگه می‌داریم تا دوباره آموزش نبیند.</li>
+</ul>
+</li>
 </ul>
 </div>
 <!-- data-box: snappfood-comments -->
@@ -212,7 +245,16 @@ t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
       <span class="hljs-string">f&quot; | raw with the threshold found on validation <span class="hljs-subst">{total_cost(yt, (pt &gt;= t_val).astype(<span class="hljs-built_in">int</span>)) / <span class="hljs-built_in">len</span>(yt) * <span class="hljs-number">1000</span>:<span class="hljs-number">.0</span>f}</span>&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد: <code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد (دلیلش در <a href="02-labels-and-leakage.html">چالش 2</a>؛ قاعده‌اش این بود که عدد اصلی فقط روی ردیف‌های با برچسب روشن گزارش شود). <code>plib.featurize</code> متن را به ویژگی‌های hashed تبدیل می‌کند و <code>plib.prf</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و <a href="../12-glossary.html#term-f1" class="term">F1</a> برمی‌گرداند؛ هر دو در <code>code/project/plib.py</code> هستند و در چالش‌های قبل دیدیم. <code>total_cost(y, flag)</code> هزینه‌ی کل یک تصمیم است: به هر false alarm مقدار <code>C_FP</code> و به هر شکایت از دست‌رفته مقدار <code>C_FN</code> می‌دهد و جمع می‌زند. <code>grid</code> فهرست 97 threshold از 0.02 تا 0.98 است و <code>np.argmin</code> همان threshold را پیدا می‌کند که کمترین هزینه را دارد. <code>ece</code> هر احتمال را در سطل خودش می‌ریزد (<code>idx</code>) و برای هر سطل «قدر مطلق اختلاف نسبت واقعی و میانگین احتمال» را حساب می‌کند و به‌وزن سهم آن سطل از کل نظرها جمع می‌زند. <code>CalibratedClassifierCV(FrozenEstimator(model), ...).fit(Xva, yv)</code> فقط <a href="../12-glossary.html#term-calibrator" class="term">calibrator</a> را روی validation برازش می‌کند و خود <code>model</code> دست‌نخورده می‌ماند. <code>y</code> همه‌جا 1 یعنی «منفی».</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد. دلیلش در <a href="02-labels-and-leakage.html">چالش 2</a> آمده: عدد اصلی فقط روی ردیف‌های با برچسب روشن گزارش می‌شود.</li>
+<li><code>plib.featurize</code> متن را به ویژگی‌های hashed تبدیل می‌کند و <code>plib.prf</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و <a href="../12-glossary.html#term-f1" class="term">F1</a> برمی‌گرداند. هر دو در <code>code/project/plib.py</code> هستند و در چالش‌های قبل دیدیم.</li>
+<li><code>total_cost(y, flag)</code> هزینه‌ی کل یک تصمیم است. به هر false alarm مقدار <code>C_FP</code> و به هر شکایت از دست‌رفته مقدار <code>C_FN</code> می‌دهد و جمع می‌زند.</li>
+<li><code>grid</code> فهرست 97 threshold از 0.02 تا 0.98 است. <code>np.argmin</code> همان threshold را پیدا می‌کند که کمترین هزینه را دارد.</li>
+<li><code>ece</code> هر احتمال را در سطل خودش می‌ریزد (<code>idx</code>). برای هر سطل قدر مطلق اختلاف نسبت واقعی و میانگین احتمال را حساب می‌کند و به‌وزن سهم آن سطل از کل نظرها جمع می‌زند.</li>
+<li><code>CalibratedClassifierCV(FrozenEstimator(model), ...).fit(Xva, yv)</code> فقط <a href="../12-glossary.html#term-calibrator" class="term">calibrator</a> را روی validation برازش می‌کند. خود <code>model</code> دست‌نخورده می‌ماند.</li>
+<li><code>y</code> همه‌جا 1 یعنی «منفی».</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[1] cost of a false alarm 1.0, cost of a missed complaint 8.0 (invented; replace with your own)
@@ -289,10 +331,20 @@ t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
 <td>0.978</td>
 </tr>
 </tbody>
-</table></div><p>با threshold برابر 0.50 هزینه بیش از دو برابر حالت 0.14 است (282 در برابر 117). «بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a>» (226) هم تقریباً دو برابر 117 است، چون F1 فرض می‌کند دو خطا هزینه‌ی برابر دارند. آنچه معنا دارد این است که threshold از <strong>هزینه</strong> می‌آید. جالب این‌که threshold نظری (0.111) و threshold پیدا شده روی validation (0.14) نتیجه‌ی تقریباً یکسانی روی test می‌دهند (121 و 117)؛ هر دو راه در این مسئله خوب جواب داده‌اند.</p>
+</table></div><p>با threshold برابر 0.50 هزینه بیش از دو برابر حالت 0.14 است (282 در برابر 117). «بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a>» (226) هم تقریباً دو برابر 117 است، چون F1 فرض می‌کند دو خطا هزینه‌ی برابر دارند. آنچه معنا دارد این است که threshold از <strong>هزینه</strong> می‌آید.</p>
+<p>جالب این است که threshold نظری (0.111) و threshold پیدا شده روی validation (0.14) نتیجه‌ی تقریباً یکسانی روی test می‌دهند (121 و 117). هر دو راه در این مسئله خوب جواب داده‌اند.</p>
 <p>بهای این انتخاب را هم باید صادقانه گفت: با threshold 0.14، پشتیبانی باید 27.4٪ نظرها را بخواند (در برابر 18.8٪ با 0.5)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> از 0.874 به 0.701 می‌رسد. اگر ظرفیت پشتیبانی کمتر است، هزینه‌ی خطای از دست‌رفته را کمتر بگیر یا صف را بر اساس احتمال مرتب کن. این تصمیم کسب‌وکاری است، نه آماری.</p>
 <h3 id="calibration">calibration</h3>
-<p>جدول reliability نشان می‌دهد مدل ما در بازه‌ی 0.3 تا 0.9 کمی <strong>کم‌اعتماد</strong> است (احتمال را کمتر از واقعیت می‌گوید): وقتی می‌گوید 0.548، نسبت واقعی 0.616 است؛ وقتی می‌گوید 0.853، واقعیت 0.907 است. در سطل‌های پایین (زیر 0.3) برعکس، کمی بیش از واقعیت احتمال می‌دهد (مثلاً 0.145 در برابر 0.117، و 0.009 در برابر 0.004). علت‌های احتمالی (فرضیه، چون جداگانه آزمایش نکرده‌ایم): در سطل‌های میانی و بالا، منظم‌سازی (<a href="../12-glossary.html#term-regularization" class="term">regularization</a>) مدل خطی امتیازها را به سمت میانه می‌کشد و احتمال‌ها را کمی «کم‌اعتمادتر» از واقعیت می‌کند؛ در سطل‌های بسیار پایین هم سهم نظرهای منفی در داده‌ی آموزش حدود 21.5٪ بود ولی در test حدود 19.7٪ است، و این فاصله‌ی سهم کلاس‌ها احتمال‌ها را کمی به سمت منفی جابه‌جا می‌کند.</p>
+<p>جدول reliability را این‌طور بخوان:</p>
+<ul>
+<li>در بازه‌ی 0.3 تا 0.9 مدل کمی <strong>کم‌اعتماد</strong> است، یعنی احتمال را کمتر از واقعیت می‌گوید. وقتی می‌گوید 0.548، نسبت واقعی 0.616 است. وقتی می‌گوید 0.853، واقعیت 0.907 است.</li>
+<li>در سطل‌های پایین (زیر 0.3) برعکس است: کمی بیش از واقعیت احتمال می‌دهد. مثلاً 0.145 در برابر 0.117، و 0.009 در برابر 0.004.</li>
+</ul>
+<p>علت‌های احتمالی (فرضیه، چون جداگانه آزمایش نکرده‌ایم):</p>
+<ul>
+<li>در سطل‌های میانی و بالا، منظم‌سازی (<a href="../12-glossary.html#term-regularization" class="term">regularization</a>) مدل خطی امتیازها را به سمت میانه می‌کشد و احتمال‌ها را کمی «کم‌اعتمادتر» از واقعیت می‌کند.</li>
+<li>در سطل‌های بسیار پایین، سهم نظرهای منفی در داده‌ی آموزش حدود 21.5٪ بود ولی در test حدود 19.7٪ است. این فاصله‌ی سهم کلاس‌ها احتمال‌ها را کمی به سمت منفی جابه‌جا می‌کند.</li>
+</ul>
 <div class="table-wrap"><table><thead>
 <tr>
 <th>روش</th>
@@ -323,7 +375,8 @@ t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
 </tbody>
 </table></div><p>هر دو روش ECE را به کمتر از 40٪ مقدار قبلی می‌رسانند، ولی Brier و log-loss فقط کمی بهتر می‌شوند؛ چون مدل از ابتدا نسبتاً درست بود (<code>LogisticRegression</code> به‌طور طبیعی تا حدی calibrated است).</p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="آیا-calibration-تصمیم-را-عوض-میکند">آیا calibration تصمیم را عوض می‌کند؟</h3>
-<p>در threshold نظری 1/9، هزینه از 121 (مدل خام) به 116 (isotonic) می‌رسد؛ و مدل خام با threshold پیدا شده روی validation هزینه‌ی 117 دارد. یعنی در این مسئله فایده‌ی calibration برای تصمیم <strong>کوچک</strong> است (حدود 4٪). جایی که calibration بیشتر اهمیت پیدا می‌کند، جایی است که <strong>خود احتمال</strong> را به کسی نشان دهیم یا به قراردادی تبدیل کنیم («با اطمینان 90٪ منفی»)، یا وقتی چند مدل را با هم ترکیب کنیم.</p>
+<p>در threshold نظری <code>1/9</code> هزینه از 121 (مدل خام) به 116 (isotonic) می‌رسد. مدل خام با threshold پیدا شده روی validation هزینه‌ی 117 دارد. یعنی در این مسئله فایده‌ی calibration برای تصمیم <strong>کوچک</strong> است (حدود 4٪).</p>
+<p>calibration جایی مهم‌تر می‌شود که <strong>خود احتمال</strong> را به کسی نشان دهیم، مثلاً در یک قرارداد («با اطمینان 90٪ منفی»). همچنین وقتی چند مدل را با هم ترکیب کنیم.</p>
 <p><a id="sec-4"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -352,7 +405,12 @@ c_fn=3: best threshold 0.25 (theory 0.250), test flagged share 0.243
 <p><strong>تمرین 3 (فکری).</strong> اگر نسبت هزینه‌ها 1 به 8 است و ظرفیت پشتیبانی روزانه فقط 15٪ نظرهاست، چه می‌کنی؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>threshold بهینه‌ی هزینه 27٪ نظرها را می‌فرستد، پس ظرفیت کافی نیست. دو راه معقول است: (1) نظرهای ارسالی را بر اساس احتمال مرتب کنیم تا پشتیبانی از بالاترین احتمال‌ها شروع کند و به ظرفیتش که رسید بایستد؛ (2) درباره‌ی ظرفیت یا هزینه‌ها دوباره با تیم کسب‌وکار صحبت کنیم. در هر دو حالت، احتمال‌های calibrated کمک می‌کنند چون ترتیب و اندازه‌ی احتمال معنا دارد.</p>
+<p>threshold بهینه‌ی هزینه 27٪ نظرها را می‌فرستد، پس ظرفیت کافی نیست. دو راه معقول است:</p>
+<ul>
+<li>نظرهای ارسالی را بر اساس احتمال مرتب کنیم تا پشتیبانی از بالاترین احتمال‌ها شروع کند و به ظرفیتش که رسید بایستد.</li>
+<li>درباره‌ی ظرفیت یا هزینه‌ها دوباره با تیم کسب‌وکار صحبت کنیم.</li>
+</ul>
+<p>در هر دو حالت، احتمال‌های calibrated کمک می‌کنند، چون ترتیب و اندازه‌ی احتمال معنا دارد.</p>
 </details>
 </div>
 <p><a id="sec-6"></a></p>
@@ -393,7 +451,7 @@ c_fn=3: best threshold 0.25 (theory 0.250), test flagged share 0.243
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

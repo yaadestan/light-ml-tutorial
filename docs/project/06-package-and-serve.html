@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/06-package-and-serve.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -77,18 +77,46 @@
 <p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="05-errors-and-drift.html">چالش قبل: تحلیل خطا و drift</a></p>
 <p><a id="sec-1"></a></p>
 <aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><strong>داربست</strong></a> را هم ببین: مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش.</p></aside><h2 id="ماجرا">ماجرا</h2>
-<p>بک‌اند شرکت با TypeScript نوشته شده است. تیم زیرساخت نمی‌خواهد برای یک مدل کوچک یک سرویس Python جدا، یک صف و یک Docker image نگه‌داری کند. پرسش این است: «آیا می‌شود مدل را همان‌جا در Node اجرا کرد؟». برای یک <a href="../12-glossary.html#term-linear-model" class="term">مدل خطی</a> جواب بله است، به شرط این‌که سه خطر را کنترل کنیم: اندازه‌ی مدل، تفاوت ظریف بین دو زبان، و رفتار سرویس در برابر ورودی بد.</p>
+<p>بک‌اند شرکت با TypeScript نوشته شده است. تیم زیرساخت نمی‌خواهد برای یک مدل کوچک یک سرویس Python جدا، یک صف و یک Docker image نگه‌داری کند. پرسش این است: «آیا می‌شود مدل را همان‌جا در Node اجرا کرد؟».</p>
+<p>برای یک <a href="../12-glossary.html#term-linear-model" class="term">مدل خطی</a> جواب بله است، به شرط اینکه سه خطر را کنترل کنیم:</p>
+<ul>
+<li>اندازه‌ی مدل</li>
+<li>تفاوت ظریف بین دو زبان</li>
+<li>رفتار سرویس در برابر ورودی بد</li>
+</ul>
 <p><a id="sec-2"></a></p>
 <h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
 <ul>
-<li><strong>مدل خطی چیست؟</strong> مدل ما (یک مدل خطی، مثل <a href="../12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a>) برای هر <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> یک <strong>وزن</strong> دارد. امتیاز یک نظر = مجموع وزن‌های ویژگی‌هایی که نظر دارد + یک عدد ثابت (<a href="../12-glossary.html#term-weight" class="term">intercept</a>، یعنی همان bias). بعد با تابع <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> (که هر عدد را به بازه‌ی 0 تا 1 می‌برد) به احتمال تبدیل می‌شود. جزئیات: <a href="../01-stats-ml-fundamentals.html#sigmoid">مبانی، sigmoid</a>. یعنی مدل در عمل فقط <strong>یک فهرست از اعداد</strong> است و اجرای آن چند خط کد است.</li>
+<li><strong>مدل خطی چیست؟</strong> مدل ما (یک مدل خطی، مثل <a href="../12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a>) برای هر <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> یک <strong>وزن</strong> دارد. امتیاز یک نظر را این‌طور حساب می‌کنیم:
+<ul>
+<li>وزن‌های ویژگی‌هایی را که در نظر هست جمع می‌کنیم.</li>
+<li>یک عدد ثابت اضافه می‌کنیم (<a href="../12-glossary.html#term-weight" class="term">intercept</a>، یعنی همان bias).</li>
+<li>یعنی <code class="fa">امتیاز = مجموع وزن‌ها + intercept</code>.</li>
+<li>بعد با تابع <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> امتیاز را به احتمال تبدیل می‌کنیم. sigmoid هر عدد را به بازه‌ی 0 تا 1 می‌برد. جزئیات: <a href="../01-stats-ml-fundamentals.html#sigmoid">مبانی، sigmoid</a>.</li>
+<li>مثال با عددهای فرضی: اگر «سرد» وزن <code>+2</code> داشته باشد و «عالی» وزن <code>-3</code>، نظری که فقط «سرد» دارد امتیاز مثبت می‌گیرد و به سمت «منفی» می‌رود.</li>
+<li>نتیجه: مدل در عمل فقط <strong>یک فهرست از اعداد</strong> است و اجرای آن چند خط کد است.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-pruning" class="term">pruning</a> (هرس):</strong> وزن‌هایی که قدر مطلقشان کوچک است تقریباً اثری ندارند. صفرشان می‌کنیم و فقط وزن‌های مهم را نگه می‌داریم.</li>
-<li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، یک عدد صحیح بین منفی 127 و مثبت 127 (در حد یک بایت، یعنی int8) نگه می‌داریم و یک ضریب مقیاس مشترک برای همه (<code>scale = <bdi>بزرگ‌ترین</bdi> |<bdi>وزن</bdi>| ÷ 127</code>؛ هر وزن تقسیم بر <code>scale</code> و گرد می‌شود). مثال: وزن 0.3070 با مقیاس 0.1535 می‌شود 2 (چون 2 × 0.1535 = 0.307).</li>
-<li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود، پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
-<li><strong><a href="../12-glossary.html#term-parity-test" class="term">parity test</a>:</strong> تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل <strong><a href="../12-glossary.html#term-golden-samples" class="term">golden</a></strong> (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید همان را بدهد.</li>
-<li><strong><a href="../12-glossary.html#term-idempotent" class="term">idempotent</a> بودن:</strong> اگر یک درخواست دوبار برسد (retry شبکه)، جواب یکی است و هیچ حالتی عوض نمی‌شود. سرویس ما فقط یک تابع خالص از متن است، پس این ویژگی رایگان است.</li>
-<li><strong>چرا JSON و نه <a href="../12-glossary.html#term-onnx" class="term">ONNX</a>؟</strong> در <a href="../09-model-lifecycle.html#onnx">فصل 9</a> ONNX را دیدیم، قالب استانداردی که مدل را در زبان‌های دیگر اجرا می‌کند. برای یک مدل خطی لازم نیست: یک کتابخانه‌ی اجرایی بزرگ به سرویس اضافه می‌کند، و پیش‌پردازش متن (نرمال‌سازی و hash) را باز هم باید خودمان در TypeScript بنویسیم. با JSON تمام منطق در کمتر از 150 خط کد (<code>router.ts</code>) می‌ماند که می‌شود خواند و تست کرد. اگر مدل بزرگ‌تر و غیرخطی بود، ONNX انتخاب بهتری می‌شد.</li>
-<li><strong>Node و TypeScript:</strong> نسخه‌ی 24 Node فایل‌های <code>.ts</code> را مستقیم اجرا می‌کند، با این شرط که فقط «نوع‌ها» را حذف می‌کند و سینتکس‌های مخصوص TypeScript که کد تولید می‌کنند (مثل <code>enum</code> یا نوشتن <code>private</code> در پارامتر constructor) پشتیبانی نمی‌شوند. همین باعث شد در <code>router.ts</code> ویژگی‌ها را صریحاً تعریف کنیم.</li>
+<li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، فقط یک عدد صحیح بین منفی 127 و مثبت 127 نگه می‌داریم. این در حد یک بایت است و int8 نام دارد. برای همه‌ی وزن‌ها یک ضریب مقیاس مشترک هم ذخیره می‌کنیم.
+<ul>
+<li>ضریب مقیاس: <code>scale = <bdi>بزرگ‌ترین</bdi> |<bdi>وزن</bdi>| ÷ 127</code>.</li>
+<li>هر وزن را بر <code>scale</code> تقسیم و گرد می‌کنیم.</li>
+<li>مثال: وزن <code>0.3070</code> با مقیاس <code>0.1535</code> می‌شود <code>2</code>. برعکس، <code>2 × 0.1535 = 0.307</code>.</li>
+</ul>
+</li>
+<li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود. پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
+<li><strong><a href="../12-glossary.html#term-parity-test" class="term">parity test</a>:</strong> تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل <strong><a href="../12-glossary.html#term-golden-samples" class="term">golden</a></strong> (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید دقیقاً همان احتمال‌ها را بدهد.</li>
+<li><strong><a href="../12-glossary.html#term-idempotent" class="term">idempotent</a> بودن:</strong> اگر یک درخواست دوبار برسد (مثلاً retry شبکه)، جواب یکی است و هیچ حالتی عوض نمی‌شود. مثل فشردن دکمه‌ی «روشن» یک چراغ که از قبل روشن است. سرویس ما فقط یک تابع خالص از متن است، پس این ویژگی رایگان است.</li>
+<li><strong>چرا JSON و نه <a href="../12-glossary.html#term-onnx" class="term">ONNX</a>؟</strong> در <a href="../09-model-lifecycle.html#onnx">فصل 9</a> ONNX را دیدیم، قالب استانداردی که مدل را در زبان‌های دیگر اجرا می‌کند. برای یک مدل خطی لازم نیست، به دو دلیل:
+<ul>
+<li>یک کتابخانه‌ی اجرایی بزرگ به سرویس اضافه می‌کند.</li>
+<li>پیش‌پردازش متن (نرمال‌سازی و hash) را باز هم باید خودمان در TypeScript بنویسیم.</li>
+<li>با JSON تمام منطق در کمتر از 150 خط کد (<code>router.ts</code>) می‌ماند که می‌شود خواند و تست کرد.</li>
+<li>اگر مدل بزرگ‌تر و غیرخطی بود، ONNX انتخاب بهتری می‌شد.</li>
+</ul>
+</li>
+<li><strong>Node و TypeScript:</strong> نسخه‌ی 24 Node فایل‌های <code>.ts</code> را مستقیم اجرا می‌کند. فقط «نوع‌ها» را حذف می‌کند. سینتکس‌های مخصوص TypeScript که کد تولید می‌کنند (مثل <code>enum</code> یا نوشتن <code>private</code> در پارامتر constructor) پشتیبانی نمی‌شوند. همین باعث شد در <code>router.ts</code> ویژگی‌ها را صریحاً تعریف کنیم.</li>
 </ul>
 </div>
 <!-- data-box: snappfood-comments -->
@@ -138,7 +166,13 @@
 <div dir="rtl">
 <p><a id="prune-quantize"></a></p>
 <h2 id="قدم-اول-آموزش-هرس-کوانتیزه-و-خروجی-json">قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON</h2>
-<p>اسکریپت <code>p06_package.py</code> مدل <a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> را آموزش می‌دهد (روی داده‌ی 2020 تا 2022)، <a href="../12-glossary.html#term-threshold" class="term">threshold</a> را با کمترین هزینه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب می‌کند، و بعد وزن‌ها را هرس و کوانتیزه می‌کند. <strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم:</strong> بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
+<p>اسکریپت <code>p06_package.py</code> سه کار می‌کند:</p>
+<ul>
+<li>مدل <a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> را آموزش می‌دهد (روی داده‌ی 2020 تا 2022).</li>
+<li><a href="../12-glossary.html#term-threshold" class="term">threshold</a> را با کمترین هزینه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب می‌کند.</li>
+<li>وزن‌ها را هرس و کوانتیزه می‌کند.</li>
+</ul>
+<p><strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم.</strong> بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 6: make the model small and export it for the TypeScript service.
 
@@ -258,7 +292,18 @@ t_js = (time.perf_counter() - t0) / <span class="hljs-built_in">len</span>(sampl
 <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;single-comment latency in Python: scikit-learn <span class="hljs-subst">{t_sk:<span class="hljs-number">.2</span>f}</span> ms | JSON scorer <span class="hljs-subst">{t_js:<span class="hljs-number">.2</span>f}</span> ms (the TypeScript twin is timed in bench.ts)&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد. <code>Xm @ W + bias</code> ضرب ماتریسی است: برای هر نظر، وزن ویژگی‌های حاضر را جمع می‌کند و عدد ثابت را اضافه می‌کند؛ <code>1 / (1 + np.exp(-z))</code> همان sigmoid است. <code>np.abs(w) &gt; min_abs</code> یک ماسک درست/نادرست می‌سازد، <code>np.where(keep, w, 0.0)</code> وزن‌های حذف‌شده را صفر می‌کند و <code>np.flatnonzero(keep)</code> شماره‌ی جایگاه وزن‌های باقی‌مانده را می‌دهد (فقط همین‌ها در JSON ذخیره می‌شوند). <code>np.round(w / scale)</code> وزن را به نزدیک‌ترین عدد صحیح گرد می‌کند. <code>joblib.dump</code> مدل کامل را برای مقایسه و فصل بعد روی دیسک می‌نویسد. <code>murmurhash3_32</code> همان تابع hash خود scikit-learn است و مقدارهایش «پاسخ درست» تست TypeScript می‌شوند. <code>gzip.compress</code> فقط برای اندازه‌گیری حجم فشرده است.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>Xm @ W + bias</code> ضرب ماتریسی است. برای هر نظر، وزن ویژگی‌های حاضر را جمع می‌کند و عدد ثابت را اضافه می‌کند.</li>
+<li><code>1 / (1 + np.exp(-z))</code> همان sigmoid است.</li>
+<li><code>np.abs(w) &gt; min_abs</code> یک ماسک درست/نادرست می‌سازد.</li>
+<li><code>np.where(keep, w, 0.0)</code> وزن‌های حذف‌شده را صفر می‌کند.</li>
+<li><code>np.flatnonzero(keep)</code> شماره‌ی جایگاه وزن‌های باقی‌مانده را می‌دهد. فقط همین‌ها در JSON ذخیره می‌شوند.</li>
+<li><code>np.round(w / scale)</code> وزن را به نزدیک‌ترین عدد صحیح گرد می‌کند.</li>
+<li><code>joblib.dump</code> مدل کامل را برای مقایسه و فصل بعد روی دیسک می‌نویسد.</li>
+<li><code>murmurhash3_32</code> همان تابع hash خود scikit-learn است و مقدارهایش «پاسخ درست» تست TypeScript می‌شوند.</li>
+<li><code>gzip.compress</code> فقط برای اندازه‌گیری حجم فشرده است.</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">champion trained on 150000 rows; decision threshold (lowest validation cost): 0.14
@@ -284,14 +329,39 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 </code></pre>
 <div dir="rtl">
 <h3 id="خواندن-خروجی">خواندن خروجی</h3>
-<p>مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است؛ فایل <a href="../12-glossary.html#term-pickle" class="term">pickle</a> در <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> حدود 2.1 مگابایت می‌شود. هرس تقریباً بی‌هزینه است: حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند. بعد از کوانتیزه‌کردن به int8، فایل <code>model.json</code> فقط <strong>81 کیلوبایت</strong> است (30 کیلوبایت بعد از فشرده‌سازی با gzip، همان فشرده‌سازی‌ای که سرور وب معمولاً روی پاسخ‌ها اعمال می‌کند). اثر آن روی test: هزینه‌ی هر 1000 نظر از 116.9 به 118.1 می‌رود، 0.44٪ از تصمیم‌ها عوض می‌شود، و بیشترین فاصله‌ی احتمال یک نظر منفرد با مدل کامل 0.114 است. این فاصله برای یک نظر مرزی ممکن است تصمیم را عوض کند؛ برای همین هزینه‌ی کلی را معیار گرفتیم و نه فاصله‌ی تک‌تک احتمال‌ها. آستانه‌ی تصمیم (0.14) هم داخل <code>model.json</code> ذخیره می‌شود (فیلد <code>threshold</code>)؛ پس وزن‌ها و آستانه همیشه با هم نسخه‌بندی می‌شوند و سرویس به عددی بیرون از فایل مدل نیاز ندارد.</p>
-<p>یک نکته: <a href="../12-glossary.html#term-f1" class="term">F1</a> این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است، چون آن عدد با threshold بهترین F1 (0.43) بود و این‌جا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و <a href="../12-glossary.html#term-precision" class="term">precision</a> را پایین می‌آورد (<a href="04-threshold-and-calibration.html">چالش 4</a>).</p>
-<p>سطر آخر: یک <a href="../12-glossary.html#term-scorer" class="term">scorer</a> پایتونی که <strong>فقط از <code>model.json</code> می‌خواند</strong> دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است. سرعت یک نظر در Python با sklearn حدود 1 میلی‌ثانیه (در اجراهای ما بین 0.5 و 1.2) و با scorer مبتنی بر JSON حدود 0.8 میلی‌ثانیه (در اجراهای ما بین 0.35 و 0.8) است. این اعداد بین ماشین‌ها و اجراها تا حدود دو برابر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی و نسبت دو عدد مهم است.</p>
+<p>مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است. فایل <a href="../12-glossary.html#term-pickle" class="term">pickle</a> در <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> حدود 2.1 مگابایت می‌شود.</p>
+<p><strong>هرس تقریباً بی‌هزینه است.</strong> حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند.</p>
+<p><strong>اندازه‌ی فایل.</strong> بعد از کوانتیزه‌کردن به int8، فایل <code>model.json</code> فقط <strong>81 کیلوبایت</strong> است. با gzip به 30 کیلوبایت می‌رسد. gzip همان فشرده‌سازی‌ای است که سرور وب معمولاً روی پاسخ‌ها اعمال می‌کند.</p>
+<p><strong>اثر روی test:</strong></p>
+<ul>
+<li>هزینه‌ی هر 1000 نظر از 116.9 به 118.1 می‌رود.</li>
+<li>0.44٪ از تصمیم‌ها عوض می‌شود.</li>
+<li>بیشترین فاصله‌ی احتمال یک نظر منفرد با مدل کامل 0.114 است.</li>
+</ul>
+<p>این فاصله برای یک نظر مرزی ممکن است تصمیم را عوض کند. برای همین هزینه‌ی کلی را معیار گرفتیم و نه فاصله‌ی تک‌تک احتمال‌ها.</p>
+<p>آستانه‌ی تصمیم (0.14) هم داخل <code>model.json</code> ذخیره می‌شود (فیلد <code>threshold</code>). پس وزن‌ها و آستانه همیشه با هم نسخه‌بندی می‌شوند و سرویس به عددی بیرون از فایل مدل نیاز ندارد.</p>
+<p>یک نکته: <a href="../12-glossary.html#term-f1" class="term">F1</a> این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است. دلیلش این است که آن عدد با threshold بهترین F1 (0.43) بود. اینجا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و <a href="../12-glossary.html#term-precision" class="term">precision</a> را پایین می‌آورد (<a href="04-threshold-and-calibration.html">چالش 4</a>).</p>
+<p>سطر آخر: یک <a href="../12-glossary.html#term-scorer" class="term">scorer</a> پایتونی که <strong>فقط از <code>model.json</code> می‌خواند</strong> دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است.</p>
+<p>سرعت یک نظر در Python:</p>
+<ul>
+<li>با sklearn حدود 1 میلی‌ثانیه (در اجراهای ما بین 0.5 و 1.2).</li>
+<li>با scorer مبتنی بر JSON حدود 0.8 میلی‌ثانیه (در اجراهای ما بین 0.35 و 0.8).</li>
+</ul>
+<p>این اعداد بین ماشین‌ها و اجراها تا حدود دو برابر فرق می‌کنند. فقط مرتبه‌ی بزرگی و نسبت دو عدد مهم است.</p>
 <p><a id="sec-4"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</h2>
 <p>برای اجرای این بخش Node نسخه‌ی 24 یا بالاتر لازم است (<a href="../00-setup.html">فصل 0</a>). با <code>node --version</code> در ترمینال چک کن؛ باید <code>v24</code> یا بالاتر چاپ شود.</p>
-<p>سه فایل داریم: <code>router.ts</code> (هسته‌ی امتیازدهی)، <code>server.ts</code> (سرویس <a href="../12-glossary.html#term-http" class="term">HTTP</a>) و <code>router.test.ts</code> (تست‌ها). <code>router.ts</code> شش چیز را دقیقاً مثل Python انجام می‌دهد: نرمال‌سازی، کوتاه‌کردن حرف‌های تکراری (collapse؛ «عالیییی» می‌شود «عالیی»)، برش به 400 نویسه، ساخت n-gram‌ها، MurmurHash3 و جمع وزن‌ها.</p>
-<p>اگر TypeScript را می‌شناسی، این جدول را رد کن و مستقیم برو سراغ کد. اگر بیشتر Python بلدی، این جدول برای خواندن TypeScript کافی است؛ لازم نیست هر خط را حفظ کنی، هدف دیدن «همان کار Python با نوشتار دیگر» است.</p>
+<p>سه فایل داریم: <code>router.ts</code> (هسته‌ی امتیازدهی)، <code>server.ts</code> (سرویس <a href="../12-glossary.html#term-http" class="term">HTTP</a>) و <code>router.test.ts</code> (تست‌ها).</p>
+<p><code>router.ts</code> شش چیز را دقیقاً مثل Python انجام می‌دهد:</p>
+<ul>
+<li>نرمال‌سازی</li>
+<li>کوتاه‌کردن حرف‌های تکراری (collapse): «عالیییی» می‌شود «عالیی»</li>
+<li>برش به 400 نویسه</li>
+<li>ساخت n-gram‌ها</li>
+<li>MurmurHash3</li>
+<li>جمع وزن‌ها</li>
+</ul>
+<p>اگر TypeScript را می‌شناسی، این جدول را رد کن و مستقیم برو سراغ کد. اگر بیشتر Python بلدی، این جدول برای خواندن TypeScript کافی است. لازم نیست هر خط را حفظ کنی؛ هدف دیدن «همان کار Python با نوشتار دیگر» است.</p>
 <div class="table-wrap"><table><thead>
 <tr>
 <th>Python</th>
@@ -324,7 +394,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <td><code>string[]</code> (فهرستی از رشته‌ها)؛ <code>type X = {...}</code> فقط شکل یک شیء را توصیف می‌کند</td>
 </tr>
 </tbody>
-</table></div><p>در بخش MurmurHash3، عملگرهای <code>&lt;&lt;</code>، <code>&gt;&gt;&gt;</code> و <code>^</code> عمل‌های بیتی روی اعداد 32 بیتی‌اند؛ لازم نیست آن‌ها را بفهمی: همین تابع را با تست خودکار (پایین‌تر) در برابر scikit-learn می‌سنجیم.</p>
+</table></div><p>در بخش MurmurHash3، عملگرهای <code>&lt;&lt;</code>، <code>&gt;&gt;&gt;</code> و <code>^</code> عمل‌های بیتی روی اعداد 32 بیتی‌اند. لازم نیست آن‌ها را بفهمی. همین تابع را با تست خودکار (پایین‌تر) در برابر scikit-learn می‌سنجیم.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// The scoring core of the review-triage service. It must give the SAME probability as the Python</span>
 <span class="hljs-comment">// scorer (code/project/p06_package.py): same normalization, same features, same hashing.</span>
@@ -472,9 +542,20 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <ul>
 <li>در Python رشته‌ها بر اساس <strong>code point</strong> (شماره‌ی یکتای هر نویسه در <a href="../12-glossary.html#term-unicode" class="term">Unicode</a>) اندیس‌گذاری می‌شوند. در JavaScript <code>string.length</code> بر اساس واحدهای UTF-16 است. به همین دلیل با <code>Array.from</code> به code point‌ها تبدیل می‌کنیم. (بعد از <a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> همه‌ی نویسه‌ها در BMP هستند، ولی این کد برای ورودی خام هم باید درست باشد.)</li>
 <li>MurmurHash3 بیت‌به‌بیت پیاده شده و خروجی آن <strong>عدد علامت‌دار 32 بیتی</strong> است؛ scikit-learn از قدر مطلق این عدد برای انتخاب خانه و از علامتش برای علامت مقدار استفاده می‌کند (<code>alternate_sign</code>).</li>
-<li>یک نظر خالی بردار صفر می‌دهد؛ طول بردار صفر است و تقسیم بر صفر خطا می‌دهد، پس <code>|| 1</code> گذاشته‌ایم.</li>
+<li>یک نظر خالی بردار صفر می‌دهد. طول بردار صفر است و تقسیم بر صفر خطا می‌دهد، پس <code>|| 1</code> گذاشته‌ایم.</li>
 </ul>
-<p>سرویس HTTP برنامه‌ای است که روی یک <strong>پورت</strong> (مثلاً 8099) منتظر درخواست می‌ماند. هر درخواست یک <strong>متد</strong> (<code>GET</code> برای خواندن، <code>POST</code> برای فرستادن داده) و یک مسیر (<code>/route</code>) دارد، و هر پاسخ یک <strong>کد وضعیت</strong> که می‌گوید چه شد: 200 یعنی موفق، 4xx یعنی خطای کلاینت (ورودی بد) و 5xx خطای سرور؛ کدهای این سرویس را در فهرست بعد از کد می‌بینی (<a href="../12-glossary.html#term-http" class="term">HTTP</a>).</p>
+<p>سرویس HTTP برنامه‌ای است که روی یک <strong>پورت</strong> (مثلاً 8099) منتظر درخواست می‌ماند. مثل پیشخوان یک مغازه که مشتری‌ها به آن مراجعه می‌کنند. هر درخواست دو چیز دارد:</p>
+<ul>
+<li>یک <strong>متد</strong>: <code>GET</code> برای خواندن و <code>POST</code> برای فرستادن داده.</li>
+<li>یک مسیر، مثل <code>/route</code>.</li>
+</ul>
+<p>هر پاسخ هم یک <strong>کد وضعیت</strong> دارد که می‌گوید چه شد:</p>
+<ul>
+<li>200 یعنی موفق.</li>
+<li>4xx یعنی خطای کلاینت (ورودی بد).</li>
+<li>5xx یعنی خطای سرور.</li>
+</ul>
+<p>کدهای این سرویس را در فهرست بعد از کد می‌بینی (<a href="../12-glossary.html#term-http" class="term">HTTP</a>).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// A tiny HTTP service around the model. Run:  node code/project/service/server.ts [port]</span>
 <span class="hljs-comment">// POST /route  {&quot;text&quot;: &quot;...&quot;}  -&gt;  {&quot;p&quot;: 0.93, &quot;route&quot;: &quot;support&quot;, &quot;modelVersion&quot;: &quot;1.0.0&quot;}</span>
@@ -548,7 +629,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <li><strong>خاموشی تمیز:</strong> با <code>SIGTERM</code> درخواست‌های در حال اجرا تمام می‌شوند و بعد فرایند بسته می‌شود.</li>
 <li><strong>حریم خصوصی:</strong> متن نظر لاگ نمی‌شود.</li>
 </ul>
-<p>یک نکته‌ی ساختاری هم هست: <code>createService</code> فقط سرور را می‌سازد و گوش نمی‌دهد، و شرط <code>isMain</code> پایین فایل فقط وقتی <code>listen</code> را صدا می‌زند که فایل را مستقیم با <code>node server.ts</code> اجرا کرده باشیم. به همین دلیل تست‌ها می‌توانند همین فایل را <code>import</code> کنند و سرور را روی یک پورت آزاد (<code>listen(0)</code>) بالا بیاورند، بدون اینکه سرور دومی راه بیفتد.</p>
+<p>یک نکته‌ی ساختاری هم هست: <code>createService</code> فقط سرور را می‌سازد و گوش نمی‌دهد. شرط <code>isMain</code> پایین فایل فقط وقتی <code>listen</code> را صدا می‌زند که فایل را مستقیم با <code>node server.ts</code> اجرا کرده باشیم. به همین دلیل تست‌ها می‌توانند همین فایل را <code>import</code> کنند و سرور را روی یک پورت آزاد (<code>listen(0)</code>) بالا بیاورند، بدون اینکه سرور دومی راه بیفتد.</p>
 <p>حالا تست‌ها:</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Run:  node --test code/project/service/router.test.ts   (after p06_package.py created outputs/project/model.json)</span>
@@ -675,21 +756,34 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 ℹ duration_ms 421.0949
 </code></pre>
 <div dir="rtl">
-<p>سه گروه تست داریم. <strong>Parity:</strong> 9 بردار hash که با scikit-learn تولید شده‌اند و 315 نمونه‌ی golden (15 ورودی دست‌ساز که بعضی عمداً عجیب‌اند: رشته‌ی خالی، ایموجی، <code>İ</code> ترکی، 800 نویسه‌ی تکراری، ارقام عربی و فارسی؛ و 300 نظر واقعی test) باید با اختلاف کمتر از <code>1e-9</code> برابر شوند؛ و هر دو بخش پاس شدند. <strong>آماده‌سازی متن:</strong> نمونه‌های کوچک. <strong>سرویس HTTP:</strong> مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد. تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال)، چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.</p>
+<p>سه گروه تست داریم:</p>
+<ul>
+<li><strong>Parity:</strong> 9 بردار hash که با scikit-learn تولید شده‌اند و 315 نمونه‌ی golden باید با اختلاف کمتر از <code>1e-9</code> برابر شوند. این 315 نمونه شامل 15 ورودی دست‌ساز است (بعضی عمداً عجیب‌اند: رشته‌ی خالی، ایموجی، <code>İ</code> ترکی، 800 نویسه‌ی تکراری، ارقام عربی و فارسی) و 300 نظر واقعی test. هر دو بخش پاس شدند.</li>
+<li><strong>آماده‌سازی متن:</strong> نمونه‌های کوچک.</li>
+<li><strong>سرویس HTTP:</strong> مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد.</li>
+</ul>
+<p>تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال). چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.</p>
 <p><a id="run-service"></a></p>
 <h3 id="اجرای-سرویس">اجرای سرویس</h3>
 <div dir="ltr">
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">node code/project/service/server.ts 8099
 </code></pre>
 </div>
-<p>سرویس تا وقتی ترمینال باز است کار می‌کند (با <code>Ctrl+C</code> بسته می‌شود). از یک ترمینال دیگر، با <a href="../12-glossary.html#term-curl" class="term"><code>curl</code></a> (ابزار خط فرمان برای فرستادن درخواست HTTP) آن را صدا بزن. نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند (ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076). به‌جایش JSON را با Python در یک فایل بنویس (<code>json.dump</code> فارسی را به <code>\uXXXX</code> تبدیل می‌کند که فقط <a href="../12-glossary.html#term-ascii" class="term">ASCII</a> است):</p>
+<p>سرویس تا وقتی ترمینال باز است کار می‌کند (با <code>Ctrl+C</code> بسته می‌شود). از یک ترمینال دیگر، با <a href="../12-glossary.html#term-curl" class="term"><code>curl</code></a> آن را صدا بزن. curl ابزار خط فرمان برای فرستادن درخواست HTTP است.</p>
+<p>نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند. ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076.</p>
+<p>به‌جایش JSON را با Python در یک فایل بنویس. <code>json.dump</code> فارسی را به <code>\uXXXX</code> تبدیل می‌کند که فقط <a href="../12-glossary.html#term-ascii" class="term">ASCII</a> است:</p>
 <div dir="ltr">
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python -c <span class="hljs-string">&quot;import json; json.dump({&#x27;text&#x27;: &#x27;غذا سرد و بیات بود، افتضاح&#x27;}, open(&#x27;bad.json&#x27;, &#x27;w&#x27;))&quot;</span>
 uv run python -c <span class="hljs-string">&quot;import json; json.dump({&#x27;text&#x27;: &#x27;عالی بود، ممنون&#x27;}, open(&#x27;good.json&#x27;, &#x27;w&#x27;))&quot;</span>
 curl -s -X POST localhost:8099/route -H <span class="hljs-string">&quot;content-type: application/json&quot;</span> -d <span class="hljs-string">&quot;@bad.json&quot;</span>
 </code></pre>
 </div>
-<p>(در PowerShell به‌جای <code>curl</code> بنویس <code>curl.exe</code>، چون <code>curl</code> در آن یک نام مستعار برای فرمان دیگری است؛ و <code>&quot;@bad.json&quot;</code> را حتماً داخل کوتیشن بگذار، چون <code>@</code> به‌تنهایی در PowerShell معنای دیگری دارد.) نتیجه‌ی واقعی این اجرا:</p>
+<p>دو نکته برای PowerShell:</p>
+<ul>
+<li>به‌جای <code>curl</code> بنویس <code>curl.exe</code>، چون <code>curl</code> در آن یک نام مستعار برای فرمان دیگری است.</li>
+<li><code>&quot;@bad.json&quot;</code> را حتماً داخل کوتیشن بگذار، چون <code>@</code> به‌تنهایی در PowerShell معنای دیگری دارد.</li>
+</ul>
+<p>نتیجه‌ی واقعی این اجرا:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">$ curl -s localhost:8099/health
 {&quot;status&quot;:&quot;ok&quot;,&quot;modelVersion&quot;:&quot;1.0.0&quot;}
@@ -703,7 +797,13 @@ $ ... text is a number
 {&quot;error&quot;:&quot;text_must_be_a_string&quot;} (HTTP 422)
 </code></pre>
 <div dir="rtl">
-<p>نظر «غذا سرد و بیات بود، افتضاح» به <code>support</code> می‌رود (احتمال 0.997) و «عالی بود، ممنون» به <code>auto</code> (احتمال 0.000002). فایل <code>bench.ts</code> زمان یک امتیازدهی را در TypeScript اندازه می‌گیرد. اول مدل را بارگذاری می‌کند، یک دور همه‌ی متن‌های golden را برای «گرم‌شدن» (warm-up) امتیاز می‌دهد، و بعد 20 دور کامل را زمان می‌گیرد و میانگین یک امتیازدهی را چاپ می‌کند:</p>
+<p>نظر «غذا سرد و بیات بود، افتضاح» به <code>support</code> می‌رود (احتمال 0.997) و «عالی بود، ممنون» به <code>auto</code> (احتمال 0.000002).</p>
+<p>فایل <code>bench.ts</code> زمان یک امتیازدهی را در TypeScript اندازه می‌گیرد. مراحلش این‌هاست:</p>
+<ul>
+<li>اول مدل را بارگذاری می‌کند.</li>
+<li>یک دور همه‌ی متن‌های golden را برای «گرم‌شدن» (warm-up) امتیاز می‌دهد.</li>
+<li>بعد 20 دور کامل را زمان می‌گیرد و میانگین یک امتیازدهی را چاپ می‌کند.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Timing of the TypeScript scorer. Run: node code/project/service/bench.ts</span>
 <span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
@@ -732,7 +832,8 @@ score one comment: 0.111 ms (315 different texts x 20 rounds)
 memory: rss 84 MB
 </code></pre>
 <div dir="rtl">
-<p>بارگذاری مدل چند میلی‌ثانیه است، امتیازدهی هر نظر کسری از میلی‌ثانیه (حدود 0.1 میلی‌ثانیه در اجرای ما) و حافظه‌ی کل فرایند (<code>rss</code>) حدود 84 مگابایت که بیشتر مال خود Node است. اعداد زمان بین اجراها تغییر می‌کنند؛ آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.</p>
+<p>بارگذاری مدل چند میلی‌ثانیه است. امتیازدهی هر نظر کسری از میلی‌ثانیه است (حدود 0.1 میلی‌ثانیه در اجرای ما). حافظه‌ی کل فرایند (<code>rss</code>) حدود 84 مگابایت است که بیشتر مال خود Node است.</p>
+<p>اعداد زمان بین اجراها تغییر می‌کنند. آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.</p>
 <p><a id="sec-5"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t6/s05-serving" target="_blank" rel="noopener">سرو کردنِ مدل</a><span class="more-course">از دوره‌ی ژرفا</span></p><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -753,7 +854,7 @@ memory: rss 84 MB
 |w| &gt; 1.0:   1816 weights, test F1 0.809, flagged 0.277
 </code></pre>
 </div>
-<p>با آستانه‌ی 0.5 فقط 4901 وزن می‌ماند و F1 روی test تقریباً همان است (0.815 در برابر 0.814)؛ با 1.0 فقط 1816 وزن می‌ماند و F1 به 0.809 می‌رسد. پس برای این مدل می‌توان خیلی سخت‌تر هرس کرد، ولی ما با قاعده‌ی «حداکثر 0.5٪ هزینه‌ی بیشتر روی validation» همان 0.3 را انتخاب کردیم. اگر اندازه‌ی فایل برایت مهم‌تر است، قاعده را عوض کن و دوباره اندازه بگیر.</p>
+<p>با آستانه‌ی 0.5 فقط 4901 وزن می‌ماند و F1 روی test تقریباً همان است (0.815 در برابر 0.814). با 1.0 فقط 1816 وزن می‌ماند و F1 به 0.809 می‌رسد. پس برای این مدل می‌توان خیلی سخت‌تر هرس کرد. ولی ما با قاعده‌ی «حداکثر 0.5٪ هزینه‌ی بیشتر روی validation» همان 0.3 را انتخاب کردیم. اگر اندازه‌ی فایل برایت مهم‌تر است، قاعده را عوض کن و دوباره اندازه بگیر.</p>
 </details>
 <p><strong>تمرین 2.</strong> یک تست به <code>router.test.ts</code> اضافه کن که ثابت کند متنی که عبارت «abc » در آن 200 بار تکرار شده و متنی که همان عبارت در آن 300 بار تکرار شده احتمال یکسان می‌دهند. چرا باید برابر شوند؟</p>
 <details>
@@ -770,7 +871,13 @@ memory: rss 84 MB
 <p><strong>تمرین 3 (فکری).</strong> اگر بخواهیم همین سرویس را برای یک مدل با «ویژگی‌های نسخه‌ی 2» (چالش 5) به‌روز کنیم، چه چیزهایی باید همزمان عوض شوند؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>سه چیز: (1) تابع analyzer در <code>router.ts</code> (افزودن ویژگی‌های <code>a:</code>)، (2) فیلد <code>features</code> در فایل مدل و بررسی آن در <code>TriageModel.load</code>، و (3) فایل golden. چون <code>load</code> الان فقط <code>features: &quot;v1&quot;</code> را می‌پذیرد، اگر کسی فایل v2 را به سرویس قدیمی بدهد به‌جای جواب اشتباه، خطای صریح می‌گیرد؛ این همان فایده‌ی نسخه‌دار بودن قرارداد است.</p>
+<p>سه چیز باید با هم عوض شوند:</p>
+<ul>
+<li>تابع analyzer در <code>router.ts</code> (افزودن ویژگی‌های <code>a:</code>).</li>
+<li>فیلد <code>features</code> در فایل مدل و بررسی آن در <code>TriageModel.load</code>.</li>
+<li>فایل golden.</li>
+</ul>
+<p>چون <code>load</code> الان فقط <code>features: &quot;v1&quot;</code> را می‌پذیرد، اگر کسی فایل v2 را به سرویس قدیمی بدهد، به‌جای جواب اشتباه خطای صریح می‌گیرد. این همان فایده‌ی نسخه‌دار بودن قرارداد است.</p>
 </details>
 </div>
 <p><a id="sec-7"></a></p>
@@ -811,7 +918,7 @@ memory: rss 84 MB
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

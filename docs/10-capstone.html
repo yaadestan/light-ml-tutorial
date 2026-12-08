@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router) · آموزش مدل‌های سبک یادگیری ماشین</title>
-<meta name="description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…">
+<meta name="description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline کنار هم بگذاری. pipeline یعنی زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی. مرحله‌های ما:">
 <link rel="canonical" href="https://yaadestan.github.io/light-ml-tutorial/10-capstone.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:site_name" content="یادستان">
 <meta property="og:title" content="فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)">
-<meta property="og:description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…">
+<meta property="og:description" content="هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline کنار هم بگذاری. pipeline یعنی زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی. مرحله‌های ما:">
 <meta property="og:url" content="https://yaadestan.github.io/light-ml-tutorial/10-capstone.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)","description":"هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: نرمال‌سازی فارسی، ویژگی‌های hashed، مدل…","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/10-capstone.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)","description":"هدف: همه‌ی تکه‌هایی که یاد گرفتی را در یک pipeline کنار هم بگذاری. pipeline یعنی زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی. مرحله‌های ما:","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/10-capstone.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
 <meta name="theme-color" content="#0f766e">
 <link rel="preload" href="assets/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="10-capstone.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -72,7 +72,16 @@
 </div>
 <div dir="rtl">
 <blockquote>
-<p><strong>هدف:</strong> همه‌ی تکه‌هایی که یاد گرفتی را در یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی، <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های <a href="12-glossary.html#term-hash" class="term">hashed</a>، مدل خطی، <a href="12-glossary.html#term-calibration" class="term">calibration</a> (راست‌گو کردن احتمال‌ها)، <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی «نمی‌دانم» (<a href="12-glossary.html#term-abstain" class="term">abstain</a>)، مقایسه‌ی <a href="12-glossary.html#term-rule" class="term">rule</a> (قاعده‌ی دست‌نویس) و مدل، کنترل نشت داده، بررسی <a href="12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده) و در آخر export به <a href="12-glossary.html#term-json" class="term">JSON</a> و اجرای همان مدل در <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>. هر کدام را در همان بخش خودش دوباره توضیح می‌دهیم.</p>
+<p><strong>هدف:</strong> همه‌ی تکه‌هایی که یاد گرفتی را در یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> کنار هم بگذاری. pipeline یعنی زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی. مرحله‌های ما:</p>
+<ul>
+<li><a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی و <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های <a href="12-glossary.html#term-hash" class="term">hashed</a>؛</li>
+<li>مدل خطی و <a href="12-glossary.html#term-calibration" class="term">calibration</a> (راست‌گو کردن احتمال‌ها)؛</li>
+<li><a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی «نمی‌دانم» (<a href="12-glossary.html#term-abstain" class="term">abstain</a>)؛</li>
+<li>مقایسه‌ی <a href="12-glossary.html#term-rule" class="term">rule</a> (قاعده‌ی دست‌نویس) و مدل؛</li>
+<li>کنترل نشت داده و بررسی <a href="12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده)؛</li>
+<li>export به <a href="12-glossary.html#term-json" class="term">JSON</a> و اجرای همان مدل در <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>.</li>
+</ul>
+<p>هر کدام را در همان بخش خودش دوباره توضیح می‌دهیم.</p>
 </blockquote>
 <p><a id="sec-1"></a></p>
 <aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><strong>داربست</strong></a> را هم ببین: مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش.</p></aside><h2 id="سناریو">سناریو</h2>
@@ -201,8 +210,16 @@ node code/ch10_score.ts
 <li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> با طول 2 تا 4 داخل مرز هر کلمه (با فاصله‌ی padding دو طرف)، مثلاً «عالی» → <code class="fa">&quot; ع&quot;</code>, <code class="fa">&quot;عا&quot;</code>, <code class="fa">&quot;ال&quot;</code>, <code class="fa">&quot;لی&quot;</code>, <code class="fa">&quot;ی &quot;</code>, ... این‌ها غلط املایی و ریشه‌ی کلمه (مثل «خوب‌تر» ≈ «خوب») را تحمل می‌کنند.</li>
 <li><strong>کلمه‌ی منفرد و جفت‌کلمه</strong> (word unigram و bigram) برای عبارت‌هایی مثل «اصلاً خوب نبود».</li>
 </ul>
-<p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash (تابعی که هر متن را به یک عدد ثابت تبدیل می‌کند) به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم؛ به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند. هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>) که با اندازه‌ی کافی سطل‌ها بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد). از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (±1) از مثبت یا منفی بودن همان عدد hash می‌آید تا collision‌ها به‌طور متوسط همدیگر را خنثی کنند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
-<p>پیاده‌سازی با <a href="12-glossary.html#term-hashingvectorizer" class="term"><code>HashingVectorizer</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> با یک <code>analyzer</code> سفارشی است. هر ویژگی پیشوند <code>c:</code> (char) یا <code>w:</code> (word) می‌گیرد تا هر دو نوع قاطی نشوند. (عبارت‌های منظم <code>re.compile(...)</code> در کد زیر فقط می‌گویند کدام نویسه‌ها بمانند و کدام به فاصله تبدیل شوند؛ لازم نیست جزئیاتشان را حفظ کنی. تابع <code>ece</code> همان خطای calibration فصل 8 است، این بار روی بزرگ‌ترین احتمال هر نظر (چندکلاسه)، و <code>psi</code> همان شاخص فصل 9 است؛ <code>load_splits</code> را در بخش 3 توضیح می‌دهیم.)</p>
+<p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم. تابع hash هر متن را به یک عدد ثابت تبدیل می‌کند. به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند.</p>
+<p>هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>). با اندازه‌ی کافی سطل‌ها این بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد).</p>
+<p>از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (<code>±1</code>) از مثبت یا منفی بودن همان عدد hash می‌آید، تا collision‌ها به‌طور متوسط همدیگر را خنثی کنند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
+<p>پیاده‌سازی با <a href="12-glossary.html#term-hashingvectorizer" class="term"><code>HashingVectorizer</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> با یک <code>analyzer</code> سفارشی است. هر ویژگی پیشوند <code>c:</code> (char) یا <code>w:</code> (word) می‌گیرد تا هر دو نوع قاطی نشوند. چند نکته درباره‌ی کد زیر:</p>
+<ul>
+<li>عبارت‌های منظم <code>re.compile(...)</code> فقط می‌گویند کدام نویسه‌ها بمانند و کدام به فاصله تبدیل شوند؛ لازم نیست جزئیاتشان را حفظ کنی.</li>
+<li>تابع <code>ece</code> همان خطای calibration فصل 8 است، این بار روی بزرگ‌ترین احتمال هر نظر (چندکلاسه).</li>
+<li><code>psi</code> همان شاخص فصل 9 است.</li>
+<li><code>load_splits</code> را در بخش 3 توضیح می‌دهیم.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 helpers: Persian normalization, hashed features, metrics, data loading and splitting.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> hashlib
@@ -304,10 +321,19 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <div dir="rtl">
 <p>قبل از مدل، «فاصله‌ی ما با واقعیت» را در داده صاف می‌کنیم:</p>
 <ol>
-<li><strong>نظرهای خالی:</strong> بعد از normalize بعضی نظرها چیزی نمی‌مانند (مثلاً فقط <code>....</code> یا <code class="fa">،</code> نوشته شده بود): 32 نظر از 28602 نظر train و 1 نظر از 2315 نظر test. این‌ها حذف می‌شوند و 28570 و 2314 نظر می‌مانند (اعداد خط اول خروجی بخش بعد).</li>
-<li><strong>تکراری‌ها:</strong> بعد از normalize، 393 نظر train تکراری دقیق بود (اولی می‌ماند).</li>
-<li><strong>نشت train ← test:</strong> 654 نظر از test (از 2314 نظر باقی‌مانده بعد از normalize) عیناً در train هم بود. اگر نگه می‌داشتیم، مدل کافی بود نظر را حفظ کند. این‌ها را از test حذف کردیم: <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a> <strong>1660</strong> نظر شد و hash آن ثبت می‌شود (<code>16a837644586e4d5</code>؛ اگر روزی این عدد فرق کرد، یعنی test عوض شده و مقایسه‌ها معتبر نیستند). در این مجموعه‌داده، چون زمان نداریم، <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> ممکن نیست. به‌جایش val را با hash متن می‌سازیم (یک پنجم train): پایدار است و یک متن هرگز در دو طرف نمی‌افتد.</li>
-<li><strong>یک کشف مهم:</strong> از 175 نظر neutral در فایل test خام، پس از حذف نشت فقط <strong>1</strong> نظر ماند. یعنی تقریباً کل کلاس neutral در test تکرار train بود. نتیجه: روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> تمیز نمی‌توانیم neutral را ارزیابی کنیم (و باید در گزارش بنویسیم). اگر نشت را کنترل نکرده بودی، <a href="12-glossary.html#term-recall" class="term">recall</a> روی neutral را «عالی» می‌دیدی، و آن عدد قطعاً گمراه‌کننده بود.</li>
+<li>
+<p><strong>نظرهای خالی:</strong> بعد از normalize بعضی نظرها چیزی نمی‌مانند (مثلاً فقط <code>....</code> یا <code class="fa">،</code> نوشته شده بود): 32 نظر از 28602 نظر train و 1 نظر از 2315 نظر test. این‌ها حذف می‌شوند و 28570 و 2314 نظر می‌مانند (اعداد خط اول خروجی بخش بعد).</p>
+</li>
+<li>
+<p><strong>تکراری‌ها:</strong> بعد از normalize، 393 نظر train تکراری دقیق بود (اولی می‌ماند).</p>
+</li>
+<li>
+<p><strong>نشت از train به test:</strong> 654 نظر از test (از 2314 نظر باقی‌مانده بعد از normalize) عیناً در train هم بود. اگر نگه می‌داشتیم، مدل کافی بود نظر را حفظ کند. این‌ها را از test حذف کردیم. <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a> <strong>1660</strong> نظر شد و hash آن ثبت می‌شود (<code>16a837644586e4d5</code>). اگر روزی این عدد فرق کرد، یعنی test عوض شده و مقایسه‌ها معتبر نیستند.</p>
+<p>در این مجموعه‌داده زمان نداریم، پس <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> ممکن نیست. به‌جایش val را با hash متن می‌سازیم (یک پنجم train). این روش پایدار است و یک متن هرگز در دو طرف نمی‌افتد.</p>
+</li>
+<li>
+<p><strong>یک کشف مهم:</strong> از 175 نظر neutral در فایل test خام، پس از حذف نشت فقط <strong>1</strong> نظر ماند. یعنی تقریباً کل کلاس neutral در test تکرار train بود. نتیجه: روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> تمیز نمی‌توانیم neutral را ارزیابی کنیم (و باید در گزارش بنویسیم). اگر نشت را کنترل نکرده بودی، <a href="12-glossary.html#term-recall" class="term">recall</a> روی neutral را «عالی» می‌دیدی، و آن عدد قطعاً گمراه‌کننده بود.</p>
+</li>
 </ol>
 </div>
 <p><a id="sec-7"></a></p>
@@ -316,9 +342,28 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 </div>
 <div dir="rtl">
 <ul>
-<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>؛ یعنی چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم: نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>). <code>C</code> (سخت‌گیری مدل در برابر وزن‌های بزرگ، یعنی <a href="12-glossary.html#term-regularization" class="term">regularization</a>؛ C کوچک‌تر سخت‌گیرتر است) را از میان 1، 3، 10 و 30 با <strong><a href="12-glossary.html#term-log-loss" class="term">log-loss</a> روی val</strong> انتخاب می‌کنیم.</li>
-<li><strong>Calibration:</strong> احتمال مدل باید با فراوانی واقعی بخواند (<a href="08-calibration.html">فصل 8</a>). روش <code>temperature</code> در <code>CalibratedClassifierCV</code> (از scikit-learn 1.8) فقط یک عدد دارد: <code>softmax(beta * logits)</code>. (<code>logits</code> یعنی امتیازهای خام مدل پیش از تبدیل به احتمال؛ در scikit-learn خروجی <code>decision_function</code>. این همان <code>T</code> فصل 8 است با <code>beta = 1/T</code>: به‌جای تقسیم بر <code>T</code>، در <code>beta</code> ضرب می‌کنیم.) مدل را با <code>FrozenEstimator</code> منجمد می‌کنیم تا refit نشود، و <a href="12-glossary.html#term-calibrator" class="term">calibrator</a> را روی <strong>نیمه‌ی A</strong> از val می‌گذاریم. برای مسئله‌ی چندکلاسه مناسب است، چون <a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a> و <a href="12-glossary.html#term-isotonic" class="term">isotonic</a> در حالت چندکلاسه هر کلاس را در برابر بقیه (<a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a>) calibrated می‌کنند و بعد احتمال‌ها را دوباره نرمال می‌کنند. ضریب <code>beta</code> در <code>calibrators[0].beta_</code> است؛ این ویژگی در مستندات صفحه‌ی کلاس نیامده، ولی با آزمایش دیدیم <code>predict_proba</code> دقیقاً برابر <code>softmax(beta * decision_function)</code> است و همین را در کد با <code>assert</code> (دستوری که اگر شرطش درست نباشد برنامه را با خطا متوقف می‌کند) بررسی کرده‌ایم تا اگر در نسخه‌ای عوض شد، کد بشکند و متوجه شویم.</li>
-<li><strong>آستانه‌ی abstain (<code>tau</code>):</strong> روی <strong>نیمه‌ی B</strong> از val (که calibrator ندیده) کمترین confidence (بزرگ‌ترین احتمالی که مدل به یک کلاس می‌دهد) را می‌گیریم که دقت روی پیش‌بینی‌های پذیرفته‌شده ≥ 0.85 شود. عدد 0.85 هدف محصول است نه قانون طبیعت: هدف سخت‌گیرانه‌تر یعنی tau بالاتر و نظرهای بیشتر برای انسان. تقسیم val به دو نیمه برای این است که calibration و انتخاب آستانه از یک داده نباشند. زیر <code>tau</code> نظر به <code>human_review</code> می‌رود.</li>
+<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>.
+<ul>
+<li><code>C</code> سخت‌گیری مدل در برابر وزن‌های بزرگ است، یعنی <a href="12-glossary.html#term-regularization" class="term">regularization</a>. <code>C</code> کوچک‌تر سخت‌گیرتر است.</li>
+<li><code>C</code> را از میان 1، 3، 10 و 30 با <strong><a href="12-glossary.html#term-log-loss" class="term">log-loss</a> روی val</strong> انتخاب می‌کنیم.</li>
+</ul>
+</li>
+<li><strong>Calibration:</strong> احتمال مدل باید با فراوانی واقعی بخواند (<a href="08-calibration.html">فصل 8</a>).
+<ul>
+<li>روش <code>temperature</code> در <code>CalibratedClassifierCV</code> (از scikit-learn 1.8) فقط یک عدد دارد: <code>softmax(beta * logits)</code>. <code>logits</code> یعنی امتیازهای خام مدل پیش از تبدیل به احتمال؛ در scikit-learn خروجی <code>decision_function</code>.</li>
+<li>این همان <code>T</code> فصل 8 است با <code>beta = 1/T</code>: به‌جای تقسیم بر <code>T</code>، در <code>beta</code> ضرب می‌کنیم.</li>
+<li>مدل را با <code>FrozenEstimator</code> منجمد می‌کنیم تا refit نشود، و <a href="12-glossary.html#term-calibrator" class="term">calibrator</a> را روی <strong>نیمه‌ی A</strong> از val می‌گذاریم.</li>
+<li><code>temperature</code> برای مسئله‌ی چندکلاسه مناسب است. چون <a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a> و <a href="12-glossary.html#term-isotonic" class="term">isotonic</a> در حالت چندکلاسه هر کلاس را در برابر بقیه (<a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a>) calibrated می‌کنند و بعد احتمال‌ها را دوباره نرمال می‌کنند.</li>
+<li>ضریب <code>beta</code> در <code>calibrators[0].beta_</code> است. این ویژگی در مستندات صفحه‌ی کلاس نیامده، ولی با آزمایش دیدیم <code>predict_proba</code> دقیقاً برابر <code>softmax(beta * decision_function)</code> است. همین را در کد با <code>assert</code> بررسی کرده‌ایم (دستوری که اگر شرطش درست نباشد برنامه را با خطا متوقف می‌کند)، تا اگر در نسخه‌ای عوض شد، کد بشکند و متوجه شویم.</li>
+</ul>
+</li>
+<li><strong>آستانه‌ی abstain (<code>tau</code>):</strong> روی <strong>نیمه‌ی B</strong> از val (که calibrator ندیده) کمترین confidence را می‌گیریم که دقت روی پیش‌بینی‌های پذیرفته‌شده <bdi>≥ 0.85</bdi> شود. confidence یعنی بزرگ‌ترین احتمالی که مدل به یک کلاس می‌دهد.
+<ul>
+<li>عدد 0.85 هدف محصول است نه قانون طبیعت. هدف سخت‌گیرانه‌تر یعنی <code>tau</code> بالاتر و نظرهای بیشتر برای انسان.</li>
+<li>val را به دو نیمه تقسیم می‌کنیم تا calibration و انتخاب آستانه از یک داده نباشند.</li>
+<li>زیر <code>tau</code> نظر به <code>human_review</code> می‌رود.</li>
+</ul>
+</li>
 <li><strong>Rule در برابر مدل:</strong> قاعده‌ای ساده و دست‌نویس: «اگر یکی از کلمه‌های منفی (افتضاح، مزخرف، ...) در متن بود، نظر منفی است». تصمیم با <a href="12-glossary.html#term-precision" class="term">precision</a> اندازه‌گیری‌شده روی val گرفته می‌شود، نه با سلیقه: روی نظرهایی که rule و مدل با هم اختلاف دارند، هر کدام چند درصد درست می‌گویند؟</li>
 <li><strong>گزارش نهایی</strong> یک بار روی benchmark منجمد.</li>
 </ul>
@@ -490,7 +535,15 @@ joblib.dump({<span class="hljs-string">&quot;model&quot;</span>: model, <span cl
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;golden samples:&quot;</span>, <span class="hljs-built_in">len</span>(golden))
 </code></pre>
 <div dir="rtl">
-<p>چند ساختار پایتون این فایل که شاید برایت تازه باشد: <code>next((t for t in ... if <bdi>شرط</bdi>), 0.99)</code> اولین مقداری را برمی‌گرداند که شرط را برقرار کند و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت). <code>lambda s: ...</code> تابع بی‌نام است (مثل arrow function). <code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است، فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک). <code>X @ W</code> ضرب ماتریسی است و <code>sparse.csr_array</code> ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است). <code>.T</code> ماتریس را ترانهاده می‌کند: ردیف‌ها و ستون‌ها جا عوض می‌کنند.</p>
+<p>چند ساختار پایتون این فایل که شاید برایت تازه باشد:</p>
+<ul>
+<li><code>next((t for t in ... if <bdi>شرط</bdi>), 0.99)</code>: اولین مقداری را برمی‌گرداند که شرط را برقرار کند، و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت).</li>
+<li><code>lambda s: ...</code>: تابع بی‌نام است (مثل arrow function).</li>
+<li><code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است: فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک).</li>
+<li><code>X @ W</code>: ضرب ماتریسی است.</li>
+<li><code>sparse.csr_array</code>: ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است).</li>
+<li><code>.T</code>: ماتریس را ترانهاده می‌کند، یعنی ردیف‌ها و ستون‌ها جا عوض می‌کنند.</li>
+</ul>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="خروجی-واقعی">خروجی واقعی</h3>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train rows 28570 | exact duplicates dropped 393 | test rows 2314 | test rows also in train (leak, dropped) 654 | frozen test 1660
@@ -540,8 +593,15 @@ golden samples: 205
 <li><strong>Abstain:</strong> <code>tau = 0.61</code>؛ روی val B پوشش 0.70 با دقت پذیرفته‌شده‌ی 0.853. روی test: پوشش <strong>0.773</strong> و دقت روی پذیرفته‌شده‌ها <strong>0.888</strong>؛ دقت کل بدون abstain <strong>0.805</strong>. یعنی مدل با کنار گذاشتن حدود 23٪ مبهم‌ها، دقت را از 0.805 به 0.888 می‌رساند. این یک تصمیم محصولی است: چه سهمی از نظرها را انسان ببیند؟ دقت test در عمل فقط روی دو کلاس (منفی و مثبت) است، پس مستقیماً با دقت سه‌کلاسه‌ی val (0.738) قابل مقایسه نیست.</li>
 <li><strong>Rule شکست خورد:</strong> rule 319 بار روی val روشن شد؛ در 45 مورد اختلاف با مدل، precision قانون 0.378 و مدل 0.444 بود. پس <strong>مدل می‌ماند</strong> و rule فقط به‌عنوان نشانه (feature) یا هشدار قابل‌استفاده است. اگر معکوس بود، rule اجازه‌ی override پیدا می‌کرد (متغیر <code>RULE_WINS</code> در artifact).</li>
 <li><strong>recall:</strong> منفی 0.841 و مثبت 0.772. neutral ارزیابی نمی‌شود (1 نمونه)، ولی مدل برای 10٪ از ردیف‌های test پیش‌بینی neutral می‌دهد، در حالی که تقریباً هیچ نمونه‌ی neutral در benchmark نیست؛ این اشتباه‌ها در دقت کل حساب شده‌اند.</li>
-<li><strong><a href="12-glossary.html#term-drift" class="term">Drift</a> (رانش داده):</strong> برای طول متن <a href="12-glossary.html#term-psi" class="term">PSI</a> = 0.030 است (قاعده‌ی فصل 9: زیر 0.1 یعنی پایدار). آزمون <a href="12-glossary.html#term-ks-test" class="term">KS</a> <a href="12-glossary.html#term-p-value" class="term">p-value</a> برابر 0.00829 می‌دهد، یعنی از نظر آماری تفاوتی دیده می‌شود؛ ولی با نمونه‌های بزرگ، تفاوت‌های کوچک هم «معنادار» می‌شوند، پس عدد PSI (که اندازه‌ی تفاوت را می‌سنجد) مهم‌تر است. PSI امتیاز اطمینان val در برابر test هم 0.061 است؛ یعنی توزیع‌ها تقریباً پایدارند. تغییر بزرگ توزیع برچسب‌ها بین fit و test نتیجه‌ی ساختار benchmark (حذف نشت) است نه drift در تولید.</li>
-<li><strong><a href="12-glossary.html#term-pruning" class="term">Pruning</a> (هرس):</strong> هر ویژگی سه وزن دارد (یکی برای هر کلاس)؛ ویژگی‌ای که بزرگ‌ترین قدر مطلق وزنش از آستانه کمتر باشد حذف می‌شود، یعنی وزنش صفر می‌شود؛ شدت حذف را با val انتخاب کردیم (بیشترین pruning که دقت val را بیش از 0.002 کم نکند): آستانه‌ی 0.3 (بزرگ‌ترین مقدار از پنج مقدار آزمایش‌شده؛ شاید بیشتر هم می‌شد)، یعنی 12937 از 65536 ویژگی، فایل JSON فقط <strong>379 KB</strong>. روی test دقت 0.810 در برابر 0.805 کامل (تفاوت در حد نویز).</li>
+<li><strong><a href="12-glossary.html#term-drift" class="term">Drift</a> (رانش داده):</strong> برای طول متن، <a href="12-glossary.html#term-psi" class="term">PSI</a> برابر 0.030 است (قاعده‌ی فصل 9: زیر 0.1 یعنی پایدار). <a href="12-glossary.html#term-p-value" class="term">p-value</a> آزمون <a href="12-glossary.html#term-ks-test" class="term">KS</a> برابر 0.00829 است، یعنی از نظر آماری تفاوتی دیده می‌شود. ولی با نمونه‌های بزرگ، تفاوت‌های کوچک هم «معنادار» می‌شوند. پس عدد PSI، که اندازه‌ی تفاوت را می‌سنجد، مهم‌تر است. PSI امتیاز اطمینان val در برابر test هم 0.061 است؛ یعنی توزیع‌ها تقریباً پایدارند. تغییر بزرگ توزیع برچسب‌ها بین fit و test نتیجه‌ی ساختار benchmark (حذف نشت) است نه drift در تولید.</li>
+<li><strong><a href="12-glossary.html#term-pruning" class="term">Pruning</a> (هرس):</strong> هر ویژگی سه وزن دارد، یکی برای هر کلاس. ویژگی‌ای که بزرگ‌ترین قدر مطلق وزنش از آستانه کمتر باشد حذف می‌شود، یعنی وزنش صفر می‌شود.
+<ul>
+<li>شدت حذف را با val انتخاب کردیم: بیشترین pruning که دقت val را بیش از 0.002 کم نکند.</li>
+<li>آستانه‌ی 0.3 بزرگ‌ترین مقدار از پنج مقدار آزمایش‌شده بود (شاید بیشتر هم می‌شد).</li>
+<li>با این آستانه 12937 از 65536 ویژگی حذف شد و فایل JSON فقط <strong>379 KB</strong> شد.</li>
+<li>روی test دقت 0.810 شد، در برابر 0.805 برای مدل کامل (تفاوت در حد نویز).</li>
+</ul>
+</li>
 </ul>
 <blockquote>
 <p><strong>محدودیت شناخته‌شده:</strong> بیشینه‌ی تفاوت احتمال بین مدل کامل و مدل هرس‌شده روی test برابر <strong>0.0872</strong> بود. دقت تغییر نکرد، ولی <code>tau</code> روی احتمال‌های مدل <em>کامل</em> انتخاب شد و روی مدل pruned اعمال می‌شود. روش درست‌تر: اول prune کن، بعد calibrate و <code>tau</code> را روی همان مدل pruned انتخاب کن. (یک تمرین بزرگ‌تر برای تو.)</p>
@@ -552,7 +612,16 @@ golden samples: 205
 <h2 id="5-همتای-typescript">5. همتای TypeScript</h2>
 </div>
 <div dir="rtl">
-<p>اجزایی که باید دقیقاً با پایتون یکی باشند: (1) normalize، (2) analyzer، (3) <strong><a href="12-glossary.html#term-murmurhash" class="term">MurmurHash3</a> 32 بیتی</strong> با <a href="12-glossary.html#term-seed" class="term">seed</a> صفر (همان تابع hash که scikit-learn استفاده می‌کند) روی بایت‌های UTF-8 هر ویژگی، (4) <code>abs(hash) % nFeatures</code> برای اندیس و علامت از مثبت/منفی بودن hash، (5) نرمال L2، (6) ضرب وزن‌ها، <code>beta</code> و softmax. (normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است.) MurmurHash3 را در حدود 30 خط TS نوشتیم (با <code>Math.imul</code> برای ضرب 32 بیتی) و درستی‌اش را <em>تجربی</em> سنجیدیم: 205 نمونه‌ی «طلایی» (golden؛ ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی و رشته‌ی خالی) در TypeScript هم اجرا و با پایتون مقایسه شد.</p>
+<p>اجزایی که باید دقیقاً با پایتون یکی باشند:</p>
+<ol>
+<li>normalize.</li>
+<li>analyzer.</li>
+<li><strong><a href="12-glossary.html#term-murmurhash" class="term">MurmurHash3</a> 32 بیتی</strong> با <a href="12-glossary.html#term-seed" class="term">seed</a> صفر (همان تابع hash که scikit-learn استفاده می‌کند) روی بایت‌های UTF-8 هر ویژگی.</li>
+<li><code>abs(hash) % nFeatures</code> برای اندیس، و علامت از مثبت یا منفی بودن hash.</li>
+<li>نرمال L2.</li>
+<li>ضرب وزن‌ها، <code>beta</code> و softmax.</li>
+</ol>
+<p>normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با <code>Math.imul</code> برای ضرب 32 بیتی) و درستی‌اش را <em>تجربی</em> سنجیدیم. برای این کار 205 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">ts</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// TypeScript twin of ch10_pipeline.py: normalize -&gt; hashed n-grams -&gt; linear scores -&gt; softmax -&gt; abstain.</span>
 <span class="hljs-comment">// Run: node code/ch10_score.ts   (Node &gt;= 24; needs outputs/ch10/*.json from the Python script)</span>
@@ -700,7 +769,8 @@ golden samples: 205
 ارسال شد -&gt; {&quot;label&quot;:&quot;negative&quot;,&quot;confidence&quot;:0.7496022794302589}
 </code></pre>
 <div dir="rtl">
-<p>بیشینه‌ی اختلاف TS و پایتون: <strong>8.88e-16</strong>، یعنی عملاً یکی. این سه خط نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد (endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد). توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه <strong>«ارسال شد»</strong>، با اطمینان 0.75 منفی خوانده شد؛ چون 0.75 بالاتر از <code>tau = 0.61</code> است، به human_review نرفت. این همان ضعف مدل ساده است؛ احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.</p>
+<p>بیشینه‌ی اختلاف TS و پایتون: <strong>8.88e-16</strong>، یعنی عملاً یکی. این سه خط نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد. endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد.</p>
+<p>توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه <strong>«ارسال شد»</strong>، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از <code>tau = 0.61</code> است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.</p>
 </div>
 <hr>
 <p><a id="sec-9"></a></p>
@@ -790,7 +860,13 @@ fit, val, _, _ = load_splits()
 <p><strong>تمرین 2.</strong> تعداد سطل‌ها را از <code>2**16</code> به <code>2**12</code> و <code>2**10</code> کم کن. چقدر دقت می‌دهیم؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>2<strong>10 → 0.693، 2</strong>12 → 0.725، 2<strong>16 → 0.738. سطل کمتر یعنی collision بیشتر و دقت کمتر. به همین دلیل 2</strong>16 را انتخاب کردیم؛ بیشتر از آن هزینه‌ی ذخیره و export بیشتر دارد.</p>
+<p>با 3 اندازه‌ی مختلف دقت val این شد:</p>
+<ul>
+<li><code>2**10</code>: دقت 0.693.</li>
+<li><code>2**12</code>: دقت 0.725.</li>
+<li><code>2**16</code>: دقت 0.738.</li>
+</ul>
+<p>سطل کمتر یعنی collision بیشتر و دقت کمتر. به همین دلیل <code>2**16</code> را انتخاب کردیم؛ بیشتر از آن هزینه‌ی ذخیره و export بیشتر دارد.</p>
 </details>
 <p><strong>تمرین 3.</strong> اگر normalize را برداری (فقط حروف کوچک لاتین) چه می‌شود؟</p>
 <details>
@@ -842,7 +918,7 @@ fit, val, _, _ = load_splits()
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

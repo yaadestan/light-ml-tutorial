@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="11-what-next.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -264,7 +264,14 @@ nnz = <span class="hljs-built_in">int</span>(np.count_nonzero(lin.coef_))
       <span class="hljs-string">f&quot;sparse estimate <span class="hljs-subst">{nnz * <span class="hljs-number">8</span> / <span class="hljs-number">1e6</span>:<span class="hljs-number">.1</span>f}</span> MB (8 bytes per weight)&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته‌ی کد: <code>hashed_features(2**18)</code> همان ویژگی‌ساز هش‌شده‌ی فصل 2 است (از <code>ch02_common.py</code>). <code>FeatureUnion</code> دو <code>TfidfVectorizer</code> (یکی کلمه‌ای، یکی کاراکتری) را کنار هم اجرا می‌کند و ستون‌هایشان را به هم می‌چسباند. <code>make_pipeline</code> مرحله‌ها را پشت هم می‌گذارد: خروجی هر مرحله ورودی بعدی است، پس <code>fit</code> و <code>predict</code> از متن خام شروع می‌شوند. <code>TruncatedSVD(200, ...)</code> همان SVD بالاست که هر نمونه را به 200 عدد می‌رساند. در آخر هم اندازه‌ی pickle را با <code>len(pickle.dumps(model))</code> می‌گیریم.</p>
+<p>چند نکته‌ی کد:</p>
+<ul>
+<li><code>hashed_features(2**18)</code>: همان ویژگی‌ساز هش‌شده‌ی فصل 2 است (از <code>ch02_common.py</code>).</li>
+<li><code>FeatureUnion</code>: دو <code>TfidfVectorizer</code> (یکی کلمه‌ای، یکی کاراکتری) را کنار هم اجرا می‌کند و ستون‌هایشان را به هم می‌چسباند.</li>
+<li><code>make_pipeline</code>: مرحله‌ها را پشت هم می‌گذارد. خروجی هر مرحله ورودی بعدی است، پس <code>fit</code> و <code>predict</code> از متن خام شروع می‌شوند.</li>
+<li><code>TruncatedSVD(200, ...)</code>: همان SVD بالاست که هر نمونه را به 200 عدد می‌رساند.</li>
+<li><code>len(pickle.dumps(model))</code>: اندازه‌ی pickle را می‌گیرد.</li>
+</ul>
 <p>خروجی (اجرای واقعی، <a href="12-glossary.html#term-seed" class="term">seed</a> برابر 42؛ زمان‌ها روی هر دستگاه فرق می‌کنند):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train / test titles: 81252 / 5538 | classes: 10
@@ -282,8 +289,16 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <ul>
 <li><strong>مدل سبک برنده شد، و فاصله کم نبود.</strong> مدل A به accuracy برابر 0.700 رسید؛ B به 0.567 و C به 0.589. baseline (همیشه کلاس پرتکرار) 0.195 است، یعنی هر سه از آن بهترند، ولی A با اختلاف.</li>
 <li><strong>gradient boosting روی ویژگی‌های یکسان فقط کمی از رگرسیون لجستیک بهتر بود</strong> (C در برابر B: 0.589 در برابر 0.567). بیشترین افت از جای دیگری آمد: احتمالاً از فشرده‌کردن متن به 200 عدد (A و B هم ویژگی‌شان فرق دارد و هم الگوریتم آموزششان، پس این هنوز یک توضیح محتمل است، نه اثبات).</li>
-<li><strong>آموزش و پیش‌بینی مدل A ارزان‌تر بود:</strong> در این اجرا آموزش A حدود 25 ثانیه و آموزش C حدود 109 ثانیه طول کشید. زمان‌ها به بار دستگاه حساس‌اند: وقتی ما دوباره روی دستگاه شلوغ اجرا کردیم، همه‌ی زمان‌ها بیشتر شد و زمان پیش‌بینی A از B کمی عقب افتاد، ولی آموزش A باز هم کمتر از نصف C بود. پس فقط مرتبه‌ی بزرگی را جدی بگیر، نه تفاوت‌های کوچک را؛ و اگر ترتیب زمان‌ها در اجرای تو فرق کرد، نگران نشو.</li>
-<li><strong>اندازه را با دقت بخوان.</strong> فایل pickle مدل A حدود 41.9 مگابایت است، چون 10 کلاس × 524288 وزن چگال (<a href="12-glossary.html#term-dense" class="term">dense</a>) ذخیره می‌کند (524288 = دو بلوک ویژگی، کاراکتری و کلمه‌ای، هر کدام 262144 سطل). از 5,242,880 وزن فقط 2,783,950 وزن غیرصفر است؛ اگر فقط وزن‌های غیرصفر را نگه داریم (هر وزن 8 بایت: اندیس و مقدار)، برآورد ما 22.3 مگابایت است. فایل‌های B و C بزرگ‌ترند (حدود 242 و 250 مگابایت)، چون <a href="12-glossary.html#term-vocabulary" class="term">واژگان</a> TF-IDF را هم نگه می‌دارند. «مدل سبک» یعنی سبک‌تر از گزینه‌های دیگر، نه لزوماً چند کیلوبایت. در <a href="10-capstone.html">فصل 10</a> دیدی که با <a href="12-glossary.html#term-pruning" class="term">pruning</a> (حذف وزن‌های کم‌اثر) و انتخاب با داده‌ی validation می‌شود این را خیلی کوچک‌تر کرد.</li>
+<li><strong>آموزش و پیش‌بینی مدل A ارزان‌تر بود:</strong> در این اجرا آموزش A حدود 25 ثانیه و آموزش C حدود 109 ثانیه طول کشید. زمان‌ها به بار دستگاه حساس‌اند. وقتی دوباره روی دستگاه شلوغ اجرا کردیم، همه‌ی زمان‌ها بیشتر شد و زمان پیش‌بینی A از B کمی عقب افتاد، ولی آموزش A باز هم کمتر از نصف C بود. پس فقط مرتبه‌ی بزرگی را جدی بگیر، نه تفاوت‌های کوچک را. اگر ترتیب زمان‌ها در اجرای تو فرق کرد، نگران نشو.</li>
+<li><strong>اندازه را با دقت بخوان.</strong> فایل pickle مدل A حدود 41.9 مگابایت است. دلیلش این است که <code>10 × 524288</code> وزن چگال (<a href="12-glossary.html#term-dense" class="term">dense</a>) ذخیره می‌کند.
+<ul>
+<li>عدد 524288 یعنی دو بلوک ویژگی، کاراکتری و کلمه‌ای، که هر کدام 262144 سطل دارند.</li>
+<li>از 5,242,880 وزن فقط 2,783,950 وزن غیرصفر است.</li>
+<li>اگر فقط وزن‌های غیرصفر را نگه داریم (هر وزن 8 بایت: اندیس و مقدار)، برآورد ما 22.3 مگابایت است.</li>
+<li>فایل‌های B و C بزرگ‌ترند (حدود 242 و 250 مگابایت)، چون <a href="12-glossary.html#term-vocabulary" class="term">واژگان</a> TF-IDF را هم نگه می‌دارند.</li>
+</ul>
+</li>
+<li>«مدل سبک» یعنی سبک‌تر از گزینه‌های دیگر، نه لزوماً چند کیلوبایت. در <a href="10-capstone.html">فصل 10</a> دیدی که با <a href="12-glossary.html#term-pruning" class="term">pruning</a> (حذف وزن‌های کم‌اثر) و انتخاب با داده‌ی validation می‌شود این را خیلی کوچک‌تر کرد.</li>
 </ul>
 <h3 id="این-آزمایش-چه-چیزی-را-ثابت-نمیکند">این آزمایش چه چیزی را <strong>ثابت نمی‌کند</strong></h3>
 <ul>
@@ -296,8 +311,15 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <div dir="rtl">
 <p><a id="sec-3"></a></p>
 <h2 id="3-جایی-که-درختها-واقعاً-میدرخشند-دادهی-جدولی">3. جایی که درخت‌ها واقعاً می‌درخشند: داده‌ی جدولی</h2>
-<p>gradient boosting برای <strong>داده‌ی جدولی</strong> (tabular: ستون‌هایی مثل سن، مبلغ، تعداد، نوع قرارداد) شهرت دارد. مقاله‌ی Grinsztajn و همکاران نشان می‌دهد درخت‌ها روی داده‌های جدولی با اندازه‌ی متوسط (حدود ده هزار نمونه) هنوز از شبکه‌های عصبی بهترند. این ادعای مقاله است و ما آن را بازتولید نکرده‌ایم. اما سؤال ساده‌تری را می‌توانیم همین‌جا بپرسیم: روی داده‌ی Telco فصل 8، <code>HistGradientBoostingClassifier</code> از رگرسیون لجستیک بهتر است؟ (تمرین 4 همین را اجرا می‌کند.) نتیجه، همان‌طور که در تمرین می‌بینی، چندان به نفع درخت‌ها نیست. اینجا هم قانون همان است: اندازه بگیر، نه حدس بزن.</p>
-<p>وقتی gradient boosting معمولاً ارزش امتحان دارد: ستون‌های عددی و دسته‌ای زیاد داری، رابطه‌ها غیرخطی یا پر از تعامل است («فقط برای مشتری‌های قدیمی و قرارداد ماهانه...»)، و مدل خطی اشتباه‌های سیستماتیک نشان می‌دهد. اگر می‌خواهی از آن فراتر بروی، دو کتابخانه‌ی معروف <code>LightGBM</code> و <code>XGBoost</code> همان ایده را سریع‌تر و با امکان‌های بیشتر پیاده کرده‌اند؛ ولی اول <code>HistGradientBoostingClassifier</code> را امتحان کن، چون وابستگی جدید نمی‌خواهد.</p>
+<p>gradient boosting برای <strong>داده‌ی جدولی</strong> شهرت دارد. داده‌ی جدولی (tabular) یعنی ستون‌هایی مثل سن، مبلغ، تعداد و نوع قرارداد. مقاله‌ی Grinsztajn و همکاران نشان می‌دهد درخت‌ها روی داده‌های جدولی با اندازه‌ی متوسط (حدود ده هزار نمونه) هنوز از شبکه‌های عصبی بهترند. این ادعای مقاله است و ما آن را بازتولید نکرده‌ایم.</p>
+<p>اما سؤال ساده‌تری را می‌توانیم همین‌جا بپرسیم: روی داده‌ی Telco فصل 8، <code>HistGradientBoostingClassifier</code> از رگرسیون لجستیک بهتر است؟ تمرین 4 همین را اجرا می‌کند. نتیجه، همان‌طور که در تمرین می‌بینی، چندان به نفع درخت‌ها نیست. اینجا هم قانون همان است: اندازه بگیر، نه حدس بزن.</p>
+<p>gradient boosting معمولاً در این حالت‌ها ارزش امتحان دارد:</p>
+<ul>
+<li>ستون‌های عددی و دسته‌ای زیاد داری.</li>
+<li>رابطه‌ها غیرخطی یا پر از تعامل است (مثلاً «فقط برای مشتری‌های قدیمی و قرارداد ماهانه...»).</li>
+<li>مدل خطی اشتباه‌های سیستماتیک نشان می‌دهد.</li>
+</ul>
+<p>اگر می‌خواهی از آن فراتر بروی، دو کتابخانه‌ی معروف <code>LightGBM</code> و <code>XGBoost</code> همان ایده را سریع‌تر و با امکان‌های بیشتر پیاده کرده‌اند. ولی اول <code>HistGradientBoostingClassifier</code> را امتحان کن، چون وابستگی جدید نمی‌خواهد.</p>
 </div>
 <div dir="rtl">
 <p><a id="sec-4"></a></p>
@@ -306,10 +328,21 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <p><a id="embeddings"></a></p>
 <h3 id="41-embedding-و-جستوجوی-نزدیکترین-همسایه">4.1 Embedding و جست‌وجوی نزدیک‌ترین همسایه</h3>
 <ul>
-<li><strong>چیست:</strong> یک <strong><a href="12-glossary.html#term-embedding" class="term">embedding</a></strong> تبدیل یک متن به فهرستی از چند صد عدد است، طوری که جمله‌های هم‌معنی عددهای نزدیک به هم داشته باشند. مثلاً «غذا سرد رسید» و «غذا یخ کرده بود» باید دو نقطه‌ی نزدیک در این فضا باشند، حتی اگر هیچ کلمه‌ی مشترکی نداشته باشند. n-gram این شباهت را نمی‌بیند. <strong>جست‌وجوی نزدیک‌ترین همسایه</strong> (nearest neighbour) هم یعنی: برای یک نقطه‌ی جدید، نزدیک‌ترین نقطه‌ها را در یک مجموعه‌ی بزرگ پیدا کن.</li>
+<li><strong>چیست:</strong> یک <strong><a href="12-glossary.html#term-embedding" class="term">embedding</a></strong> تبدیل یک متن به فهرستی از چند صد عدد است، طوری که جمله‌های هم‌معنی عددهای نزدیک به هم داشته باشند. مثلاً «غذا سرد رسید» و «غذا یخ کرده بود» باید دو نقطه‌ی نزدیک در این فضا باشند، حتی اگر هیچ کلمه‌ی مشترکی نداشته باشند. n-gram این شباهت را نمی‌بیند.
+<ul>
+<li><strong>جست‌وجوی نزدیک‌ترین همسایه</strong> (nearest neighbour) یعنی: برای یک نقطه‌ی جدید، نزدیک‌ترین نقطه‌ها را در یک مجموعه‌ی بزرگ پیدا کن. مثلاً برای یک شکایت تازه، شبیه‌ترین شکایت‌های قبلی را پیدا می‌کنیم.</li>
+</ul>
+</li>
 <li><strong>کی ارزش دارد:</strong> وقتی معنا مهم‌تر از شکل کلمه است (جست‌وجوی معنایی، یافتن نظرهای مشابه، طبقه‌بندی با برچسب بسیار کم) و n-gram به سقف رسیده است.</li>
 <li><strong>هزینه:</strong> اجرای یک مدل شبکه‌ی عصبی برای هر متن. برای تصویر ذهنی: مدل <code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code> طبق اطلاعات Hugging Face حدود 117.7 میلیون پارامتر دارد. با <a href="12-glossary.html#term-float32" class="term">float32</a> (چهار بایت برای هر عدد) این حدود 470 مگابایت می‌شود (برآورد خودمان، نه عدد رسمی)، در برابر 22.3 مگابایتِ مدل A در بالا.</li>
-<li><strong>اولین قدم:</strong> یک مدل چندزبانه را بدون هیچ آموزشی روی یک نمونه‌ی کوچک از داده‌ی خودت امتحان کن: با کتابخانه‌ی Sentence Transformers (منابع؛ جزو وابستگی‌های این دوره نیست و PyTorch را هم نصب می‌کند، پس حجمش زیاد است) متن‌ها را به بردار تبدیل کن و شباهت کسینوسی (<a href="12-glossary.html#term-cosine" class="term">cosine</a>) جمله‌های هم‌معنی و غیرهم‌معنی را مقایسه کن. دو مدل چندزبانه که وجودشان را در Hugging Face بررسی کردیم: <code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code> (مجوز Apache-2.0) و <code>intfloat/multilingual-e5-small</code> (مجوز MIT). مجوز را همیشه در صفحه‌ی خود مدل ببین. برای جست‌وجوی سریع در میلیون‌ها بردار، کتابخانه‌ی FAISS هست؛ برای داده‌ی کوچک <code>NearestNeighbors</code> در scikit-learn کافی است.</li>
+<li><strong>اولین قدم:</strong> یک مدل چندزبانه را بدون هیچ آموزشی روی یک نمونه‌ی کوچک از داده‌ی خودت امتحان کن.
+<ul>
+<li>با کتابخانه‌ی Sentence Transformers (منابع) متن‌ها را به بردار تبدیل کن. این کتابخانه جزو وابستگی‌های این دوره نیست و PyTorch را هم نصب می‌کند، پس حجمش زیاد است.</li>
+<li>شباهت کسینوسی (<a href="12-glossary.html#term-cosine" class="term">cosine</a>) جمله‌های هم‌معنی و غیرهم‌معنی را مقایسه کن.</li>
+<li>دو مدل چندزبانه که وجودشان را در Hugging Face بررسی کردیم: <code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code> (مجوز Apache-2.0) و <code>intfloat/multilingual-e5-small</code> (مجوز MIT). مجوز را همیشه در صفحه‌ی خود مدل ببین.</li>
+<li>برای جست‌وجوی سریع در میلیون‌ها بردار، کتابخانه‌ی FAISS هست؛ برای داده‌ی کوچک <code>NearestNeighbors</code> در scikit-learn کافی است.</li>
+</ul>
+</li>
 </ul>
 <p><a id="transformers"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t4/s05-embeddings" target="_blank" rel="noopener">embedding: معنا به زبانِ عدد</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="42-ترنسفورمر-کوچک-و-fine-tuning-برای-فارسی">4.2 ترنسفورمر کوچک و fine-tuning برای فارسی</h3>
@@ -328,7 +361,8 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <li><strong>اولین قدم:</strong> 200 نمونه را دستی برچسب بزن، همان‌ها را به LLM بده، و توافق (agreement) را حساب کن (ساده‌ترین شکل: چند درصد موردها برچسب انسان و LLM یکی است). اگر توافق پایین است، مشکل از تعریف برچسب است، نه مدل. ایده‌ی نزدیک به آن، <strong>weak supervision</strong> (نظارت ضعیف) است: ترکیب چندین برچسب‌زن پرخطا (rule، لغت‌نامه، LLM) در یک برچسب بهتر؛ مقاله‌ی Snorkel در منابع هست.</li>
 </ul>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t5/s01-llm-api" target="_blank" rel="noopener">API یک مدلِ بزرگ، از پایتون</a><span class="more-course">از دوره‌ی ژرفا</span><span class="more-free">رایگان</span></p><h3 id="44-سری-زمانی-مدل-عمیق-یا-آماری">4.4 سری زمانی: مدل عمیق یا آماری؟</h3>
-<p>برای <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> هم همان پله‌ها برقرار است. در <a href="05-forecasting.html">فصل 5</a> روی PM2.5 تهران دیدی که یک مدل سبک (<a href="12-glossary.html#term-ridge" class="term">ridge</a> روی ویژگی‌های تقویمی و سطح اخیر) با <a href="12-glossary.html#term-mase" class="term">WAPE</a> برابر 0.267 از <code>AutoETS</code> (0.330) و از <a href="12-glossary.html#term-naive" class="term">naive</a> (0.319) بهتر بود، و روی داده‌ی دوچرخه‌ها <code>AutoETS</code> برنده شد. یعنی «بهترین روش» به داده بستگی دارد و فقط <a href="12-glossary.html#term-backtest" class="term">backtest</a> می‌تواند تصمیم بگیرد. در مقاله‌ی Zeng و همکاران (&quot;Are Transformers Effective for Time Series Forecasting?&quot;) یک مدل خطی تک‌لایه در پیش‌بینی بلندمدت روی 9 مجموعه‌داده‌ی واقعی از ترنسفورمرهای مقایسه‌شده بهتر بود. این یک نتیجه برای یک خانواده از مسئله‌هاست، نه قانون کلی؛ ولی یادآوری خوبی است که مدل ساده را باید جدی گرفت.</p>
+<p>برای <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> هم همان پله‌ها برقرار است. در <a href="05-forecasting.html">فصل 5</a> روی PM2.5 تهران دیدی که یک مدل سبک (<a href="12-glossary.html#term-ridge" class="term">ridge</a> روی ویژگی‌های تقویمی و سطح اخیر) با <a href="12-glossary.html#term-mase" class="term">WAPE</a> برابر 0.267 از <code>AutoETS</code> (0.330) و از <a href="12-glossary.html#term-naive" class="term">naive</a> (0.319) بهتر بود. روی داده‌ی دوچرخه‌ها <code>AutoETS</code> برنده شد. یعنی «بهترین روش» به داده بستگی دارد و فقط <a href="12-glossary.html#term-backtest" class="term">backtest</a> می‌تواند تصمیم بگیرد.</p>
+<p>در مقاله‌ی Zeng و همکاران (&quot;Are Transformers Effective for Time Series Forecasting?&quot;) یک مدل خطی تک‌لایه در پیش‌بینی بلندمدت روی 9 مجموعه‌داده‌ی واقعی از ترنسفورمرهای مقایسه‌شده بهتر بود. این یک نتیجه برای یک خانواده از مسئله‌هاست، نه قانون کلی؛ ولی یادآوری خوبی است که مدل ساده را باید جدی گرفت.</p>
 <p><strong>کی سراغ مدل عمیق بروی:</strong> هزاران سری مرتبط داری، متغیرهای کمکی غنی داری، و backtest منصفانه نشان داده از سبک‌ترین رقیب (naive، <a href="12-glossary.html#term-ets" class="term">ETS</a>، ridge) به‌طور پایدار بهتر است. اگر همه‌ی این‌ها برقرار نیست، همان <code>statsforecast</code> و یک مدل سبک کافی است.</p>
 <p><a id="mlops"></a></p>
 <h3 id="45-mlops-و-feature-store">4.5 MLOps و feature store</h3>
@@ -338,7 +372,14 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <li><strong>اولین قدم:</strong> ابزارهایی مثل MLflow (ثبت آزمایش و مدل)، Feast (feature store) و Evidently (پایش <a href="12-glossary.html#term-drift" class="term">drift</a>) را مرور کن؛ همه متن‌باز و دارای مستندات‌اند (منابع).</li>
 </ul>
 <h3 id="46-ارزیابی-در-مقیاس">4.6 ارزیابی در مقیاس</h3>
-<p>وقتی مدل مهم می‌شود، ارزیابی هم باید جدی شود: مجموعه‌ی test منجمد و نسخه‌بندی‌شده (<a href="09-model-lifecycle.html">فصل 9</a>)، بازه‌ی اطمینان برای تفاوت دو مدل (paired <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a>؛ <a href="08-calibration.html">فصل 8</a> و <a href="project/07-promotion-and-monitoring.html">پروژه</a>)، ارزیابی جدا برای زیرگروه‌ها (مثلاً بر اساس طول متن یا سال)، و پایش مداوم بعد از انتشار. قاعده‌ی کلی: <strong>مدل بزرگ‌تر ارزیابی دقیق‌تر می‌خواهد، نه کمتر.</strong></p>
+<p>وقتی مدل مهم می‌شود، ارزیابی هم باید جدی شود:</p>
+<ul>
+<li>مجموعه‌ی test منجمد و نسخه‌بندی‌شده (<a href="09-model-lifecycle.html">فصل 9</a>).</li>
+<li>بازه‌ی اطمینان برای تفاوت دو مدل (paired <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a>؛ <a href="08-calibration.html">فصل 8</a> و <a href="project/07-promotion-and-monitoring.html">پروژه</a>).</li>
+<li>ارزیابی جدا برای زیرگروه‌ها، مثلاً بر اساس طول متن یا سال.</li>
+<li>پایش مداوم بعد از انتشار.</li>
+</ul>
+<p>قاعده‌ی کلی: <strong>مدل بزرگ‌تر ارزیابی دقیق‌تر می‌خواهد، نه کمتر.</strong></p>
 </div>
 <div dir="rtl">
 <p><a id="sec-5"></a></p>
@@ -441,7 +482,8 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
    81252 titles: macro-F1 = 0.676
 </code></pre>
 <div dir="rtl">
-<p>منحنی هنوز بالا می‌رود، ولی شیبش کم شده است: از 40 هزار به 81 هزار عنوان فقط حدود 0.03 بالا رفته است (0.647 به 0.676). (عدد آخر 0.676 با 0.682 جدول بخش 2 کمی فرق دارد، چون اینجا <code>sample</code> ترتیب داده را عوض می‌کند و <code>SGDClassifier</code> به ترتیب داده حساس است.) برای ردیف 3 چک‌لیست: داده‌ی بیشتر هنوز کمی کمک می‌کند، پس قبل از رفتن سراغ مدل سنگین‌تر، جمع‌آوری برچسب بیشتر یک گزینه‌ی ارزان‌تر است.</p>
+<p>منحنی هنوز بالا می‌رود، ولی شیبش کم شده است: از 40 هزار به 81 هزار عنوان فقط حدود 0.03 بالا رفته است (0.647 به 0.676). (عدد آخر 0.676 با 0.682 جدول بخش 2 کمی فرق دارد، چون اینجا <code>sample</code> ترتیب داده را عوض می‌کند و <code>SGDClassifier</code> به ترتیب داده حساس است.)</p>
+<p>برای ردیف 3 چک‌لیست: داده‌ی بیشتر هنوز کمی کمک می‌کند، پس قبل از رفتن سراغ مدل سنگین‌تر، جمع‌آوری برچسب بیشتر یک گزینه‌ی ارزان‌تر است.</p>
 </div>
 </details>
 <div dir="rtl">
@@ -469,7 +511,8 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Exercise 3: single-title predict, mean of 200 calls: 13.74 ms (accuracy of this model on test: 0.700)
 </code></pre>
 <div dir="rtl">
-<p>در بخش 2 پیش‌بینی دسته‌ای برای هر هزار عنوان حدود 60 میلی‌ثانیه شد، اما یک عنوان تکی بیش از ده میلی‌ثانیه طول می‌کشد (در سه اجرای ما بین 13 و 45 میلی‌ثانیه، بسته به بار دستگاه). علت محتمل: سربار ثابت <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> و کتابخانه برای هر فراخوانی (فرضیه، اینجا پروفایل نکردیم). عدد دقیق هر بار فرق می‌کند؛ فقط مرتبه‌ی بزرگی معتبر است. نتیجه‌ی عملی: اگر سرویس تو درخواست‌به‌درخواست جواب می‌دهد، تأخیر را <strong>تکی</strong> اندازه بگیر. همین دلیل است که در فصل 9 و پروژه، وزن‌ها به <a href="12-glossary.html#term-json" class="term">JSON</a> رفتند و در TypeScript محاسبه شدند.</p>
+<p>در بخش 2 پیش‌بینی دسته‌ای برای هر هزار عنوان حدود 60 میلی‌ثانیه شد، اما یک عنوان تکی بیش از ده میلی‌ثانیه طول می‌کشد (در سه اجرای ما بین 13 و 45 میلی‌ثانیه، بسته به بار دستگاه). علت محتمل: سربار ثابت <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> و کتابخانه برای هر فراخوانی (فرضیه، اینجا پروفایل نکردیم). عدد دقیق هر بار فرق می‌کند؛ فقط مرتبه‌ی بزرگی معتبر است.</p>
+<p>نتیجه‌ی عملی: اگر سرویس تو درخواست‌به‌درخواست جواب می‌دهد، تأخیر را <strong>تکی</strong> اندازه بگیر. همین دلیل است که در فصل 9 و پروژه، وزن‌ها به <a href="12-glossary.html#term-json" class="term">JSON</a> رفتند و در TypeScript محاسبه شدند.</p>
 </div>
 </details>
 <div dir="rtl">
@@ -618,7 +661,7 @@ X_train, X_cal, X_test, y_train, y_cal, y_test = split_three(X, y)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="00a-python-for-data.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -78,13 +78,20 @@
 <div dir="rtl">
 <p><a id="script-vs-notebook"></a></p>
 <aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><strong>سرنخ</strong></a> را هم ببین: برنامه‌نویسی پایتون برای هوش مصنوعی، از اولین خط.</p></aside><h2 id="1-اسکریپت-یا-notebook">1. اسکریپت یا notebook؟</h2>
-<p>در این دوره <strong>همه‌چیز اسکریپت است</strong>: یک فایل <code>.py</code> که با <code>uv run python code/xxx.py</code> اجرا می‌شود و خروجی را چاپ می‌کند. دلیلش این است که اسکریپت تکرارپذیر است، در git تفاوت‌هایش (diff) تمیز دیده می‌شود و می‌توان آن را در CI (اجرای خودکار آزمون‌ها روی سرور) اجرا کرد؛ دقیقاً همان چیزهایی که از کد backend می‌خواهی.</p>
+<p>در این دوره <strong>همه‌چیز اسکریپت است</strong>: یک فایل <code>.py</code> که با <code>uv run python code/xxx.py</code> اجرا می‌شود و خروجی را چاپ می‌کند. سه دلیل دارد:</p>
+<ul>
+<li>اسکریپت تکرارپذیر است: هر کس آن را اجرا کند همان نتیجه را می‌گیرد.</li>
+<li>تفاوت‌هایش (diff) در git تمیز دیده می‌شود.</li>
+<li>می‌توان آن را در CI اجرا کرد (اجرای خودکار آزمون‌ها روی سرور).</li>
+</ul>
+<p>این‌ها دقیقاً همان چیزهایی هستند که از کد backend می‌خواهی.</p>
 <p><bdi><a href="12-glossary.html#term-notebook" class="term">Notebook</a></bdi> (مثل Jupyter) برای <strong>کاوش تعاملی</strong> خوب است: یک سلول را اجرا می‌کنی، نتیجه را می‌بینی و دوباره تغییرش می‌دهی. اگر دوست داشتی، بدون اضافه‌شدن چیزی به پروژه می‌توانی آن را اجرا کنی:</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run --with jupyter jupyter lab     <span class="hljs-comment"># installs jupyter only for this run, nothing is added to pyproject.toml</span>
 </code></pre>
 <div dir="rtl">
-<p>ما فقط دستور <code>uv run --with jupyter jupyter --version</code> را آزمایش کردیم (نصب شد و نسخه‌ها چاپ شدند؛ <bdi>jupyterlab</bdi> نسخه‌ی <code>4.6.7</code>)؛ رابط مرورگر را باز نکرده‌ایم. قاعده‌ی خوب این است: کاوش در notebook، و هر چیزی که ارزش نگه‌داشتن دارد به یک اسکریپت منتقل شود.</p>
+<p>ما فقط دستور <code>uv run --with jupyter jupyter --version</code> را آزمایش کردیم. نصب شد و نسخه‌ها چاپ شدند (<bdi>jupyterlab</bdi> نسخه‌ی <code>4.6.7</code>). رابط مرورگر را باز نکرده‌ایم.</p>
+<p>قاعده‌ی خوب این است: کاوش در notebook انجام شود، و هر چیزی که ارزش نگه‌داشتن دارد به یک اسکریپت منتقل شود.</p>
 </div>
 <hr>
 <div dir="rtl">
@@ -167,7 +174,12 @@
 </tr>
 </tbody>
 </table></div><div dir="rtl">
-<p>دو تفاوت بیشتر از بقیه دردسر می‌سازند. اول، <code>[]</code> در شرط <strong>false</strong> حساب می‌شود (برخلاف JS). دوم، آرگومان پیش‌فرضی که تغییرپذیر (mutable) باشد، مثل <code>acc=[]</code>، بین فراخوانی‌ها <strong>مشترک</strong> می‌ماند؛ انتهای خروجی را ببین.</p>
+<p>دو تفاوت بیشتر از بقیه دردسر می‌سازند:</p>
+<ol>
+<li><code>[]</code> در شرط <strong>false</strong> حساب می‌شود (برخلاف JS).</li>
+<li>آرگومان پیش‌فرضی که تغییرپذیر (mutable) باشد، مثل <code>acc=[]</code>، بین فراخوانی‌ها <strong>مشترک</strong> می‌ماند.</li>
+</ol>
+<p>هر دو را در اسکریپت زیر می‌بینی؛ انتهای خروجی را ببین.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part A: the Python you need, shown next to what you know from TypeScript.
 Run:  uv run python code/ch00a_a_python_for_ts_devs.py
@@ -244,30 +256,44 @@ bool([]) = False | bool([0]) = True
 bad(1): [1, 2] | bad(2): [1, 2]
 </code></pre>
 <div dir="rtl">
-<p>دقت کن که <bdi><code>-7 // 2</code></bdi> برابر <bdi><code>-4</code></bdi> شد (تقسیم صحیح به سمت منفی بی‌نهایت گرد می‌کند)، و <code>bad(2)</code> عنصر قبلی را هم برگرداند، چون هر دو فراخوانی از همان لیست مشترک استفاده کردند. علتش این است که مقدار پیش‌فرض <code>[]</code> فقط یک‌بار، هنگام تعریف تابع، ساخته می‌شود. راه درست: <code>def good(x, acc=None):</code> و داخل تابع <code>if acc is None: acc = []</code>.</p>
+<p>دو نکته در خروجی:</p>
+<ul>
+<li><code>-7 // 2</code> برابر <code>-4</code> شد. تقسیم صحیح به سمت منفی بی‌نهایت گرد می‌کند، نه به سمت صفر.</li>
+<li><code>bad(2)</code> عنصر قبلی را هم برگرداند، چون هر دو فراخوانی از همان لیست مشترک استفاده کردند. علتش این است که مقدار پیش‌فرض <code>[]</code> فقط یک‌بار، هنگام تعریف تابع، ساخته می‌شود.</li>
+</ul>
+<p>راه درست این است:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">good</span>(<span class="hljs-params">x, acc=<span class="hljs-literal">None</span></span>):
+    <span class="hljs-keyword">if</span> acc <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        acc = []
+    acc.append(x)
+    <span class="hljs-keyword">return</span> acc
+</code></pre>
+<div dir="rtl">
 <p>اصطلاح‌های اسکریپت، کوتاه:</p>
 <ul>
-<li><strong>list comprehension</strong> (<code>[p * 2 for p in prices if p &lt; 100]</code>): ساختن یک لیست جدید در یک خط: «برای هر <code>p</code> در <code>prices</code> که کمتر از 100 است، <code>p * 2</code> را بگذار». <code>{k: len(k) for k in by_name}</code> همین کار را برای dict می‌کند.</li>
-<li><strong>f-string</strong> (<code>f&quot;{ratio:.2f}&quot;</code>): رشته‌ای که با <code>f</code> شروع می‌شود و مقدار متغیرها را داخل <code>{}</code> می‌گیرد. <code>:.2f</code> یعنی «دو رقم اعشار» و <bdi><code>:.1%</code></bdi> یعنی «درصد با یک رقم اعشار» (0.8765 می‌شود 87.6%).</li>
+<li><strong>list comprehension</strong> (<code>[p * 2 for p in prices if p &lt; 100]</code>): ساختن یک لیست جدید در یک خط. یعنی «برای هر <code>p</code> در <code>prices</code> که کمتر از 100 است، <code>p * 2</code> را بگذار». <code>{k: len(k) for k in by_name}</code> همین کار را برای dict می‌کند.</li>
+<li><strong>f-string</strong> (<code>f&quot;{ratio:.2f}&quot;</code>): رشته‌ای که با <code>f</code> شروع می‌شود و مقدار متغیرها را داخل <code>{}</code> می‌گیرد. <code>:.2f</code> یعنی «دو رقم اعشار» و <code>:.1%</code> یعنی «درصد با یک رقم اعشار». مثلاً 0.8765 با <code>:.1%</code> می‌شود <code>87.6%</code>.</li>
 <li><strong><code>(first, *rest) = prices</code></strong> (unpacking): عنصر اول در <code>first</code> و بقیه در لیست <code>rest</code> می‌روند.</li>
-<li><strong><code>@dataclass</code></strong>: کلاسی که فقط داده نگه می‌دارد؛ <code>__init__</code> و مقایسه‌ی <code>==</code> را خودش می‌سازد. <code>int | None</code> یعنی «عدد صحیح یا هیچ». <code>label</code> همان برچسب نظر است که در بخش 4 می‌بینی.</li>
+<li><strong><code>@dataclass</code></strong>: کلاسی که فقط داده نگه می‌دارد و <code>__init__</code> و مقایسه‌ی <code>==</code> را خودش می‌سازد. <code>int | None</code> یعنی «عدد صحیح یا هیچ». <code>label</code> همان برچسب نظر است که در بخش 4 می‌بینی.</li>
 <li><strong>falsy:</strong> مقداری که در <code>if</code> مثل <code>False</code> رفتار می‌کند: <code>[]</code>، <code>{}</code>، <code>&quot;&quot;</code>، <code>0</code> و <code>None</code>. لیست <code>[0]</code> خالی نیست، پس <code>True</code> است.</li>
-<li><strong><bdi><code>0.1 + 0.2 == 0.3</code></bdi> نادرست است</strong> چون رایانه اعداد اعشاری را دودویی و با تقریب ذخیره می‌کند؛ هیچ‌وقت اعشاری‌ها را با <code>==</code> مقایسه نکن (در numpy از <code>np.isclose</code> استفاده می‌شود).</li>
+<li><strong><code>0.1 + 0.2 == 0.3</code> نادرست است.</strong> رایانه اعداد اعشاری را دودویی و با تقریب ذخیره می‌کند، پس حاصل جمع کمی با <code>0.3</code> فرق دارد. هیچ‌وقت اعشاری‌ها را با <code>==</code> مقایسه نکن. در numpy از <code>np.isclose</code> استفاده می‌شود.</li>
 </ul>
 </div>
 <hr>
 <div dir="rtl">
 <p><a id="numpy"></a></p>
 <h2 id="3-numpy-آرایهها-و-محاسبهی-برداری">3. numpy: آرایه‌ها و محاسبه‌ی برداری</h2>
-<p><bdi>numpy</bdi> پایه‌ی همه‌ی کتابخانه‌های داده در پایتون است. ایده‌ی اصلی‌اش <strong><a href="12-glossary.html#term-vectorization" class="term">vectorization</a></strong> (محاسبه‌ی برداری) است: به‌جای نوشتن حلقه روی تک‌تک عنصرها، یک عملیات را روی کل <a href="12-glossary.html#term-array" class="term">آرایه</a> می‌نویسی و حلقه‌ی واقعی در کد C اجرا می‌شود. نتیجه هم کوتاه‌تر است و هم صدها برابر سریع‌تر.</p>
+<p><bdi>numpy</bdi> پایه‌ی همه‌ی کتابخانه‌های داده در پایتون است. ایده‌ی اصلی‌اش <strong><a href="12-glossary.html#term-vectorization" class="term">vectorization</a></strong> (محاسبه‌ی برداری) است. به‌جای نوشتن حلقه روی تک‌تک عنصرها، یک عملیات را روی کل <a href="12-glossary.html#term-array" class="term">آرایه</a> می‌نویسی و حلقه‌ی واقعی در کد C اجرا می‌شود. نتیجه هم کوتاه‌تر است و هم صدها برابر سریع‌تر.</p>
+<p>مثال: فرض کن قیمت 100 هزار کالا را داری و می‌خواهی روی همه‌شان 10٪ تخفیف بدهی. با حلقه باید برای هر کالا یک بار ضرب را در پایتون اجرا کنی. با numpy فقط می‌نویسی <code>prices * 0.9</code>.</p>
 <p>مفاهیم این بخش:</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-dtype" class="term">dtype</a> و shape:</strong> هر آرایه یک نوع واحد دارد (<code>int64</code>، <code>float64</code>) و یک شکل. <bdi><code>(8,)</code></bdi> یعنی 8 عنصر و <bdi><code>(1000, 3)</code></bdi> یعنی 1000 ردیف و 3 ستون.</li>
-<li><strong>boolean mask:</strong> <code>temps &gt; 20</code> یک آرایه‌ی <code>True/False</code> می‌دهد و <code>temps[mask]</code> فقط عنصرهای <code>True</code> را برمی‌گرداند؛ معادل <code>filter</code> است، ولی برداری.</li>
-<li><strong><a href="12-glossary.html#term-broadcasting" class="term">broadcasting</a>:</strong> قاعده‌ای که اجازه می‌دهد آرایه‌هایی با شکل‌های متفاوت با هم ترکیب شوند. شکل‌ها از آخر مقایسه می‌شوند و بُعدی که اندازه‌اش <code>1</code> است به اندازه‌ی بُعد دیگر کش می‌آید: <bdi><code>(3,1) + (1,4)</code></bdi> می‌شود <bdi><code>(3,4)</code></bdi>.</li>
-<li><strong>axis:</strong> <code>axis=0</code> یعنی ردیف‌ها را روی هم جمع کن (یک نتیجه برای هر ستون) و <code>axis=1</code> یعنی ستون‌ها را جمع کن (یک نتیجه برای هر ردیف).</li>
-<li><strong><a href="12-glossary.html#term-nan" class="term">NaN</a></strong> (مخفف «Not a Number»، یعنی مقدار گمشده یا نامعتبر) مسری است: <a href="12-glossary.html#term-mean" class="term">میانگین</a> آرایه‌ای که یک <code>nan</code> دارد خودش <code>nan</code> می‌شود؛ به‌جایش <code>np.nanmean</code> را به کار ببر.</li>
-<li><strong><a href="12-glossary.html#term-seed" class="term">seed</a>:</strong> <code>np.random.default_rng(42)</code> یک مولد عدد تصادفی با seed ثابت می‌سازد، تا نتیجه‌ها در هر اجرا یکی باشند. (روش جدید و پیشنهادی numpy همین است.)</li>
+<li><strong><a href="12-glossary.html#term-dtype" class="term">dtype</a> و shape:</strong> هر آرایه یک نوع واحد دارد (<code>int64</code>، <code>float64</code>) و یک شکل. <code>(8,)</code> یعنی 8 عنصر و <code>(1000, 3)</code> یعنی 1000 ردیف و 3 ستون.</li>
+<li><strong>boolean mask:</strong> <code>temps &gt; 20</code> یک آرایه‌ی <code>True/False</code> می‌دهد و <code>temps[mask]</code> فقط عنصرهای <code>True</code> را برمی‌گرداند. معادل <code>filter</code> است، ولی برداری. مثال: از دمای 5 شهر فقط شهرهای بالای 20 درجه را جدا می‌کنی.</li>
+<li><strong><a href="12-glossary.html#term-broadcasting" class="term">broadcasting</a>:</strong> قاعده‌ای که اجازه می‌دهد آرایه‌هایی با شکل‌های متفاوت با هم ترکیب شوند. شکل‌ها از آخر مقایسه می‌شوند و بُعدی که اندازه‌اش <code>1</code> است به اندازه‌ی بُعد دیگر کش می‌آید. مثلاً <code>(3,1) + (1,4)</code> می‌شود <code>(3,4)</code>. مثال کاربردی: می‌خواهی از هر ستون یک جدول میانگین همان ستون را کم کنی. میانگین‌ها یک ردیف‌اند و numpy آن را خودکار برای همه‌ی ردیف‌ها تکرار می‌کند.</li>
+<li><strong>axis:</strong> <code>axis=0</code> یعنی ردیف‌ها را روی هم جمع کن (یک نتیجه برای هر ستون) و <code>axis=1</code> یعنی ستون‌ها را جمع کن (یک نتیجه برای هر ردیف). مثال: اگر جدول فروش، ردیفش یک روز و ستونش یک محصول باشد، <code>axis=0</code> فروش کل هر محصول را می‌دهد و <code>axis=1</code> فروش کل هر روز را.</li>
+<li><strong><a href="12-glossary.html#term-nan" class="term">NaN</a></strong> (مخفف «Not a Number»، یعنی مقدار گمشده یا نامعتبر) مسری است. <a href="12-glossary.html#term-mean" class="term">میانگین</a> آرایه‌ای که یک <code>nan</code> دارد خودش <code>nan</code> می‌شود. به‌جایش <code>np.nanmean</code> را به کار ببر.</li>
+<li><strong><a href="12-glossary.html#term-seed" class="term">seed</a>:</strong> <code>np.random.default_rng(42)</code> یک مولد عدد تصادفی با seed ثابت می‌سازد تا نتیجه‌ها در هر اجرا یکی باشند. این روش جدید و پیشنهادی numpy است.</li>
 </ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part B: numpy arrays, vectorization, broadcasting, boolean masks.
@@ -338,37 +364,45 @@ axis=0 sums: [4 6] | axis=1 sums: [3 7]
 mean: nan | nanmean: 2.0
 </code></pre>
 <div dir="rtl">
-<p>حلقه‌ی پایتون در این اجرا حدود چند صد برابر کندتر بود (عدد دقیق به ماشین و اجرا بستگی دارد؛ اگر عدد تو مثلاً 150 یا 600 شد اشکالی ندارد؛ آنچه ثابت است مرتبه‌ی بزرگی است). <bdi><code>-0.</code></bdi> در سطر «column means» فقط یک صفر منفی بسیار کوچک است که از خطای اعشاری می‌آید و مشکلی نیست.</p>
+<p>حلقه‌ی پایتون در این اجرا حدود چند صد برابر کندتر بود. عدد دقیق به ماشین و اجرا بستگی دارد؛ اگر عدد تو مثلاً 150 یا 600 شد اشکالی ندارد. آنچه ثابت است مرتبه‌ی بزرگی است.</p>
+<p>در سطر «column means» یک <code>-0.</code> می‌بینی. این فقط یک صفر منفی بسیار کوچک است که از خطای اعشاری می‌آید و مشکلی نیست.</p>
 <p>توضیح چند خط اسکریپت:</p>
 <ul>
-<li><code>a.mean()</code> میانگین، <code>np.median(a)</code> مقدار وسط و <code>a.std()</code> <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> (معیار پراکندگی داده‌ها دور میانگین) است؛ در فصل 1 دقیق‌تر یاد می‌گیریم.</li>
+<li><code>a.mean()</code> میانگین، <code>np.median(a)</code> مقدار وسط و <code>a.std()</code> <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> است. انحراف معیار معیار پراکندگی داده‌ها دور میانگین است و در فصل 1 دقیق‌تر یاد می‌گیریم.</li>
 </ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rng.normal(size=<span class="hljs-number">1_000_000</span>)
 </code></pre>
 <div dir="rtl">
-<p>یک میلیون عدد تصادفی از توزیع نرمال (زنگوله‌ای، با میانگین 0 و انحراف معیار 1) می‌سازد؛ <code>_</code> در <code>1_000_000</code> فقط برای خوانایی است. <code>np.dot(x, x)</code> مجموع مربع‌های عنصرها را می‌دهد، و <code>np.isclose</code> دو عدد اعشاری را با تقریب کوچک مقایسه می‌کند.</p>
+<p>یک میلیون عدد تصادفی از توزیع نرمال (زنگوله‌ای، با میانگین 0 و انحراف معیار 1) می‌سازد. <code>_</code> در <code>1_000_000</code> فقط برای خوانایی است. <code>np.dot(x, x)</code> مجموع مربع‌های عنصرها را می‌دهد و <code>np.isclose</code> دو عدد اعشاری را با تقریب کوچک مقایسه می‌کند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">np.where(شرط, الف, ب)
 </code></pre>
 <div dir="rtl">
-<p>برای هر عنصر، اگر شرط درست بود <code class="fa">الف</code> و وگرنه <code class="fa">ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</p>
+<p>برای هر عنصر، اگر شرط درست بود <code class="fa">الف</code> و وگرنه <code class="fa">ب</code> را برمی‌دارد. اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</p>
+<p>دو بخش دیگر اسکریپت:</p>
 <ul>
-<li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>): از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <bdi><code>[0 0 0]</code></bdi> و <bdi><code>[1 1 1]</code></bdi>). <code>m.mean(axis=0)</code> شکل <bdi><code>(3,)</code></bdi> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
-<li>در <code>axis</code>، آرایه‌ی <bdi><code>[[1, 2], [3, 4]]</code></bdi> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<bdi><code>1+3</code></bdi> و <bdi><code>2+4</code></bdi> می‌شود <bdi><code>[4 6]</code></bdi>) و با <code>axis=1</code> ردیف‌ها را (<bdi><code>[3 7]</code></bdi>).</li>
+<li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>). از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <code>[0 0 0]</code> و <code>[1 1 1]</code>). <code>m.mean(axis=0)</code> شکل <code>(3,)</code> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
+<li>در <code>axis</code>، آرایه‌ی <code>[[1, 2], [3, 4]]</code> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<code>1+3</code> و <code>2+4</code>، یعنی <code>[4 6]</code>) و با <code>axis=1</code> ردیف‌ها را (<code>[3 7]</code>).</li>
 </ul>
 </div>
 <hr>
 <div dir="rtl">
 <p><a id="dataframe"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s01-numpy" target="_blank" rel="noopener">چرا آرایه: اولین قدمِ کارِ داده</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h2 id="4-dataframe-pandas-و-polars-کنار-هم">4. DataFrame: pandas و polars کنار هم</h2>
-<p><bdi><a href="12-glossary.html#term-dataframe" class="term">DataFrame</a></bdi> یک جدول است: ستون‌هایی با نام و نوع مشخص، مثل یک آرایه از آبجکت‌هایی که همه فیلدهای یکسان دارند. دو کتابخانه‌ی اصلی برایش وجود دارد:</p>
+<p><bdi><a href="12-glossary.html#term-dataframe" class="term">DataFrame</a></bdi> یک جدول است: ستون‌هایی با نام و نوع مشخص، مثل یک آرایه از آبجکت‌هایی که همه فیلدهای یکسان دارند. مثال واقعی: جدول سفارش‌های یک فروشگاه که هر ردیفش یک سفارش و ستون‌هایش تاریخ، مبلغ و شهر است. دو کتابخانه‌ی اصلی برایش وجود دارد:</p>
 <ul>
-<li><bdi><a href="12-glossary.html#term-pandas" class="term">pandas</a></bdi>: قدیمی‌تر است، همه‌جا هست و بیشتر کتابخانه‌های ML (مثل <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> و statsmodels، کتابخانه‌ای برای مدل‌های آماری) با آن کار می‌کنند. در این دوره بیشتر کدها با pandas هستند.</li>
-<li><bdi><a href="12-glossary.html#term-polars" class="term">polars</a></bdi>: جدیدتر و سریع است. سینتکسش شبیه یک زنجیره‌ی پشت‌سرهم از متدهاست (مثل <code>map/filter</code> در JS) و حالت <bdi><a href="12-glossary.html#term-lazy" class="term">lazy</a></bdi> هم دارد: اول فقط «برنامه‌ی» کوئری ساخته می‌شود و بعد یک‌بار بهینه‌شده اجرا می‌شود. برای داده‌های بزرگ یا <a href="12-glossary.html#term-pipeline" class="term">pipeline</a>های تمیز (زنجیره‌ی چندمرحله‌ای پردازش داده) عالی است.</li>
+<li><bdi><a href="12-glossary.html#term-pandas" class="term">pandas</a></bdi>: قدیمی‌تر است و همه‌جا هست. بیشتر کتابخانه‌های ML با آن کار می‌کنند، مثل <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> و statsmodels (کتابخانه‌ای برای مدل‌های آماری). در این دوره بیشتر کدها با pandas هستند.</li>
+<li><bdi><a href="12-glossary.html#term-polars" class="term">polars</a></bdi>: جدیدتر و سریع است. سینتکسش شبیه یک زنجیره‌ی پشت‌سرهم از متدهاست (مثل <code>map/filter</code> در JS). حالت <bdi><a href="12-glossary.html#term-lazy" class="term">lazy</a></bdi> هم دارد: اول فقط «برنامه»‌ی کوئری ساخته می‌شود و بعد یک‌بار بهینه‌شده اجرا می‌شود. برای داده‌های بزرگ یا <a href="12-glossary.html#term-pipeline" class="term">pipeline</a>های تمیز (زنجیره‌ی چندمرحله‌ای پردازش داده) عالی است.</li>
 </ul>
 <p>قاعده‌ی عملی: برای کار با sklearn و statsmodels از pandas استفاده کن؛ برای پردازش‌های سنگین و تمیز، polars را امتحان کن. تبدیل بینشان ساده است (<code>pl.from_pandas(df)</code> و <code>df.to_pandas()</code>).</p>
-<p>دو نکته درباره‌ی نسخه‌ی فعلی pandas (<code>3.1.2</code>): ستون‌های متنی به‌طور پیش‌فرض نوع <code>StringDtype</code> دارند (در خروجی می‌بینی)، و رفتار <bdi>Copy-on-Write</bdi> فعال است؛ یعنی تغییر دادن یک زیرمجموعه هرگز DataFrame اصلی را ناخواسته عوض نمی‌کند. همچنین pandas نام‌های قدیمی را با هشدار <a href="12-glossary.html#term-deprecation" class="term">deprecation</a> (یعنی «این نام بعداً حذف می‌شود») علامت می‌زند؛ مثلاً نام قدیمی <code>dayofweek</code> هشدار می‌دهد و باید <code>day_of_week</code> را به کار ببری. در pandas مقدار <code>0</code> یعنی <strong>دوشنبه</strong>. (اگر نسخه‌ی نصب‌شده‌ی تو فرق داشت، همین مفاهیم برقرارند ولی ممکن است جزئیات خروجی کمی فرق کند.)</p>
+<p>سه نکته درباره‌ی نسخه‌ی فعلی pandas (<code>3.1.2</code>):</p>
+<ul>
+<li>ستون‌های متنی به‌طور پیش‌فرض نوع <code>StringDtype</code> دارند (در خروجی می‌بینی).</li>
+<li>رفتار <bdi>Copy-on-Write</bdi> فعال است. یعنی تغییر دادن یک زیرمجموعه هرگز DataFrame اصلی را ناخواسته عوض نمی‌کند.</li>
+<li>pandas نام‌های قدیمی را با هشدار <a href="12-glossary.html#term-deprecation" class="term">deprecation</a> علامت می‌زند، یعنی «این نام بعداً حذف می‌شود». مثلاً نام قدیمی <code>dayofweek</code> هشدار می‌دهد و باید <code>day_of_week</code> را به کار ببری.</li>
+</ul>
+<p>یک نکته‌ی مهم: در pandas مقدار <code>0</code> یعنی <strong>دوشنبه</strong>. اگر نسخه‌ی نصب‌شده‌ی تو فرق داشت، همین مفاهیم برقرارند ولی ممکن است جزئیات خروجی کمی فرق کند.</p>
 <p>در اسکریپت زیر هر عملیات را هم با pandas و هم با polars انجام می‌دهیم و نتیجه‌ها را مقایسه می‌کنیم:</p>
 <ol>
 <li>خواندن <a href="12-glossary.html#term-parquet" class="term">parquet</a> و دیدن <a href="12-glossary.html#term-schema" class="term">schema</a> (فهرست ستون‌ها و نوعشان)</li>
@@ -376,10 +410,21 @@ mean: nan | nanmean: 2.0
 <li><code>groupby</code> و aggregate (گروه‌بندی و خلاصه‌کردن هر گروه با یک عدد، مثل تعداد یا <a href="12-glossary.html#term-median" class="term">میانه</a>)</li>
 <li><a href="12-glossary.html#term-join" class="term">join</a> (چسباندن دو جدول با یک ستون مشترک)</li>
 <li>مقدارهای گمشده و مرتب‌سازی</li>
-<li>ایندکس زمانی روی داده‌ی Bike Sharing (کرایه‌ی روزانه‌ی دوچرخه در سال‌های 2011 و 2012): <code>resample</code> (جمع یا میانگین‌گیری در بازه‌های ماهانه)، <code>rolling</code> (میانگین پنجره‌ی متحرک) و گروه‌بندی بر اساس روز هفته</li>
+<li>ایندکس زمانی روی داده‌ی Bike Sharing (کرایه‌ی روزانه‌ی دوچرخه در سال‌های 2011 و 2012):
+<ul>
+<li><code>resample</code>: جمع یا میانگین‌گیری در بازه‌های ماهانه</li>
+<li><code>rolling</code>: میانگین پنجره‌ی متحرک</li>
+<li>گروه‌بندی بر اساس روز هفته</li>
+</ul>
+</li>
 <li>polars lazy</li>
 </ol>
-<p><strong>مجموعه‌داده‌ها:</strong> هر نظرِ فارسی یک <a href="12-glossary.html#term-label" class="term">برچسب</a> (label) دارد: منفی (0)، مثبت (1) یا خنثی (2). داده‌ها از دو منبع‌اند: نظرهای دیجی‌کالا و اسنپ‌فود (مجوز اعلام‌نشده، فقط برای آموزش) و <bdi>UCI Bike Sharing</bdi> (مجوز CC BY 4.0). هر دو در اولین اجرا خودکار دانلود می‌شوند.</p>
+<p><strong>مجموعه‌داده‌ها:</strong> هر نظرِ فارسی یک <a href="12-glossary.html#term-label" class="term">برچسب</a> (label) دارد: منفی (0)، مثبت (1) یا خنثی (2). داده‌ها از دو منبع‌اند:</p>
+<ul>
+<li>نظرهای دیجی‌کالا و اسنپ‌فود (مجوز اعلام‌نشده، فقط برای آموزش)</li>
+<li><bdi>UCI Bike Sharing</bdi> (مجوز CC BY 4.0)</li>
+</ul>
+<p>هر دو در اولین اجرا خودکار دانلود می‌شوند.</p>
 </div>
 <!-- data-box: dksf-sentiment,bike-sharing -->
 <div dir="rtl">
@@ -603,21 +648,27 @@ shape: (2, 2)
 <div dir="rtl">
 <p>چیزهایی که باید از خروجی بگیری:</p>
 <ul>
-<li>هر دو کتابخانه از میان 28602 نظر، 594 نظر منفی بلندتر از 300 کاراکتر پیدا کردند. نتیجه یکی است و فقط سینتکس فرق دارد: pandas با <code>df[mask]</code> و ستون‌هایی که با کروشه انتخاب می‌شوند، polars با <code>pl.col(&quot;x&quot;)</code> و متدهای زنجیره‌ای.</li>
-<li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم، و در فصل‌های بعد با آن کار می‌کنیم.</li>
-<li><code>import common</code> ماژول کمکی <code>code/common.py</code> است: فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند (<code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است). تابع <code>common.out_dir()</code> پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.</li>
+<li>هر دو کتابخانه از میان 28602 نظر، 594 نظر منفی بلندتر از 300 کاراکتر پیدا کردند. نتیجه یکی است و فقط سینتکس فرق دارد. pandas با <code>df[mask]</code> و ستون‌هایی که با کروشه انتخاب می‌شوند کار می‌کند و polars با <code>pl.col(&quot;x&quot;)</code> و متدهای زنجیره‌ای.</li>
+<li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم. در فصل‌های بعد با آن کار می‌کنیم.</li>
+<li><code>import common</code> ماژول کمکی <code>code/common.py</code> است. فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند. <code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است. تابع <code>common.out_dir()</code> پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.</li>
 <li>ستون <code>label_name</code> با <code>map(LABELS)</code> از روی عدد برچسب ساخته شد. <code>agg(n=(&quot;text&quot;, &quot;size&quot;), ...)</code> یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام <code>n</code> بده». در polars <code>pl.len()</code> همان شمارش است و نوع <code>u32</code> یعنی عدد صحیح بدون علامت.</li>
-<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها <bdi><code>10206 + 9587 + 2 × 8809 = 37411</code></bdi> است، چون فقط برچسب خنثی وزن 2 دارد. در بخش گمشده‌ها، میانه‌ی <code class="fa">3، 1، 5</code> برابر 3 است، برای همین هر دو جای خالی با 3 پر شدند.</li>
+<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. محاسبه‌ی مجموع وزن‌ها بعد از این فهرست آمده است.</li>
+<li>در بخش گمشده‌ها، میانه‌ی <code class="fa">3، 1، 5</code> برابر 3 است. برای همین هر دو جای خالی با 3 پر شدند.</li>
 <li><code>rolling(7)</code> در 6 سطر اول <code>NaN</code> دارد، چون پنجره هنوز پر نشده است.</li>
 <li><code>resample(&quot;MS&quot;)</code> در pandas و <code>group_by_dynamic(every=&quot;1mo&quot;)</code> در polars هر دو جمع ماهانه‌ی یکسان تولید کردند (assert در کد این را بررسی می‌کند).</li>
-<li>در polars، <code>scan_parquet</code> فقط «برنامه» می‌سازد و <code>.collect()</code> آن را اجرا می‌کند؛ برای فایل‌های بزرگ فقط ستون‌ها و ردیف‌هایی خوانده می‌شوند که لازم‌اند.</li>
+<li>در polars، <code>scan_parquet</code> فقط «برنامه» می‌سازد و <code>.collect()</code> آن را اجرا می‌کند. برای فایل‌های بزرگ فقط ستون‌ها و ردیف‌هایی خوانده می‌شوند که لازم‌اند.</li>
 </ul>
+<p>مجموع وزن‌ها در join: فقط برچسب خنثی وزن 2 دارد و بقیه وزن 1:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">10206 + 9587 + 2 * 8809 = 37411
+</code></pre>
+<div dir="rtl">
 </div>
 <hr>
 <div dir="rtl">
 <p><a id="matplotlib"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 15 درس رایگان</span><p class="ad-title">بنیاد — الگوریتم، ساختار داده و پیچیدگی، با معیار</p><p class="ad-pitch">کدت درست کار می‌کند و روی دادهٔ واقعی غیرقابلِ استفاده است.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/bonyad/lessons/t1/s01-works-but-unusable" target="_blank" rel="noopener">درس رایگان: کدی که درست کار می‌کند و غیرقابلِ استفاده است</a></div></div></aside><h2 id="5-matplotlib-یک-نمودار">5. matplotlib: یک نمودار</h2>
-<p><bdi>matplotlib</bdi> کتابخانه‌ی استاندارد نمودار در پایتون است. دو سبک کار دارد: <code>plt.plot(...)</code> که سریع است، و <code>fig, ax = plt.subplots()</code> که شیءگراست و برای کد جدی‌تر مناسب‌تر. ما همیشه نمودار را در فایل ذخیره می‌کنیم و با <code>matplotlib.use(&quot;Agg&quot;)</code> به پنجره‌ی گرافیکی نیاز نداریم، پس روی سرور هم کار می‌کند.</p>
+<p><bdi>matplotlib</bdi> کتابخانه‌ی استاندارد نمودار در پایتون است. دو سبک کار دارد: <code>plt.plot(...)</code> که سریع است، و <code>fig, ax = plt.subplots()</code> که شیءگراست و برای کد جدی‌تر مناسب‌تر. ما همیشه نمودار را در فایل ذخیره می‌کنیم. با <code>matplotlib.use(&quot;Agg&quot;)</code> به پنجره‌ی گرافیکی نیاز نداریم، پس روی سرور هم کار می‌کند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part D: matplotlib. Saves PNGs to outputs/ (headless, no window).
 Run:  uv run python code/ch00a_d_plot.py
@@ -649,11 +700,17 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">saved: ch00a_bike.png | bytes &gt; 10000: True
 </code></pre>
 <div dir="rtl">
-<p>در کد: <code>plt.subplots(1, 2, figsize=(11, 3.6))</code> یک تصویر با یک ردیف و دو نمودار (<code>axes[0]</code> و <code>axes[1]</code>) به اندازه‌ی 11×3.6 اینچ می‌سازد؛ <code>lw</code> ضخامت خط، <code>rolling(28).mean()</code> میانگین متحرک 28 روزه و <code>dpi</code> وضوح تصویر است. اسکریپت فایل <code>outputs/ch00a_bike.png</code> را می‌سازد. چون پوشه‌ی <code>outputs/</code> در git نیست، این تصویر فقط پس از اجرای اسکریپت روی سیستم خودت دیده می‌شود (اگر در صفحه‌ی آنلاین نمایش داده نشد، طبیعی است):</p>
+<p>در کد، <code>plt.subplots(1, 2, figsize=(11, 3.6))</code> یک تصویر با یک ردیف و دو نمودار می‌سازد (<code>axes[0]</code> و <code>axes[1]</code>). اندازه‌ی تصویر <code>11x3.6</code> اینچ است. بقیه‌ی پارامترها:</p>
+<ul>
+<li><code>lw</code> ضخامت خط است.</li>
+<li><code>rolling(28).mean()</code> میانگین متحرک 28 روزه است.</li>
+<li><code>dpi</code> وضوح تصویر است.</li>
+</ul>
+<p>اسکریپت فایل <code>outputs/ch00a_bike.png</code> را می‌سازد. چون پوشه‌ی <code>outputs/</code> در git نیست، این تصویر فقط پس از اجرای اسکریپت روی سیستم خودت دیده می‌شود. اگر در صفحه‌ی آنلاین نمایش داده نشد، طبیعی است:</p>
 </div>
 <p><img src="https://github.com/yaadestan/light-ml-tutorial/blob/main/outputs/ch00a_bike.png" alt="bike plot" loading="lazy"></p>
 <div dir="rtl">
-<p>توجه کن که نمودار «میانه به تفکیک روز هفته» تقریباً صاف است (میانه‌ها بین 4334 و 4721 هستند)؛ یعنی در این داده‌ی روزانه، که مجموع کرایه‌های کاربران ثبت‌نام‌شده و ثبت‌نام‌نشده است، الگوی هفتگی از رشد سالانه ضعیف‌تر است. این را در <a href="05-forecasting.html">فصل 5</a> دقیق‌تر می‌بینی.</p>
+<p>توجه کن که نمودار «میانه به تفکیک روز هفته» تقریباً صاف است. میانه‌ها بین 4334 و 4721 هستند. یعنی در این داده‌ی روزانه، که مجموع کرایه‌های کاربران ثبت‌نام‌شده و ثبت‌نام‌نشده است، الگوی هفتگی از رشد سالانه ضعیف‌تر است. این را در <a href="05-forecasting.html">فصل 5</a> دقیق‌تر می‌بینی.</p>
 </div>
 <hr>
 <div dir="rtl">
@@ -676,30 +733,34 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 <p>اول خودت سعی کن، بعد راه‌حل را باز کن. کد جواب‌ها در <code>code/ch00a_e_exercises.py</code> است و همه اجرا شده‌اند (<code>uv run python code/ch00a_e_exercises.py</code>).</p>
 </div>
 <div dir="rtl">
-<p><strong>تمرین 1.</strong> در داده‌ی Bike Sharing، در چند روز مقدار <code>cnt</code> (تعداد کرایه‌ی آن روز) از <a href="12-glossary.html#term-percentile" class="term">صدک</a> نود (percentile نود: مقداری که 90٪ داده‌ها از آن کوچک‌ترند) بیشتر است؟ با numpy، pandas و polars حساب کن و ببین جواب‌ها یکی‌اند.</p>
+<p><strong>تمرین 1.</strong> در داده‌ی Bike Sharing، در چند روز مقدار <code>cnt</code> (تعداد کرایه‌ی آن روز) از <a href="12-glossary.html#term-percentile" class="term">صدک</a> نود بیشتر است؟ صدک نود مقداری است که 90٪ داده‌ها از آن کوچک‌ترند. با numpy، pandas و polars حساب کن و ببین جواب‌ها یکی‌اند.</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
 <div dir="rtl">
-<p>هر سه روش <code>np.quantile(x, 0.9)</code> و <code>Series.quantile(0.9)</code> و <code>pl.col(&quot;cnt&quot;).quantile(0.9)</code> <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی <code>7290.0</code> را می‌دهند و تعداد روزهای بالاتر از آن در هر سه <code>73</code> است (از 731 روز؛ چون <bdi>731 × 0.1 ≈ 73</bdi>).</p>
+<p>هر سه روش <code>np.quantile(x, 0.9)</code> و <code>Series.quantile(0.9)</code> و <code>pl.col(&quot;cnt&quot;).quantile(0.9)</code> <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی <code>7290.0</code> را می‌دهند. تعداد روزهای بالاتر از آن در هر سه <code>73</code> است، از 731 روز. دلیلش این است که ده درصد 731 حدود 73 است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">731 * 0.1 = 73.1
+</code></pre>
+<div dir="rtl">
 </div>
 </details>
 <div dir="rtl">
-<p><strong>تمرین 2.</strong> نظرها (فقط مثبت و منفی) را بر اساس طول به چهار گروه هم‌اندازه تقسیم کن (به هر گروه یک <a href="12-glossary.html#term-quartile" class="term">quartile</a> می‌گویند؛ تابعش <code>pd.qcut</code> است). سهم نظرهای مثبت در هر گروه چقدر است؟</p>
+<p><strong>تمرین 2.</strong> نظرها (فقط مثبت و منفی) را بر اساس طول به چهار گروه هم‌اندازه تقسیم کن. به هر گروه یک <a href="12-glossary.html#term-quartile" class="term">quartile</a> می‌گویند و تابعش <code>pd.qcut</code> است. سهم نظرهای مثبت در هر گروه چقدر است؟</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
 <div dir="rtl">
-<p>سهم مثبت‌ها در کوتاه‌ترین گروه <code>0.585</code>، در گروه دوم <code>0.511</code>، در گروه سوم <code>0.421</code> و در بلندترین گروه <code>0.418</code> است. یعنی هرچه نظر بلندتر باشد، احتمال منفی‌بودنش بیشتر است (از گروه سوم به چهارم تقریباً ثابت می‌ماند)؛ این همان مشاهده‌ی بالا درباره‌ی میانه‌ی طول را تأیید می‌کند.</p>
+<p>سهم مثبت‌ها در کوتاه‌ترین گروه <code>0.585</code>، در گروه دوم <code>0.511</code>، در گروه سوم <code>0.421</code> و در بلندترین گروه <code>0.418</code> است. یعنی هرچه نظر بلندتر باشد، احتمال منفی‌بودنش بیشتر است (از گروه سوم به چهارم تقریباً ثابت می‌ماند). این همان مشاهده‌ی بالا درباره‌ی میانه‌ی طول را تأیید می‌کند.</p>
 </div>
 </details>
 <div dir="rtl">
-<p><strong>تمرین 3.</strong> با polars حساب کن چند درصد نظرها در هر برچسب شامل <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> هستند (نیم‌فاصله یا ZWNJ نویسه‌ای نامرئی با کد <code>U+200C</code> است؛ مثل میان «می» و «شود» در «می‌شود»). چرا این برای متن فارسی مهم است؟</p>
+<p><strong>تمرین 3.</strong> با polars حساب کن چند درصد نظرها در هر برچسب شامل <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> هستند. نیم‌فاصله یا ZWNJ نویسه‌ای نامرئی با کد <code>U+200C</code> است، مثل میان «می» و «شود» در «می‌شود». چرا این برای متن فارسی مهم است؟</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
 <div dir="rtl">
-<p>سهم نظرهای دارای نیم‌فاصله (0.12 یعنی 12٪) در برچسب منفی <code>0.12</code>، در مثبت <code>0.107</code> و در خنثی <code>0.059</code> است. نیم‌فاصله در حدود ده درصد نظرها دیده می‌شود. اگر متن را یکدست (نرمال) نکنی، «می‌شود» و «می شود» (با فاصله) دو کلمه‌ی متفاوت حساب می‌شوند. به همین دلیل در <a href="02-text-classification.html">فصل 2</a> <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی داریم.</p>
+<p>سهم نظرهای دارای نیم‌فاصله در برچسب منفی <code>0.12</code> (یعنی 12٪)، در مثبت <code>0.107</code> و در خنثی <code>0.059</code> است. نیم‌فاصله در حدود ده درصد نظرها دیده می‌شود. اگر متن را یکدست (نرمال) نکنی، «می‌شود» و «می شود» (با فاصله) دو کلمه‌ی متفاوت حساب می‌شوند. به همین دلیل در <a href="02-text-classification.html">فصل 2</a> <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی داریم.</p>
 </div>
 </details>
 <hr>
@@ -750,7 +811,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/07-promotion-and-monitoring.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -81,15 +81,40 @@
 <p><a id="concepts"></a></p>
 <h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
 <ul>
-<li><strong><a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> و challenger:</strong> champion مدلی است که الان در <a href="../12-glossary.html#term-production" class="term">production</a> کار می‌کند؛ challenger مدل نامزد.</li>
-<li><strong><a href="../12-glossary.html#term-shadow-mode" class="term">shadow deployment</a>:</strong> challenger هم روی همان ترافیک واقعی امتیاز می‌دهد، ولی تصمیمش به مشتری نمی‌رسد؛ فقط ثبت می‌شود تا با champion مقایسه شود. اینجا آن را با بازپخش test شبیه‌سازی می‌کنیم.</li>
-<li><strong>paired <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>:</strong> برای فهمیدن اینکه تفاوت دو مدل نویز است یا واقعی، هزار بار از همین ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید؛ هر بار برای هر دو مدل <strong>همان</strong> ردیف‌ها)، تفاوت را حساب می‌کنیم و بازه‌ی 95٪ می‌سازیم. مثال: اگر بازه‌ی تفاوت هزینه <code>[-3.07, +1.21]</code> باشد، چون صفر داخل آن است نمی‌توانیم بگوییم تفاوت واقعی است.</li>
+<li><strong><a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> و challenger:</strong> champion مدلی است که الان در <a href="../12-glossary.html#term-production" class="term">production</a> کار می‌کند. challenger مدل نامزدی است که می‌خواهد جای آن را بگیرد. مثل قهرمان فعلی یک مسابقه و حریفی که می‌خواهد او را کنار بزند.</li>
+<li><strong><a href="../12-glossary.html#term-shadow-mode" class="term">shadow deployment</a>:</strong> challenger هم روی همان ترافیک واقعی امتیاز می‌دهد، ولی تصمیمش به مشتری نمی‌رسد. فقط ثبت می‌شود تا با champion مقایسه شود. اینجا آن را با بازپخش test شبیه‌سازی می‌کنیم.</li>
+<li><strong>paired <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>:</strong> روشی برای فهمیدن اینکه تفاوت دو مدل نویز است یا واقعی. مراحلش:
+<ul>
+<li>از همین ردیف‌های test یک نمونه‌ی هم‌اندازه با جایگزینی می‌گیریم. یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید.</li>
+<li>هر بار برای هر دو مدل <strong>همان</strong> ردیف‌ها را به‌کار می‌بریم. به همین دلیل اسمش «paired» است.</li>
+<li>تفاوت هزینه‌ی دو مدل را روی آن نمونه حساب می‌کنیم.</li>
+<li>این کار را هزار بار تکرار می‌کنیم و از هزار تفاوت، بازه‌ی 95٪ میانی را می‌سازیم.</li>
+<li>مثال: اگر بازه‌ی تفاوت هزینه <code>[-3.07, +1.21]</code> باشد، صفر داخل آن است. پس نمی‌توانیم بگوییم تفاوت واقعی است.</li>
+</ul>
+</li>
 <li><strong>قاعده‌ی <a href="../12-glossary.html#term-promotion" class="term">promotion</a>:</strong> شرط‌هایی که <strong>قبل از دیدن نتیجه</strong> نوشته می‌شوند. مثلاً: «فقط وقتی جایگزین کن که تمام بازه‌ی تفاوت هزینه زیر صفر باشد و <a href="../12-glossary.html#term-recall" class="term">recall</a> بیش از 0.01 افت نکرده باشد».</li>
-<li><strong><a href="../12-glossary.html#term-registry" class="term">registry</a> و <a href="../12-glossary.html#term-compare-and-set" class="term">compare-and-set</a>:</strong> فایلی که می‌گوید کدام نسخه زنده است. هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام»؛ اگر در این فاصله کس دیگری تغییرش داده باشد، تغییر رد می‌شود. این جلوی <em>lost update</em> را می‌گیرد (دو نفر همزمان یک نسخه‌ی قدیمی را عوض کنند).</li>
+<li><strong><a href="../12-glossary.html#term-registry" class="term">registry</a> و <a href="../12-glossary.html#term-compare-and-set" class="term">compare-and-set</a>:</strong> registry فایلی است که می‌گوید کدام نسخه زنده است.
+<ul>
+<li>هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام».</li>
+<li>اگر در این فاصله کس دیگری آن را تغییر داده باشد، تغییر رد می‌شود.</li>
+<li>این جلوی <em>lost update</em> را می‌گیرد: دو نفر همزمان با دیدِ قدیمی یک نسخه را عوض نکنند.</li>
+</ul>
+</li>
 <li><strong>rollback:</strong> برگشت به نسخه‌ی قبلی، که آن هم یک تغییر ثبت‌شده با همان قاعده‌ی compare-and-set است.</li>
-<li><strong><a href="../12-glossary.html#term-label-delay" class="term">label delay</a>:</strong> <a href="../12-glossary.html#term-label" class="term">برچسب</a> واقعی (مثلاً امتیاز) بعداً می‌رسد، ولی ورودی‌ها و خروجی‌های مدل همان لحظه در دسترس‌اند. پس دو دسته مانیتور داریم: بدون برچسب (<a href="../12-glossary.html#term-psi" class="term">PSI</a> امتیازها، سهم <a href="../12-glossary.html#term-oov" class="term">OOV</a>، سهم ارسال به پشتیبانی) که فوری‌اند، و با برچسب (recall و F1) که دیر می‌رسند.</li>
-<li><strong>PSI و OOV:</strong> PSI عددی است که جابه‌جایی توزیع را می‌سنجد و OOV سهم کلمه‌های ندیده‌شده است؛ هر دو در <a href="05-errors-and-drift.html">چالش 5</a> توضیح داده شده‌اند.</li>
-<li><strong>قاعده‌ی هشدار:</strong> «هفته‌ی بد» هفته‌ای است که PSI امتیازهایش از 0.1 بالاتر برود یا سهم OOV از دو برابر سطح مرجع بیشتر شود. فقط وقتی هشدار می‌دهیم که دو هفته‌ی پشت‌سرهم بد باشند، تا یک هفته‌ی غیرعادی هشدار الکی ندهد.</li>
+<li><strong><a href="../12-glossary.html#term-label-delay" class="term">label delay</a>:</strong> <a href="../12-glossary.html#term-label" class="term">برچسب</a> واقعی (مثلاً امتیاز) بعداً می‌رسد، ولی ورودی‌ها و خروجی‌های مدل همان لحظه در دسترس‌اند. پس دو دسته مانیتور داریم:
+<ul>
+<li>بدون برچسب: <a href="../12-glossary.html#term-psi" class="term">PSI</a> امتیازها، سهم <a href="../12-glossary.html#term-oov" class="term">OOV</a>، سهم ارسال به پشتیبانی. این‌ها فوری‌اند.</li>
+<li>با برچسب: recall و F1. این‌ها دیر می‌رسند.</li>
+</ul>
+</li>
+<li><strong>PSI و OOV:</strong> PSI عددی است که جابه‌جایی توزیع را می‌سنجد و OOV سهم کلمه‌های ندیده‌شده است. هر دو در <a href="05-errors-and-drift.html">چالش 5</a> توضیح داده شده‌اند.</li>
+<li><strong>قاعده‌ی هشدار:</strong>
+<ul>
+<li>«هفته‌ی بد» هفته‌ای است که PSI امتیازهایش از 0.1 بالاتر برود یا سهم OOV از دو برابر سطح مرجع بیشتر شود.</li>
+<li>فقط وقتی هشدار می‌دهیم که دو هفته‌ی پشت‌سرهم بد باشند.</li>
+<li>دلیلش این است که یک هفته‌ی غیرعادی (مثلاً تعطیلات) هشدار الکی ندهد.</li>
+</ul>
+</li>
 </ul>
 </div>
 <!-- data-box: snappfood-comments -->
@@ -247,7 +272,16 @@ reg.rollback(reg.read()[<span class="hljs-string">&quot;revision&quot;</span>])
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;    state after rollback:&quot;</span>, reg.read())
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد. <code>loss(flag)</code> هزینه‌ی هر ردیف را برمی‌گرداند و میانگینش ضرب‌در 1000 همان «هزینه برای هر 1000 نظر» است. <code>rng.integers(0, len(y), len(y))</code> فهرستی از شماره‌ردیف‌ها می‌سازد که در آن هر شماره ممکن است چند بار بیاید یا اصلاً نیاید (نمونه‌گیری با جایگزینی)؛ <code>d_cost[idx]</code> و <code>rec(fh, idx)</code> برای هر دو مدل همین ردیف‌ها را برمی‌دارند، یعنی «paired» است. <code>np.percentile(..., [2.5, 97.5])</code> از هزار عدد، بازه‌ی 95٪ میانی را می‌دهد. <code>class Registry</code> یک کلاس پایتون است: بسته‌ای از داده (<code>self.path</code>) و تابع‌هایی که روی آن کار می‌کنند (<code>self</code> همان <code>this</code> در <a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> است). <code>raise RuntimeError(...)</code> مثل <code>throw</code> خطا پرتاب می‌کند و <code>try / except</code> مثل <code>try / catch</code> آن را می‌گیرد. <code>unlink(missing_ok=True)</code> فایل registry دفعه‌ی قبل را پاک می‌کند تا دمو هر بار از صفر شروع شود.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>loss(flag)</code> هزینه‌ی هر ردیف را برمی‌گرداند. میانگینش ضرب‌در 1000 همان «هزینه برای هر 1000 نظر» است.</li>
+<li><code>rng.integers(0, len(y), len(y))</code> فهرستی از شماره‌ردیف‌ها می‌سازد که در آن هر شماره ممکن است چند بار بیاید یا اصلاً نیاید. این همان نمونه‌گیری با جایگزینی است.</li>
+<li><code>d_cost[idx]</code> و <code>rec(fh, idx)</code> برای هر دو مدل همین ردیف‌ها را برمی‌دارند، یعنی «paired» است.</li>
+<li><code>np.percentile(..., [2.5, 97.5])</code> از هزار عدد، بازه‌ی 95٪ میانی را می‌دهد.</li>
+<li><code>class Registry</code> یک کلاس پایتون است: بسته‌ای از داده (<code>self.path</code>) و تابع‌هایی که روی آن کار می‌کنند. <code>self</code> همان <code>this</code> در <a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> است.</li>
+<li><code>raise RuntimeError(...)</code> مثل <code>throw</code> خطا پرتاب می‌کند و <code>try / except</code> مثل <code>try / catch</code> آن را می‌گیرد.</li>
+<li><code>unlink(missing_ok=True)</code> فایل registry دفعه‌ی قبل را پاک می‌کند تا دمو هر بار از صفر شروع شود.</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-2023) | same threshold 0.14
@@ -271,16 +305,37 @@ reg.rollback(reg.read()[<span class="hljs-string">&quot;revision&quot;</span>])
 <h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
 <ul>
 <li><strong>shadow:</strong> روی 53074 نظر، دو مدل فقط در 428 مورد (0.81٪) تصمیم متفاوت دارند. در همین موارد challenger 69.2٪ درست می‌گوید و champion 30.8٪. این نشانه‌ی خوبی است.</li>
-<li><strong>هزینه:</strong> champion 116.9 و challenger 115.9 به ازای هر 1000 نظر. تفاوت <code>-0.98</code> است، ولی بازه‌ی 95٪ آن <code>[-3.07, +1.21]</code> صفر را شامل می‌شود؛ پس نمی‌توان گفت واقعی است.</li>
-<li><strong>recall:</strong> تفاوت <code>-0.0015</code> و بازه‌ی <code>[-0.0028, -0.0004]</code>: بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد؛ ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.</li>
-<li><strong>تصمیم طبق قاعده‌ی از پیش‌نوشته:</strong> <code>KEEP the champion</code>. F1 بالاتر (0.822 در برابر 0.817) در همان ابتدا وسوسه‌انگیز بود، ولی F1 در <a href="../12-glossary.html#term-threshold" class="term">threshold</a> 0.14 همه‌ی ماجرا نیست؛ هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.</li>
+<li><strong>هزینه:</strong> champion برابر 116.9 و challenger برابر 115.9 به ازای هر 1000 نظر. تفاوت <code>-0.98</code> است، ولی بازه‌ی 95٪ آن یعنی <code>[-3.07, +1.21]</code> صفر را شامل می‌شود. پس نمی‌توان گفت این تفاوت واقعی است.</li>
+<li><strong>recall:</strong> تفاوت <code>-0.0015</code> است و بازه‌اش <code>[-0.0028, -0.0004]</code>. این بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد. ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.</li>
+<li><strong>تصمیم طبق قاعده‌ی از پیش‌نوشته:</strong> <code>KEEP the champion</code>. F1 بالاتر (0.822 در برابر 0.817) در همان ابتدا وسوسه‌انگیز بود. ولی F1 در <a href="../12-glossary.html#term-threshold" class="term">threshold</a> 0.14 همه‌ی ماجرا نیست. هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.</li>
 </ul>
-<p>این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم: بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد. دو محدودیت صادقانه: threshold مدل challenger را روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> دوباره تنظیم نکردیم (همان 0.14 را گذاشتیم)، و این مقایسه فقط روی ردیف‌های با برچسب روشن است.</p>
+<p>این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم. بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد.</p>
+<p>دو محدودیت صادقانه داریم:</p>
+<ul>
+<li>threshold مدل challenger را روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> دوباره تنظیم نکردیم (همان 0.14 را گذاشتیم).</li>
+<li>این مقایسه فقط روی ردیف‌های با برچسب روشن است.</li>
+</ul>
 <h3 id="registry-و-rollback">registry و rollback</h3>
-<p>بخش چهارم اسکریپت یک registry کوچک می‌سازد. دو اپراتور هر دو revision شماره‌ی 1 را می‌بینند. اولی نسخه‌ی <code>1.1.0</code> را زنده می‌کند و revision به 2 می‌رسد. دومی با همان دیدِ قدیمی تلاش می‌کند و پیام <code>conflict</code> می‌گیرد: باید دوباره وضعیت را ببیند. بعد از یک rollback، <code>current</code> دوباره <code>1.0.0</code> است و revision به 3 رسیده است (ثبت می‌شود که یک برگشت اتفاق افتاده، نه اینکه تاریخچه پاک شود). نوشتن فایل با <code>os.replace</code> اتمیک است و خواننده هرگز نیمه‌فایل نمی‌بیند. (این registry فقط یک دمو است؛ در یک سیستم واقعی همین قرارداد را روی پایگاه داده با <code>UPDATE ... WHERE revision = ?</code> پیاده کن.)</p>
+<p>بخش چهارم اسکریپت یک registry کوچک می‌سازد. ماجرا این‌طور پیش می‌رود:</p>
+<ul>
+<li>دو اپراتور هر دو revision شماره‌ی 1 را می‌بینند.</li>
+<li>اولی نسخه‌ی <code>1.1.0</code> را زنده می‌کند و revision به 2 می‌رسد.</li>
+<li>دومی با همان دیدِ قدیمی تلاش می‌کند و پیام <code>conflict</code> می‌گیرد: باید دوباره وضعیت را ببیند.</li>
+<li>بعد از یک rollback، <code>current</code> دوباره <code>1.0.0</code> است و revision به 3 رسیده است. ثبت می‌شود که یک برگشت اتفاق افتاده، نه اینکه تاریخچه پاک شود.</li>
+</ul>
+<p>نوشتن فایل با <code>os.replace</code> اتمیک است و خواننده هرگز نیمه‌فایل نمی‌بیند. این registry فقط یک دمو است؛ در یک سیستم واقعی همین قرارداد را روی پایگاه داده با <code>UPDATE ... WHERE revision = ?</code> پیاده کن.</p>
 <p><a id="sec-4"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t3/s06-model-registry" target="_blank" rel="noopener">مدل به‌عنوان محصول: رجیستری</a><span class="more-course">از دوره‌ی داربست</span></p><h2 id="بخش-دوم-مانیتورینگ-و-یک-drift-شبیهسازیشده">بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده</h2>
-<p>در <a href="05-errors-and-drift.html">چالش 5</a> دیدیم که در داده‌ی واقعی <a href="../12-glossary.html#term-data-drift" class="term">drift</a> مهمی وجود ندارد. ولی مانیتورینگی که هرگز نشان داده نشده که کار می‌کند، فقط امید است. پس یک تغییر <strong>ساختگی</strong> تزریق می‌کنیم: از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند («عالی» به «aali»، «خوب» به «khob»، «ممنون» به «mamnoon»، «خوشمزه» به «khoshmaze»). نظرها واقعی‌اند ولی این تغییر املا را خودمان وارد می‌کنیم؛ پس <strong>شبیه‌سازی</strong> است و نتیجه‌اش را نباید به‌عنوان یافته‌ی واقعی درباره‌ی مشتری‌ها خواند. چیزی که واقعی است، رفتار کد مانیتورینگ است. این بخش اسکریپت <code>p08_monitoring.py</code> است.</p>
+<p>در <a href="05-errors-and-drift.html">چالش 5</a> دیدیم که در داده‌ی واقعی <a href="../12-glossary.html#term-data-drift" class="term">drift</a> مهمی وجود ندارد. ولی مانیتورینگی که هرگز نشان داده نشده کار می‌کند، فقط امید است. پس یک تغییر <strong>ساختگی</strong> تزریق می‌کنیم.</p>
+<p>از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند:</p>
+<ul>
+<li>«عالی» به «aali»</li>
+<li>«خوب» به «khob»</li>
+<li>«ممنون» به «mamnoon»</li>
+<li>«خوشمزه» به «khoshmaze»</li>
+</ul>
+<p>نظرها واقعی‌اند ولی این تغییر املا را خودمان وارد می‌کنیم. پس <strong>شبیه‌سازی</strong> است و نتیجه‌اش را نباید به‌عنوان یافته‌ی واقعی درباره‌ی مشتری‌ها خواند. چیزی که واقعی است، رفتار کد مانیتورینگ است.</p>
+<p>این بخش اسکریپت <code>p08_monitoring.py</code> است.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 7 (part 2): monitor the live model week by week, catch a (simulated) vocabulary shift, decide on retraining.
 
@@ -363,7 +418,15 @@ early = te[te.week &lt; <span class="hljs-number">30</span>]
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{name:10s}</span> on the UNshifted weeks (retraining must not hurt them): F1 <span class="hljs-subst">{plib.prf(early.y, f)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد. <code>re.compile(&quot;|&quot;.join(SHIFT))</code> یک <a href="../12-glossary.html#term-regex" class="term">regex</a> می‌سازد که هر چهار کلمه را پیدا می‌کند و <code>pat.sub(lambda m: SHIFT[m.group(0)], s)</code> هر کلمه‌ی پیداشده را با معادل لاتینش عوض می‌کند. <code>te[&quot;week&quot;]</code> شماره‌ی هفته از اولین نظر test است: <code>.dt.days</code> تعداد روزِ فاصله‌ی دو تاریخ را می‌دهد و <code>// 7</code> آن را بر 7 تقسیم می‌کند و فقط بخش صحیح را نگه می‌دارد. <code>te.groupby(&quot;week&quot;)</code> هر هفته را جدا پردازش می‌کند و هفته‌های کمتر از 200 نظر را کنار می‌گذارد. <code>bad.shift(1, fill_value=False)</code> همان ستون است با یک هفته تأخیر؛ پس <code>bad &amp; bad.shift(1)</code> یعنی «این هفته و هفته‌ی قبل هر دو بد بوده‌اند». <code>mon.iloc[[0, 10, ...]]</code> فقط چند ردیف نمونه را برای چاپ برمی‌دارد. در بخش <a href="../12-glossary.html#term-retrain" class="term">retrain</a>، <code>pick</code> سی درصد ردیف‌های train را به‌تصادف انتخاب می‌کند، همان تغییر املا را روی متن‌شان اعمال می‌کنیم، و این نسخه‌های بازنویسی‌شده را کنار نسخه‌های اصلی به آموزش می‌دهیم (<code>pd.concat</code>).</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>re.compile(&quot;|&quot;.join(SHIFT))</code> یک <a href="../12-glossary.html#term-regex" class="term">regex</a> می‌سازد که هر چهار کلمه را پیدا می‌کند. <code>pat.sub(lambda m: SHIFT[m.group(0)], s)</code> هر کلمه‌ی پیداشده را با معادل لاتینش عوض می‌کند.</li>
+<li><code>te[&quot;week&quot;]</code> شماره‌ی هفته از اولین نظر test است. <code>.dt.days</code> تعداد روزِ فاصله‌ی دو تاریخ را می‌دهد و <code>// 7</code> آن را بر 7 تقسیم می‌کند و فقط بخش صحیح را نگه می‌دارد.</li>
+<li><code>te.groupby(&quot;week&quot;)</code> هر هفته را جدا پردازش می‌کند. هفته‌های کمتر از 200 نظر کنار گذاشته می‌شوند.</li>
+<li><code>bad.shift(1, fill_value=False)</code> همان ستون است با یک هفته تأخیر. پس <code>bad &amp; bad.shift(1)</code> یعنی «این هفته و هفته‌ی قبل هر دو بد بوده‌اند».</li>
+<li><code>mon.iloc[[0, 10, ...]]</code> فقط چند ردیف نمونه را برای چاپ برمی‌دارد.</li>
+<li>در بخش <a href="../12-glossary.html#term-retrain" class="term">retrain</a>، <code>pick</code> سی درصد ردیف‌های train را به‌تصادف انتخاب می‌کند. همان تغییر املا را روی متن‌شان اعمال می‌کنیم و این نسخه‌های بازنویسی‌شده را کنار نسخه‌های اصلی به آموزش می‌دهیم (<code>pd.concat</code>).</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reference: 43953 validation comments, vocabulary of 29738 words, threshold 0.14
@@ -393,14 +456,50 @@ early = te[te.week &lt; <span class="hljs-number">30</span>]
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t5/s02-drift" target="_blank" rel="noopener">رانشِ داده و رانشِ مفهوم</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="خواندن-نتیجه-1">خواندن نتیجه</h3>
 <ul>
-<li><strong>قبل از هفته‌ی 30</strong> همه‌چیز آرام است: PSI حدود 0.005 تا 0.014، OOV حدود 0.01، و هیچ هشدار الکی‌ای نداریم. (F1 هفتگی حتی بدون drift نوسان دارد: هفته‌ی 20 فقط 0.771 است، چون سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10) و <a href="../12-glossary.html#term-precision" class="term">precision</a> به سهم کلاس‌ها حساس است؛ برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.)</li>
-<li><strong>از هفته‌ی 30</strong> PSI ناگهان به بازه‌ی 1.3 تا 2.0 می‌رسد (بسیار بالاتر از 0.25 که «تغییر بزرگ» حساب می‌شود)، و سهم OOV دو برابر می‌شود (0.021). اولین هشدار طبق قاعده‌ی «دو هفته‌ی پشت‌سرهم» در هفته‌ی 31 صادر می‌شود، یعنی با یک هفته تأخیر نسبت به شروع تغییر؛ این قیمت جلوگیری از هشدار الکی است. بعد از آن 23 هفته از 24 هفته هشدار فعال است.</li>
-<li><strong>اثر روی کیفیت</strong> (با برچسب‌هایی که دیرتر می‌رسند): recall تقریباً ثابت می‌ماند (0.980 و بعد 0.982)، ولی <a href="../12-glossary.html#term-precision" class="term">precision</a> سقوط می‌کند (0.566) و F1 <a href="../12-glossary.html#term-mean" class="term">میانگین</a> از 0.824 به 0.715 می‌رسد. علت محتمل (فرضیه، چون آن را جداگانه اندازه نگرفته‌ایم): «عالی» و «خوب» که قبلاً قوی‌ترین نشانه‌های مثبت بودند حالا برای مدل ناشناخته‌اند، پس نظرهای مثبت دیگر به‌اندازه‌ی قبل از threshold پایین نمی‌مانند و بیشتر آن‌ها بی‌دلیل به پشتیبانی می‌رسند. این همان خرابی ساکت است که بدون مانیتورینگ ماه‌ها پنهان می‌ماند: recall سالم است و فقط صف پشتیبانی پر از نظرهای بی‌مورد می‌شود.</li>
-<li><strong>تصمیم <a href="../12-glossary.html#term-retrain" class="term">retrain</a>:</strong> با اضافه‌کردن نسخه‌ی بازنویسی‌شده‌ی 30٪ از نظرهای قدیمی به داده‌ی آموزش، با املای جدید (به این کار <a href="../12-glossary.html#term-augmentation" class="term">augmentation</a> می‌گویند: ساختن مثال‌های تازه از مثال‌های موجود) و آموزش دوباره، F1 روی هفته‌های تغییریافته از 0.718 به 0.809 می‌رسد و روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.825). پس در این سناریو retrain می‌ارزد؛ ولی قبل از انتشار باید همان مسیر بخش اول (قاعده‌ی promotion و shadow) را طی کند.</li>
+<li><strong>قبل از هفته‌ی 30</strong> همه‌چیز آرام است: PSI حدود 0.005 تا 0.014، OOV حدود 0.01، و هیچ هشدار الکی‌ای نداریم.
+<ul>
+<li>F1 هفتگی حتی بدون drift نوسان دارد. هفته‌ی 20 فقط 0.771 است.</li>
+<li>دلیلش این است که سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> به سهم کلاس‌ها حساس است.</li>
+<li>برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.</li>
+</ul>
+</li>
+<li><strong>از هفته‌ی 30</strong> PSI ناگهان به بازه‌ی 1.3 تا 2.0 می‌رسد. این بسیار بالاتر از 0.25 است که «تغییر بزرگ» حساب می‌شود. سهم OOV هم دو برابر می‌شود (0.021).
+<ul>
+<li>اولین هشدار طبق قاعده‌ی «دو هفته‌ی پشت‌سرهم» در هفته‌ی 31 صادر می‌شود. یعنی با یک هفته تأخیر نسبت به شروع تغییر. این قیمت جلوگیری از هشدار الکی است.</li>
+<li>بعد از آن 23 هفته از 24 هفته هشدار فعال است.</li>
+</ul>
+</li>
+<li><strong>اثر روی کیفیت</strong> (با برچسب‌هایی که دیرتر می‌رسند):
+<ul>
+<li>recall تقریباً ثابت می‌ماند (0.980 و بعد 0.982).</li>
+<li><a href="../12-glossary.html#term-precision" class="term">precision</a> سقوط می‌کند (0.566).</li>
+<li>F1 <a href="../12-glossary.html#term-mean" class="term">میانگین</a> از 0.824 به 0.715 می‌رسد.</li>
+<li>علت محتمل (فرضیه، چون آن را جداگانه اندازه نگرفته‌ایم): «عالی» و «خوب» قبلاً قوی‌ترین نشانه‌های مثبت بودند و حالا برای مدل ناشناخته‌اند. پس نظرهای مثبت دیگر به‌اندازه‌ی قبل از threshold پایین نمی‌مانند و بیشتر آن‌ها بی‌دلیل به پشتیبانی می‌رسند.</li>
+<li>این همان خرابی ساکت است که بدون مانیتورینگ ماه‌ها پنهان می‌ماند: recall سالم است و فقط صف پشتیبانی پر از نظرهای بی‌مورد می‌شود.</li>
+</ul>
+</li>
+<li><strong>تصمیم <a href="../12-glossary.html#term-retrain" class="term">retrain</a>:</strong>
+<ul>
+<li>نسخه‌ی بازنویسی‌شده‌ی 30٪ از نظرهای قدیمی را با املای جدید به داده‌ی آموزش اضافه می‌کنیم. به این کار <a href="../12-glossary.html#term-augmentation" class="term">augmentation</a> می‌گویند: ساختن مثال‌های تازه از مثال‌های موجود.</li>
+<li>بعد دوباره آموزش می‌دهیم. F1 روی هفته‌های تغییریافته از 0.718 به 0.809 می‌رسد.</li>
+<li>روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.825).</li>
+<li>پس در این سناریو retrain می‌ارزد. ولی قبل از انتشار باید همان مسیر بخش اول (قاعده‌ی promotion و shadow) را طی کند.</li>
+</ul>
+</li>
 </ul>
 <p><a id="sec-5"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="جمعبندی-پروژه">جمع‌بندی پروژه</h2>
-<p>در هفت چالش دیدیم: داده‌ی خام را بازجویی کردیم (چالش 1)، نشت ستاره و تکراری‌ها را گرفتیم و <a href="../12-glossary.html#term-label-noise" class="term">برچسب‌های مبهم</a> را کنار گذاشتیم (2)، تقسیم و <a href="../12-glossary.html#term-baseline" class="term">baseline</a> را درست انتخاب کردیم و دیدیم Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a> ساده F1 برابر 0.826 می‌گیرد (3)، threshold را از هزینه ساختیم و <a href="../12-glossary.html#term-calibration" class="term">calibration</a> را سنجیدیم (4)، خطاها را خواندیم و فهمیدیم بخشی از «<a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a>»ها شکایت پنهان‌اند و در داده‌ی بعد از آموزش (2023 تا ژانویه‌ی 2025) <a href="../12-glossary.html#term-drift" class="term">drift</a> مهمی نیست (5)، مدل را به 81 کیلوبایت رساندیم و در <a href="../12-glossary.html#term-typescript" class="term">Node</a> بردیم (6)، و برای انتشار و مانیتورینگ قاعده نوشتیم (7). مهم‌تر از هر عدد، <strong>روش</strong> است: هر تصمیم با یک اندازه‌گیری و یک قاعده‌ی از پیش‌نوشته.</p>
+<p>در هفت چالش این کارها را کردیم:</p>
+<ol>
+<li>داده‌ی خام را بازجویی کردیم.</li>
+<li>نشت ستاره و تکراری‌ها را گرفتیم و <a href="../12-glossary.html#term-label-noise" class="term">برچسب‌های مبهم</a> را کنار گذاشتیم.</li>
+<li>تقسیم و <a href="../12-glossary.html#term-baseline" class="term">baseline</a> را درست انتخاب کردیم و دیدیم Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a> ساده F1 برابر 0.826 می‌گیرد.</li>
+<li>threshold را از هزینه ساختیم و <a href="../12-glossary.html#term-calibration" class="term">calibration</a> را سنجیدیم.</li>
+<li>خطاها را خواندیم و فهمیدیم بخشی از «<a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a>»ها شکایت پنهان‌اند. همچنین دیدیم در داده‌ی بعد از آموزش (2023 تا ژانویه‌ی 2025) <a href="../12-glossary.html#term-drift" class="term">drift</a> مهمی نیست.</li>
+<li>مدل را به 81 کیلوبایت رساندیم و در <a href="../12-glossary.html#term-typescript" class="term">Node</a> بردیم.</li>
+<li>برای انتشار و مانیتورینگ قاعده نوشتیم.</li>
+</ol>
+<p>مهم‌تر از هر عدد، <strong>روش</strong> است: هر تصمیم با یک اندازه‌گیری و یک قاعده‌ی از پیش‌نوشته.</p>
 <p><a id="sec-6"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -435,12 +534,14 @@ fals = <span class="hljs-number">0</span>
 <p><strong>تمرین 2.</strong> قاعده‌ی هشدار را از «دو هفته‌ی پشت‌سرهم» به «یک هفته» تغییر بده. اولین هشدار چه زمانی می‌آید و آیا هشدار الکی هم پیدا می‌شود؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>خود اسکریپت این حالت را هم چاپ می‌کند (خط <code>variant</code>): با قاعده‌ی «یک هفته‌ی بد کافی است» اولین هشدار در هفته‌ی 30 می‌آید (یک هفته زودتر از قاعده‌ی دو هفته‌ای که هفته‌ی 31 بود) و قبل از هفته‌ی 30 هیچ هشدار الکی‌ای هم ندارد (0 مورد). یعنی در این داده حساسیت بیشتر بدون هزینه بود. ولی در داده‌ی تو که هفته‌های پرنوسان (مثل تعطیلات) دارد ممکن است نباشد؛ هر دو را روی چند ماه گذشته امتحان کن و تعداد هشدار الکی را بشمار.</p>
+<p>خود اسکریپت این حالت را هم چاپ می‌کند (خط <code>variant</code>). با قاعده‌ی «یک هفته‌ی بد کافی است» اولین هشدار در هفته‌ی 30 می‌آید، یعنی یک هفته زودتر از قاعده‌ی دو هفته‌ای که هفته‌ی 31 بود. قبل از هفته‌ی 30 هم هیچ هشدار الکی‌ای نداریم (0 مورد). یعنی در این داده حساسیت بیشتر بدون هزینه بود.</p>
+<p>ولی در داده‌ی تو که هفته‌های پرنوسان (مثل تعطیلات) دارد ممکن است این‌طور نباشد. هر دو قاعده را روی چند ماه گذشته امتحان کن و تعداد هشدار الکی را بشمار.</p>
 </details>
 <p><strong>تمرین 3 (فکری).</strong> اگر challenger به‌جای 193953 نظر روی همان 150000 نظر قبلی با یک هایپرپارامتر (<a href="../12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>؛ تنظیمی مثل <code>C</code> که پیش از آموزش تعیین می‌شود) دیگر آموزش دیده باشد، قاعده‌ی promotion را عوض می‌کنی؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>نه. قاعده به منشأ challenger کاری ندارد؛ فقط به شواهد روی داده‌ی نگه‌داشته‌شده نگاه می‌کند. اگر هم‌زمان چند challenger آزمودی، باید حواست به «تعدد مقایسه‌ها» باشد: هرچه تعداد نامزدها بیشتر باشد، شانس اینکه یکی فقط از روی اقبال خوب به نظر برسد بیشتر است؛ آستانه را سخت‌تر کن یا تأییدش را روی یک بخش تازه‌ی دیگر از زمان تکرار کن.</p>
+<p>نه. قاعده به منشأ challenger کاری ندارد؛ فقط به شواهد روی داده‌ی نگه‌داشته‌شده نگاه می‌کند.</p>
+<p>ولی اگر هم‌زمان چند challenger آزمودی، باید حواست به «تعدد مقایسه‌ها» باشد. هرچه تعداد نامزدها بیشتر باشد، شانس اینکه یکی فقط از روی اقبال خوب به نظر برسد بیشتر است. آستانه را سخت‌تر کن یا تأییدش را روی یک بخش تازه‌ی دیگر از زمان تکرار کن.</p>
 </details>
 </div>
 <p><a id="sec-8"></a></p>
@@ -481,7 +582,7 @@ fals = <span class="hljs-number">0</span>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

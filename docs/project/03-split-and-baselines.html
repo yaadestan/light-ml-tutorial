@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/03-split-and-baselines.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -91,7 +91,14 @@
 </ul>
 <p><a id="sec-3"></a></p>
 <h2 id="داده-و-تقسیم">داده و تقسیم</h2>
-<p>از نمونه‌های 2020 تا 2022 برای train (150,000 ردیف، بدون نظرهای امتیاز 6)، از 2023 برای validation (50,000) و از 2024 به بعد برای test منجمد (60,000) استفاده می‌کنیم. «منجمد» یعنی تا لحظه‌ی گزارش نهایی هیچ تصمیمی بر پایه‌ی آن نمی‌گیریم. (چرا فقط 150,000 و نه همه‌ی ردیف‌ها؟ تا هر اجرا چند دقیقه طول بکشد، نه ساعت‌ها.) همین نمونه در فایل <code>split_sample.parquet</code> ذخیره می‌شود تا فصل‌های بعد دقیقاً همین ردیف‌ها را بخوانند. اجرا: <code>uv run python code/project/p03_split_baselines.py</code> (بعد از <code>p01</code>؛ حدود 2 دقیقه).</p>
+<p>داده را به سه بخش زمانی تقسیم می‌کنیم:</p>
+<ul>
+<li>train: نمونه‌ای از 2020 تا 2022 (150,000 ردیف، بدون نظرهای امتیاز 6).</li>
+<li>validation: نمونه‌ای از 2023 (50,000 ردیف).</li>
+<li>test منجمد: نمونه‌ای از 2024 به بعد (60,000 ردیف). «منجمد» یعنی تا لحظه‌ی گزارش نهایی هیچ تصمیمی بر پایه‌ی آن نمی‌گیریم.</li>
+</ul>
+<p>چرا فقط 150,000 ردیف و نه همه‌ی ردیف‌ها؟ تا هر اجرا چند دقیقه طول بکشد، نه ساعت‌ها. همین نمونه در فایل <code>split_sample.parquet</code> ذخیره می‌شود تا فصل‌های بعد دقیقاً همین ردیف‌ها را بخوانند.</p>
+<p>اجرا: <code>uv run python code/project/p03_split_baselines.py</code> (بعد از <code>p01</code>؛ حدود 2 دقیقه).</p>
 </div>
 <!-- data-box: snappfood-comments -->
 <div dir="rtl">
@@ -248,7 +255,17 @@ ptc = prob[<span class="hljs-string">&quot;LogisticRegression (hashed n-grams)&q
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{yr}</span>: negative share <span class="hljs-subst">{tt.y.to_numpy()[m].mean():<span class="hljs-number">.3</span>f}</span> | precision <span class="hljs-subst">{P:<span class="hljs-number">.3</span>f}</span> recall <span class="hljs-subst">{R:<span class="hljs-number">.3</span>f}</span> (n=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>())}</span>)&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد. <code>take(mask, n)</code> از ردیف‌های انتخاب‌شده با <code>mask</code> یک نمونه‌ی تصادفی <code>n</code> تایی می‌گیرد. <code>pd.concat([...])</code> سه جدول train و validation و test را زیر هم می‌گذارد و <code>assign(split=...)</code> به هر کدام ستونی با نام بخش اضافه می‌کند؛ همین جدول در <code>split_sample.parquet</code> ذخیره می‌شود. <code>f1_at(y, p, t)</code> یعنی «اگر هر نظری که احتمالش از <code>t</code> کمتر نیست را منفی بدانیم، <a href="../12-glossary.html#term-f1" class="term">F1</a> چند می‌شود»، و <code>best_threshold</code> همه‌ی <code>t</code>‌های 0.02 تا 0.98 (با گام 0.01) را امتحان می‌کند و آن را که بیشترین F1 را می‌دهد برمی‌گرداند؛ این کار <strong>فقط روی validation</strong> انجام می‌شود. <code>CountVectorizer(token_pattern=r&quot;\S+&quot;, min_df=2, binary=True)</code> متن را به کلمه‌ها می‌شکند (هر تکه‌ی بدون فاصله یک کلمه است)، کلمه‌هایی را که در کمتر از دو نظر آمده‌اند کنار می‌گذارد (کلمه‌ی تک‌بار چیزی برای تعمیم به نظر تازه نمی‌دهد و فقط واژگان را بزرگ می‌کند) و فقط «هست یا نیست» را ثبت می‌کند؛ <code>MultinomialNB(alpha=1.0)</code> همان Naive Bayes است (<code>alpha=1</code> یعنی به شمارش هر کلمه یک واحد اضافه می‌کنیم تا کلمه‌ی ندیده احتمال صفر نگیرد). <code>next(t for t in ts if <bdi>شرط</bdi>)</code> در بخش 3 اولین <code>t</code> از فهرست <code>ts</code> را برمی‌گرداند که شرط برایش برقرار است (چون <code>ts</code> صعودی است، کوچک‌ترین threshold را می‌دهد). <code>*plib.prf(...)</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a> و <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1 را در همان ردیف جدول می‌گذارد.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>take(mask, n)</code> از ردیف‌های انتخاب‌شده با <code>mask</code> یک نمونه‌ی تصادفی <code>n</code> تایی می‌گیرد.</li>
+<li><code>pd.concat([...])</code> سه جدول train و validation و test را زیر هم می‌گذارد. <code>assign(split=...)</code> به هر کدام ستونی با نام بخش اضافه می‌کند. همین جدول در <code>split_sample.parquet</code> ذخیره می‌شود.</li>
+<li><code>f1_at(y, p, t)</code> یعنی «اگر هر نظری که احتمالش از <code>t</code> کمتر نیست را منفی بدانیم، <a href="../12-glossary.html#term-f1" class="term">F1</a> چند می‌شود».</li>
+<li><code>best_threshold</code> همه‌ی <code>t</code>‌های 0.02 تا 0.98 (با گام 0.01) را امتحان می‌کند و آن را که بیشترین F1 را می‌دهد برمی‌گرداند. این کار <strong>فقط روی validation</strong> انجام می‌شود.</li>
+<li><code>CountVectorizer(token_pattern=r&quot;\S+&quot;, min_df=2, binary=True)</code> سه کار می‌کند. متن را به کلمه‌ها می‌شکند (هر تکه‌ی بدون فاصله یک کلمه است). کلمه‌هایی را که در کمتر از دو نظر آمده‌اند کنار می‌گذارد، چون کلمه‌ی تک‌بار چیزی برای تعمیم به نظر تازه نمی‌دهد و فقط واژگان را بزرگ می‌کند. و فقط «هست یا نیست» را ثبت می‌کند.</li>
+<li><code>MultinomialNB(alpha=1.0)</code> همان Naive Bayes است. <code>alpha=1</code> یعنی به شمارش هر کلمه یک واحد اضافه می‌کنیم تا کلمه‌ی ندیده احتمال صفر نگیرد.</li>
+<li><code>next(t for t in ts if <bdi>شرط</bdi>)</code> در بخش 3 اولین <code>t</code> از فهرست <code>ts</code> را برمی‌گرداند که شرط برایش برقرار است. چون <code>ts</code> صعودی است، کوچک‌ترین threshold را می‌دهد.</li>
+<li><code>*plib.prf(...)</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a> و <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1 را در همان ردیف جدول می‌گذارد.</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train 150000 (2020-01 .. 2022-12) | val 50000 | test 60000 (2024-01 .. 2025-01) | negative share 0.215 / 0.181 / 0.174
@@ -275,10 +292,17 @@ rows with clear labels: val 43953, test 53074
 <p><a id="sec-4"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="تحلیل-نتیجهها">تحلیل نتیجه‌ها</h2>
 <h3 id="1-آیا-نوع-تقسیم-نتیجه-را-عوض-میکند-اینجا-نه">1. آیا نوع تقسیم نتیجه را عوض می‌کند؟ اینجا نه</h3>
-<p>همان مدل و همان داده (یک نمونه‌ی 300,000 ردیفی از سال 2020 به بعد، بدون نظرهای امتیاز 6) را با سه روش تقسیم کردیم: ردیف تصادفی، تقسیم بر پایه‌ی مشتری (هر مشتری فقط در یک سمت) و تقسیم زمانی (2024 به بعد). <a href="../12-glossary.html#term-f1" class="term">F1</a> برابر 0.858 و 0.853 و 0.858 شد. فرق‌ها در حد 0.005 است، یعنی در این داده تقسیم زمانی نتیجه را بدتر نکرد. (چرا «بر پایه‌ی مشتری»؟ چون یک مشتری ممکن است عادت نوشتاری خودش را داشته باشد و متن‌های مشابه را بارها بفرستد؛ اگر او هم در train باشد هم در test، آزمون خوش‌بینانه می‌شود.)</p>
+<p>همان مدل و همان داده را با سه روش تقسیم کردیم. داده یک نمونه‌ی 300,000 ردیفی از سال 2020 به بعد است، بدون نظرهای امتیاز 6. سه روش این‌ها بودند:</p>
+<ul>
+<li>ردیف تصادفی.</li>
+<li>تقسیم بر پایه‌ی مشتری: هر مشتری فقط در یک سمت است.</li>
+<li>تقسیم زمانی: test از 2024 به بعد.</li>
+</ul>
+<p><a href="../12-glossary.html#term-f1" class="term">F1</a> به‌ترتیب 0.858 و 0.853 و 0.858 شد. فرق‌ها در حد 0.005 است، یعنی در این داده تقسیم زمانی نتیجه را بدتر نکرد.</p>
+<p>چرا «بر پایه‌ی مشتری»؟ چون یک مشتری ممکن است عادت نوشتاری خودش را داشته باشد و متن‌های مشابه را بارها بفرستد. اگر او هم در train باشد هم در test، آزمون خوش‌بینانه می‌شود.</p>
 <p>این یک یافته‌ی واقعی و مهم است، حتی اگر هیجان‌انگیز نباشد. ممکن بود زمان مدل را خراب کند؛ اندازه گرفتیم و خراب نکرد. «تقسیم زمانی را انجام بده» یک عادت است، نه یک پیش‌بینی مطمئن درباره‌ی نتیجه. سهم کلاس منفی هم در تقسیم زمانی کمی کمتر است (0.202 در برابر حدود 0.207). این تفاوت کوچک را در بخش 3 و در <a href="05-errors-and-drift.html">چالش 5</a> دوباره می‌بینیم.</p>
 <h3 id="2-baselineها">2. baseline‌ها</h3>
-<p>جدول زیر روی ردیف‌های test با <a href="../12-glossary.html#term-label" class="term">برچسب</a> روشن است. threshold مدل‌های احتمالی روی validation انتخاب شده است، نه روی test: همان <code>best_threshold</code> بالا، یعنی آستانه‌ای که روی validation بیشترین F1 را می‌دهد (برای Naive Bayes شد 0.39 و برای <code>LogisticRegression</code> شد 0.43؛ یعنی «0.5 همیشه درست است» فقط یک عادت است).</p>
+<p>جدول زیر روی ردیف‌های test با <a href="../12-glossary.html#term-label" class="term">برچسب</a> روشن است. threshold مدل‌های احتمالی روی validation انتخاب شده است، نه روی test. همان <code>best_threshold</code> بالا را به‌کار بردیم، یعنی آستانه‌ای که روی validation بیشترین F1 را می‌دهد. برای Naive Bayes شد 0.39 و برای <code>LogisticRegression</code> شد 0.43. پس «0.5 همیشه درست است» فقط یک عادت است.</p>
 <div class="table-wrap"><table><thead>
 <tr>
 <th>روش</th>
@@ -313,11 +337,31 @@ rows with clear labels: val 43953, test 53074
 <td>0.861</td>
 </tr>
 </tbody>
-</table></div><p>چند نکته. قاعده‌ی کلیدواژه با 16 کلمه‌ی دست‌ساز فقط به F1 برابر 0.575 می‌رسد؛ <a href="../12-glossary.html#term-recall" class="term">recall</a> برابر 0.547 یعنی حدود نیمی از شکایت‌ها هیچ‌کدام از این 16 کلمه را ندارند. Naive Bayes که هیچ تنظیم خاصی ندارد، به 0.826 می‌رسد. بنابراین baseline آماری واقعاً سخت است و <code>LogisticRegression</code> فقط حدود 0.035 بالاتر از آن است.</p>
-<p>یک پرسش طبیعی: در چالش 2 مدل فقط‌متن F1 برابر 0.717 داشت، حالا 0.861؟ مدل عوض نشده، <strong>سؤال</strong> عوض شده. در چالش 2 نظرهای امتیاز 6 (برچسب «مثبت» ولی با متنی که اغلب شکایت است) هم در آموزش بودند و هم در ارزیابی؛ هر بار که مدل درست می‌فهمید «این شکایت است»، عدد جریمه‌اش می‌کرد. همان آزمایش چالش 2 نشان داد فقط با ارزیابی روی ردیف‌های با برچسب روشن F1 به 0.777 می‌رسد و با کنارگذاشتن امتیاز 6 از آموزش به 0.840. بقیه‌ی راه تا 0.861 از آستانه‌ی 0.43 (به‌جای 0.5) و داده‌ی دوره‌ای دیگر (آموزش 2020 تا 2022، آزمون 2024 به بعد) می‌آید؛ سهم هر کدام را جدا اندازه نگرفته‌ایم. نتیجه: عدد F1 فقط وقتی با عدد دیگر قابل‌مقایسه است که <strong>مجموعه‌ی ارزیابی و تعریف برچسب</strong> یکی باشد. آیا این اختلاف ارزش دارد؟ بله، چون هر یک صدم F1 یعنی شکایت‌های بیشتری که به دست پشتیبانی می‌رسد؛ ولی خوب است بدانیم قبل از رفتن سراغ مدل‌های سنگین‌تر، فاصله‌ی مدل ما با یک روش ساده فقط چند صدم F1 است.</p>
+</table></div><p>چند نکته از جدول:</p>
+<ul>
+<li>قاعده‌ی کلیدواژه با 16 کلمه‌ی دست‌ساز فقط به F1 برابر 0.575 می‌رسد. <a href="../12-glossary.html#term-recall" class="term">recall</a> برابر 0.547 یعنی حدود نیمی از شکایت‌ها هیچ‌کدام از این 16 کلمه را ندارند.</li>
+<li>Naive Bayes که هیچ تنظیم خاصی ندارد، به 0.826 می‌رسد.</li>
+<li>بنابراین baseline آماری واقعاً سخت است و <code>LogisticRegression</code> فقط حدود 0.035 بالاتر از آن است.</li>
+</ul>
+<p>یک پرسش طبیعی: در چالش 2 مدل فقط‌متن F1 برابر 0.717 داشت، حالا 0.861؟ مدل عوض نشده، <strong>سؤال</strong> عوض شده. فاصله‌ی 0.717 تا 0.861 از سه جا می‌آید:</p>
+<ul>
+<li><strong>نظرهای امتیاز 6.</strong> در چالش 2 این نظرها (برچسب «مثبت» ولی با متنی که اغلب شکایت است) هم در آموزش بودند و هم در ارزیابی. هر بار که مدل درست می‌فهمید «این شکایت است»، عدد جریمه‌اش می‌کرد. همان آزمایش چالش 2 نشان داد فقط با ارزیابی روی ردیف‌های با برچسب روشن، F1 به 0.777 می‌رسد. با کنارگذاشتن امتیاز 6 از آموزش هم به 0.840 می‌رسد.</li>
+<li><strong>آستانه.</strong> استفاده از 0.43 به‌جای 0.5 بخشی از بقیه‌ی راه است.</li>
+<li><strong>دوره‌ی داده.</strong> آموزش روی 2020 تا 2022 و آزمون روی 2024 به بعد بخش دیگری است.</li>
+</ul>
+<p>سهم آستانه و دوره‌ی داده را جدا اندازه نگرفته‌ایم.</p>
+<p>نتیجه: دو عدد F1 فقط وقتی قابل‌مقایسه‌اند که <strong>مجموعه‌ی ارزیابی و تعریف برچسب</strong> یکی باشد.</p>
+<p>آیا فاصله‌ی مدل با baseline ارزش دارد؟ بله، چون هر یک صدم F1 یعنی شکایت‌های بیشتری که به دست پشتیبانی می‌رسد. ولی خوب است بدانیم قبل از رفتن سراغ مدل‌های سنگین‌تر، فاصله‌ی مدل ما با یک روش ساده فقط چند صدم F1 است.</p>
 <p>نکته‌ی آخر: 6,926 نظر امتیاز 6 در test هستند که از ارزیابی اصلی بیرون گذاشته شده‌اند، و مدل 55.5٪ از آن‌ها را «منفی» می‌داند. برچسب رسمی‌شان صفر است. بسیاری از این‌ها احتمالاً «شکایت پنهان»اند (نه حتماً همه‌شان) و در <a href="05-errors-and-drift.html">چالش 5</a> بیشتر سراغشان می‌رویم.</p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="3-وعدهای-که-روی-یک-دوره-داده-شد-و-در-دورهی-بعد-نگه-داشته-شد">3. وعده‌ای که روی یک دوره داده شد و در دوره‌ی بعد نگه داشته شد</h3>
-<p>فرض کن به پشتیبانی قول می‌دهیم: «از هر 100 نظری که برایتان می‌فرستیم، دست‌کم 85 تا واقعاً منفی است.» یعنی <a href="../12-glossary.html#term-precision" class="term">precision</a> حداقل 0.85. کوچک‌ترین threshold که روی validation سال 2023 این شرط را برآورده می‌کند 0.46 است (کوچک‌ترین را می‌خواهیم چون threshold کمتر یعنی نظرهای بیشتری فرستاده می‌شود و recall بالاتر می‌رود؛ از میان آستانه‌هایی که وعده را نگه می‌دارند، کم‌ترینشان بیشترین شکایت را می‌گیرد). اگر آن را روی داده‌ی بعدی اعمال کنیم: در 2024 precision برابر 0.860 است (با recall برابر 0.860)، و در 2025 برابر 0.840 با recall برابر 0.820. فقط 1,046 ردیف برای 2025 داریم (ژانویه)، پس آن 0.840 با خطای قابل‌توجهی همراه است و نباید آن را «شکست وعده» خواند.</p>
+<p>فرض کن به پشتیبانی قول می‌دهیم: «از هر 100 نظری که برایتان می‌فرستیم، دست‌کم 85 تا واقعاً منفی است.» یعنی <a href="../12-glossary.html#term-precision" class="term">precision</a> حداقل 0.85.</p>
+<p>کوچک‌ترین threshold که روی validation سال 2023 این شرط را برآورده می‌کند 0.46 است. چرا کوچک‌ترین؟ چون threshold کمتر یعنی نظرهای بیشتری فرستاده می‌شود و recall بالاتر می‌رود. از میان آستانه‌هایی که وعده را نگه می‌دارند، کم‌ترینشان بیشترین شکایت را می‌گیرد.</p>
+<p>حالا همان threshold را روی داده‌ی بعدی اعمال می‌کنیم:</p>
+<ul>
+<li>در 2024 precision برابر 0.860 است (با recall برابر 0.860).</li>
+<li>در 2025 precision برابر 0.840 است (با recall برابر 0.820).</li>
+</ul>
+<p>برای 2025 فقط 1,046 ردیف داریم (ژانویه). پس آن 0.840 با خطای قابل‌توجهی همراه است و نباید آن را «شکست وعده» خواند.</p>
 <p>درس: این کنترل (تعیین threshold روی گذشته و سنجش روی آینده) یک تمرین ارزان است که هر بار باید تکرار شود. این بار وعده نگه داشته شد؛ بار دیگر ممکن است نشود، و <a href="07-promotion-and-monitoring.html">چالش 7</a> نشان می‌دهد چطور هشدارش را زود بگیریم.</p>
 <p><a id="sec-5"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
@@ -358,7 +402,12 @@ rows with clear labels: val 43953, test 53074
 مونده      substring:   769 comments, precision 0.858 | whole word:   763 comments, precision 0.858
 </code></pre>
 </div>
-<p>در ستون substring هر نظری که آن تکه را در خودش داشته باشد حساب شده (مثلاً «دیر» داخل «دیروز» یا «مدیریت» هم پیدا می‌شود)، و در ستون whole word فقط وقتی که کلمه‌ی کامل باشد. بدترین‌ها «گرون» (0.277)، «دیر» (0.218) و «کم بود» (0.322) هستند: کلمه‌هایی که در جمله‌های مثبت هم می‌آیند (مثلاً «گرون ولی عالی بود») و قاعده را خراب می‌کنند. «دیر» با تطبیق کلمه‌ی کامل از 0.218 به 0.317 می‌رسد، ولی هنوز ضعیف است. بهبود قاعده یعنی حذف یا دقیق‌تر کردن همین‌ها؛ ولی هر اصلاحی روی validation امتحان شود، نه test.</p>
+<p>دو ستون را این‌طور بخوان:</p>
+<ul>
+<li>در ستون substring هر نظری که آن تکه را در خودش داشته باشد حساب شده. مثلاً «دیر» داخل «دیروز» یا «مدیریت» هم پیدا می‌شود.</li>
+<li>در ستون whole word فقط وقتی حساب می‌شود که کلمه‌ی کامل باشد.</li>
+</ul>
+<p>بدترین‌ها «گرون» (0.277)، «دیر» (0.218) و «کم بود» (0.322) هستند. این‌ها کلمه‌هایی‌اند که در جمله‌های مثبت هم می‌آیند (مثلاً «گرون ولی عالی بود») و قاعده را خراب می‌کنند. «دیر» با تطبیق کلمه‌ی کامل از 0.218 به 0.317 می‌رسد، ولی هنوز ضعیف است. بهبود قاعده یعنی حذف یا دقیق‌تر کردن همین‌ها؛ ولی هر اصلاحی را روی validation امتحان کن، نه test.</p>
 </details>
 <p><strong>تمرین 2.</strong> threshold بهترین F1 را روی 20 زیرنمونه‌ی 2,000 تایی از validation حساب کن. چقدر تغییر می‌کند؟</p>
 <details>
@@ -378,7 +427,8 @@ best = []
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">best-F1 threshold over 20 samples of 2000 comments: min 0.30, median 0.43, max 0.55
 </code></pre>
 </div>
-<p>threshold بهینه روی نمونه‌های کوچک بین 0.30 و 0.55 پراکنده است. یعنی یک validation کوچک threshold را به‌شدت ناپایدار می‌کند. قاعده‌ی عملی: threshold را روی هزاران نظر (نه صدها) تعیین کن، و ترجیحاً با یک بازه‌ی عدم قطعیت (مثل <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>، یعنی نمونه‌گیری مکرر با جایگزینی از همان داده؛ در <a href="07-promotion-and-monitoring.html">چالش 7</a> توضیح داده می‌شود) گزارش کن.</p>
+<p>threshold بهینه روی نمونه‌های کوچک بین 0.30 و 0.55 پراکنده است. یعنی یک validation کوچک threshold را به‌شدت ناپایدار می‌کند.</p>
+<p>قاعده‌ی عملی: threshold را روی هزاران نظر (نه صدها) تعیین کن. بهتر است همراهش یک بازه‌ی عدم قطعیت هم گزارش کنی، مثلاً با <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>. bootstrap یعنی نمونه‌گیری مکرر با جایگزینی از همان داده؛ در <a href="07-promotion-and-monitoring.html">چالش 7</a> توضیح داده می‌شود.</p>
 </details>
 <p><strong>تمرین 3 (فکری).</strong> فرض کن test منجمد تو 100 بار برای «یک ایده‌ی دیگر» استفاده شده است. چه چیزی خراب می‌شود؟</p>
 <details>
@@ -423,7 +473,7 @@ best = []
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

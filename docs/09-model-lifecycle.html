@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فصل 9: چرخه‌ی عمر مدل در production · آموزش مدل‌های سبک یادگیری ماشین</title>
-<meta name="description" content="هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل…">
+<meta name="description" content="هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی. یعنی داده‌اش نسخه داشته باشد؛ تست نهایی‌اش دست‌نخورده بماند؛ مدل جدید فقط با شواهد جای…">
 <link rel="canonical" href="https://yaadestan.github.io/light-ml-tutorial/09-model-lifecycle.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:site_name" content="یادستان">
 <meta property="og:title" content="فصل 9: چرخه‌ی عمر مدل در production">
-<meta property="og:description" content="هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل…">
+<meta property="og:description" content="هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی. یعنی داده‌اش نسخه داشته باشد؛ تست نهایی‌اش دست‌نخورده بماند؛ مدل جدید فقط با شواهد جای…">
 <meta property="og:url" content="https://yaadestan.github.io/light-ml-tutorial/09-model-lifecycle.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 9: چرخه‌ی عمر مدل در production","description":"هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل…","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/09-model-lifecycle.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 9: چرخه‌ی عمر مدل در production","description":"هدف: یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی. یعنی داده‌اش نسخه داشته باشد؛ تست نهایی‌اش دست‌نخورده بماند؛ مدل جدید فقط با شواهد جای…","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/09-model-lifecycle.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
 <meta name="theme-color" content="#0f766e">
 <link rel="preload" href="assets/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="09-model-lifecycle.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -72,7 +72,7 @@
 </div>
 <div dir="rtl">
 <blockquote>
-<p><strong>هدف:</strong> یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل قبلی را بگیرد، تغییر دنیا را که به آن «<a href="12-glossary.html#term-data-drift" class="term">رانش داده</a>» (<a href="12-glossary.html#term-drift" class="term">drift</a>) می‌گویند به‌موقع بفهمی، حریم خصوصی رعایت شود و در آخر مدل را داخل یک سرویس <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>/Node اجرا کنی.</p>
+<p><strong>هدف:</strong> یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی. یعنی داده‌اش نسخه داشته باشد؛ تست نهایی‌اش دست‌نخورده بماند؛ مدل جدید فقط با شواهد جای مدل قبلی را بگیرد؛ تغییر دنیا، که به آن «<a href="12-glossary.html#term-data-drift" class="term">رانش داده</a>» (<a href="12-glossary.html#term-drift" class="term">drift</a>) می‌گویند، به‌موقع فهمیده شود؛ حریم خصوصی رعایت شود؛ و در آخر مدل داخل یک سرویس <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>/Node اجرا شود.</p>
 </blockquote>
 <p>تا اینجا مدل ساختیم و ارزیابی کردیم. ولی مدلی که یک بار روی لپ‌تاپ خوب جواب داده، هنوز «محصول» نیست. «محصول» یعنی مدلی که در <a href="12-glossary.html#term-production" class="term">production</a> (محیط واقعی و زنده‌ای که کاربران از آن استفاده می‌کنند) کار می‌کند و تو می‌توانی سه سؤال را درباره‌اش جواب بدهی:</p>
 <ol>
@@ -227,7 +227,7 @@ node code/ch09_score.ts
 <p>مثال کوچک: manifest نسخه‌ی v1 سه shard دارد با hash‌های <code>a1…</code>, <code>b2…</code>, <code>c3…</code>. برای v2 یک shard چهارم اضافه می‌کنیم و manifest جدید می‌نویسیم. سه shard قبلی دست‌نخورده‌اند، پس مدل‌های آموزش‌دیده روی v1 همچنان قابل بازتولیدند و هر کس بخواهد می‌تواند «v2 منهای v1» را دقیق بگیرد.</p>
 <p>برای اینکه هیچ‌وقت روی داده‌ی خراب آموزش ندهی، تابع <code>load_split</code> قبل از خواندن، checksum همه‌ی shard‌ها را وارسی می‌کند و در صورت اختلاف همان لحظه با خطای صریح متوقف می‌شود (به این رفتار fail fast می‌گویند).</p>
 <h3 id="تکراریها-و-نشت-داده-leakage">تکراری‌ها و نشت داده (leakage)</h3>
-<p>در SMS پیام‌های دقیقاً تکراری زیادی هست. اگر یکی در <a href="12-glossary.html#term-train-val-test" class="term">train</a> و نسخه‌ی عیناً مشابهش در test باشد، به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم؛ به این اتفاق <a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) می‌گویند (<a href="01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>). پس در <code>load_sms</code> تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).</p>
+<p>در SMS پیام‌های دقیقاً تکراری زیادی هست. فرض کن یکی از آن‌ها در <a href="12-glossary.html#term-train-val-test" class="term">train</a> باشد و نسخه‌ی عیناً مشابهش در test. آن‌وقت به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم. به این اتفاق <a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) می‌گویند (<a href="01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>). پس در <code>load_sms</code> تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).</p>
 </div>
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s04-split-leakage" target="_blank" rel="noopener">نشتیِ داده: چرا عددت دروغ می‌گوید</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="کد-توابع-مشترک">کد: توابع مشترک</h3>
@@ -446,14 +446,38 @@ v1 still verifies: OK
 <p><strong><a href="12-glossary.html#term-champion-challenger" class="term">champion</a></strong> مدل فعلی در production است و <strong>challenger</strong> نامزد جایگزین. قانون <a href="12-glossary.html#term-promotion" class="term">promotion</a> را <em>قبل از دیدن نتیجه</em> می‌نویسیم، وگرنه ناخودآگاه آن را با نتیجه تنظیم می‌کنیم.</p>
 <p>در کد:</p>
 <ul>
-<li>champion: tf-idf روی کلمه‌های تکی و جفتی + logistic regression. (tf-idf هر پیام را به یک بردار عددی تبدیل می‌کند و به کلمه‌های نادرتر وزن بیشتری می‌دهد؛ logistic regression یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> است: برای هر ویژگی یک وزن دارد و جمع وزن‌دار را به احتمال تبدیل می‌کند. tf-idf در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> و مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> توضیح داده شده‌اند.)</li>
-<li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5؛ یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای (مثلاً «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود) که در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
-<li>هر مدل threshold خودش را روی <strong>val</strong> می‌گیرد: کمترین threshold که <a href="12-glossary.html#term-precision" class="term">precision</a> را <bdi>≥ 0.98</bdi> کند. (precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود؛ precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. <a href="12-glossary.html#term-recall" class="term">recall</a> یعنی از اسپم‌های واقعی چند درصد را گرفتیم؛ <a href="01-stats-ml-fundamentals.html#precision-recall">مبانی</a>.)</li>
-<li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong>: 2000 بار از ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی ممکن است یک ردیف چند بار بیاید)، برای هر دو مدل از <em>همان</em> نمونه، و هر بار تفاوت recall را حساب می‌کنیم. 95٪ میانی این 2000 عدد، «بازه‌ی 95٪» تفاوت است و نشان می‌دهد تفاوت چقدر قابل‌اعتماد است.</li>
-<li>قانون: challenger فقط وقتی promote می‌شود که (الف) precision آن روی test <bdi>≥ 0.97</bdi> باشد، (ب) حد پایین بازه‌ی تفاوت recall از <bdi>-0.01</bdi> بزرگ‌تر باشد (یعنی بدتر نشده باشد)، (ج) <a href="12-glossary.html#term-mean" class="term">میانگین</a> تفاوت از 0 بزرگ‌تر باشد.</li>
-<li><strong><a href="12-glossary.html#term-registry" class="term">registry</a></strong>: یک فایل <a href="12-glossary.html#term-json" class="term">JSON</a> با <code>current</code> و <code>history</code>. promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود؛ یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن» (به این الگو <a href="12-glossary.html#term-compare-and-set" class="term">compare-and-set</a> هم می‌گویند). اگر دو نفر هم‌زمان promote کنند، دومی خطا می‌گیرد و مدل اشتباهی جایگزین نمی‌شود. نوشتن هم اتمیک است (<code>os.replace</code>)، پس خواننده هیچ‌وقت فایل نیمه‌نوشته نمی‌بیند.</li>
+<li>champion: tf-idf روی کلمه‌های تکی و جفتی + logistic regression.
+<ul>
+<li>tf-idf هر پیام را به یک بردار عددی تبدیل می‌کند و به کلمه‌های نادرتر وزن بیشتری می‌دهد.</li>
+<li>logistic regression یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> است: برای هر ویژگی یک وزن دارد و جمع وزن‌دار را به احتمال تبدیل می‌کند.</li>
+<li>tf-idf در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> و مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> توضیح داده شده‌اند.</li>
+</ul>
+</li>
+<li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5، یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای. مثلاً کلمه‌ی «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود. این تکه‌ها در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
+<li>هر مدل threshold خودش را روی <strong>val</strong> می‌گیرد: کمترین threshold که <a href="12-glossary.html#term-precision" class="term">precision</a> را <bdi>≥ 0.98</bdi> کند. precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود. precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. <a href="12-glossary.html#term-recall" class="term">recall</a> یعنی از اسپم‌های واقعی چند درصد را گرفتیم (<a href="01-stats-ml-fundamentals.html#precision-recall">مبانی</a>).</li>
+<li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong>:
+<ol>
+<li>2000 بار از ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (ممکن است یک ردیف چند بار بیاید). برای هر دو مدل از <em>همان</em> نمونه استفاده می‌کنیم.</li>
+<li>هر بار تفاوت recall را حساب می‌کنیم.</li>
+<li>95٪ میانی این 2000 عدد «بازه‌ی 95٪» تفاوت است و نشان می‌دهد تفاوت چقدر قابل‌اعتماد است.</li>
+</ol>
+</li>
+<li>قانون: challenger فقط وقتی promote می‌شود که هر سه شرط برقرار باشد:
+<ol>
+<li>precision آن روی test <bdi>≥ 0.97</bdi> باشد.</li>
+<li>حد پایین بازه‌ی تفاوت recall از <bdi>-0.01</bdi> بزرگ‌تر باشد، یعنی بدتر نشده باشد.</li>
+<li><a href="12-glossary.html#term-mean" class="term">میانگین</a> تفاوت از 0 بزرگ‌تر باشد.</li>
+</ol>
+</li>
+<li><strong><a href="12-glossary.html#term-registry" class="term">registry</a></strong>: یک فایل <a href="12-glossary.html#term-json" class="term">JSON</a> با <code>current</code> و <code>history</code>.
+<ul>
+<li>promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود. یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن». به این الگو <a href="12-glossary.html#term-compare-and-set" class="term">compare-and-set</a> هم می‌گویند.</li>
+<li>اگر دو نفر هم‌زمان promote کنند، دومی خطا می‌گیرد و مدل اشتباهی جایگزین نمی‌شود.</li>
+<li>نوشتن اتمیک است (<code>os.replace</code>)، پس خواننده هیچ‌وقت فایل نیمه‌نوشته نمی‌بیند.</li>
+</ul>
+</li>
 <li><strong>rollback</strong> (برگشت به نسخه‌ی قبلی) را <em>قبل از اینکه لازمش شود</em> تمرین می‌کنیم.</li>
-<li><strong>ذخیره‌ی مدل:</strong> <a href="12-glossary.html#term-joblib" class="term">joblib</a>: <code>joblib.dump(model, path)</code> مدل آموزش‌دیده‌ی scikit-learn را روی دیسک می‌نویسد و <code>joblib.load(path)</code> آن را برمی‌گرداند. برای استفاده‌ی خودمان روی همین ماشین خوب است؛ برای فرستادن مدل به جای دیگر راه بهتری در بخش 7 می‌بینی (و دلیلش را: فایل joblib/pickle خطر امنیتی دارد).</li>
+<li><strong>ذخیره‌ی مدل:</strong> <a href="12-glossary.html#term-joblib" class="term">joblib</a> مدل آموزش‌دیده‌ی scikit-learn را روی دیسک می‌نویسد (<code>joblib.dump(model, path)</code>) و برمی‌گرداند (<code>joblib.load(path)</code>). برای استفاده‌ی خودمان روی همین ماشین خوب است. برای فرستادن مدل به جای دیگر راه بهتری در بخش 7 می‌بینی؛ دلیلش این است که فایل joblib/pickle خطر امنیتی دارد.</li>
 </ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 2: champion vs challenger on the frozen benchmark, promotion rule, rollback.&quot;&quot;&quot;</span>
@@ -671,14 +695,23 @@ on disagreements -&gt; champion correct: 5 | challenger correct: 1 | of 6
 <div dir="rtl">
 <p><strong>Drift (رانش داده)</strong> یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، <a href="12-glossary.html#term-concept-drift" class="term">concept drift</a>. مدل خراب نمی‌شود؛ دنیا عوض می‌شود. چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و <strong>امتیاز (score)</strong> مدل.</p>
 <p>سه ابزار:</p>
-<p><strong><a href="12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index).</strong> مقدارهای مرجع (مثلاً امتیازهای مدل روی val) را به 10 بازه (<a href="12-glossary.html#term-bin" class="term">bin</a>) با تعداد برابر نمونه تقسیم می‌کنیم؛ یعنی مرز بازه‌ها <a href="12-glossary.html#term-percentile" class="term">quantile</a>‌ها هستند (<a href="01-stats-ml-fundamentals.html#quantile">مبانی، quantile</a>). اگر سهم هر bin در مرجع <code>r</code> و در داده‌ی جدید <code>c</code> باشد:</p>
+<p><strong><a href="12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index).</strong> مقدارهای مرجع (مثلاً امتیازهای مدل روی val) را به 10 بازه (<a href="12-glossary.html#term-bin" class="term">bin</a>) تقسیم می‌کنیم، طوری که هر بازه 10٪ از مرجع را بگیرد. یعنی مرز بازه‌ها <a href="12-glossary.html#term-percentile" class="term">quantile</a>‌ها هستند (<a href="01-stats-ml-fundamentals.html#quantile">مبانی، quantile</a>). بعد می‌بینیم چه سهمی از داده‌ی جدید در هر بازه افتاده. اگر سهم یک بازه در مرجع <code>r</code> و در داده‌ی جدید <code>c</code> باشد:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">PSI = sum over bins of (c - r) * ln(c / r)
 </code></pre>
 <div dir="rtl">
-<p>مثال دستی: مرجع دو bin با سهم 0.5 و 0.5 و داده‌ی جدید 0.4 و 0.6. آنگاه <bdi>PSI = (0.4-0.5)·ln(0.4/0.5) + (0.6-0.5)·ln(0.6/0.5) = 0.0223 + 0.0182 = 0.0405</bdi>، یعنی تغییر ناچیز. قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک <em><a href="12-glossary.html#term-rule" class="term">rule</a> of thumb</em> است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).</p>
-<p><strong>آزمون KS</strong> (<code>scipy.stats.ks_2samp</code>). دو نمونه را مقایسه می‌کند: هر دو را مرتب می‌کند و بیشترین فاصله‌ی دو نمودار «سهم تجمعی» را می‌سنجد؛ اگر هر دو از یک توزیع آمده باشند، این فاصله کوچک است (عددی بین 0 و 1؛ 0 یعنی دو نمودار کاملاً یکی‌اند). نتیجه یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم دارد، یعنی احتمال دیدن چنین فاصله‌ای اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند؛ پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.</p>
-<p><strong><a href="12-glossary.html#term-adwin" class="term">ADWIN</a></strong> (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده (داده‌ای که یکی‌یکی می‌رسد) کار می‌کند، یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد و وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، <code>drift_detected</code> را روشن می‌کند. پارامتر <code>delta</code> حساسیت را تعیین می‌کند: <code>delta</code> بزرگ‌تر یعنی حساس‌تر (زودتر هشدار می‌دهد، ولی هشدار اشتباه هم بیشتر می‌شود)؛ تمرین 3 همین را نشان می‌دهد.</p>
+<p>مثال دستی: فرض کن فقط دو bin داریم. سهم آن‌ها در مرجع 0.5 و 0.5 بوده و در داده‌ی جدید 0.4 و 0.6 شده است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">bin 1: (0.4 - 0.5) * ln(0.4 / 0.5) = 0.0223
+bin 2: (0.6 - 0.5) * ln(0.6 / 0.5) = 0.0182
+PSI = 0.0223 + 0.0182 = 0.0405
+</code></pre>
+<div dir="rtl">
+<p>PSI برابر 0.0405 یعنی تغییر ناچیز. اگر یک کمپین اسپم بیاید، سهم امتیازهای بالا زیاد می‌شود و PSI بالا می‌رود.</p>
+<p>قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک <em><a href="12-glossary.html#term-rule" class="term">rule</a> of thumb</em> است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).</p>
+<p><strong>آزمون KS</strong> (<code>scipy.stats.ks_2samp</code>). این آزمون دو نمونه را مقایسه می‌کند. هر دو را مرتب می‌کند و برای هرکدام نمودار «سهم تجمعی» را می‌کشد، یعنی سهم داده‌هایی که از هر مقدار کوچک‌ترند. بیشترین فاصله‌ی این دو نمودار، آماره‌ی KS است. اگر هر دو نمونه از یک توزیع آمده باشند، این فاصله کوچک است. عدد بین 0 و 1 است و 0 یعنی دو نمودار کاملاً یکی‌اند.</p>
+<p>آزمون یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم می‌دهد: احتمال دیدن چنین فاصله‌ای، اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند. پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.</p>
+<p><strong><a href="12-glossary.html#term-adwin" class="term">ADWIN</a></strong> (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده کار می‌کند، یعنی داده‌ای که یکی‌یکی می‌رسد، مثل پیام‌هایی که یکی‌یکی وارد سرور می‌شوند. ADWIN یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد. وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، <code>drift_detected</code> را روشن می‌کند. پارامتر <code>delta</code> حساسیت را تعیین می‌کند: <code>delta</code> بزرگ‌تر یعنی حساس‌تر، یعنی زودتر هشدار می‌دهد ولی هشدار اشتباه هم بیشتر می‌شود. تمرین 3 همین را نشان می‌دهد.</p>
 <p><strong>یادگیری آنلاین با river.</strong> در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. پیام‌ها را یکی‌یکی به مدل می‌دهیم (<code>learn_one</code>) و برای ارزیابی از روش <strong><a href="12-glossary.html#term-prequential" class="term">prequential</a></strong> استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هر پیام همیشه پیش از آنکه مدل آن را ببیند امتحان می‌شود، نه بعد از آن.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning.&quot;&quot;&quot;</span>
@@ -760,7 +793,7 @@ river accuracy on frozen test: 0.936
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t5/s02-drift" target="_blank" rel="noopener">رانشِ داده و رانشِ مفهوم</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="تفسیر-و-محدودیتها">تفسیر و محدودیت‌ها</h3>
 <ul>
 <li>روی split‌های واقعی تفاوت کوچک است (PSI حدود 0.01 تا 0.03)؛ پس رانش بزرگی نداریم. توجه کن که امتیاز مرجع را از <strong>val</strong> گرفتیم نه train، چون مدل روی train آموزش دیده و امتیازهایش بیش‌ازحد مطمئن است.</li>
-<li>KS برای طول پیام train در برابر val، مقدار p برابر 0.0376 داد (زیر 0.05، یعنی «تفاوت معنادار») در حالی که PSI فقط 0.025 و خودِ آماره‌ی KS فقط 0.054 است: p-value با بزرگ‌شدن نمونه زودتر کوچک می‌شود، حتی وقتی تفاوت عملاً ناچیز است؛ برای همین کنار آن اندازه‌ی اثر را هم می‌خوانیم.</li>
+<li>KS برای طول پیام train در برابر val، مقدار p برابر 0.0376 داد (زیر 0.05، یعنی «تفاوت معنادار»). ولی PSI فقط 0.025 و خودِ آماره‌ی KS فقط 0.054 است. p-value با بزرگ‌شدن نمونه زودتر کوچک می‌شود، حتی وقتی تفاوت عملاً ناچیز است؛ برای همین کنار آن اندازه‌ی اثر را هم می‌خوانیم.</li>
 <li><strong>کمپین اسپم شبیه‌سازی است</strong>: 30٪ اسپم به‌جای حدود 13٪ (با نمونه‌گیری با جایگزینی از test). PSI به 0.209 رسید (زیر نظر) و KS معنادار شد.</li>
 <li>ADWIN تغییری را که از پیام 2000 شروع می‌شود، در پیام <strong>2015</strong> تشخیص داد. (این جریان هم ساختگی است: 2000 پیام عادی و بعد 1000 پیام کمپین پشت سر هم.)</li>
 <li>مدل آنلاین river در prequential روی train دقت 88.85٪ ولی recall فقط 22.30٪ داشت، یعنی با تنظیمات پیش‌فرض (و بدون آماده‌سازی ویژگی‌ها) ضعیف است. روی test منجمد دقت 0.936 داد، ولی فقط حدود 13٪ test اسپم است و دقت (<a href="12-glossary.html#term-accuracy" class="term">accuracy</a>) به‌تنهایی گمراه‌کننده است: یک مدل «همیشه ham» هم حدود 0.87 می‌گیرد. یادگیری آنلاین ابزار خوبی برای تطبیق مداوم است، ولی تنظیم و ارزیابی‌اش جدی‌تر از چیزی است که این demo نشان می‌دهد.</li>
@@ -772,10 +805,14 @@ river accuracy on frozen test: 0.936
 <h2 id="6-حریم-خصوصی-masking-و-k-anonymity">6. حریم خصوصی: masking و k-anonymity</h2>
 </div>
 <div dir="rtl">
-<p>دو خطر وجود دارد: (1) اطلاعات شناسایی‌پذیر شخصی (<a href="12-glossary.html#term-pii" class="term">PII</a>؛ مثل شماره، ایمیل، لینک) در داده‌ی آموزش یا لاگ بماند؛ (2) مدل یا <strong>واژه‌نامه‌ای</strong> (<a href="12-glossary.html#term-lexicon" class="term">lexicon</a>؛ فهرست کلمه‌ها) که برای کلاینت می‌فرستیم، توکن‌های نادر و قابل‌ردیابی یک کاربر را لو بدهد. توکن همان تکه‌ی متن است، معمولاً یک کلمه.</p>
+<p>دو خطر وجود دارد:</p>
+<ol>
+<li>اطلاعات شناسایی‌پذیر شخصی (<a href="12-glossary.html#term-pii" class="term">PII</a>؛ مثل شماره، ایمیل، لینک) در داده‌ی آموزش یا لاگ بماند.</li>
+<li>مدل یا <strong>واژه‌نامه‌ای</strong> (<a href="12-glossary.html#term-lexicon" class="term">lexicon</a>؛ فهرست کلمه‌ها) که برای کلاینت می‌فرستیم، توکن‌های نادر و قابل‌ردیابی یک کاربر را لو بدهد. توکن همان تکه‌ی متن است، معمولاً یک کلمه.</li>
+</ol>
 <ul>
 <li><strong><a href="12-glossary.html#term-masking" class="term">Masking</a></strong>: قبل از ذخیره یا آموزش، الگوهای PII را با برچسب عوض کن (<code>&lt;PHONE&gt;</code>, <code>&lt;EMAIL&gt;</code>, <code>&lt;URL&gt;</code>, <code>&lt;NUM&gt;</code>). <a href="12-glossary.html#term-regex" class="term">regex</a>‌ها کامل نیستند؛ یک لایه‌اند نه تضمین.</li>
-<li><strong><a href="12-glossary.html#term-k-anonymity" class="term">k-anonymity</a> برای واژه‌نامه</strong>: هر توکن را فقط وقتی ارسال کن که <strong>حداقل k کاربر متفاوت</strong> آن را به کار برده باشند. توکنی که فقط یک نفر نوشته (مثلاً اسم یا شماره‌ی ناقص) شناسه‌ی آن شخص است. مهم: شمردن <em>کاربر متفاوت</em> است، نه تعداد دفعات؛ یک کاربر پرحرف نباید آستانه را رد کند.</li>
+<li><strong><a href="12-glossary.html#term-k-anonymity" class="term">k-anonymity</a> برای واژه‌نامه</strong>: هر توکن را فقط وقتی ارسال کن که <strong>حداقل k کاربر متفاوت</strong> آن را به کار برده باشند. توکنی که فقط یک نفر نوشته (مثلاً اسم یا شماره‌ی ناقص) شناسه‌ی آن شخص است. مثلاً اگر k برابر 10 باشد و فقط 2 نفر یک شماره‌ی ناقص را نوشته باشند، آن توکن ارسال نمی‌شود. مهم: شمردن <em>کاربر متفاوت</em> است، نه تعداد دفعات؛ یک کاربر پرحرف نباید آستانه را رد کند.</li>
 </ul>
 <p>یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.</p>
 </div>
@@ -839,7 +876,7 @@ k=20: tokens kept=  531 (6.4%)
 examples of single-user tokens (would be dropped): [&#x27;000pes&#x27;, &#x27;077xxx&#x27;, &#x27;078&#x27;, &#x27;0789xxxxxxx&#x27;, &#x27;0796xxxxxx&#x27;, &#x27;0a&#x27;, &#x27;0quit&#x27;, &#x27;1000call&#x27;]
 </code></pre>
 <div dir="rtl">
-<p>با k=10 فقط 11.6٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: <code>user</code> در این اسکریپت <strong>ساختگی</strong> است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.</p>
+<p>با <code>k=10</code> فقط 11.6٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: <code>user</code> در این اسکریپت <strong>ساختگی</strong> است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.</p>
 </div>
 <hr>
 <p><a id="ts-serving"></a></p>
@@ -848,7 +885,14 @@ examples of single-user tokens (would be dropped): [&#x27;000pes&#x27;, &#x27;07
 </div>
 <div dir="rtl">
 <p>دو راه داریم و هر دو را اجرا کردیم:</p>
-<p><strong>راه الف: وزن‌ها در JSON، امتیازدهی با TypeScript.</strong> برای مدل خطی (tf-idf + logistic regression) کل مدل چند <a href="12-glossary.html#term-array" class="term">آرایه</a> است: <a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a> (فهرست کلمه‌ها)، idf (وزن نادربودن هر کلمه)، ضرایب (وزن هر ویژگی) و intercept (عدد ثابت). در TS همان فرمول را می‌نویسیم (در فرمول، tf یعنی تعداد دفعاتی که آن کلمه در پیام آمده و ‖x‖₂ یعنی طول بردار؛ تقسیم بر آن، یعنی L2 <a href="12-glossary.html#term-normalization" class="term">normalization</a>، طول همه‌ی بردارها را 1 می‌کند تا پیام بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد):</p>
+<p><strong>راه الف: وزن‌ها در JSON، امتیازدهی با TypeScript.</strong> برای مدل خطی (tf-idf + logistic regression) کل مدل چند <a href="12-glossary.html#term-array" class="term">آرایه</a> است:</p>
+<ul>
+<li><a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>: فهرست کلمه‌ها.</li>
+<li>idf: وزن نادربودن هر کلمه.</li>
+<li>ضرایب: وزن هر ویژگی.</li>
+<li>intercept: عدد ثابت.</li>
+</ul>
+<p>در TS همان فرمول را می‌نویسیم. در فرمول زیر <code>tf</code> یعنی تعداد دفعاتی که آن کلمه در پیام آمده و <code>||x||2</code> یعنی طول بردار. تقسیم بر آن، یعنی L2 <a href="12-glossary.html#term-normalization" class="term">normalization</a>، طول همه‌ی بردارها را 1 می‌کند تا پیام بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">tokens   = lowercase(text).match(/[a-z0-9]+/g)    (runs of Latin letters/digits)
 terms    = unigrams + bigrams (joined by a space)
@@ -858,10 +902,13 @@ z        = intercept + sum(x[i] * coef[i])
 p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
 </code></pre>
 <div dir="rtl">
-<p>مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 244 کیلوبایت. ریسک: هر جا <a href="12-glossary.html#term-token" class="term">tokenization</a> پایتون و TS فرق کند، جواب فرق می‌کند. راه‌حل: <strong><a href="12-glossary.html#term-golden-samples" class="term">golden samples</a></strong> — فایل ورودی‌ها به‌همراه احتمالی که پایتون داد؛ تست TS باید همان را بازتولید کند. در این نمونه‌ها رشته‌ی خالی، فاصله، ایموجی و حرف‌های غیر <a href="12-glossary.html#term-ascii" class="term">ASCII</a> هم گذاشته‌ایم.</p>
+<p>مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 244 کیلوبایت.</p>
+<p>ریسک: هر جا <a href="12-glossary.html#term-token" class="term">tokenization</a> پایتون و TS فرق کند، جواب فرق می‌کند. راه‌حل: <strong><a href="12-glossary.html#term-golden-samples" class="term">golden samples</a></strong>، یعنی فایلی از ورودی‌ها به‌همراه احتمالی که پایتون داد. تست TS باید همان را بازتولید کند. در این نمونه‌ها رشته‌ی خالی، فاصله، ایموجی و حرف‌های غیر <a href="12-glossary.html#term-ascii" class="term">ASCII</a> هم گذاشته‌ایم.</p>
 <p><strong>راه ب: <a href="12-glossary.html#term-onnx" class="term">ONNX</a>.</strong> یک فرمت استاندارد برای ذخیره‌ی مدل است که مستقل از کتابخانه‌ی آموزش کار می‌کند. با <code>skl2onnx</code> مدل را به این فرمت تبدیل می‌کنیم و با <code>onnxruntime</code> (موتور اجرای فایل‌های ONNX؛ در پایتون یا به‌صورت <code>onnxruntime-node</code>) اجرا می‌کنیم. برای مدل‌های پیچیده‌تر (<a href="12-glossary.html#term-ensemble" class="term">ensemble</a>، یعنی ترکیب چند مدل، یا خط‌لوله‌ی چندمرحله‌ای) راحت‌تر است.</p>
 <h3 id="یک-کشف-مهم-و-چرا-golden-test-واجب-است">یک کشف مهم (و چرا golden test واجب است)</h3>
-<p>اول مدل را با <code>sublinear_tf=True</code> ساختیم (این گزینه شمارش هر کلمه را به <code>1 + log(<bdi>شمارش</bdi>)</code> تبدیل می‌کند). نتیجه: ONNX با sklearn تا <strong>0.0104</strong> اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با <code>sublinear_tf=False</code> اختلاف <strong><bdi>1.09e-07</bdi></strong> شد (فقط گرد شدن <a href="12-glossary.html#term-float32" class="term">float32</a>). نتیجه‌ی تجربی: در این نسخه‌ها، تبدیل‌گر تنظیم <code>sublinear_tf</code> را عملاً اعمال نکرد (علت داخلی را در کد کتابخانه بررسی نکردیم؛ فقط اختلاف را اندازه گرفتیم). درس: <strong>هر تبدیل را با نمونه‌های طلایی تست کن</strong>؛ در صفحه‌ی «supported» مستندات skl2onnx که ما خواندیم اشاره‌ای به این محدودیت ندیدیم. برای همین در اسکریپت <code>SUBLINEAR = False</code> گذاشته‌ایم (می‌توانی آن را <code>True</code> کنی و اختلاف را خودت ببینی). نسخه‌ی JSON/TS هر دو حالت را درست حساب می‌کند.</p>
+<p>اول مدل را با <code>sublinear_tf=True</code> ساختیم. این گزینه شمارش هر کلمه را به <code>1 + log(<bdi>شمارش</bdi>)</code> تبدیل می‌کند. نتیجه: ONNX با sklearn تا <strong>0.0104</strong> اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با <code>sublinear_tf=False</code> اختلاف <strong><bdi>1.09e-07</bdi></strong> شد (فقط گرد شدن <a href="12-glossary.html#term-float32" class="term">float32</a>).</p>
+<p>نتیجه‌ی تجربی: در این نسخه‌ها، تبدیل‌گر تنظیم <code>sublinear_tf</code> را عملاً اعمال نکرد (علت داخلی را در کد کتابخانه بررسی نکردیم؛ فقط اختلاف را اندازه گرفتیم).</p>
+<p>درس: <strong>هر تبدیل را با نمونه‌های طلایی تست کن</strong>؛ در صفحه‌ی «supported» مستندات skl2onnx که ما خواندیم اشاره‌ای به این محدودیت ندیدیم. برای همین در اسکریپت <code>SUBLINEAR = False</code> گذاشته‌ایم (می‌توانی آن را <code>True</code> کنی و اختلاف را خودت ببینی). نسخه‌ی JSON/TS هر دو حالت را درست حساب می‌کند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX).&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> json
@@ -951,7 +998,7 @@ per message: sklearn 0.68 ms | onnxruntime 0.05 ms
 <p>دو گزینه‌ی <code>to_onnx</code>: <code>options={id(clf): {&quot;zipmap&quot;: False}}</code> می‌گوید احتمال‌ها را به‌صورت آرایه‌ی ساده برگردان، نه فهرستی از دیکشنری‌ها؛ و <code>target_opset=17</code> نسخه‌ی مجموعه‌ی عملگرهای ONNX را ثابت می‌کند تا فایل با runtimeهای معمول بخوانده شود. خروجی <code>max |onnx - sklearn|</code> همان بررسی «golden» برای مسیر ONNX است.</p>
 <p>حالا اسکریپت TypeScript. چند نکته‌ی طراحی:</p>
 <ul>
-<li>Node نسخه‌ی 24 و بالاتر (ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم) فایل <code>.ts</code> را مستقیم اجرا می‌کند (<strong>type stripping</strong>: فقط تایپ‌ها پاک می‌شوند). پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: <code>enum</code>، parameter property (<code>constructor(private x)</code>) و namespace با کد اجرایی خطا می‌دهند؛ ما اول با parameter property نوشتیم و خطای <code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code> گرفتیم، سپس اصلاح کردیم.</li>
+<li>Node نسخه‌ی 24 و بالاتر فایل <code>.ts</code> را مستقیم اجرا می‌کند (<strong>type stripping</strong>: فقط تایپ‌ها پاک می‌شوند). ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم. پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: <code>enum</code>، parameter property (<code>constructor(private x)</code>) و namespace با کد اجرایی خطا می‌دهند. ما اول با parameter property نوشتیم و خطای <code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code> گرفتیم، سپس اصلاح کردیم.</li>
 <li>برای <code>import</code>/<code>export</code> به سبک ESM (سیستم ماژول استاندارد جاوااسکریپت) در فایل <code>.ts</code>، نزدیک‌ترین <code>package.json</code> باید <code>&quot;type&quot;: &quot;module&quot;</code> داشته باشد (فایل <code>code/package.json</code> همین را دارد).</li>
 <li><code>predict</code> تابعی خالص (pure) است؛ حالت قابل‌تغییر ندارد پس هم‌زمانی مشکلی ایجاد نمی‌کند.</li>
 <li><code>Map</code> به‌جای شیء ساده برای vocabulary، تا توکن‌هایی مثل <code>constructor</code> به prototype برخورد نکنند.</li>
@@ -1072,7 +1119,8 @@ node ch09_score_onnx.mjs
 samples: 300, max |onnx-node - python| = 1.40e-7
 </code></pre>
 <div dir="rtl">
-<p>بیشینه‌ی اختلاف <bdi>1.40e-7</bdi> است (float32). نسخه‌ی npm که نصب می‌شود 1.31.1 است، در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد. (<code>npm</code> همراه Node نصب می‌شود. <code>npm install</code> فقط پوشه‌ی <code>code/node_modules</code> را می‌سازد (نسخه‌ی بسته از قبل در <code>code/package.json</code> و <code>code/package-lock.json</code> نوشته شده است)؛ اگر نخواستی، می‌توانی بعداً آن پوشه را پاک کنی. در نصب ممکن است npm هشدار <code>install-scripts</code> بدهد؛ اگر خروجی بالا را گرفتی، نصب درست بوده است.)</p>
+<p>بیشینه‌ی اختلاف <bdi>1.40e-7</bdi> است (float32). نسخه‌ی npm که نصب می‌شود 1.31.1 است، در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد.</p>
+<p>نکته‌هایی درباره‌ی نصب: <code>npm</code> همراه Node نصب می‌شود. <code>npm install</code> فقط پوشه‌ی <code>code/node_modules</code> را می‌سازد (نسخه‌ی بسته از قبل در <code>code/package.json</code> و <code>code/package-lock.json</code> نوشته شده است). اگر نخواستی، می‌توانی بعداً آن پوشه را پاک کنی. در نصب ممکن است npm هشدار <code>install-scripts</code> بدهد؛ اگر خروجی بالا را گرفتی، نصب درست بوده است.</p>
 <p><strong>کدام را انتخاب کنم؟</strong> مدل خطی ساده → JSON + TS (کوچک، شفاف). چند مرحله‌ای یا غیرخطی (درخت، ensemble) → ONNX. در هر دو حالت golden test نگه دار. ضمناً برای فرستادن مدل به سرویس دیگر یا به کاربر از <code>pickle</code> و <code>joblib</code> استفاده نکن: فایل <a href="12-glossary.html#term-pickle" class="term">pickle</a> هنگام خواندن می‌تواند کد دلخواه اجرا کند (مستندات sklearn درباره‌ی persistence هم همین هشدار را می‌دهد).</p>
 </div>
 <hr>
@@ -1127,17 +1175,29 @@ E3 delta=1e-05 : first detection at message 2271
 <p><strong>تمرین 1.</strong> PSI کمپین شبیه‌سازی‌شده را با 5، 10 و 20 bin حساب کن. چه می‌بینی و یعنی چه؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>با <code>lib.psi(s_val, s_camp, bins=bins)</code> (نام‌ها از <code>code/ch09_exercises.py</code>؛ همان امتیازهای val و کمپین بخش 5): نتیجه‌ها 0.124، 0.209 و 0.238 بود (خطوط E1 در خروجی). PSI به تعداد bin‌ها وابسته است و با bin بیشتر بزرگ‌تر می‌شود، پس آستانه‌ی «0.1 / 0.25» را برای هر سیستم با bin ثابت و مشخص اعمال کن، و در گزارش بنویس چند bin داشتی.</p>
+<p>با <code>lib.psi(s_val, s_camp, bins=bins)</code> (نام‌ها از <code>code/ch09_exercises.py</code>؛ همان امتیازهای val و کمپین بخش 5): نتیجه‌ها 0.124، 0.209 و 0.238 بود (خطوط E1 در خروجی). PSI به تعداد bin‌ها وابسته است و با bin بیشتر بزرگ‌تر می‌شود، پس آستانه‌های <code>0.1</code> و <code>0.25</code> را برای هر سیستم با bin ثابت و مشخص اعمال کن، و در گزارش بنویس چند bin داشتی.</p>
 </details>
 <p><strong>تمرین 2.</strong> با k برابر 5، 10 و 50 حساب کن چند توکن می‌ماند و این توکن‌ها چند درصد از <em>کل رخدادهای توکن</em> در متن‌ها را پوشش می‌دهند.</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>برای هر توکن دو چیز نگه می‌داریم: مجموعه‌ی کاربرانش و تعداد کل رخدادش. نتیجه (خطوط E2): k=5 → 1691 توکن و 87.1٪ پوشش؛ k=10 → 961 توکن و 81.1٪؛ k=50 → 220 توکن و 60.9٪. یعنی با نگه‌داشتن کمتر از 12٪ توکن‌ها (k=10) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی <code>[a-z0-9]+</code> است و <code>&lt;PHONE&gt;</code> و امثالش را جدا نمی‌کند.)</p>
+<p>برای هر توکن دو چیز نگه می‌داریم: مجموعه‌ی کاربرانش و تعداد کل رخدادش. نتیجه (خطوط E2):</p>
+<ul>
+<li><code>k=5</code>: 1691 توکن و 87.1٪ پوشش.</li>
+<li><code>k=10</code>: 961 توکن و 81.1٪.</li>
+<li><code>k=50</code>: 220 توکن و 60.9٪.</li>
+</ul>
+<p>یعنی با نگه‌داشتن کمتر از 12٪ توکن‌ها (<code>k=10</code>) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی <code>[a-z0-9]+</code> است و <code>&lt;PHONE&gt;</code> و امثالش را جدا نمی‌کند.)</p>
 </details>
-<p><strong>تمرین 3.</strong> پارامتر <code>delta</code> در ADWIN را روی 0.1، 0.002 و 1e-5 بگذار (جریان: 2000 پیام با نرخ اسپم 13٪ و بعد 1000 پیام با 30٪). اولین تشخیص کجاست؟</p>
+<p><strong>تمرین 3.</strong> پارامتر <code>delta</code> در ADWIN را روی <code>0.1</code> و <code>0.002</code> و <code>1e-5</code> بگذار (جریان: 2000 پیام با نرخ اسپم 13٪ و بعد 1000 پیام با 30٪). اولین تشخیص کجاست؟</p>
 <details>
 <summary dir="rtl">حل</summary>
-<p>نتیجه (خطوط E3): delta=0.1 در پیام 2079، delta=0.002 در 2207، و delta=1e-05 در 2271. <code>delta</code> بزرگ‌تر یعنی حساس‌تر: زودتر هشدار می‌دهد ولی احتمال هشدار اشتباه بیشتر است. هر سه بعد از شروع تغییر (پیام 2000) هشدار دادند؛ هیچ‌کدام قبل از آن. (اعداد با پیام 2015 بخش 5 یکی نیست، چون آن جریان از خروجی واقعی مدل ساخته شده بود و این یکی از بیت‌های تصادفی با نرخ اسپم داده‌شده؛ فقط ترتیب «delta بزرگ‌تر، تشخیص زودتر» را مقایسه کن.)</p>
+<p>نتیجه (خطوط E3):</p>
+<ul>
+<li><code>delta=0.1</code>: تشخیص در پیام 2079.</li>
+<li><code>delta=0.002</code>: تشخیص در پیام 2207.</li>
+<li><code>delta=1e-05</code>: تشخیص در پیام 2271.</li>
+</ul>
+<p><code>delta</code> بزرگ‌تر یعنی حساس‌تر: زودتر هشدار می‌دهد ولی احتمال هشدار اشتباه بیشتر است. هر سه بعد از شروع تغییر (پیام 2000) هشدار دادند؛ هیچ‌کدام قبل از آن. (اعداد با پیام 2015 بخش 5 یکی نیست، چون آن جریان از خروجی واقعی مدل ساخته شده بود و این یکی از بیت‌های تصادفی با نرخ اسپم داده‌شده؛ فقط ترتیب «delta بزرگ‌تر، تشخیص زودتر» را مقایسه کن.)</p>
 </details>
 <p><strong>تمرین 4 (فکری).</strong> چرا در نسخه‌ی v2 ما shard تست را عوض نکردیم؟ اگر عوض می‌کردیم چه می‌شد؟</p>
 <details>
@@ -1189,7 +1249,7 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

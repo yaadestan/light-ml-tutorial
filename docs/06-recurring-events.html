@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="06-recurring-events.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -165,14 +165,41 @@
 <li><strong>دوره</strong> (period): یک عدد که فاصله‌ی «معمول» را نشان می‌دهد. ما <code>median</code> فاصله‌ها را برمی‌داریم، چون یک فاصله‌ی غیرعادی (مثلاً سه ماه غیبت) آن را خراب نمی‌کند.</li>
 <li><strong>تلورانس</strong> (tolerance): چند روز انحراف را هنوز «سر وقت» حساب کنیم. آن را از پراکندگی خودِ داده می‌گیریم، نه از حدس.</li>
 <li><strong>سهم سر وقت</strong> (<code>share_on_time</code>): چند درصد فاصله‌های گذشته داخل <code>period ± tolerance</code> بوده‌اند.</li>
-<li><strong>امتیاز اطمینان</strong> (confidence): همین سهم، کمی کوچک‌شده برای نمونه‌ی کم: <code>share * n / (n + 2)</code> (در اینجا <code>n</code> تعداد <strong>فاصله‌ها</strong> است، نه رویدادها؛ چون هرچه فاصله‌ی بیشتری دیده باشیم بیشتر می‌شود به سهم اعتماد کرد). با 4 فاصله ضریب 0.67 می‌شود و با 30 فاصله 0.94. این یک امتیاز تقریبی (<a href="12-glossary.html#term-heuristic" class="term">heuristic</a>، یعنی قاعده‌ی سرانگشتی) است، نه احتمال واقعی. برای تبدیل آن به احتمال باید <a href="12-glossary.html#term-calibration" class="term">calibrate</a> شود، یعنی با داده‌ی واقعی بسنجیم وقتی امتیاز 0.8 می‌دهد چند درصد مواقع واقعاً درست است (در <a href="08-calibration.html">فصل 8</a> می‌بینیم).</li>
+<li><strong>امتیاز اطمینان</strong> (confidence): همین سهم، کمی کوچک‌شده برای نمونه‌ی کم (فرمولش بعد از این فهرست آمده است).</li>
 <li><strong>دروازه</strong> (gate): قاعده‌ای که تصمیم می‌گیرد کدام پیش‌بینی‌ها را قابل اعتماد بدانیم. اینجا: «<code>share_on_time</code> از یک <a href="12-glossary.html#term-threshold" class="term">آستانه</a> کمتر نباشد». پیش‌بینی‌هایی که از دروازه عبور نمی‌کنند، به کاربر نشان داده نمی‌شوند.</li>
-<li><strong>«نه» گفتن</strong> (<a href="12-glossary.html#term-abstain" class="term">abstain</a>): اگر رویداد کم است (کمتر از 5)، یا دوره کوتاه است (کمتر از 5 روز)، یا سهم سر وقت از 0.6 کمتر است، آشکارساز می‌گوید «الگویی نمی‌بینم». داشتن این جواب سوم، یعنی «نمی‌دانم»، بسیار ارزشمندتر از پیش‌بینی همیشگی است. اعداد 5 و 5 و 0.6 انتخاب خود ما هستند: با 3 رویداد فقط 2 فاصله داریم و «هر دو یکسان بودند» به‌راحتی شانسی پیش می‌آید، و اثر آستانه‌ی 0.6 را در تمرین 2 می‌سنجیم.</li>
+<li><strong>«نه» گفتن</strong> (<a href="12-glossary.html#term-abstain" class="term">abstain</a>): در سه حالت آشکارساز می‌گوید «الگویی نمی‌بینم»: رویداد کم است (کمتر از 5)، دوره کوتاه است (کمتر از 5 روز)، یا سهم سر وقت از 0.6 کمتر است. داشتن این جواب سوم، یعنی «نمی‌دانم»، بسیار ارزشمندتر از پیش‌بینی همیشگی است. اعداد 5 و 5 و 0.6 انتخاب خود ما هستند: با 3 رویداد فقط 2 فاصله داریم و «هر دو یکسان بودند» به‌راحتی شانسی پیش می‌آید. اثر آستانه‌ی 0.6 را در تمرین 2 می‌سنجیم.</li>
 </ul>
+<p>فرمول امتیاز اطمینان این است (<code>n</code> تعداد <strong>فاصله‌ها</strong> است، نه رویدادها، چون هرچه فاصله‌ی بیشتری دیده باشیم بیشتر می‌شود به سهم اعتماد کرد):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">confidence = share * n / (n + 2)
+
+n = 4   -&gt;   n / (n + 2) = 4 / 6   = 0.67
+n = 30  -&gt;   n / (n + 2) = 30 / 32  = 0.94
+</code></pre>
+<div dir="rtl">
+<p>یعنی با 4 فاصله سهم را 0.67 برابر می‌کنیم و با 30 فاصله فقط 0.94 برابر. این یک امتیاز تقریبی (<a href="12-glossary.html#term-heuristic" class="term">heuristic</a>، یعنی قاعده‌ی سرانگشتی) است، نه احتمال واقعی. برای تبدیل آن به احتمال باید <a href="12-glossary.html#term-calibration" class="term">calibrate</a> شود، یعنی با داده‌ی واقعی بسنجیم وقتی امتیاز 0.8 می‌دهد چند درصد مواقع واقعاً درست است (در <a href="08-calibration.html">فصل 8</a> می‌بینیم).</p>
 <p><a id="mad-tolerance"></a></p>
 <h3 id="پیشنیاز-کوتاه-mad-و-تلورانس">پیش‌نیاز کوتاه: MAD و تلورانس</h3>
-<p><strong>MAD</strong> (Median Absolute Deviation) یعنی <code>median(|x - median(x)|)</code>: فاصله‌ی هر عدد از median را حساب می‌کنیم (<code>|...|</code> یعنی قدرمطلق، همان فاصله بدون علامت منفی) و از آن‌ها دوباره median می‌گیریم. اگر آن را در <code>1.4826</code> ضرب کنیم، برآوردی از <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> به دست می‌آید که با <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> خراب نمی‌شود (در کتابخانه‌ی <code>scipy</code> با <code>scale=&quot;normal&quot;</code>؛ عدد 1.4826 همان ضریبی است که روی داده‌ی نرمال MAD را با انحراف معیار هم‌اندازه می‌کند). ما این برآورد را <code>sigma</code> می‌نامیم. مثال: فاصله‌های <code>[7, 7, 7, 8, 6, 7, 20]</code> میانه‌ی 7 دارند؛ انحراف‌ها از میانه <code>[0, 0, 0, 1, 1, 0, 13]</code> است و median آن‌ها صفر است. پس MAD برابر صفر می‌شود و عدد 20 آن را خراب نمی‌کند.</p>
-<p>تلورانس ما <code>2 × sigma</code> است (در داده‌ی نرمال حدود 95٪ مقدارها در دو sigma از مرکز می‌افتند)، با دو قید: کف 2 روز، چون در واقعیت همیشه چند روز لرزش هست؛ و سقف 25 درصد دوره، تا یک سری ماهانه با تلورانس 15 روزه «همه‌چیز را قبول» نکند.</p>
+<p><strong>MAD</strong> (Median Absolute Deviation) پراکندگی را می‌سنجد، ولی با داده‌ی پرت خراب نمی‌شود. سه قدم دارد:</p>
+<ol>
+<li>median داده را پیدا کن.</li>
+<li>فاصله‌ی هر عدد از median را حساب کن، بدون علامت منفی (قدرمطلق).</li>
+<li>از این فاصله‌ها دوباره median بگیر.</li>
+</ol>
+<p>مثال: فاصله‌های بین سفارش‌های یک مشتری <code>[7, 7, 7, 8, 6, 7, 20]</code> است. یک بار سفارش تا 20 روز عقب افتاده:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">MAD = median(|x - median(x)|)
+
+gaps       = [7, 7, 7, 8, 6, 7, 20]     median = 7
+deviations = [0, 0, 0, 1, 1, 0, 13]     MAD    = median of deviations = 0
+</code></pre>
+<div dir="rtl">
+<p>MAD برابر صفر شد و عدد 20 آن را خراب نکرد. اگر MAD را در <code>1.4826</code> ضرب کنیم، برآوردی از <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> به دست می‌آید که با <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> خراب نمی‌شود (در <code>scipy</code> با <code>scale=&quot;normal&quot;</code>؛ عدد 1.4826 ضریبی است که روی داده‌ی نرمال MAD را با انحراف معیار هم‌اندازه می‌کند). ما این برآورد را <code>sigma</code> می‌نامیم.</p>
+<p>تلورانس ما <code>2 × sigma</code> است (در داده‌ی نرمال حدود 95٪ مقدارها در دو sigma از مرکز می‌افتند). دو قید هم دارد:</p>
+<ul>
+<li><strong>کف 2 روز:</strong> در واقعیت همیشه چند روز لرزش هست.</li>
+<li><strong>سقف 25 درصد دوره:</strong> تا یک سری ماهانه با تلورانس 15 روزه «همه‌چیز را قبول» نکند.</li>
+</ul>
 <p><a id="sec-2"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="کد-1-خودِ-آشکارساز-و-چهار-مثال-دستساز">کد 1: خودِ آشکارساز (و چهار مثال دست‌ساز)</h2>
 <p>چهار سری ساختگی داریم: هفتگی با لرزش، ماهانه (اول هر ماه)، فصلی، و یک سری تصادفی که باید رد شود. فایل را با <code>uv run python code/ch06_cadence.py</code> اجرا کن.</p>
@@ -284,7 +311,7 @@ CADENCES = {<span class="hljs-string">&quot;weekly&quot;</span>: <span class="hl
 <div dir="rtl">
 <p>برای هر فاصله <code>True</code> یا <code>False</code> می‌دهد و <code>np.mean</code> روی آن‌ها سهمِ <code>True</code>ها را حساب می‌کند.</p>
 <ul>
-<li><code>CADENCES</code> اسم‌های آشنا را به روز برمی‌گرداند: 30.4 میانگین طول یک ماه (365.25 ÷ 12) و 91.3 میانگین طول یک فصل (365.25 ÷ 4) است، چون ماه‌ها طول ثابتی ندارند.</li>
+<li><code>CADENCES</code> اسم‌های آشنا را به روز برمی‌گرداند: 30.4 میانگین طول یک ماه (<code>365.25 / 12</code>) و 91.3 میانگین طول یک فصل (<code>365.25 / 4</code>) است، چون ماه‌ها طول ثابتی ندارند.</li>
 <li><code>label_period</code> دوره را به نزدیک‌ترین اسم آشنا می‌چسباند، اگر فرقشان بیشتر از 15٪ نباشد (مثلاً 31 روز فقط 0.6 روز با 30.4 فرق دارد، پس «monthly» می‌شود؛ 50 روز به هیچ اسمی نمی‌چسبد و می‌شود «every 50 days»).</li>
 <li><code>detect_cadence</code> همان <code>cadence_stats</code> است به‌اضافه‌ی دروازه: اگر <code>share_on_time</code> از 0.6 کمتر باشد <code>None</code> («نه») برمی‌گرداند.</li>
 </ul>
@@ -300,7 +327,8 @@ noise      gaps=[89, 28, 19, 2, 72, 5, 10, 11, 21]
            -&gt; no cadence (refused)
 </code></pre>
 <div dir="rtl">
-<p>سری ماهانه با فاصله‌های 31، 28، 31 و 30 به‌درستی «ماهانه» شد، با دوره‌ی 31 روز و تلورانس 2 روز؛ فقط فاصله‌ی 28 از بازه‌ی <code>31 ± 2</code> بیرون است و <code>on_time</code> همین را نشان می‌دهد (0.89، یعنی 8 از 9 فاصله). سری فصلی با <code>on_time=0.80</code> و <code>confidence=0.57</code> پذیرفته شد: فقط 5 فاصله دارد و امتیاز را همان کوچک‌کردنِ نمونه‌ی کم پایین آورده است. سری تصادفی هم با فاصله‌های <code>[89, 28, 19, 2, ...]</code> رد شد. <code>next=</code> تاریخ بعدی را نشان می‌دهد: آخرین تاریخ به‌اضافه‌ی دوره.</p>
+<p>سری ماهانه با فاصله‌های 31، 28، 31 و 30 به‌درستی «ماهانه» شد، با دوره‌ی 31 روز و تلورانس 2 روز. فقط فاصله‌ی 28 از بازه‌ی <code>31 ± 2</code> بیرون است و <code>on_time</code> همین را نشان می‌دهد (0.89، یعنی 8 از 9 فاصله).</p>
+<p>سری فصلی با <code>on_time=0.80</code> و <code>confidence=0.57</code> پذیرفته شد. فقط 5 فاصله دارد و همان کوچک‌کردنِ نمونه‌ی کم امتیاز را پایین آورده است. سری تصادفی هم با فاصله‌های <code>[89, 28, 19, 2, ...]</code> رد شد. <code>next=</code> تاریخ بعدی را نشان می‌دهد: آخرین تاریخ به‌اضافه‌ی دوره.</p>
 <p><a id="sec-3"></a></p>
 <h2 id="کد-2-آزمودن-روی-دادهای-که-جوابش-را-میدانیم">کد 2: آزمودن روی داده‌ای که جوابش را می‌دانیم</h2>
 <p>آشکارسازی که روی جواب معلوم امتحان نشده باشد، فقط یک حدس است. پس سری‌های ساختگی با <strong>حقیقت معلوم</strong> می‌سازیم: بعضی منظم‌اند (دوره‌ی 7، 14، 30 یا 91 روز، با لرزش و گاهی رویدادِ جاافتاده) و بعضی تصادفی. سه چیز را می‌شماریم:</p>
@@ -379,7 +407,13 @@ N_SERIES = <span class="hljs-number">1000</span>
     main()
 </code></pre>
 <div dir="rtl">
-<p>نکته‌های کد: <code>regular_series</code> هر تاریخ را <code>k × period</code> به‌اضافه‌ی یک عدد تصادفی نرمال (لرزش، با انحراف معیار <code>jitter</code>) می‌گیرد و هر <code>k</code> را با احتمال <code>skip</code> کنار می‌گذارد (رویداد جاافتاده)؛ آخرین تاریخ را «حقیقت» نگه می‌داریم و بقیه را به آشکارساز می‌دهیم. <code>random_series</code> فاصله‌ها را از توزیع نمایی با میانگین همان <code>period</code> می‌سازد (<code>rng.exponential</code>؛ فاصله‌های تصادفی مثبت که بیشترشان کوتاه‌اند و گاهی یکی خیلی بلند است) و <code>np.cumsum</code> آن‌ها را جمع می‌زند تا به تاریخ تبدیل شوند؛ یعنی سری تصادفی به‌طور میانگین به همان تندی سری منظم رویداد دارد و فقط الگو ندارد. <code>SEED</code> از <code>code/common.py</code> می‌آید تا هر بار همین اعداد دیده شود. هر خط خروجی یک تنظیم از لرزش (<code>jitter sd</code>) و رویداد جاافتاده (<code>skip</code>) است.</p>
+<p>نکته‌های کد:</p>
+<ul>
+<li><code>regular_series</code> هر تاریخ را <code>k × period</code> به‌اضافه‌ی یک عدد تصادفی نرمال (لرزش، با انحراف معیار <code>jitter</code>) می‌گیرد و هر <code>k</code> را با احتمال <code>skip</code> کنار می‌گذارد (رویداد جاافتاده). آخرین تاریخ را «حقیقت» نگه می‌داریم و بقیه را به آشکارساز می‌دهیم.</li>
+<li><code>random_series</code> فاصله‌ها را از توزیع نمایی با میانگین همان <code>period</code> می‌سازد (<code>rng.exponential</code>: فاصله‌های تصادفی مثبت که بیشترشان کوتاه‌اند و گاهی یکی خیلی بلند است) و <code>np.cumsum</code> آن‌ها را جمع می‌زند تا به تاریخ تبدیل شوند. یعنی سری تصادفی به‌طور میانگین به همان تندی سری منظم رویداد دارد و فقط الگو ندارد.</li>
+<li><code>SEED</code> از <code>code/common.py</code> می‌آید تا هر بار همین اعداد دیده شود.</li>
+<li>هر خط خروجی یک تنظیم از لرزش (<code>jitter sd</code>) و رویداد جاافتاده (<code>skip</code>) است.</li>
+</ul>
 <p>خروجی واقعی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">jitter sd=1d skip=0%:  accepted regular=99.4%  accepted random=5.8%  next-date hit among accepted regular=97.4%
@@ -398,7 +432,21 @@ jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date 
 <p>مجموعه‌داده‌ی <code>snappfood-comments</code> حدود 1.29 میلیون نظر مشتری‌ها درباره‌ی رستوران‌ها را دارد (از 2015 تا ژانویه‌ی 2025). هر نظر یک رویداد است: «چه کسی، درباره‌ی کدام رستوران، کِی». ما هر نظر را <strong>جایگزین (<a href="12-glossary.html#term-proxy" class="term">proxy</a>) یک سفارش</strong> می‌گیریم. این یک تقریب است و باید صادقانه بگوییم: فقط مشتری‌هایی که نظر نوشته‌اند در داده هستند و سفارش‌هایی که نظری نگرفتند دیده نمی‌شوند. پس «فاصله‌ی دو نظر» همان «فاصله‌ی دو سفارش» نیست. اگر هدفت پیش‌بینی سفارش بعدی است، باید جدول سفارش‌ها را داشته باشی؛ اینجا برای یادگرفتن روش، همین تقریب کافی است.</p>
 <p><a id="hash-privacy"></a></p>
 <h3 id="حریم-خصوصی-اول-هش-کن-بعد-کار-کن">حریم خصوصی: اول هش کن، بعد کار کن</h3>
-<p>ستون <code>customerId</code> شناسه‌ی واقعی آدم‌هاست و ستون <code>sender</code> نام کوچک آن‌هاست. <strong>این دو را هرگز در گزارش، لاگ یا خروجی چاپی نشان نمی‌دهیم.</strong> تابع <code>load_reviews</code> در <code>code/snapp_common.py</code> ستون <code>sender</code> را اصلاً نمی‌خواند و <code>customerId</code> را بلافاصله بعد از خواندن با یک هش کلیددار (یعنی هشی که علاوه بر مقدار، یک کلید متنی ثابت هم در محاسبه‌اش دخیل است؛ <code>pandas.util.hash_array</code> با <code>hash_key</code>؛ کلید در <code>snapp_common.py</code> نوشته شده و در پروژه‌ی واقعی باید جای امنی بماند، نه داخل کد) به یک عدد 64 بیتی تبدیل می‌کند. <strong>هش</strong> (<a href="12-glossary.html#term-hash" class="term">hash</a>) تابعی است که هر مقدار را به یک عدد با طول ثابت تبدیل می‌کند؛ از روی آن عدد نمی‌شود مقدار اصلی را خواند و دو مقدار برابر همیشه عدد برابر می‌دهند. برای گروه‌بندی فقط به «یکی بودن» دو شناسه نیاز داریم، نه به مقدارشان. (این روش <strong><a href="12-glossary.html#term-pseudonymization" class="term">pseudonymization</a></strong> است و ناشناس‌سازی کامل نیست: اگر کسی هم کلید و هم داده‌ی اصلی را داشته باشد، می‌تواند شناسه‌ها را بازسازی کند. در <a href="09-model-lifecycle.html">فصل 9</a> درباره‌ی حریم خصوصی بیشتر می‌گوییم.) خروجی <code>load_reviews</code> یک جدول با این ستون‌هاست: <code>created</code> (زمان ثبت نظر)، <code>cust</code> (شناسه‌ی هش‌شده‌ی مشتری؛ 0 یعنی شناسه نداشت)، <code>vendor</code> (کد رستوران)، <code>rating</code> (ستاره) و <code>feeling</code> (برچسب احساس)؛ با <code>with_text=True</code> ستون <code>text</code> (متن نظر) هم اضافه می‌شود (<a href="08-calibration.html">فصل 8</a>).</p>
+<p>ستون <code>customerId</code> شناسه‌ی واقعی آدم‌هاست و ستون <code>sender</code> نام کوچک آن‌هاست. <strong>این دو را هرگز در گزارش، لاگ یا خروجی چاپی نشان نمی‌دهیم.</strong> تابع <code>load_reviews</code> در <code>code/snapp_common.py</code> برای این کار دو کار می‌کند:</p>
+<ul>
+<li>ستون <code>sender</code> را اصلاً نمی‌خواند.</li>
+<li><code>customerId</code> را بلافاصله بعد از خواندن با یک هش کلیددار به یک عدد 64 بیتی تبدیل می‌کند. (هش کلیددار یعنی هشی که علاوه بر مقدار، یک کلید متنی ثابت هم در محاسبه‌اش دخیل است؛ <code>pandas.util.hash_array</code> با <code>hash_key</code>. کلید در <code>snapp_common.py</code> نوشته شده؛ در پروژه‌ی واقعی باید جای امنی بماند، نه داخل کد.)</li>
+</ul>
+<p><strong>هش</strong> (<a href="12-glossary.html#term-hash" class="term">hash</a>) تابعی است که هر مقدار را به یک عدد با طول ثابت تبدیل می‌کند. از روی آن عدد نمی‌شود مقدار اصلی را خواند و دو مقدار برابر همیشه عدد برابر می‌دهند. برای گروه‌بندی فقط به «یکی بودن» دو شناسه نیاز داریم، نه به مقدارشان. (این روش <strong><a href="12-glossary.html#term-pseudonymization" class="term">pseudonymization</a></strong> است و ناشناس‌سازی کامل نیست: اگر کسی هم کلید و هم داده‌ی اصلی را داشته باشد، می‌تواند شناسه‌ها را بازسازی کند. در <a href="09-model-lifecycle.html">فصل 9</a> درباره‌ی حریم خصوصی بیشتر می‌گوییم.)</p>
+<p>خروجی <code>load_reviews</code> یک جدول با این ستون‌هاست:</p>
+<ul>
+<li><code>created</code>: زمان ثبت نظر.</li>
+<li><code>cust</code>: شناسه‌ی هش‌شده‌ی مشتری (0 یعنی شناسه نداشت).</li>
+<li><code>vendor</code>: کد رستوران.</li>
+<li><code>rating</code>: ستاره.</li>
+<li><code>feeling</code>: برچسب احساس.</li>
+</ul>
+<p>با <code>with_text=True</code> ستون <code>text</code> (متن نظر) هم اضافه می‌شود (<a href="08-calibration.html">فصل 8</a>).</p>
 <p><a id="eval-question"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t2/s08-privacy-in-pipeline" target="_blank" rel="noopener">حریمِ خصوصی در مسیرِ داده</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="سؤال-و-روش-ارزیابی">سؤال و روش ارزیابی</h3>
 <p>برای هر زوج «مشتری و رستوران» که چند بار نظر داده، می‌پرسیم: <strong>از روی فاصله‌های قبلی، فاصله تا نظر بعدی چقدر خواهد بود؟</strong> برای ارزیابی از روش <strong><a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a></strong> استفاده می‌کنیم: هر فاصله را فقط از روی فاصله‌های قبل از خودش پیش‌بینی می‌کنیم، انگار هنوز آینده نیامده است. بعد نتیجه را بر اساس <strong>زمانِ هدف</strong> به سه بخش تقسیم می‌کنیم (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a>):</p>
@@ -455,7 +503,18 @@ predict each gap from the gaps before it. Nothing from the future is ever used.
     <span class="hljs-keyword">return</span> out
 </code></pre>
 <div dir="rtl">
-<p>مثال کوچک از حلقه‌ی <code>walk_forward</code>: زوجی که در روزهای 1، 8، 16، 23، 30 و 37 نظر داده فاصله‌های <code>[7, 8, 7, 7, 7]</code> دارد. اولین پیش‌بینی (<code>i = 3</code>) فقط از <code>gaps[:3] = [7, 8, 7]</code> استفاده می‌کند و فاصله‌ی چهارم (<code>gaps[3] = 7</code>) را می‌سنجد؛ پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از <code>min_past_gaps + 2</code> = 5 «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود؛ همین شرط را <code>groupby(keys)[&quot;day&quot;].transform(&quot;size&quot;)</code> اعمال می‌کند: <code>transform</code> نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. <code>predict_gap</code> همان منطق تلورانس را دارد که در <code>cadence_stats</code> دیدی.</p>
+<p>مثال کوچک از حلقه‌ی <code>walk_forward</code>: زوجی که در روزهای 1، 8، 16، 23، 30 و 37 نظر داده، این فاصله‌ها را دارد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">gaps = [7, 8, 7, 7, 7]
+</code></pre>
+<div dir="rtl">
+<p>اولین پیش‌بینی (<code>i = 3</code>) فقط از سه فاصله‌ی اول استفاده می‌کند و فاصله‌ی چهارم را می‌سنجد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">history = gaps[:3] = [7, 8, 7]
+target  = gaps[3]  = 7
+</code></pre>
+<div dir="rtl">
+<p>پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از <code>min_past_gaps + 2 = 5</code> «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود. همین شرط را <code>groupby(keys)[&quot;day&quot;].transform(&quot;size&quot;)</code> اعمال می‌کند: <code>transform</code> نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. <code>predict_gap</code> همان منطق تلورانس را دارد که در <code>cadence_stats</code> دیدی.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - repeat reviews of the same customer on the same vendor (SnappFood), walk-forward.
 
@@ -554,7 +613,12 @@ chosen = <span class="hljs-literal">None</span>
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  test, rejected: hit rate <span class="hljs-subst">{score(test[test.share &lt; chosen], test[test.share &lt; chosen].pair_median)[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>دو نکته‌ی کد: خط <code>sys.path.insert(...)</code> فقط به پایتون می‌گوید فایل‌های کنار همین اسکریپت (مثل <code>snapp_common.py</code> و <code>ch06_walkforward.py</code>) را هم import کند؛ و <code>pd.cut(test.share, [...])</code> مقدارهای پیوسته‌ی <code>share</code> را در بازه‌هایی مثل <code>(0.2, 0.4]</code> می‌ریزد تا بتوانیم برای هر بازه جدا hit rate بگیریم (همان کاری که در فصل 5 دیدی). اجرای اول چند دقیقه طول می‌کشد، چون فایل 476 مگابایتی تکه‌تکه خوانده می‌شود و یک نسخه‌ی کوچک (parquet) کنارش ذخیره می‌شود؛ اجراهای بعدی از همان نسخه می‌خوانند و سریع‌اند.</p>
+<p>دو نکته‌ی کد:</p>
+<ul>
+<li>خط <code>sys.path.insert(...)</code> فقط به پایتون می‌گوید فایل‌های کنار همین اسکریپت (مثل <code>snapp_common.py</code> و <code>ch06_walkforward.py</code>) را هم import کند.</li>
+<li><code>pd.cut(test.share, [...])</code> مقدارهای پیوسته‌ی <code>share</code> را در بازه‌هایی مثل <code>(0.2, 0.4]</code> می‌ریزد تا بتوانیم برای هر بازه جدا hit rate بگیریم (همان کاری که در فصل 5 دیدی).</li>
+</ul>
+<p>اجرای اول چند دقیقه طول می‌کشد، چون فایل 476 مگابایتی تکه‌تکه خوانده می‌شود و یک نسخه‌ی کوچک (parquet) کنارش ذخیره می‌شود؛ اجراهای بعدی از همان نسخه می‌خوانند و سریع‌اند.</p>
 <p>خروجی واقعی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reviews: 1,290,549   range: 2015-10-17 .. 2025-01-08
@@ -593,8 +657,8 @@ threshold chosen on dev (first share with hit rate &gt;= 0.5 and n &gt;= 200): 0
 <h3 id="این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</h3>
 <ol>
 <li><strong>داده تمیز نیست، ولی خرابی‌ها کوچک‌اند.</strong> دو ردیف زمان نامعتبر و دو ردیف بدون مشتری حذف شدند. 3,978 نظرِ تکراریِ همان روز برای همان زوج به یک «روز رویداد» تبدیل شد؛ بدون این کار فاصله‌ی صفر پیدا می‌شود و median را خراب می‌کند. اکثر زوج‌ها (775,528 زوج) فقط یک نظر دارند و برای ما بی‌فایده‌اند. فقط 20,920 زوج دست‌کم 5 روز نظر دارند.</li>
-<li><strong>baseline سراسری و فاصله‌ی قبلی:</strong> عدد ثابتِ 19 روز فقط 19٪ پیش‌بینی‌ها را در ±7 روز درست می‌گوید. «فاصله‌ی قبلی» 29.6٪ و median فاصله‌های خودِ زوج 31.3٪ را درست می‌گوید.</li>
-<li><strong>یک تناقض ظاهری و درس آن:</strong> median خطای مطلق «عدد ثابت» (16 روز) از «median خود زوج» (18 روز) کمتر است، ولی hit rate برعکس است (median خطا وضع «نفر وسط» را می‌گوید، hit rate فقط می‌شمارد چند پیش‌بینی نزدیکِ ±7 روز بودند؛ این دو می‌توانند هم‌جهت نباشند). توضیح محتمل (فرضیه): برای زوج‌های نامنظم، median خود زوج اطلاعات چندانی ندارد و عدد سراسری کم‌خطرتر است؛ ولی برای زوج‌های منظم، median خود زوج دقیق‌تر است. هیچ‌کدام از دو معیار به‌تنهایی کافی نیست؛ به همین دلیل به gate نیاز داریم.</li>
+<li><strong>baseline سراسری و فاصله‌ی قبلی:</strong> عدد ثابتِ 19 روز فقط 19٪ پیش‌بینی‌ها را در <code>±7</code> روز درست می‌گوید. «فاصله‌ی قبلی» 29.6٪ و median فاصله‌های خودِ زوج 31.3٪ را درست می‌گوید.</li>
+<li><strong>یک تناقض ظاهری و درس آن:</strong> median خطای مطلق «عدد ثابت» (16 روز) از «median خود زوج» (18 روز) کمتر است، ولی hit rate برعکس است. دلیلش این است که این دو معیار چیز متفاوتی می‌سنجند: median خطا وضع «نفر وسط» را می‌گوید، و hit rate فقط می‌شمارد چند پیش‌بینی در <code>±7</code> روز بودند. پس می‌توانند هم‌جهت نباشند. توضیح محتمل (فرضیه): برای زوج‌های نامنظم، median خود زوج اطلاعات چندانی ندارد و عدد سراسری کم‌خطرتر است؛ ولی برای زوج‌های منظم، median خود زوج دقیق‌تر است. هیچ‌کدام از دو معیار به‌تنهایی کافی نیست؛ به همین دلیل به gate نیاز داریم.</li>
 <li><strong>امتیاز منظم‌بودن واقعاً سیگنال دارد.</strong> هرچه <code>share</code> بالاتر باشد، hit rate هم بالاتر است: از 0.22 (سهم تا 0.2) تا 0.77 (سهم بالای 0.8). برای همان بالاترین سطل، baseline سراسری فقط 0.09 بود. یعنی روی داده‌ی واقعی، آشکارساز چیزی می‌داند که baseline نمی‌داند. (<a href="12-glossary.html#term-bucket" class="term">سطل</a>، یعنی یک بازه‌ی <code>share</code>، آخر 1,070 پیش‌بینی دارد؛ به‌اندازه‌ی کافی بزرگ است. نماد <code>(0.8, 1.0]</code> یعنی «بیشتر از 0.8 و حداکثر 1».)</li>
 <li><strong>آستانه را روی <a href="12-glossary.html#term-dev" class="term">dev</a> انتخاب کردیم، نه روی test.</strong> اولین آستانه‌ای که روی dev به hit rate ‏0.5 می‌رسد (با دست‌کم 200 پیش‌بینی، تا سطل کوچک نویز نباشد)، 0.7 بود. خودِ 0.5 و 200 انتخاب ماست؛ در محصول، هدف کسب‌وکار (چقدر دقت لازم است) آن‌ها را تعیین می‌کند. روی dev، 7.2٪ پیش‌بینی‌ها پذیرفته شدند، با hit rate ‏0.62. روی test، 8.0٪ پذیرفته شدند و hit rate ‏0.675 شد، با median خطای 3 روز. پیش‌بینی‌های ردشده فقط hit rate ‏0.28 داشتند. یعنی gate کار کرد و روی داده‌ی نادیده هم تعمیم پیدا کرد.</li>
 </ol>
@@ -609,8 +673,22 @@ threshold chosen on dev (first share with hit rate &gt;= 0.5 and n &gt;= 200): 0
 <p>در بخش قبل پرسیدیم «اگر نظر بعدی بیاید، کِی می‌آید؟». حالا سؤال دیگری می‌پرسیم که در محصول هم رایج است: <strong>«در 60 روز آینده، آیا این مشتری این کالا را دوباره می‌خرد؟ و اگر بله، در تاریخ پیش‌بینی‌شده؟»</strong> این بار از <strong><a href="12-glossary.html#term-cutoff" class="term">cutoff</a></strong> استفاده می‌کنیم: یک تاریخ ثابت را «امروز» فرض می‌کنیم، فقط داده‌ی قبل از آن را می‌بینیم و بعد آینده را با واقعیت مقایسه می‌کنیم.</p>
 <p>مجموعه‌داده‌ی <strong>UCI Online Retail II</strong> تراکنش‌های یک فروشگاه آنلاین هدایای بریتانیایی است (از 1 دسامبر 2009 تا 9 دسامبر 2011، حدود 1.067 میلیون ردیف). طبق توضیح خود UCI، بسیاری از مشتری‌ها عمده‌فروش‌اند. مجوز آن <strong>CC BY 4.0</strong> است.</p>
 <p>فایل یک Excel حدود 45 مگابایتی است. <strong>اجرای اول حدود 2 تا 3 دقیقه</strong> برای خواندن Excel با <code>openpyxl</code> طول می‌کشد؛ بعد یک <a href="12-glossary.html#term-csv" class="term">CSV</a> تمیز کنار داده ذخیره می‌شود و اجراهای بعدی چند ثانیه‌ای می‌شوند.</p>
-<p>پاک‌سازی: ردیف‌های بدون <code>Customer ID</code> حذف می‌شوند؛ فاکتورهای شروع‌شده با <code>C</code> (برگشتی یا لغو) هم حذف می‌شوند؛ فقط <code>Quantity &gt; 0</code> و <code>Price &gt; 0</code> می‌ماند؛ و فقط کالاهای واقعی نگه داشته می‌شوند (کد کالا با 5 رقم شروع شود، چون کدهایی مثل <code>POST</code> هزینه‌ی ارسال‌اند). بعد هر زوج (مشتری، محصول) را در سطح <strong>روز</strong> جمع می‌کنیم.</p>
-<p><strong>ارزیابی:</strong> برای زوج‌هایی که تا <code>2011-06-30</code> دست‌کم 5 روز خرید داشته‌اند، تاریخ بعدی را برابر <code class="fa">آخرین خرید + median فاصله‌ها</code> می‌گیریم. فقط زوج‌هایی را می‌شماریم که تاریخ پیش‌بینی‌شده‌شان در 60 روز بعد از cutoff می‌افتد. «Hit» یعنی اولین خرید واقعی بعد از cutoff حداکثر 7 روز با تاریخ پیش‌بینی‌شده فاصله دارد. برای انصاف، همه‌ی روش‌ها با همین یک معیار سنجیده می‌شوند و <strong>تاریخ پیش‌بینی برای همه یکسان است</strong>؛ تفاوت فقط در این است که آشکارساز بعضی زوج‌ها را «قابل اعتماد» اعلام می‌کند.</p>
+<p>پاک‌سازی:</p>
+<ul>
+<li>ردیف‌های بدون <code>Customer ID</code> حذف می‌شوند.</li>
+<li>فاکتورهای شروع‌شده با <code>C</code> (برگشتی یا لغو) حذف می‌شوند.</li>
+<li>فقط <code>Quantity &gt; 0</code> و <code>Price &gt; 0</code> می‌ماند.</li>
+<li>فقط کالاهای واقعی نگه داشته می‌شوند (کد کالا با 5 رقم شروع شود، چون کدهایی مثل <code>POST</code> هزینه‌ی ارسال‌اند).</li>
+</ul>
+<p>بعد هر زوج (مشتری، محصول) را در سطح <strong>روز</strong> جمع می‌کنیم.</p>
+<p><strong>ارزیابی:</strong></p>
+<ol>
+<li>زوج‌هایی را انتخاب می‌کنیم که تا <code>2011-06-30</code> دست‌کم 5 روز خرید داشته‌اند.</li>
+<li>تاریخ بعدی را این‌طور می‌گیریم: <code>last_purchase + median(gaps)</code>، یعنی آخرین خرید به‌اضافه‌ی median فاصله‌ها.</li>
+<li>فقط زوج‌هایی را می‌شماریم که تاریخ پیش‌بینی‌شده‌شان در 60 روز بعد از cutoff می‌افتد.</li>
+<li>«Hit» یعنی اولین خرید واقعی بعد از cutoff حداکثر 7 روز با تاریخ پیش‌بینی‌شده فاصله دارد.</li>
+</ol>
+<p>برای انصاف، همه‌ی روش‌ها با همین یک معیار سنجیده می‌شوند و <strong>تاریخ پیش‌بینی برای همه یکسان است</strong>؛ تفاوت فقط در این است که آشکارساز بعضی زوج‌ها را «قابل اعتماد» اعلام می‌کند.</p>
 <blockquote>
 <p>مقایسه‌ی <a href="12-glossary.html#term-pandas" class="term">pandas</a> و <a href="12-glossary.html#term-polars" class="term">polars</a>: برای محاسبه‌ی «فاصله‌ی بین دو خرید متوالی هر زوج»، در pandas از <code>groupby(...)[&quot;day&quot;].diff()</code> و در polars از <code>pl.col(&quot;day&quot;).diff().over([...])</code> استفاده می‌کنیم (<code>over</code> یک <strong>window function</strong> است: محاسبه را برای هر گروه انجام می‌دهد ولی نتیجه را به همان ردیف‌ها برمی‌گرداند). کد زیر هر دو را اجرا می‌کند و مجموع فاصله‌ها را مقایسه می‌کند تا معلوم شود معادل‌اند.</p>
 </blockquote>
@@ -791,9 +869,9 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 <h3 id="نتیجهی-این-بخش-یک-نتیجهی-منفی-و-چرا-ارزشمند-است">نتیجه‌ی این بخش: یک نتیجه‌ی منفی (و چرا ارزشمند است)</h3>
 <ol>
 <li><strong>gate کمکی نکرد.</strong> از 11,999 زوج، 1,806 زوج (15.1٪) «منظم» تشخیص داده شدند. در بین 3,773 زوجی که ارزیابی شدند، hit rate همه‌ی زوج‌ها 0.153 بود؛ برای زوج‌های <strong>تأییدشده</strong> 0.113 (522 زوج) و برای <strong>ردشده‌ها</strong> 0.159. یعنی <a href="12-glossary.html#term-label" class="term">برچسب</a> «منظم» حتی کمی بدتر از «نامنظم» بود.</li>
-<li><strong>امتیاز منظم‌بودن (<code>share</code>) سیگنال نداشت:</strong> hit rate با آن به‌طور یکنواخت بالا نمی‌رود (از 0.121 به 0.181 می‌رسد، بعد پایین می‌آید) و در بالاترین سطل (0.8 تا 1) به 0.054 می‌رسد (فقط 37 زوج). اما با <strong>تعداد روزهای خرید قبلی</strong> به‌شدت بالا می‌رود (0.100 با 5 روز تا 0.295 با بیش از 12 روز) و با <strong>کوتاه بودن دوره</strong> هم (0.556 برای دوره‌های حداکثر 10 روز، تا 0.065 برای بیش از 80 روز).</li>
+<li><strong>امتیاز منظم‌بودن (<code>share</code>) سیگنال نداشت:</strong> hit rate با آن به‌طور یکنواخت بالا نمی‌رود (از 0.121 به 0.181 می‌رسد، بعد پایین می‌آید) و در بالاترین سطل (0.8 تا 1) به 0.054 می‌رسد (فقط 37 زوج). ولی دو چیز دیگر سیگنال دارند: با <strong>تعداد روزهای خرید قبلی</strong> به‌شدت بالا می‌رود (0.100 با 5 روز تا 0.295 با بیش از 12 روز)، و با <strong>کوتاه بودن دوره</strong> هم (0.556 برای دوره‌های حداکثر 10 روز، تا 0.065 برای بیش از 80 روز).</li>
 <li>فرضیه‌ی ما (اثبات‌نشده): با 5 یا 6 رویداد، <code>share</code> بالا اغلب اتفاقی است (در شبیه‌سازی هم حدود 5٪ سری‌های تصادفی پذیرفته می‌شدند) و رفتار عمده‌فروش‌ها واقعاً «سفارش دوره‌ای دقیق» نیست، بلکه سفارش‌های موردی است. برای آزمودن این فرضیه به داده‌ی بیشتر یا بازه‌ی دیگری نیاز داریم.</li>
-<li><strong>مقدار (quantity):</strong> پیش‌بینی «median مقدارهای قبلی» و «آخرین مقدار» تقریباً مثل هم‌اند (0.561 در برابر 0.555 از زوج‌هایی که خریدند، در محدوده‌ی ±25٪ خطا).</li>
+<li><strong>مقدار (quantity):</strong> پیش‌بینی «median مقدارهای قبلی» و «آخرین مقدار» تقریباً مثل هم‌اند (0.561 در برابر 0.555 از زوج‌هایی که خریدند، در محدوده‌ی <code class="fa">±25٪</code> خطا).</li>
 <li>75٪ زوج‌ها تا 9 دسامبر 2011 دوباره خریدند (<code>bought at all</code>)؛ پس مشکل در <strong>زمان‌بندی</strong> است، نه در اینکه بخرند یا نه.</li>
 </ol>
 <p><a id="sec-6"></a></p>
@@ -804,7 +882,12 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 <li><strong>انتخاب آستانه فرق داشت.</strong> در اسنپ‌فود آستانه را روی بخش <code>dev</code> جدا انتخاب کردیم و روی <code>test</code> نادیده سنجیدیم. در Online Retail همان آستانه‌ی 0.6 بخش شهود را بدون هیچ تنظیمی به کار بردیم.</li>
 <li><strong>ماهیت داده فرق داشت.</strong> مشتری‌های یک رستوران احتمالاً عادت‌های منظم‌تری دارند؛ مشتری‌های عمده‌فروش بیشتر سفارش موردی می‌دهند.</li>
 </ul>
-<p><strong>درس‌ها:</strong> (الف) آشکارسازی که روی داده‌ی شبیه‌سازی‌شده عالی کار می‌کند ممکن است روی داده‌ی واقعی بی‌ارزش باشد؛ فقط ارزیابی روی آینده‌ی واقعی تصمیم می‌گیرد. (ب) قبل از فرستادن یک gate به محصول، باید نشان بدهی که نسبت به baseline بهبود واقعی (lift، یعنی چقدر بهتر از baseline) دارد؛ اینجا نداشت. (ج) نتیجه‌ی یک مجموعه‌داده را به مجموعه‌داده‌ی دیگر تعمیم نده و همیشه روی داده‌های خودت بسنج.</p>
+<p><strong>درس‌ها:</strong></p>
+<ul>
+<li>(الف) آشکارسازی که روی داده‌ی شبیه‌سازی‌شده عالی کار می‌کند ممکن است روی داده‌ی واقعی بی‌ارزش باشد؛ فقط ارزیابی روی آینده‌ی واقعی تصمیم می‌گیرد.</li>
+<li>(ب) قبل از فرستادن یک gate به محصول، باید نشان بدهی که نسبت به baseline بهبود واقعی (lift، یعنی چقدر بهتر از baseline) دارد؛ اینجا نداشت.</li>
+<li>(ج) نتیجه‌ی یک مجموعه‌داده را به مجموعه‌داده‌ی دیگر تعمیم نده و همیشه روی داده‌های خودت بسنج.</li>
+</ul>
 <p><a id="sec-7"></a></p>
 <h2 id="چطور-درست-ارزیابی-کنیم">چطور درست ارزیابی کنیم</h2>
 <ul>
@@ -836,7 +919,15 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 <p><strong>تمرین 2.</strong> آستانه‌ی <code>min_share</code> را بین 0.5 و 0.9 تغییر بده (دوره‌ی 30 روز، لرزش 2 روز، 10٪ رویداد جاافتاده، 8 رویداد) و recall و false accept را گزارش کن. کدام مقدار را انتخاب می‌کنی؟</p>
 <details>
 <summary>راه‌حل</summary>
-<p>نتیجه (به‌صورت recall و false accept): با 0.5: 99.4٪ و 12.6٪؛ با 0.6: 85.2٪ و 2.6٪؛ با 0.7: 85.4٪ و 1.6٪؛ با 0.8: 57.2٪ و 0.2٪؛ با 0.9: 22.8٪ و 0.0٪. بین 0.6 و 0.7 تقریباً recall عوض نمی‌شود ولی false accept کمتر می‌شود؛ پس 0.7 در این تنظیم مصالحه‌ی خوبی به نظر می‌رسد. اما این نتیجه روی شبیه‌سازی است؛ آستانه‌ی نهایی را باید روی یک مجموعه‌ی جدا از داده‌ی واقعی خودت انتخاب کنی، همان‌طور که در اسنپ‌فود کردیم.</p>
+<p>نتیجه (به‌صورت recall و false accept):</p>
+<ul>
+<li>با 0.5: 99.4٪ و 12.6٪.</li>
+<li>با 0.6: 85.2٪ و 2.6٪.</li>
+<li>با 0.7: 85.4٪ و 1.6٪.</li>
+<li>با 0.8: 57.2٪ و 0.2٪.</li>
+<li>با 0.9: 22.8٪ و 0.0٪.</li>
+</ul>
+<p>بین 0.6 و 0.7 تقریباً recall عوض نمی‌شود ولی false accept کمتر می‌شود؛ پس 0.7 در این تنظیم مصالحه‌ی خوبی به نظر می‌رسد. اما این نتیجه روی شبیه‌سازی است؛ آستانه‌ی نهایی را باید روی یک مجموعه‌ی جدا از داده‌ی واقعی خودت انتخاب کنی، همان‌طور که در اسنپ‌فود کردیم.</p>
 </details>
 <p><strong>تمرین 3 (مفهومی).</strong> چرا در این فصل تقسیم تصادفی train/test به‌کار نبردیم؟</p>
 <details>
@@ -846,7 +937,13 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 <p><strong>تمرین 4 (داده‌ی فارسی).</strong> در اسنپ‌فود، حداقل تعداد فاصله‌های گذشته (<code>MIN_PAST_GAPS</code>) را 2، 3 و 5 بگذار. تعداد پیش‌بینی‌ها، hit rate کلی و عملکرد gate چه می‌شود؟</p>
 <details>
 <summary>راه‌حل</summary>
-<p>اسکریپت <code>code/ch06_exercise_min_history.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). با 2 فاصله، 40,823 پیش‌بینی داریم و hit rate کلی 0.275 است. با 3 فاصله 30,763 پیش‌بینی و 0.313. با 5 فاصله فقط 19,919 پیش‌بینی، ولی hit rate ‏0.363. gate با آستانه‌ی 0.7 هم در هر سه حالت کار می‌کند: به‌ترتیب 12.7٪ پیش‌بینی‌ها را با hit rate ‏0.465 می‌پذیرد، بعد 8.0٪ را با 0.675 و در آخر 7.8٪ را با 0.781. مصالحه‌ی کلاسیک: هرچه تاریخچه‌ی بیشتری بخواهی، دقت بالاتر می‌رود ولی تعداد زوج‌هایی که پیش‌بینی می‌گیرند کمتر می‌شود.</p>
+<p>اسکریپت <code>code/ch06_exercise_min_history.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). gate با آستانه‌ی 0.7 در هر سه حالت کار می‌کند:</p>
+<ul>
+<li>با 2 فاصله: 40,823 پیش‌بینی و hit rate کلی 0.275. gate در این حالت 12.7٪ پیش‌بینی‌ها را با hit rate 0.465 می‌پذیرد.</li>
+<li>با 3 فاصله: 30,763 پیش‌بینی و hit rate کلی 0.313. gate 8.0٪ را با 0.675 می‌پذیرد.</li>
+<li>با 5 فاصله: فقط 19,919 پیش‌بینی، ولی hit rate کلی 0.363. gate 7.8٪ را با 0.781 می‌پذیرد.</li>
+</ul>
+<p>مصالحه‌ی کلاسیک: هرچه تاریخچه‌ی بیشتری بخواهی، دقت بالاتر می‌رود ولی تعداد زوج‌هایی که پیش‌بینی می‌گیرند کمتر می‌شود.</p>
 </details>
 </div>
 <div dir="rtl">
@@ -912,7 +1009,7 @@ min past gaps=5: test predictions= 19919  hit rate=0.363  gate (share &gt;= 0.7)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="07-quantile-suggestions.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -179,10 +179,17 @@ P80 with the default method (&quot;linear&quot;):
   between sorted[7] = 53 and sorted[8] = 54 -&gt; 53 + 0.2 * (54 - 53) = 53.2
 </code></pre>
 <div dir="rtl">
-<p><strong>روش درون‌یابی</strong> (interpolation method): وقتی <code>position</code> عدد صحیح نیست، باید بین دو همسایه یک عدد انتخاب کرد و روش‌های مختلف این کار را متفاوت انجام می‌دهند. روی داده‌ی کم این تفاوت دیده می‌شود.</p>
+<p><strong>روش درون‌یابی</strong> (interpolation method): در مثال بالا <code>position</code> برابر 7.2 شد، یعنی بین دو عدد افتاد. باید از بین آن دو یک مقدار را انتخاب کنیم، و روش‌های مختلف این کار را متفاوت انجام می‌دهند. روی داده‌ی کم این تفاوت دیده می‌شود و روی داده‌ی زیاد تقریباً دیده نمی‌شود.</p>
 <ul>
 <li>در <strong><a href="12-glossary.html#term-pandas" class="term">pandas</a></strong>: <code>Series.quantile(q, interpolation=...)</code> با پنج گزینه‌ی <code>linear</code> (پیش‌فرض)، <code>lower</code>، <code>higher</code>، <code>midpoint</code> و <code>nearest</code>.</li>
-<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه (9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>؛ فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a>، نسخه‌ی 2.5.5). پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند تا را امتحان می‌کنیم: <code>lower</code> و <code>higher</code> همسایه‌ی پایین‌تر و بالاتر را برمی‌دارند، <code>nearest</code> نزدیک‌ترین همسایه را، <code>midpoint</code> میانگین دو همسایه را، و <code>inverted_cdf</code> و <code>weibull</code> دو فرمول معروف دیگرند.</li>
+<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه. فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a> (نسخه‌ی 2.5.5) است: 9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>. پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند روش را امتحان می‌کنیم:
+<ul>
+<li><code>lower</code> و <code>higher</code>: همسایه‌ی پایین‌تر یا بالاتر را برمی‌دارند.</li>
+<li><code>nearest</code>: نزدیک‌ترین همسایه را برمی‌دارد.</li>
+<li><code>midpoint</code>: میانگین دو همسایه را برمی‌دارد.</li>
+<li><code>inverted_cdf</code> و <code>weibull</code>: دو فرمول معروف دیگرند.</li>
+</ul>
+</li>
 <li>اگر عدد باید حتماً یکی از مقدارهای واقعی باشد، <code>inverted_cdf</code> یا <code>higher</code> را انتخاب کن. <code>higher</code> محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی <code>linear</code> نمی‌دهد.</li>
 </ul>
 <p><strong>خلاصه‌ی مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> summary): آماری که با چند نقطه‌ی پرت خراب نمی‌شود.</p>
@@ -192,8 +199,9 @@ P80 with the default method (&quot;linear&quot;):
 <li><strong><a href="12-glossary.html#term-winsorized" class="term">winsorized mean</a></strong>: به‌جای حذف، مقدارهای دو سر داده را با نزدیک‌ترین مقدارِ باقی‌مانده جایگزین می‌کند و بعد میانگین می‌گیرد (<code>scipy.stats.mstats.winsorize</code>).</li>
 <li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> را در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a> دیدی: <code>IQR</code> فاصله‌ی <code>P25</code> تا <code>P75</code> است.</li>
 </ul>
-<p><strong>نرخ عبور</strong> (<a href="12-glossary.html#term-exceed-rate" class="term">exceed rate</a>): اگر سطح هشدار را <code>P90</code> تاریخچه بگیریم، انتظار داریم در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهای بالاتر از سطح را «exceed rate» می‌نامیم. (<code>1 - exceed rate</code> همان <a href="12-glossary.html#term-coverage" class="term">coverage</a> یا پوشش است؛ در <a href="05-forecasting.html">فصل 5</a> دیدی.) تنها راه فهمیدن اینکه عددمان چنین رفتاری دارد، شمردن روی داده‌ی <strong>بعد از</strong> تاریخچه است، یعنی دوره‌ی <strong><a href="12-glossary.html#term-held-out" class="term">held-out</a></strong> (دوره‌ی کنار گذاشته‌شده که موقع ساختن سطح ندیده‌ایم). روی خودِ تاریخچه تقریباً همیشه همان 10٪ درمی‌آید و چیزی را ثابت نمی‌کند.</p>
-<p><strong>روش <a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>:</strong> برای هر روزِ تست، فقط روزهای <strong>قبل</strong> از آن را تاریخچه حساب می‌کنیم. روزهای قبلیِ خودِ دوره‌ی تست هم بعد از اینکه گذشتند، تاریخچه‌اند، چون در عمل آن‌ها را دیده‌ایم.</p>
+<p><strong>نرخ عبور</strong> (<a href="12-glossary.html#term-exceed-rate" class="term">exceed rate</a>): فرض کن سطح هشدار آلودگی را برابر <code>P90</code> تاریخچه گذاشته‌ای. انتظار داری در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهایی که از سطح بالاتر رفته‌اند را «exceed rate» می‌نامیم. (<code>1 - exceed rate</code> همان <a href="12-glossary.html#term-coverage" class="term">coverage</a> یا پوشش است که در <a href="05-forecasting.html">فصل 5</a> دیدی.)</p>
+<p>برای فهمیدن اینکه این انتظار درست درمی‌آید یا نه، باید روزهای <strong>بعد از</strong> تاریخچه را بشماری. این دوره <strong><a href="12-glossary.html#term-held-out" class="term">held-out</a></strong> نام دارد: دوره‌ای که کنار گذاشته‌ایم و موقع ساختن سطح ندیده‌ایم. روی خودِ تاریخچه تقریباً همیشه همان 10٪ درمی‌آید، چون سطح را از همان داده ساخته‌ایم؛ پس چیزی را ثابت نمی‌کند.</p>
+<p><strong>روش <a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>:</strong> فرض کن امروز یکی از روزهای تست است. فقط روزهای <strong>قبل</strong> از امروز را تاریخچه حساب می‌کنیم، چون فردا هنوز نیامده. روزهای قبلیِ خودِ دوره‌ی تست هم بعد از گذشتن جزو تاریخچه می‌شوند. در عمل هم همین‌طور است: آن روزها را دیده‌ایم.</p>
 <p><a id="sec-3"></a></p>
 <h2 id="کد-1-لوازم-پایه-روی-یک-مثال-دستساز">کد 1: لوازم پایه روی یک مثال دست‌ساز</h2>
 </div>
@@ -296,9 +304,10 @@ nice_ceiling examples:
 <h3 id="این-خروجی-چه-میگوید">این خروجی چه می‌گوید؟</h3>
 <ul>
 <li>یک هفته‌ی تعطیلات، <strong>میانگین</strong> را به 46.3 کشید و <strong>انحراف معیار</strong> را به 15.09 رساند. اما median، trimmed mean و winsorized mean هر سه 50.5 ماندند و سیگمای مقاوم (MAD مقیاس‌شده، که در خروجی <code>robust sigma</code> نام دارد) فقط 3.71 است.</li>
-<li>نتیجه: «میانگین + 2 انحراف معیار» عدد 76.47 داد (خیلی گشاد)، در حالی که <code>P80</code> برابر 53.2 است و تقریب نرمالِ مقاوم (<code>median + 0.84 × robust sigma</code>، که 0.84 همان <a href="12-glossary.html#term-z-score" class="term">z-score</a> مربوط به P80 است: در داده‌ی نرمال، 80٪ مقدارها پایین‌تر از «میانگین + 0.84 انحراف معیار» می‌افتند؛ در کد <code>stats.norm.ppf(0.8)</code> این عدد را می‌دهد) برابر 53.62.</li>
+<li>نتیجه: فرمول «میانگین + 2 انحراف معیار» عدد 76.47 داد که خیلی گشاد است. <code>P80</code> برابر 53.2 است. تقریب نرمالِ مقاوم هم (<code>median + 0.84 × robust sigma</code>) عدد 53.62 می‌دهد، که به <code>P80</code> نزدیک است.</li>
+<li>عدد 0.84 همان <a href="12-glossary.html#term-z-score" class="term">z-score</a> مربوط به P80 است. یعنی در داده‌ی نرمال، 80٪ مقدارها پایین‌تر از «میانگین + 0.84 انحراف معیار» می‌افتند. در کد، <code>stats.norm.ppf(0.8)</code> همین عدد را می‌دهد.</li>
 <li>روی همین 10 نقطه، انتخاب <code>method</code> عدد <code>P80</code> را بین 53 و 54 جابه‌جا می‌کند. با داده‌ی کم این تفاوت واقعی است و با صدها نمونه ناچیز می‌شود.</li>
-<li><strong>گرد کردن:</strong> تابع <code>nice_ceiling</code> عدد را <strong>به بالا</strong> به نزدیک‌ترین مضرب یک گام «دوست‌داشتنی» (1، 2 یا 5 ضرب در توانی از 10) می‌رساند (دو عدد کوچک <code>1e-12</code> و <code>1e-9</code> در کد فقط جلوی خطای اعشاری کامپیوتر را می‌گیرند). گام برابر بزرگ‌ترین مقدار 1-2-5 است که از <code>x / 10</code> بیشتر نشود؛ پس حداکثر حدود 10٪ بالاتر می‌رویم (تمرین 3). مثلاً 53.2 می‌شود 55 و 61.6 می‌شود 65. <strong>همیشه به بالا</strong> گرد کن، چون گرد کردن به پایین نرخ عبور را بالا می‌برد.</li>
+<li><strong>گرد کردن:</strong> تابع <code>nice_ceiling</code> عدد را <strong>به بالا</strong> گرد می‌کند، تا نزدیک‌ترین مضرب یک گام «دوست‌داشتنی»؛ یعنی 1 یا 2 یا 5 ضرب در توانی از 10. گام برابر بزرگ‌ترین مقدار 1-2-5 است که از <code>x / 10</code> بیشتر نشود. پس حداکثر حدود 10٪ بالاتر می‌رویم (تمرین 3). مثلاً 53.2 می‌شود 55 و 61.6 می‌شود 65. دو عدد کوچک <code>1e-12</code> و <code>1e-9</code> در کد فقط جلوی خطای اعشاری کامپیوتر را می‌گیرند. <strong>همیشه به بالا</strong> گرد کن، چون گرد کردن به پایین نرخ عبور را بالا می‌برد.</li>
 </ul>
 <p><a id="sec-4"></a></p>
 <h2 id="دادهی-فارسی-آلودگی-هوای-تهران-pm25">داده‌ی فارسی: آلودگی هوای تهران (PM2.5)</h2>
@@ -440,7 +449,17 @@ nice_level = np.array([nice_ceiling(v) <span class="hljs-keyword">for</span> v <
       <span class="hljs-string">f&quot;(raw: <span class="hljs-subst">{np.mean(test.to_numpy() &gt; chosen):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>راهنمای کد: <code>train</code> و <code>test</code> دو برش زمانی از همان سری‌اند (<code>pm[:&quot;2017-12-31&quot;]</code> یعنی «از اول تا آخر 2017»). <code>same_season</code> فقط روزهای تاریخچه را نگه می‌دارد که در ±1 ماه تقویمی همان ماهِ روز موردنظرند (<code>month_distance</code> فاصله‌ی دو ماه را دایره‌ای حساب می‌کند، پس دسامبر و ژانویه همسایه‌اند) و از آن‌ها <code>P90</code> می‌گیرد. <code>rolling_level</code> برای هر روزِ تست فقط روزهای <strong>قبل</strong> از آن را در پنجره‌ی آخر برمی‌دارد (walk-forward). <code>sd</code> در نام روش‌ها یعنی انحراف معیار؛ و <code>z = stats.norm.ppf(0.9)</code> همان 1.28 است (برای P90 به‌جای 0.84 مربوط به P80). در هر سطر از جدول نتیجه، <code>exceed_rate</code> نرخ عبور کل 1,434 روز تست است و <code>worst_month</code> و <code>best_month</code> شماره‌ی ماه و نرخ عبور آن ماه را نشان می‌دهند. ستون <code>avg_level</code> میانگین سطحی است که هر روش در کل دوره‌ی تست پیشنهاد داده (روشی که کمتر عبور می‌کند معمولاً سطح بالاتری دارد؛ همین «گشادی» را در بخش بعد با <code>slack_pct</code> هم می‌سنجیم). حرف <code>t</code> بالای جدول‌های سال و ماه فقط اسم ایندکس است و معنای خاصی ندارد. خط <code>sys.path.insert(...)</code> را در فصل 6 توضیح دادیم: اجازه می‌دهد اسکریپت فایل‌های کنار خودش را import کند.</p>
+<p>راهنمای کد:</p>
+<ul>
+<li><code>train</code> و <code>test</code> دو برش زمانی از همان سری‌اند. مثلاً <code>pm[:&quot;2017-12-31&quot;]</code> یعنی «از اول تا آخر 2017».</li>
+<li><code>same_season</code> فقط روزهای تاریخچه را نگه می‌دارد که حداکثر یک ماه تقویمی (<code>±1</code>) با ماهِ روز موردنظر فاصله دارند، و از آن‌ها <code>P90</code> می‌گیرد. <code>month_distance</code> فاصله‌ی دو ماه را دایره‌ای حساب می‌کند، پس دسامبر و ژانویه همسایه‌اند.</li>
+<li><code>rolling_level</code> برای هر روزِ تست فقط روزهای <strong>قبل</strong> از آن را در پنجره‌ی آخر برمی‌دارد (walk-forward).</li>
+<li><code>sd</code> در نام روش‌ها یعنی انحراف معیار. <code>z = stats.norm.ppf(0.9)</code> همان 1.28 است (برای P80 عدد 0.84 بود).</li>
+<li>در جدول نتیجه، <code>exceed_rate</code> نرخ عبور روی کل 1,434 روز تست است. <code>worst_month</code> و <code>best_month</code> شماره‌ی ماه و نرخ عبور آن ماه را نشان می‌دهند.</li>
+<li>ستون <code>avg_level</code> میانگین سطحی است که هر روش در کل دوره‌ی تست پیشنهاد داده. روشی که کمتر عبور می‌کند معمولاً سطح بالاتری دارد؛ همین «گشادی» را در بخش بعد با <code>slack_pct</code> هم می‌سنجیم.</li>
+<li>حرف <code>t</code> بالای جدول‌های سال و ماه فقط اسم ایندکس است و معنای خاصی ندارد.</li>
+<li>خط <code>sys.path.insert(...)</code> را در فصل 6 توضیح دادیم: اجازه می‌دهد اسکریپت فایل‌های کنار خودش را import کند.</li>
+</ul>
 <p>خروجی واقعی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">days: 4276   usable (&gt;= 18 measured hours): 3926   missing: 8.2%
@@ -484,7 +503,7 @@ exceed rate with the rounded levels: 0.067   (raw: 0.084)
 </ol>
 <p><a id="standard-error"></a></p>
 <blockquote>
-<p><strong><a href="12-glossary.html#term-standard-error" class="term">خطای استاندارد</a></strong> (standard error): با 1,434 روز تست، خطای استاندارد یک نرخ 10٪ حدود 0.008 است؛ یعنی نرخ اندازه‌گیری‌شده معمولاً در حدود ±0.01 دور از نرخ واقعی می‌افتد. اما این فرمول روزها را مستقل فرض می‌کند. روزهای پشت‌سرهم آلودگی مشابهی دارند (یک موج آلودگی چند روز می‌ماند)، پس عدم‌قطعیت واقعی بزرگ‌تر است. تفاوت‌های کوچک را جدی نگیر.</p>
+<p><strong><a href="12-glossary.html#term-standard-error" class="term">خطای استاندارد</a></strong> (standard error): با 1,434 روز تست، خطای استاندارد یک نرخ 10٪ حدود 0.008 است؛ یعنی نرخ اندازه‌گیری‌شده معمولاً حدود <code>±0.01</code> با نرخ واقعی فاصله دارد. اما این فرمول فرض می‌کند هر روز مستقل از روز قبل است. این فرض درست نیست: روزهای پشت‌سرهم آلودگی مشابهی دارند، چون یک موج آلودگی چند روز می‌ماند. پس عدم‌قطعیت واقعی بزرگ‌تر است. تفاوت‌های کوچک را جدی نگیر.</p>
 </blockquote>
 <p><a id="sec-5"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="دادهی-دوم-انگلیسی-بودجهی-هفتگی-برق-یک-خانوار">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</h2>
@@ -495,7 +514,7 @@ exceed rate with the rounded levels: 0.067   (raw: 0.084)
 <li><code>mean + 0.84 sd</code> (فرض نرمال؛ 0.84 همان z مربوط به 80٪ است)؛</li>
 <li><code>median + 0.84 MADsigma</code> (<code>MADsigma</code> یعنی MAD مقیاس‌شده، برآورد مقاوم انحراف معیار)؛</li>
 <li><code>P80</code> روی همه‌ی هفته‌های تاریخچه؛</li>
-<li><code>P80</code> فقط از هفته‌های ±1 ماه تقویمی؛</li>
+<li><code>P80</code> فقط از هفته‌هایی که حداکثر یک ماه تقویمی (<code>±1</code>) فاصله دارند؛</li>
 <li><code>P80</code> از 52 هفته‌ی اخیر (<a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>).</li>
 </ul>
 </div>
@@ -738,7 +757,7 @@ First 5 test weeks, water_heater_ac:
 <p><strong>تمرین 4 (داده‌ی فارسی).</strong> برای سطح هشدار PM2.5 با روش «همان فصل»، طول تاریخچه را (1، 2، 3 و 5 سال) مقایسه کن. کدام را انتخاب می‌کنی؟</p>
 <details>
 <summary>راه‌حل</summary>
-<p>اسکریپت <code>code/ch07_exercise_pm25_window.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). نرخ عبور کلی با تاریخچه‌ی 1، 2، 3 و 5 ساله به‌ترتیب 0.098، 0.096، 0.084 و 0.063 است و بدترین ماه 0.17، 0.17، 0.16 و 0.13. تاریخچه‌ی کوتاه‌تر به هدف 0.10 نزدیک‌تر است، چون سطح آلودگی بعد از 2017 پایین آمده و تاریخچه‌ی بلند سال‌های آلوده‌تر را هم نگه می‌دارد (میانگین سطح از 43.9 تا 47.5 بالا می‌رود). از طرف دیگر، با یک سال تاریخچه، پنجره‌ی «±1 ماه» فقط حدود 90 روز نمونه دارد و <code>P90</code> ناپایدار است. بدترین ماه با هیچ‌کدام از انتخاب‌ها زیر 0.13 نمی‌رود؛ یعنی طول تاریخچه مشکل اصلی را حل نمی‌کند. اگر مجبور باشم یکی را انتخاب کنم، دو سال را می‌گیرم: نرخ کلی تقریباً روی هدف است و پنجره‌ی «±1 ماه» حدود 180 روز نمونه دارد.</p>
+<p>اسکریپت <code>code/ch07_exercise_pm25_window.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). نرخ عبور کلی با تاریخچه‌ی 1، 2، 3 و 5 ساله به‌ترتیب 0.098، 0.096، 0.084 و 0.063 است و بدترین ماه 0.17، 0.17، 0.16 و 0.13. تاریخچه‌ی کوتاه‌تر به هدف 0.10 نزدیک‌تر است، چون سطح آلودگی بعد از 2017 پایین آمده و تاریخچه‌ی بلند سال‌های آلوده‌تر را هم نگه می‌دارد (میانگین سطح از 43.9 تا 47.5 بالا می‌رود). از طرف دیگر، با یک سال تاریخچه، پنجره‌ی «<code>±1</code> ماه» فقط حدود 90 روز نمونه دارد و <code>P90</code> ناپایدار است. بدترین ماه با هیچ‌کدام از انتخاب‌ها زیر 0.13 نمی‌رود؛ یعنی طول تاریخچه مشکل اصلی را حل نمی‌کند. اگر مجبور باشم یکی را انتخاب کنم، دو سال را می‌گیرم: نرخ کلی تقریباً روی هدف است و پنجره‌ی «<code>±1</code> ماه» حدود 180 روز نمونه دارد.</p>
 </details>
 </div>
 <div dir="rtl">
@@ -810,7 +829,7 @@ last 5 year(s): exceed rate=0.063  worst month=0.13  best month=0.02  average le
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

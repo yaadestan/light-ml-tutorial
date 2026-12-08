@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="05-forecasting.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -103,7 +103,7 @@
 <h3 id="پیشبینی-یعنی-چه-و-چرا-اول-baseline">پیش‌بینی یعنی چه، و چرا اول baseline؟</h3>
 </div>
 <div dir="rtl">
-<p>پیش‌بینی (forecast) یعنی با دانستن مقدارهای گذشته‌ی یک <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (دنباله‌ی مقدارهایی که به ترتیب زمان ثبت شده‌اند)، مقدارهای <code>h</code> گام بعدی را حدس بزنیم. به <code>h</code> می‌گوییم <strong>افق</strong> (<a href="12-glossary.html#term-horizon" class="term">horizon</a>). در این فصل <code>h = 7</code> است، یعنی از امروز تا یک هفته‌ی بعد.</p>
+<p>پیش‌بینی (forecast) یعنی با دانستن مقدارهای گذشته‌ی یک <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (دنباله‌ی مقدارهایی که به ترتیب زمان ثبت شده‌اند)، مقدارهای <code>h</code> گام بعدی را حدس بزنیم. به <code>h</code> می‌گوییم <strong>افق</strong> (<a href="12-glossary.html#term-horizon" class="term">horizon</a>). در این فصل <code>h = 7</code> است، یعنی از امروز تا یک هفته‌ی بعد. مثلاً امروز دوشنبه است و برای هر یک از 7 روز بعد (سه‌شنبه تا دوشنبه‌ی هفته‌ی آینده) یک عدد پیش‌بینی می‌کنیم.</p>
 <p>قبل از هر مدلی باید دو روش ساده را امتحان کنیم، چون هر مدلی که می‌سازیم باید دست‌کم از آن‌ها بهتر باشد (درباره‌ی baseline: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1</a>):</p>
 <ul>
 <li><strong>Naive:</strong> پیش‌بینی هر روز آینده = آخرین مقدار دیده‌شده. «فردا مثل امروز».</li>
@@ -116,21 +116,48 @@
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</h3>
 </div>
 <div dir="rtl">
-<p>مدل‌های <strong>ETS</strong> (سه حرف برای Error، <a href="12-glossary.html#term-seasonality" class="term">Trend</a> و Seasonal) یک «سطح» (level) نگه می‌دارند و آن را با <a href="12-glossary.html#term-mean" class="term">میانگین</a>‌گیری نمایی به‌روز می‌کنند: <code>level_new = α × y_today + (1 - α) × level_old</code>. یعنی سطح جدید ترکیبی از مقدار امروز و سطح قبلی است و <code>α</code> (عددی بین 0 و 1) تعیین می‌کند به مقدار امروز چقدر وزن بدهیم. اگر <code>α = 0.5</code> و مقدارها <code>10, 12, 11</code> باشند، سطح‌ها <code>10</code>، <code>11</code> و <code>11</code> می‌شوند و پیش‌بینی ساده همان آخرین سطح است (11). هرچه <code>α</code> بزرگ‌تر باشد، مدل زودتر به تغییرات واکنش نشان می‌دهد. اگر علاوه بر سطح، یک روند (trend) و یک الگوی فصلی (seasonal، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>) هم اضافه کنیم، به آن <strong>Holt-Winters</strong> می‌گوییم. هر جزء می‌تواند جمعی (A)، ضربی (M) یا غایب (N) باشد؛ پس <code>A,N,A</code> یعنی «خطای جمعی، بدون روند، فصل جمعی». کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند؛ معیارش <a href="12-glossary.html#term-aic" class="term">AIC</a> است (به‌طور دقیق‌تر AICc، نسخه‌ای از AIC که برای نمونه‌ی کم تصحیح شده)، نمره‌ای که کیفیت برازش را با پیچیدگی مدل جریمه می‌کند و هرچه کمتر باشد بهتر است.</p>
+<p>مدل‌های <strong>ETS</strong> (سه حرف برای Error، <a href="12-glossary.html#term-seasonality" class="term">Trend</a> و Seasonal) از ساده‌ترین ایده شروع می‌کنند: یک «سطح» (level) نگه می‌دارند، یعنی برآوردی از اینکه مقدار «معمولی» این روزها چقدر است. هر روز که عدد جدید می‌رسد، سطح را با <a href="12-glossary.html#term-mean" class="term">میانگین</a>‌گیری نمایی کمی به سمت آن عدد می‌بریم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">level_new = alpha * y_today + (1 - alpha) * level_old
+</code></pre>
+<div dir="rtl">
+<p><code>α</code> (همان alpha، عددی بین 0 و 1) تعیین می‌کند به مقدار امروز چقدر وزن بدهیم. هرچه بزرگ‌تر باشد، مدل زودتر به تغییرات واکنش نشان می‌دهد. مثال: با <code>α = 0.5</code> و مقدارهای <code>10, 12, 11</code>:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">level after day 1 = 10                          (start)
+level after day 2 = 0.5 * 12 + 0.5 * 10 = 11
+level after day 3 = 0.5 * 11 + 0.5 * 11 = 11
+</code></pre>
+<div dir="rtl">
+<p>پیش‌بینی ساده همان آخرین سطح است، یعنی 11.</p>
+<p>اگر علاوه بر سطح، یک روند (trend) و یک الگوی فصلی (seasonal، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>) هم اضافه کنیم، به آن <strong>Holt-Winters</strong> می‌گوییم. هر جزء می‌تواند جمعی (A)، ضربی (M) یا غایب (N) باشد؛ پس <code>A,N,A</code> یعنی «خطای جمعی، بدون روند، فصل جمعی».</p>
+<p>کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند. معیارش <a href="12-glossary.html#term-aic" class="term">AIC</a> است (به‌طور دقیق‌تر AICc، نسخه‌ای از AIC که برای نمونه‌ی کم تصحیح شده): نمره‌ای که کیفیت برازش را با پیچیدگی مدل جریمه می‌کند و هرچه کمتر باشد بهتر است.</p>
 </div>
 <p><a id="mstl"></a></p>
 <div dir="rtl">
 <h3 id="mstl-بیش-از-یک-فصل">MSTL: بیش از یک فصل</h3>
 </div>
 <div dir="rtl">
-<p>داده‌ی ما دست‌کم دو چرخه دارد: هفتگی (7 روز) و سالانه (365 روز). <strong>MSTL</strong> (تجزیه‌ی روند و فصل برای چند فصل همزمان) سری را به «روند + مؤلفه‌ی هفتگی + مؤلفه‌ی سالانه + باقی‌مانده» تجزیه می‌کند. در <code>statsforecast</code> پیش‌بینی هر مؤلفه‌ی فصلی با seasonal naive انجام می‌شود و روند با مدلی که خودمان تعیین می‌کنیم (<code>trend_forecaster</code>؛ پیش‌فرض یک ETS بدون فصل).</p>
+<p>داده‌ی ما دست‌کم دو چرخه دارد: هفتگی (7 روز) و سالانه (365 روز). <strong>MSTL</strong> (تجزیه‌ی روند و فصل برای چند فصل همزمان) سری را به چهار بخش تجزیه می‌کند:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">value = trend + weekly + yearly + remainder
+</code></pre>
+<div dir="rtl">
+<p>یعنی غلظت یک روز را مثل یک جمع‌بندی می‌خوانیم: سطح کلی آن سال‌ها، به‌علاوه‌ی اثر «روز هفته»، به‌علاوه‌ی اثر «فصل سال»، به‌علاوه‌ی هرچه از این‌ها توضیح داده نمی‌شود. در <code>statsforecast</code> پیش‌بینی هر مؤلفه‌ی فصلی با seasonal naive انجام می‌شود و روند با مدلی که خودمان تعیین می‌کنیم (<code>trend_forecaster</code>؛ پیش‌فرض یک ETS بدون فصل).</p>
 </div>
 <p><a id="backtest"></a></p>
 <div dir="rtl">
 <h3 id="چرا-backtest-و-نه-یک-تقسیم-ساده">چرا backtest و نه یک تقسیم ساده؟</h3>
 </div>
 <div dir="rtl">
-<p>یک <a href="12-glossary.html#term-split" class="term">split</a> ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. روش بهتر <strong>rolling-origin backtest</strong> است (backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم). یک «نقطه‌ی شروع» (origin یا cutoff) انتخاب می‌کنیم، مدل را فقط با داده‌های تا آن روز می‌سازیم، 7 روز بعد را پیش‌بینی می‌کنیم و با واقعیت می‌سنجیم؛ بعد origin را یک هفته جلو می‌بریم و همین کار را تکرار می‌کنیم. اینجا 120 origin داریم، یعنی <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی. این همان ایده‌ی <code>TimeSeriesSplit</code> و <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> زمانی در <a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a> است. تقسیم همیشه زمانی است و هرگز تصادفی نیست (<a href="01-stats-ml-fundamentals.html#temporal-split">توضیح</a>).</p>
+<p>یک <a href="12-glossary.html#term-split" class="term">split</a> ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. اگر آن 30 روز تصادفاً آرام بوده باشند، مدل بیش از حد خوب به نظر می‌آید.</p>
+<p>روش بهتر <strong>rolling-origin backtest</strong> است. backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم. قدم‌ها:</p>
+<ol>
+<li>یک «نقطه‌ی شروع» (origin یا cutoff) انتخاب می‌کنیم.</li>
+<li>مدل را فقط با داده‌های تا آن روز می‌سازیم.</li>
+<li>7 روز بعد را پیش‌بینی می‌کنیم و با واقعیت می‌سنجیم.</li>
+<li>origin را یک هفته جلو می‌بریم و از قدم 2 تکرار می‌کنیم.</li>
+</ol>
+<p>اینجا 120 origin داریم، یعنی <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی. این همان ایده‌ی <code>TimeSeriesSplit</code> و <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> زمانی در <a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a> است. تقسیم همیشه زمانی است و هرگز تصادفی نیست (<a href="01-stats-ml-fundamentals.html#temporal-split">توضیح</a>).</p>
 </div>
 <p><a id="error-metrics"></a></p>
 <div dir="rtl">
@@ -140,9 +167,9 @@
 <p>(توضیح کامل‌تر: <a href="01-stats-ml-fundamentals.html#regression-metrics">معیارهای رگرسیون</a>.) مثال کوچک: چهار روز، با مقدار واقعی <code>y = [108, 130, 95, 118]</code> و پیش‌بینی <code>f = [104, 126, 92, 112]</code>. خطاهای مطلق <code>[4, 4, 3, 6]</code> هستند.</p>
 <ul>
 <li><strong>MAE</strong> (میانگین خطای مطلق): <code>(4+4+3+6)/4 = 4.25</code>. واحدش همان واحد داده است.</li>
-<li><strong>WAPE</strong> (جمع خطاهای مطلق ÷ جمع مقدارهای واقعی): <code>17/451 ≈ 0.038</code>. یعنی «خطا چند درصد از کل است». MAPE (میانگینِ خطای مطلق هر روز ÷ مقدار واقعی همان روز) وقتی مقدار واقعیِ یک روز به صفر نزدیک شود منفجر می‌شود؛ WAPE به‌خاطر جمع‌کردن اول، چنین مشکلی ندارد.</li>
+<li><strong>WAPE</strong> (جمع خطاهای مطلق تقسیم بر جمع مقدارهای واقعی): <code>17/451 ≈ 0.038</code>. یعنی «خطا چند درصد از کل است». MAPE (میانگینِ «خطای مطلق هر روز تقسیم بر مقدار واقعی همان روز») وقتی مقدار واقعیِ یک روز به صفر نزدیک شود منفجر می‌شود (مثلاً مقدار واقعی 0.5 و خطای 4 یعنی خطای 800 درصد)؛ WAPE به‌خاطر جمع‌کردن اول، چنین مشکلی ندارد.</li>
 <li><strong>sMAPE:</strong> میانگینِ <code>2|y-f| / (|y|+|f|)</code> روی همه‌ی روزها؛ نسخه‌ی متقارن‌شده‌ی درصد خطا.</li>
-<li><strong>MASE:</strong> MAE پیش‌بینی ما ÷ MAE روش seasonal naive روی داده‌ی گذشته (یعنی خطای «همان روز هفته‌ی قبل» روی تاریخچه). کمتر از 1 یعنی «از seasonal naive بهتر هستیم». فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت MASE برابر <code>4.25 ÷ 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
+<li><strong>MASE:</strong> خطای ما را با خطای روش «همان روز هفته‌ی قبل» روی تاریخچه مقایسه می‌کند: MAE پیش‌بینی ما تقسیم بر MAE روش seasonal naive روی داده‌ی گذشته. کمتر از 1 یعنی از seasonal naive بهتر هستیم. فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت <code>MASE = 4.25 / 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
 </ul>
 </div>
 <p><a id="sec-3"></a></p>
@@ -230,7 +257,15 @@
 </div>
 <!-- /data-box -->
 <div dir="rtl">
-<p>سری ساعتی همان است که در <a href="04-anomaly-detection.html">فصل 4</a> دیدی. برای پیش‌بینی روزانه، هر روز را با <strong>میانگین ساعت‌هایش</strong> نشان می‌دهیم، با یک قاعده‌ی حداقل پوشش: اگر از 24 ساعت یک روز کمتر از 18 ساعت داده داشته باشیم، آن روز را «گمشده» می‌گیریم و میانگینی نمی‌سازیم که فقط با چند ساعت محاسبه شده است. در بازه‌ی استفاده‌شده (از سال 1392؛ سال‌های 2011 و 2012 حدود 10 درصد ساعت خالی دارند، <a href="04-anomaly-detection.html">فصل 4</a>) هیچ روزی این قاعده را نقض نمی‌کند، ولی کد با یک <code>assert</code> (دستوری که اگر شرطش برقرار نباشد برنامه را متوقف می‌کند) مطمئن می‌شود روزی گمشده نباشد، چون مدل‌ها سری بدون حفره می‌خواهند. جدول نهایی «بلند» است: برای هر روز یک سطر با ستون‌های <code>unique_id</code> (نام سری)، <code>ds</code> (تاریخ) و <code>y</code> (مقدار)؛ <code>statsforecast</code> این سه نام را دقیقاً با همین املا می‌خواهد و با <code>unique_id</code> می‌تواند چند سری را در یک جدول نگه دارد.</p>
+<p>سری ساعتی همان است که در <a href="04-anomaly-detection.html">فصل 4</a> دیدی. برای پیش‌بینی روزانه، هر روز را با <strong>میانگین ساعت‌هایش</strong> نشان می‌دهیم.</p>
+<p>یک قاعده‌ی حداقل پوشش داریم: اگر از 24 ساعت یک روز کمتر از 18 ساعت داده داشته باشیم، آن روز را «گمشده» می‌گیریم، چون میانگینی که فقط از چند ساعت ساخته شده نماینده‌ی کل روز نیست. در بازه‌ی استفاده‌شده (از سال 1392؛ سال‌های 2011 و 2012 حدود 10 درصد ساعت خالی دارند، <a href="04-anomaly-detection.html">فصل 4</a>) هیچ روزی این قاعده را نقض نمی‌کند. با این حال کد با یک <code>assert</code> (دستوری که اگر شرطش برقرار نباشد برنامه را متوقف می‌کند) مطمئن می‌شود روزی گمشده نباشد، چون مدل‌ها سری بدون حفره می‌خواهند.</p>
+<p>جدول نهایی «بلند» است: برای هر روز یک سطر با این ستون‌ها:</p>
+<ul>
+<li><code>unique_id</code>: نام سری.</li>
+<li><code>ds</code>: تاریخ.</li>
+<li><code>y</code>: مقدار.</li>
+</ul>
+<p><code>statsforecast</code> این سه نام را دقیقاً با همین املا می‌خواهد. با <code>unique_id</code> می‌تواند چند سری را در یک جدول نگه دارد.</p>
 <p>یک جزئیات مهم: ستون <code>event</code> را هم می‌سازیم. این ستون برای 1 تا 13 فروردین (تعطیلات نوروز، تا سیزده‌به‌در) برابر 1 است. تقویم از قبل معلوم است، پس برای روزهای آینده هم می‌شود از آن استفاده کرد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - data loading and the rolling-origin backtest.
@@ -368,7 +403,8 @@ MODELS = [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-
 </code></pre>
 <div dir="rtl">
 <h3 id="چه-چیزی-داخل-این-سری-است">چه چیزی داخل این سری است؟</h3>
-<p>قبل از مدل‌سازی، سری را با MSTL تجزیه می‌کنیم. این کار را روی <code>log(y)</code> (لگاریتم طبیعی هر مقدار، با <code>np.log</code>) انجام می‌دهیم، چون لگاریتم ضرب را به جمع تبدیل می‌کند: اثری مثل «1.3 برابر» در لگاریتم به یک مقدار ثابت جمع‌شونده تبدیل می‌شود و به‌جای «+10» که برای روز تمیز و روز پرآلودگی معنای متفاوتی دارد، با درصد کار می‌کنیم. برگشت به واحد اصلی با <code>np.exp</code> است که وارونه‌ی <code>log</code> است: <code>exp(log(25)) = 25</code>. خروجی زیر <code>std</code> (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. <code>asfreq(&quot;D&quot;)</code> به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد <code>NaN</code> می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: <code>uv run python code/ch05_decompose.py</code> (اینجا MSTL از <code>statsmodels</code> است؛ در بخش بعد همین نام از <code>statsforecast</code> می‌آید).</p>
+<p>قبل از مدل‌سازی، سری را با MSTL تجزیه می‌کنیم تا ببینیم چه چیزهایی داخلش است. این کار را روی <code>log(y)</code> انجام می‌دهیم (لگاریتم طبیعی هر مقدار، با <code>np.log</code>). دلیلش این است که لگاریتم ضرب را به جمع تبدیل می‌کند: اثری مثل «1.3 برابر» در لگاریتم یک مقدار ثابت جمع‌شونده می‌شود. پس به‌جای «<code>+10</code>» که برای روز تمیز و روز پرآلودگی معنای متفاوتی دارد، با درصد کار می‌کنیم. برگشت به واحد اصلی با <code>np.exp</code> است که وارونه‌ی <code>log</code> است: <code>exp(log(25)) = 25</code>.</p>
+<p>خروجی زیر <code>std</code> (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. <code>asfreq(&quot;D&quot;)</code> به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد <code>NaN</code> می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: <code>uv run python code/ch05_decompose.py</code> (اینجا MSTL از <code>statsmodels</code> است؛ در بخش بعد همین نام از <code>statsforecast</code> می‌آید).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - what is inside the series? Decomposition with statsmodels MSTL (weekly + yearly seasonality).
 
@@ -428,7 +464,12 @@ yearly level (exp of the trend, ug/m3):  2013 37.4  2014 34.4  2015 31.9  2016 3
 <h2 id="1-backtest-پایه">1. backtest پایه</h2>
 </div>
 <div dir="rtl">
-<p>اسکریپتی که بالا دیدی همین کار را می‌کند: داده را می‌خواند (<code>load</code>)، چهار مدل را از <code>statsforecast</code> روی 120 origin اجرا می‌کند (<code>get_cv</code>) و چهار معیار را حساب می‌کند (<code>score_table</code>). با <code>uv run python code/ch05_backtest.py</code> اجرایش کن (همه‌ی اسکریپت‌های این فصل همین شکل را دارند: <code>code/ch05_&lt;<bdi>نام</bdi>&gt;.py</code>). هر origin مدل را فقط با 3 سال (1095 روز) آخر می‌سازد (<code>input_size</code>)؛ هم برای سرعت و هم چون داده‌ی خیلی قدیمی کمتر به کار می‌آید. اجرای اول چند دقیقه طول می‌کشد (نتیجه در <code>outputs/</code> ذخیره می‌شود و اجرای بعدی فوری است). در <code>MSTL(...)</code> همان کد، <code>AutoETS(model=&quot;ZZN&quot;)</code> یعنی «خطا و روند را خودت انتخاب کن (<code>Z</code>) و فصل نداشته باش (<code>N</code>)»، چون فصل‌ها را MSTL خودش جدا کرده است؛ LOESS روش هموارسازی‌ای است که MSTL با آن روند و فصل‌ها را از هم جدا می‌کند.</p>
+<p>اسکریپتی که بالا دیدی همین کار را می‌کند: داده را می‌خواند (<code>load</code>)، چهار مدل را از <code>statsforecast</code> روی 120 origin اجرا می‌کند (<code>get_cv</code>) و چهار معیار را حساب می‌کند (<code>score_table</code>). با <code>uv run python code/ch05_backtest.py</code> اجرایش کن (همه‌ی اسکریپت‌های این فصل همین شکل را دارند: <code>code/ch05_&lt;<bdi>نام</bdi>&gt;.py</code>). اجرای اول چند دقیقه طول می‌کشد (نتیجه در <code>outputs/</code> ذخیره می‌شود و اجرای بعدی فوری است).</p>
+<p>دو نکته درباره‌ی کد:</p>
+<ul>
+<li>هر origin مدل را فقط با 3 سال (1095 روز) آخر می‌سازد (<code>input_size</code>)؛ هم برای سرعت و هم چون داده‌ی خیلی قدیمی کمتر به کار می‌آید.</li>
+<li>در <code>MSTL(...)</code>، <code>AutoETS(model=&quot;ZZN&quot;)</code> یعنی «خطا و روند را خودت انتخاب کن (<code>Z</code>) و فصل نداشته باش (<code>N</code>)»، چون فصل‌ها را MSTL خودش جدا کرده است. LOESS روش هموارسازی‌ای است که MSTL با آن روند و فصل‌ها را از هم جدا می‌کند.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">3287 days: 2013-03-21 .. 2022-03-20  (mean 32.7, min 7.2, max 115.3 ug/m3)
 120 windows, first cutoff 2019-12-01, last cutoff 2022-03-13, rows 840
@@ -460,7 +501,13 @@ step
 <h2 id="2-ets-با-statsmodels">2. ETS با statsmodels</h2>
 </div>
 <div dir="rtl">
-<p><code>statsmodels</code> هم خانواده‌ی ETS را دارد (کلاس <code>ETSModel</code>)، با این مزیت که ساختار مدل را دقیقاً خودمان انتخاب می‌کنیم و می‌توانیم بازه‌ی پیش‌بینی پارامتریک بگیریم (بازه‌ای که از فرض نرمال‌بودن خطا ساخته می‌شود). اجرا: <code>uv run python code/ch05_statsmodels_ets.py</code>. باز هم روی <code>log(y)</code> کار می‌کنیم، چون اثرها ضربی‌اند. سه پیکربندی را مقایسه می‌کنیم: <code>A,N,N</code> (فقط سطح)، <code>A,N,A</code> (سطح + الگوی هفتگی) و <code>A,Ad,A</code> (مثل قبلی ولی با روند «میرا»، damped: روندی که هر روز ضعیف‌تر می‌شود تا پیش‌بینی بی‌نهایت بالا یا پایین نرود). نکته: وقتی پیش‌بینی را در مقیاس لگاریتمی با <code>exp</code> به مقیاس اصلی برمی‌گردانیم، <strong><a href="12-glossary.html#term-median" class="term">median</a></strong> پیش‌بینی را به دست می‌آوریم، نه میانگین؛ و median کمی پایین‌تر از میانگین واقعی است.</p>
+<p><code>statsmodels</code> هم خانواده‌ی ETS را دارد (کلاس <code>ETSModel</code>). مزیتش این است که ساختار مدل را دقیقاً خودمان انتخاب می‌کنیم و می‌توانیم بازه‌ی پیش‌بینی پارامتریک بگیریم (بازه‌ای که از فرض نرمال‌بودن خطا ساخته می‌شود). اجرا: <code>uv run python code/ch05_statsmodels_ets.py</code>. باز هم روی <code>log(y)</code> کار می‌کنیم، چون اثرها ضربی‌اند. سه پیکربندی را مقایسه می‌کنیم:</p>
+<ul>
+<li><code>A,N,N</code>: فقط سطح.</li>
+<li><code>A,N,A</code>: سطح و الگوی هفتگی.</li>
+<li><code>A,Ad,A</code>: مثل قبلی، ولی با روند «میرا» (damped)؛ روندی که هر روز ضعیف‌تر می‌شود تا پیش‌بینی بی‌نهایت بالا یا پایین نرود.</li>
+</ul>
+<p>نکته: وقتی پیش‌بینی را در مقیاس لگاریتمی با <code>exp</code> به مقیاس اصلی برمی‌گردانیم، <strong><a href="12-glossary.html#term-median" class="term">median</a></strong> پیش‌بینی را به دست می‌آوریم، نه میانگین؛ و median کمی پایین‌تر از میانگین واقعی است.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - the same rolling-origin backtest with statsmodels ETSModel (Holt-Winters family).
 
@@ -562,7 +609,13 @@ First 3 days of the last forecast (A,N,N), with the 80% interval (back-transform
 <h2 id="3-نوروز-رویداد-شناختهشده-را-اول-اندازه-بگیر">3. نوروز: رویداد شناخته‌شده را اول اندازه بگیر</h2>
 </div>
 <div dir="rtl">
-<p>تعطیلات نوروز (1 تا 13 فروردین) هر سال در همان تاریخ تقویمی می‌افتد، پس از قبل می‌دانیم کی می‌آید. اما آیا واقعاً روی PM2.5 اثر دارد؟ <strong>قبل از اینکه چیزی به مدل بدهیم، اثرش را اندازه می‌گیریم.</strong> برای هر سال، میانگین 13 روز نوروز را با یک دوره‌ی کنترل مقایسه می‌کنیم: روزهای 25 تا 12 قبل از اول فروردین و روزهای 18 تا 30 بعد از اول فروردین. این روزها در همان فصل‌اند و چرخه‌ی آهسته‌ی سالانه را تا حدی خنثی می‌کنند. نسبت میانگین نوروز به میانگین کنترل را «ratio» می‌نامیم؛ کمتر از 1 یعنی در نوروز آلودگی پایین‌تر بوده است. اجرا: <code>uv run python code/ch05_events.py</code>.</p>
+<p>تعطیلات نوروز (1 تا 13 فروردین) هر سال در همان تاریخ تقویمی می‌افتد، پس از قبل می‌دانیم کی می‌آید. اما آیا واقعاً روی PM2.5 اثر دارد؟ <strong>قبل از اینکه چیزی به مدل بدهیم، اثرش را اندازه می‌گیریم.</strong> برای هر سال:</p>
+<ol>
+<li>میانگین 13 روز نوروز را حساب می‌کنیم.</li>
+<li>یک دوره‌ی کنترل می‌گیریم: روزهای 25 تا 12 قبل از اول فروردین و روزهای 18 تا 30 بعد از اول فروردین. این روزها در همان فصل‌اند و چرخه‌ی آهسته‌ی سالانه را تا حدی خنثی می‌کنند.</li>
+<li>نسبت میانگین نوروز به میانگین کنترل را «ratio» می‌نامیم. کمتر از 1 یعنی در نوروز آلودگی پایین‌تر بوده است.</li>
+</ol>
+<p>اجرا: <code>uv run python code/ch05_events.py</code>.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - a known scheduled event: Nowruz (1-13 Farvardin, 21 March - 2 April).
 
@@ -662,7 +715,14 @@ median ratio to control by day offset (0 = 1 Farvardin; day 12 = 13 Farvardin)
 <h2 id="4-یک-مدل-سبک-ridge-روی-ویژگیهای-تقویمی-و-سطح-اخیر">4. یک مدل سبک: ridge روی ویژگی‌های تقویمی و سطح اخیر</h2>
 </div>
 <div dir="rtl">
-<p>حالا یک مدل <strong>سبک</strong> می‌سازیم. <strong>رگرسیون خطی</strong> یعنی پیش‌بینی یک عدد با جمع وزن‌دار ورودی‌ها، مثلاً <code>y ≈ w1·x1 + w2·x2 + ...</code>؛ وزن‌ها از داده یاد گرفته می‌شوند. <strong>Ridge</strong> همان رگرسیون خطی است، با این تفاوت که وزن‌های بزرگ را جریمه می‌کند تا مدل زیادی به داده‌ی آموزش نچسبد، یعنی <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> نکند (<a href="01-stats-ml-fundamentals.html#overfitting">توضیح</a>). در کد <code>Ridge(alpha=1.0)</code> یعنی قدرت جریمه 1 است (بزرگ‌تر = وزن‌های کوچک‌تر؛ این <code>alpha</code> با <code>α</code> در ETS ربطی ندارد) و <code>StandardScaler</code> ستون‌ها را هم‌مقیاس می‌کند تا جریمه به همه‌ی ستون‌ها منصفانه اعمال شود. برای هر افق <code>k</code> از 1 تا 7 یک مدل جدا می‌سازیم (روش <strong>direct</strong>: لازم نیست پیش‌بینی خودمان را دوباره به مدل بدهیم). هدف، <code>log(y)</code> در روز <code>t+k</code> است (<code>t</code> روز پیش‌بینی یا «امروز» است) و ورودی‌ها این‌ها هستند:</p>
+<p>حالا یک مدل <strong>سبک</strong> می‌سازیم. <strong>رگرسیون خطی</strong> یعنی پیش‌بینی یک عدد با جمع وزن‌دار ورودی‌ها:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">y ~ w1 * x1 + w2 * x2 + ...
+</code></pre>
+<div dir="rtl">
+<p>وزن‌ها از داده یاد گرفته می‌شوند. مثلاً برای پیش‌بینی فردا، وزن <code>x1</code> (غلظت امروز) احتمالاً بزرگ می‌شود و وزن «آیا امروز جمعه است؟» کوچک.</p>
+<p><strong>Ridge</strong> همان رگرسیون خطی است، با این تفاوت که وزن‌های بزرگ را جریمه می‌کند تا مدل زیادی به داده‌ی آموزش نچسبد، یعنی <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> نکند (<a href="01-stats-ml-fundamentals.html#overfitting">توضیح</a>). در کد <code>Ridge(alpha=1.0)</code> یعنی قدرت جریمه 1 است (بزرگ‌تر یعنی وزن‌های کوچک‌تر؛ این <code>alpha</code> با <code>α</code> در ETS ربطی ندارد). <code>StandardScaler</code> ستون‌ها را هم‌مقیاس می‌کند تا جریمه به همه‌ی ستون‌ها منصفانه اعمال شود.</p>
+<p>برای هر افق <code>k</code> از 1 تا 7 یک مدل جدا می‌سازیم (روش <strong>direct</strong>: لازم نیست پیش‌بینی خودمان را دوباره به مدل بدهیم). هدف، <code>log(y)</code> در روز <code>t+k</code> است (<code>t</code> روز پیش‌بینی یا «امروز» است) و ورودی‌ها این‌ها هستند:</p>
 <ul>
 <li><code>log y</code> امروز و میانگین <code>log y</code> در هفت روز اخیر</li>
 <li>2 <a href="12-glossary.html#term-harmonics" class="term">هارمونیک</a> سالانه: هر هارمونیک یک جفت <code>sin</code> و <code>cos</code> از «روز سال» است، یعنی یک موج با دوره‌ی یک سال. چند موج را که با هم جمع کنیم، شکل سالانه ساخته می‌شود.</li>
@@ -778,7 +838,9 @@ WAPE on Nowruz days (1-13 Farvardin) vs all other days
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="5-forecast-gate-فقط-وقتی-نشان-بده-که-میارزد">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</h2>
 </div>
 <div dir="rtl">
-<p>در یک محصول واقعی، پیش‌بینیِ بد گاهی از نبودِ پیش‌بینی بدتر است. <strong>forecast gate</strong> دروازه‌ای است که پیش‌بینی را فقط وقتی به کاربر نشان می‌دهد که مدل در چند پنجره‌ی اخیر (پنجره‌هایی که نتیجه‌شان کامل معلوم شده) دست‌کم 5 درصد از baseline بهتر بوده باشد. نکته‌ی ظریف: وقتی در origin شماره‌ی <code>j</code> تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه <strong>تمام شده‌اند</strong>. با <code>h = 7</code> و گام 7، پنجره‌ی <code>j-1</code> آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی <code>j</code> برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).</p>
+<p>در یک محصول واقعی، پیش‌بینیِ بد گاهی از نبودِ پیش‌بینی بدتر است. مثلاً اگر یک اپلیکیشن کیفیت هوا برای هفته‌ی آینده عدد نشان بدهد و مدل مدتی است از «فردا مثل امروز» بدتر عمل می‌کند، کاربر به یک عدد غلط اعتماد می‌کند.</p>
+<p><strong>forecast gate</strong> دروازه‌ای است که پیش‌بینی را فقط وقتی به کاربر نشان می‌دهد که مدل در چند پنجره‌ی اخیر (پنجره‌هایی که نتیجه‌شان کامل معلوم شده) دست‌کم 5 درصد از baseline بهتر بوده باشد.</p>
+<p>نکته‌ی ظریف: وقتی در origin شماره‌ی <code>j</code> تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه <strong>تمام شده‌اند</strong>. با <code>h = 7</code> و گام 7، پنجره‌ی <code>j-1</code> آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی <code>j</code> برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).</p>
 <p>baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. به <code>K = 8</code> پنجره‌ی آخر نگاه می‌کنیم و اگر کمتر از 4 پنجره‌ی تمام‌شده داشته باشیم، پیش‌بینی را نشان نمی‌دهیم؛ این دوره‌ی گرم‌شدن (warm-up) است، یعنی هنوز شواهد کافی برای تصمیم نداریم. هر سه عدد (<code>K = 8</code>، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 <code>K</code> و حاشیه را عوض می‌کنیم. اجرا: <code>uv run python code/ch05_gate.py</code>.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - the forecast gate: show a forecast only if it has recently beaten a naive baseline.
@@ -876,11 +938,27 @@ windows: 120, shown: 71, hidden: 49 (of which warm-up: 4)
 <p>یک عدد تنها کافی نیست؛ می‌خواهیم بگوییم مثلاً «بین 18 و 37». یک <strong>بازه‌ی پیش‌بینی 80 درصدی</strong> (prediction interval) باید در 80 درصد موارد مقدار واقعی را در بر بگیرد. به این درصد <strong>coverage</strong> (پوشش) می‌گوییم و باید آن را اندازه بگیریم، چون اغلب با ادعا فرق دارد. چهار روش می‌سنجیم:</p>
 <ol>
 <li><strong>parametric:</strong> بازه‌ای که خود مدل (اینجا AutoETS) از فرض نرمال‌بودن خطا می‌سازد. مدل نقطه‌ای این روش AutoETS است، نه مدل سبک.</li>
-<li><strong>residual:</strong> پیش‌بینی ± <code>z × std</code>، که <code>std</code> از خطاهای گذشته (residualها) حساب می‌شود و <code>z</code> همان ضریب توزیع نرمال برای سطح 80 درصد است (حدود 1.28؛ در کد <code>norm.ppf(0.9)</code>، یعنی «عددی که 90 درصد توزیع نرمال استاندارد زیر آن است»؛ پس 10 درصد دم بالا و 10 درصد دم پایین بیرون بازه می‌مانند). این روش هم فرض می‌کند خطا نرمال است.</li>
-<li><strong>conformal:</strong> به‌جای فرض درباره‌ی توزیع، خطاهای نسبی گذشته (<code>|log(y / forecast)|</code>) را مرتب می‌کنیم و بازه را از <a href="12-glossary.html#term-percentile" class="term">صدک</a> 80 آن‌ها می‌سازیم. اگر نمونه‌ها <strong><a href="12-glossary.html#term-exchangeability" class="term">exchangeable</a></strong> باشند (یعنی ترتیبشان فرقی نکند و از یک توزیع بیایند)، پوشش دست‌کم برابر سطح اسمی تضمین می‌شود. ما تصحیح نمونه‌ی محدود را هم اعمال می‌کنیم: <code>ceil((n+1)·level)</code>-امین خطای مرتب‌شده (<code>ceil</code> یعنی گرد کردن به بالا؛ مثلاً با 84 خطا و سطح 0.8، <code>ceil(85 × 0.8) = 68</code>، پس خطای شماره‌ی 68 از میان 84 خطای مرتب‌شده بازه را می‌سازد). در سری زمانی خطاهای پشت‌سرهم دقیقاً exchangeable نیستند، پس این تضمین فقط تقریبی است و برای همین پوشش واقعی را اندازه می‌گیریم.</li>
+<li><strong>residual:</strong> <code>forecast ± z * std</code>، که <code>std</code> از خطاهای گذشته (residualها) حساب می‌شود و <code>z</code> ضریب توزیع نرمال برای سطح 80 درصد است (حدود 1.28). در کد <code>norm.ppf(0.9)</code> یعنی «عددی که 90 درصد توزیع نرمال استاندارد زیر آن است»؛ پس 10 درصد دم بالا و 10 درصد دم پایین بیرون بازه می‌مانند. این روش هم فرض می‌کند خطا نرمال است.</li>
+<li><strong>conformal:</strong> به‌جای فرض درباره‌ی توزیع، خطاهای نسبی گذشته (<code>|log(y / forecast)|</code>) را مرتب می‌کنیم و بازه را از <a href="12-glossary.html#term-percentile" class="term">صدک</a> 80 آن‌ها می‌سازیم. اگر نمونه‌ها <strong><a href="12-glossary.html#term-exchangeability" class="term">exchangeable</a></strong> باشند (یعنی ترتیبشان فرقی نکند و از یک توزیع بیایند)، پوشش دست‌کم برابر سطح اسمی تضمین می‌شود. در سری زمانی خطاهای پشت‌سرهم دقیقاً exchangeable نیستند، پس این تضمین فقط تقریبی است و برای همین پوشش واقعی را اندازه می‌گیریم.</li>
 <li><strong>conformal_recent:</strong> همان conformal، ولی فقط با 12 پنجره‌ی اخیر (برای وقتی که اندازه‌ی خطا در طول زمان تغییر می‌کند).</li>
 </ol>
-<p>مثل gate، برای پنجره‌ی <code>j</code> فقط خطاهای پنجره‌های تمام‌شده به کار می‌روند. اولین پنجره‌ای که ارزیابی می‌کنیم دست‌کم 12 پنجره‌ی تمام‌شده (84 خطا) پشت سر دارد، تا صدک از چند خطای معدود ساخته نشود (در عمل کد با 13 پنجره‌ی تمام‌شده، یعنی 91 خطا شروع می‌کند)؛ برای همین 13 پنجره‌ی اول کنار می‌روند و به‌جای 840 نقطه، برای هر روش 749 نقطه (<code>840 - 13 × 7</code>) می‌سنجیم. اجرا: <code>uv run python code/ch05_intervals.py</code>. در انتهای کد، <code>groupby(&quot;method&quot;).agg(...)</code> برای هر روش میانگین پوشش و عرض را می‌گیرد، <code>pd.cut(res.step, [0, 2, 5, 7])</code> روز افق را در سه سطل «روز 1 و 2»، «روز 3 تا 5» و «روز 6 و 7» می‌ریزد (بازه‌ی <code>(0, 2]</code> یعنی بیشتر از 0 و حداکثر 2)، و <code>pivot_table</code> پوشش هر روش را در هر سطل یک‌جا در جدول می‌گذارد. اجرای اول چند دقیقه برای محاسبه‌ی بازه‌ی AutoETS زمان می‌برد (بعد از آن نتیجه ذخیره می‌شود).</p>
+<p>ما تصحیح نمونه‌ی محدود را هم برای conformal اعمال می‌کنیم: به‌جای صدک ساده، <code>ceil((n+1)·level)</code>-امین خطای مرتب‌شده را برمی‌داریم (<code>ceil</code> یعنی گرد کردن به بالا). مثال با 84 خطا و سطح 0.8:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ceil(85 * 0.8) = 68
+</code></pre>
+<div dir="rtl">
+<p>یعنی خطای شماره‌ی 68 از میان 84 خطای مرتب‌شده، عرض بازه را تعیین می‌کند.</p>
+<p>مثل gate، برای پنجره‌ی <code>j</code> فقط خطاهای پنجره‌های تمام‌شده به کار می‌روند. اولین پنجره‌ای که ارزیابی می‌کنیم دست‌کم 12 پنجره‌ی تمام‌شده (84 خطا) پشت سر دارد، تا صدک از چند خطای معدود ساخته نشود. (در عمل کد با 13 پنجره‌ی تمام‌شده، یعنی 91 خطا شروع می‌کند.) برای همین 13 پنجره‌ی اول کنار می‌روند و به‌جای 840 نقطه، برای هر روش 749 نقطه می‌سنجیم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">840 - 13 * 7 = 749
+</code></pre>
+<div dir="rtl">
+<p>اجرا: <code>uv run python code/ch05_intervals.py</code>. اجرای اول چند دقیقه برای محاسبه‌ی بازه‌ی AutoETS زمان می‌برد (بعد از آن نتیجه ذخیره می‌شود). در انتهای کد:</p>
+<ul>
+<li><code>groupby(&quot;method&quot;).agg(...)</code> برای هر روش میانگین پوشش و عرض را می‌گیرد.</li>
+<li><code>pd.cut(res.step, [0, 2, 5, 7])</code> روز افق را در سه سطل «روز 1 و 2»، «روز 3 تا 5» و «روز 6 و 7» می‌ریزد (بازه‌ی <code>(0, 2]</code> یعنی بیشتر از 0 و حداکثر 2).</li>
+<li><code>pivot_table</code> پوشش هر روش را در هر سطل یک‌جا در جدول می‌گذارد.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - 80% prediction intervals and their REAL coverage (Tehran daily PM2.5, 7-day horizon).
 
@@ -1008,7 +1086,13 @@ conformal_recent coverage in Dec-Feb: 0.750  (n=180),  other months: 0.835  (n=5
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s07-distributions" target="_blank" rel="noopener">توزیع: شکلِ داده</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="mapie-و-enbpi">MAPIE و EnbPI</h3>
 </div>
 <div dir="rtl">
-<p>کتابخانه‌ی <strong>MAPIE</strong> (نسخه‌ی 1.6) روش‌های conformal را آماده دارد. برای سری زمانی از <code>TimeSeriesRegressor</code> با روش <code>enbpi</code> استفاده می‌کنیم. ایده‌ی آن چنین است: چند مدل روی نمونه‌های <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> ساخته می‌شود (bootstrap یعنی چند بار نمونه‌گیری با جایگذاری از داده‌ی آموزش تا چند مدل کمی متفاوت داشته باشیم؛ در سری زمانی نمونه‌ها را به‌صورت بلوک‌های پیوسته برمی‌داریم تا ترتیب زمانی به هم نریزد). خطای هر نقطه از مدل‌هایی گرفته می‌شود که آن نقطه را ندیده‌اند (خطای out-of-sample، یعنی خطا روی داده‌ی دیده‌نشده در آموزش). بازه برابر است با پیش‌بینی ± صدک آن خطاها. دو حالت را می‌سنجیم: یک بار <a href="12-glossary.html#term-calibration" class="term">calibrate</a> کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با <code>update</code> خطاها را جلو ببریم. اینجا پیش‌بینی <strong>یک‌روزه</strong> است و آخرین سال (از اول فروردین 1400) test است. اجرا: <code>uv run python code/ch05_mapie_enbpi.py</code>.</p>
+<p>کتابخانه‌ی <strong>MAPIE</strong> (نسخه‌ی 1.6) روش‌های conformal را آماده دارد. برای سری زمانی از <code>TimeSeriesRegressor</code> با روش <code>enbpi</code> استفاده می‌کنیم. ایده‌ی آن این است:</p>
+<ol>
+<li>چند مدل روی نمونه‌های <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> ساخته می‌شود. bootstrap یعنی چند بار نمونه‌گیری با جایگذاری از داده‌ی آموزش تا چند مدل کمی متفاوت داشته باشیم؛ در سری زمانی نمونه‌ها را به‌صورت بلوک‌های پیوسته برمی‌داریم تا ترتیب زمانی به هم نریزد.</li>
+<li>خطای هر نقطه از مدل‌هایی گرفته می‌شود که آن نقطه را ندیده‌اند (خطای out-of-sample، یعنی خطا روی داده‌ی دیده‌نشده در آموزش).</li>
+<li>بازه برابر است با <code>forecast ± quantile</code>، یعنی پیش‌بینی به‌اضافه و منهای یک صدک از آن خطاها.</li>
+</ol>
+<p>دو حالت را می‌سنجیم: یک بار <a href="12-glossary.html#term-calibration" class="term">calibrate</a> کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با <code>update</code> خطاها را جلو ببریم. اینجا پیش‌بینی <strong>یک‌روزه</strong> است و آخرین سال (از اول فروردین 1400) test است. اجرا: <code>uv run python code/ch05_mapie_enbpi.py</code>.</p>
 <p>مدل نقطه‌ای این بخش یک Ridge است که از <strong>ویژگی‌های تأخیری</strong> (<a href="12-glossary.html#term-lag" class="term">lag</a>) استفاده می‌کند. lag یعنی مقدار همان سری در گذشته‌ی نزدیک: <code>lag1</code> مقدار دیروز، <code>lag2</code> مقدار پریروز و <code>lag7</code> مقدار یک هفته‌ی پیش است. مثال: برای پیش‌بینی فردا، اگر دیروز 40 و هفته‌ی پیش 55 بوده، همین دو عدد به‌عنوان ویژگی به مدل می‌رسند. فقط مقدارهایی را به‌عنوان lag می‌دهیم که هنگام پیش‌بینی واقعاً شناخته‌شده باشند، وگرنه نشت داده پیش می‌آید.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - MAPIE (v1) EnbPI intervals for ONE-day-ahead forecasts, with and without online update.
@@ -1098,7 +1182,8 @@ EnbPI, with update   coverage=0.822  mean width=19.1
 <ul>
 <li>مدل ridge برای یک روز بعد MAE برابر 5.96 دارد و روش «دیروز» 6.10.</li>
 <li>پوشش EnbPI برابر 0.822 است (ادعا: 0.80) با عرض 19.1.</li>
-<li><code>update</code> اینجا <strong>تفاوت قابل‌دیدنی</strong> ایجاد نکرد (با سه رقم اعشار عرض و پوشش یکی است؛ در مقیاس لگاریتمی عرض میانگین 0.619 بدون <code>update</code> در برابر 0.623 با <code>update</code> است، یعنی <code>update</code> کار می‌کند ولی اثرش ناچیز است). توضیح محتمل: 2915 خطا در calibration داریم و هر روز فقط یکی به آن‌ها اضافه می‌شود. احتمالاً اگر calibration کوچک‌تر باشد (مثلاً 500 روز) <code>update</code> اثر بیشتری دارد، ولی این را روی این داده امتحان نکرده‌ایم.</li>
+<li><code>update</code> اینجا <strong>تفاوت قابل‌دیدنی</strong> ایجاد نکرد: با سه رقم اعشار عرض و پوشش یکی است. در مقیاس لگاریتمی عرض میانگین 0.619 بدون <code>update</code> در برابر 0.623 با <code>update</code> است؛ یعنی <code>update</code> کار می‌کند ولی اثرش ناچیز است.</li>
+<li>توضیح محتمل: 2915 خطا در calibration داریم و هر روز فقط یکی به آن‌ها اضافه می‌شود. احتمالاً اگر calibration کوچک‌تر باشد (مثلاً 500 روز) <code>update</code> اثر بیشتری دارد، ولی این را روی این داده امتحان نکرده‌ایم.</li>
 </ul>
 </div>
 <p><a id="sec-10"></a></p>
@@ -1109,7 +1194,7 @@ EnbPI, with update   coverage=0.822  mean width=19.1
 <p>مجموعه‌ی UCI Bike Sharing تعداد روزانه‌ی کرایه‌ی دوچرخه در واشینگتن است (731 روز، 2 سال). این سری دو درس دارد که سری تهران نشان نمی‌دهد:</p>
 <ol>
 <li><strong>دام دو چرخه:</strong> با فقط دو سال داده، هر روز از سال فقط دو مشاهده دارد. مؤلفه‌ی سالانه‌ی MSTL می‌تواند این دو مشاهده را «حفظ» کند و باقی‌مانده را به‌طور مصنوعی بسیار کوچک نشان دهد. <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> باقی‌مانده با مؤلفه‌ی سالانه 0.011 است، در برابر 0.260 وقتی فقط مؤلفه‌ی هفتگی داریم (این 0.260 همان عدد سری تهران نیست؛ تصادفاً برابر شده است)؛ این <strong>مشکوک</strong> است، چون داده نمی‌تواند این‌قدر قابل پیش‌بینی باشد. در سری تهران با 9 سال داده این مشکل وجود ندارد.</li>
-<li><strong>تعطیلات رسمی</strong> به‌عنوان رویداد جدا: گذشته را تمیز می‌کنیم (مقدار روز تعطیل را با median همان روز هفته در 1 و 2 هفته‌ی قبل و بعد عوض می‌کنیم)، مدل را روی سری تمیز می‌سازیم، یک <strong>ضریب تعطیلی</strong> از گذشته برآورد می‌کنیم و پیش‌بینی روزهای تعطیل را در آن ضرب می‌کنیم.</li>
+<li><strong>تعطیلات رسمی</strong> به‌عنوان رویداد جدا. چهار کار می‌کنیم: گذشته را تمیز می‌کنیم (مقدار روز تعطیل را با median همان روز هفته در 1 و 2 هفته‌ی قبل و بعد عوض می‌کنیم)؛ مدل را روی سری تمیز می‌سازیم؛ یک <strong>ضریب تعطیلی</strong> از گذشته برآورد می‌کنیم؛ و پیش‌بینی روزهای تعطیل را در آن ضرب می‌کنیم. مثلاً ضریب 0.9 یعنی کرایه‌ی روز تعطیل حدود 90 درصد یک روز عادی است.</li>
 </ol>
 <p>اجرا: <code>uv run python code/ch05_bike_second.py</code>.</p>
 </div>
@@ -1439,7 +1524,7 @@ yearly harmonics = 4:  WAPE = 0.266
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

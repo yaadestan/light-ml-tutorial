@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="03-fuzzy-matching.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -165,7 +165,13 @@
 </div>
 <!-- /data-box -->
 <div dir="rtl">
-<p><strong>دو مجموعه‌داده.</strong> مثال اصلی ما نام‌های فارسی است. پیکره‌ی (corpus، یعنی مجموعه‌ی متن) <code>ArmanPersoNER</code> متن‌های خبری فارسی است که در آن نام شخص‌ها، سازمان‌ها و مکان‌ها را آدم‌ها علامت زده‌اند. ما از آن فقط <strong>فهرست نام‌ها</strong> را بیرون می‌کشیم. این پیکره جفت «نام تمیز و نام کثیف» ندارد، پس خودمان با شبیه‌سازی املاهای کثیف می‌سازیم. چون خودمان می‌سازیم، پاسخ درست <strong>دقیقاً</strong> معلوم است. این مزیت و عیب روش است: مزیتش این است که <a href="12-glossary.html#term-ground-truth" class="term">ground truth</a> (پاسخ درست) دقیق معلوم است، و عیبش اینکه رتبه‌ی روش‌ها به نوع نویزی که ما ساخته‌ایم بستگی دارد. در بخش 6 مجموعه‌داده‌ی واقعی انگلیسی <code>Abt-Buy</code> را هم می‌بینی که جفت‌های درستش را آدم‌ها علامت زده‌اند.</p>
+<p><strong>دو مجموعه‌داده.</strong> مثال اصلی ما نام‌های فارسی است. پیکره‌ی (corpus، یعنی مجموعه‌ی متن) <code>ArmanPersoNER</code> متن‌های خبری فارسی است که آدم‌ها نام شخص‌ها، سازمان‌ها و مکان‌ها را در آن علامت زده‌اند. ما فقط <strong>فهرست نام‌ها</strong> را از آن بیرون می‌کشیم.</p>
+<p>این پیکره جفت «نام تمیز و نام کثیف» ندارد، پس املاهای کثیف را خودمان شبیه‌سازی می‌کنیم. این روش یک مزیت و یک عیب دارد:</p>
+<ul>
+<li>مزیت: چون خودمان نویز را ساخته‌ایم، <a href="12-glossary.html#term-ground-truth" class="term">ground truth</a> (پاسخ درست) <strong>دقیقاً</strong> معلوم است.</li>
+<li>عیب: رتبه‌ی روش‌ها به نوع نویزی بستگی دارد که ما ساخته‌ایم.</li>
+</ul>
+<p>برای همین در بخش 6 مجموعه‌داده‌ی واقعی انگلیسی <code>Abt-Buy</code> را هم می‌بینی که جفت‌های درستش را آدم‌ها علامت زده‌اند.</p>
 <p><strong>مجوز:</strong> پیکره‌ی Arman طبق <code>ReadMe</code> فقط برای پژوهش آکادمیک منتشر شده؛ پس آن را فقط برای آموزش استفاده کن و دوباره منتشر نکن. <code>Abt-Buy</code> طبق صفحه‌ی دانشگاه Leipzig با مجوز CC BY 4.0 است.</p>
 </div>
 <p><a id="er-intuition"></a></p>
@@ -179,7 +185,7 @@
 query  : ملی نفت ایران شرکت
 </code></pre>
 <div dir="rtl">
-<p>آدم می‌فهمد یکی‌اند، ولی <code>==</code> می‌گوید متفاوت‌اند: ترتیب کلمه‌ها عوض شده. اسم‌های واقعی هزار شکل دیگر هم دارند: غلط تایپی، کلمه‌ی اضافه یا کم، ك و ي عربی، نیم‌فاصله، رقم فارسی یا عربی. چهار ابزار داریم که هرکدام نوعی تفاوت را تحمل می‌کند:</p>
+<p>آدم می‌فهمد این دو یکی‌اند، ولی <code>==</code> می‌گوید متفاوت‌اند، چون ترتیب کلمه‌ها عوض شده. اسم‌های واقعی از راه‌های دیگر هم تغییر می‌کنند: غلط تایپی، کلمه‌ی اضافه یا کم، ك و ي عربی، نیم‌فاصله، رقم فارسی یا عربی. چهار ابزار داریم و هرکدام نوعی تفاوت را تحمل می‌کند:</p>
 </div>
 <div dir="rtl">
 <div class="table-wrap"><table><thead>
@@ -216,12 +222,25 @@ query  : ملی نفت ایران شرکت
 <p>تعریف‌ها، هرکدام با یک مثال کوچک:</p>
 <ul>
 <li><strong>edit distance (Levenshtein):</strong> حداقل تعداد ویرایش‌های تک‌حرفی که یک رشته را به رشته‌ی دیگر تبدیل می‌کند. فاصله‌ی «تهران» و «طهران» برابر 1 است (یک حرف جایگزین می‌شود).</li>
-<li><strong><a href="12-glossary.html#term-token" class="term">token</a> sort:</strong> کلمه‌ها (token) را مرتب می‌کند و بعد مقایسه می‌کند. پس «شرکت ملی نفت» و «ملی نفت شرکت» برابر می‌شوند. <strong>token set:</strong> هر دو متن را به مجموعه‌ای از کلمه‌ها تبدیل می‌کند و اشتراکشان را جدا می‌سنجد؛ اگر همه‌ی کلمه‌های یک متن داخل دیگری باشد امتیاز 100 می‌دهد.</li>
+<li><strong><a href="12-glossary.html#term-token" class="term">token</a> sort:</strong> کلمه‌ها (token) را مرتب می‌کند و بعد مقایسه می‌کند. پس «شرکت ملی نفت» و «ملی نفت شرکت» برابر می‌شوند.</li>
+<li><strong>token set:</strong> هر دو متن را به مجموعه‌ای از کلمه‌ها تبدیل می‌کند و اشتراکشان را جدا می‌سنجد. اگر همه‌ی کلمه‌های یک متن داخل متن دیگر باشد، امتیاز 100 می‌دهد. مثلاً همه‌ی کلمه‌های «شرکت نفت» داخل «شرکت ملی نفت ایران» هست، پس امتیاز 100 می‌گیرد.</li>
 <li><strong>Jaccard:</strong> تعداد تکه‌های مشترک دو رشته تقسیم بر تعداد تکه‌های متمایزی که در مجموع هر دو رشته دارند. 1 یعنی یکسان و 0 یعنی هیچ اشتراکی نیست. تکه‌ها اینجا char n-gram هستند (در <a href="02-text-classification.html#char-ngrams">فصل 2</a> دیدی: «کتاب» دارای 3-gramهای «کتا» و «تاب» است).</li>
-<li><strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a>:</strong> به هر n-gram وزنی می‌دهیم که هرچه در کل داده کمیاب‌تر باشد بزرگ‌تر است. «شرکت» در همه‌جا هست و ارزش کمی دارد، ولی «کاوه» فقط در چند رکورد است. با این وزن‌ها هر نام به یک <strong>بردار</strong> (فهرستی از عددها، یک عدد برای هر n-gram) تبدیل می‌شود. <strong>cosine similarity</strong> شباهت دو بردار را می‌سنجد: 1 یعنی دو نام همان n-gramها را با همان نسبت دارند (هم‌جهت‌اند) و 0 یعنی هیچ n-gram مشترکی ندارند.</li>
-<li><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a> و Jaro-Winkler:</strong> شباهتی بین 0 و 1 که فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند (Jaro)، و نسخه‌ای که اگر ابتدای دو رشته یکی باشد امتیاز را کمی بالاتر می‌برد (Jaro-Winkler؛ مناسب نام‌ها، چون غلط تایپی معمولاً در آخر نام است). مثلاً «شرکت» و «شرکتی»: Jaro حدود 0.93 و Jaro-Winkler حدود 0.96. در RapidFuzz در <code>rapidfuzz.distance.Jaro</code> و <code>rapidfuzz.distance.JaroWinkler</code> هست.</li>
-<li><strong>ratio:</strong> امتیاز شباهت دو رشته بین 0 و 100 که از تعداد درج و حذف لازم برای تبدیل یکی به دیگری ساخته می‌شود: <bdi><code class="fa">100 × (1 − تعداد_ویرایش / (طول_اول + طول_دوم))</code></bdi>؛ 100 یعنی دو رشته یکسان‌اند. <strong>partial_ratio:</strong> کوتاه‌تر را با بهترین تکه‌ی هم‌اندازه از رشته‌ی بلندتر مقایسه می‌کند؛ پس برای متنی که داخل متن بلندتر آمده امتیاز بالا می‌دهد. <strong>WRatio:</strong> چند معیار بالا را با وزن‌هایی که خود RapidFuzz تعیین کرده ترکیب و بزرگ‌ترین امتیاز را برمی‌گرداند.</li>
+<li><strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a>:</strong> به هر n-gram وزنی می‌دهیم که هرچه در کل داده کمیاب‌تر باشد، بزرگ‌تر است. «شرکت» در همه‌جا هست و ارزش کمی دارد، ولی «کاوه» فقط در چند رکورد است و ارزش زیادی دارد. با این وزن‌ها هر نام به یک <strong>بردار</strong> تبدیل می‌شود (فهرستی از عددها، یک عدد برای هر n-gram).</li>
+<li><strong>cosine similarity:</strong> شباهت دو بردار را می‌سنجد. 1 یعنی دو نام همان n-gramها را با همان نسبت دارند (هم‌جهت‌اند) و 0 یعنی هیچ n-gram مشترکی ندارند.</li>
+<li><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a>:</strong> شباهتی بین 0 و 1 که فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند.</li>
+<li><strong>Jaro-Winkler:</strong> نسخه‌ای از Jaro که اگر ابتدای دو رشته یکی باشد، امتیاز را کمی بالاتر می‌برد. برای نام‌ها مناسب است، چون غلط تایپی معمولاً در آخر نام است. مثلاً «شرکت» و «شرکتی»: Jaro حدود 0.93 و Jaro-Winkler حدود 0.96. هر دو در RapidFuzz هستند: <code>rapidfuzz.distance.Jaro</code> و <code>rapidfuzz.distance.JaroWinkler</code>.</li>
+<li><strong>ratio:</strong> امتیاز شباهت دو رشته بین 0 و 100. 100 یعنی دو رشته یکسان‌اند. فرمولش از تعداد درج و حذف لازم برای تبدیل یکی به دیگری ساخته می‌شود و بعد از این فهرست آمده است.</li>
+<li><strong>partial_ratio:</strong> رشته‌ی کوتاه‌تر را با بهترین تکه‌ی هم‌اندازه از رشته‌ی بلندتر مقایسه می‌کند. پس برای متنی که داخل متن بلندتر آمده، امتیاز بالا می‌دهد.</li>
+<li><strong>WRatio:</strong> چند معیار بالا را با وزن‌هایی که خود RapidFuzz تعیین کرده ترکیب می‌کند و بزرگ‌ترین امتیاز را برمی‌گرداند.</li>
 </ul>
+<p>فرمول ratio، با مثال «تهران» و «طهران». برای تبدیل یکی به دیگری دو ویرایش لازم است (حذف «ت» و درج «ط»):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ratio = 100 * (1 - edits / (len_a + len_b))
+
+ratio(&#x27;تهران&#x27;, &#x27;طهران&#x27;) = 100 * (1 - 2 / (5 + 5)) = 80
+</code></pre>
+<div dir="rtl">
+<p>در این فرمول <code>edits</code> تعداد درج و حذف است و <code>len_a</code> و <code>len_b</code> طول دو رشته‌اند.</p>
 </div>
 <p><a id="similarity-measures"></a></p>
 <div dir="rtl">
@@ -311,23 +330,46 @@ score_cutoff=99 -&gt; None
 </code></pre>
 <div dir="rtl">
 <p><strong>اگر بعضی خط‌های اسکریپت برایت تازه است:</strong></p>
-<ul>
-<li><code>Levenshtein.normalized_similarity</code> همان <code class="fa">1 - فاصله / طول_بلندتر</code> است (اینجا <bdi>1 − 1/5 = 0.8</bdi>).</li>
-<li><code>set</code> (مجموعه) در پایتون مقدارهای تکراری را نگه نمی‌دارد؛ <code>gx &amp; gy</code> اشتراک دو مجموعه و <code>gx | gy</code> اجتماعشان است. Jaccard همان <code>len(<bdi>اشتراک</bdi>) / len(<bdi>اجتماع</bdi>)</code> است. هر 3-gram یک تکه‌ی سه‌حرفی است و فاصله‌های دور رشته مرز کلمه را نشان می‌دهند.</li>
-</ul>
+<p><code>Levenshtein.normalized_similarity</code> فاصله را به شباهتی بین 0 و 1 تبدیل می‌کند. برای «تهران» و «طهران» (فاصله 1، طول بلندتر 5):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">similarity = 1 - distance / max_length
+           = 1 - 1 / 5
+           = 0.8
+</code></pre>
+<div dir="rtl">
+<p><code>set</code> (مجموعه) در پایتون مقدارهای تکراری را نگه نمی‌دارد. <code>gx &amp; gy</code> اشتراک دو مجموعه و <code>gx | gy</code> اجتماع آن‌هاست. Jaccard نسبت این دو است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">jaccard = len(intersection) / len(union)
+</code></pre>
+<div dir="rtl">
+<p>هر 3-gram یک تکه‌ی سه‌حرفی است و فاصله‌های دور رشته مرز کلمه را نشان می‌دهند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">4</span>))
 </code></pre>
 <div dir="rtl">
-<p>یعنی n-gramهای حرفی به طول 3 و 4، فقط داخل هر کلمه (<code>wb</code> = word boundary). <code>.fit(names)</code> فهرست n-gramها و کمیابی هرکدام را از <code>names</code> یاد می‌گیرد و <code>.transform</code> هر نام را به بردار تبدیل می‌کند. <code>m[0] @ m[1].T</code> ضرب داخلی دو بردار است که چون طول هر بردار 1 است همان cosine می‌شود؛ <code>.toarray()[0, 0]</code> عدد تنها را از ماتریس کوچک بیرون می‌کشد.</p>
+<p>یعنی n-gramهای حرفی به طول 3 و 4، فقط داخل هر کلمه (<code>wb</code> = word boundary). خط‌های بعدی را این‌طور بخوان:</p>
 <ul>
-<li><code>extractOne</code> یک سه‌تایی برمی‌گرداند: (بهترین کاندید، امتیازش، شماره‌ی آن در فهرست). وقتی <code>scorer</code> نمی‌دهیم، RapidFuzz از <code>WRatio</code> استفاده می‌کند؛ برای همین امتیاز 95.0 است نه 100.</li>
+<li>
+<p><code>.fit(names)</code>: فهرست n-gramها و کمیابی هرکدام را از <code>names</code> یاد می‌گیرد.</p>
+</li>
+<li>
+<p><code>.transform</code>: هر نام را به بردار تبدیل می‌کند.</p>
+</li>
+<li>
+<p><code>m[0] @ m[1].T</code>: ضرب داخلی دو بردار است. چون طول هر بردار 1 است، همان cosine می‌شود.</p>
+</li>
+<li>
+<p><code>.toarray()[0, 0]</code>: عدد تنها را از ماتریس کوچک بیرون می‌کشد.</p>
+</li>
+<li>
+<p><code>extractOne</code> یک سه‌تایی برمی‌گرداند: (بهترین کاندید، امتیازش، شماره‌ی آن در فهرست). وقتی <code>scorer</code> نمی‌دهیم، RapidFuzz از <code>WRatio</code> استفاده می‌کند؛ برای همین امتیاز 95.0 است نه 100.</p>
+</li>
 </ul>
 <h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
 <ul>
 <li>وقتی ترتیب کلمه‌ها عوض می‌شود، <code>ratio</code> فقط 72.2 می‌دهد ولی <code>token_sort</code> و <code>token_set</code> هر دو 100. وقتی یک کلمه حذف شود، <code>token_set</code> برابر 100 می‌شود، چون همه‌ی کلمه‌های متن کوتاه‌تر داخل متن بلندتر است. این هم نقطه‌ی ضعف است: متن کوتاه با <strong>هر</strong> متن بلندتری که آن را شامل شود 100 می‌گیرد.</li>
-<li><strong>هشدار مهم:</strong> «شرکت ملی گاز ایران» یک شرکت دیگر است، ولی امتیازش با «شرکت ملی نفت ایران» هنوز 83.3 است. هیچ scorer به‌تنهایی «نفت» و «گاز» را یک تفاوت مهم نمی‌داند. به همین دلیل <a href="12-glossary.html#term-threshold" class="term">آستانه</a> (<code>threshold</code>، حدی که امتیاز باید از آن بالاتر برود تا دو اسم را یکی بدانیم) باید از روی داده انتخاب شود و جفت‌های مرزی به آدم برسند.</li>
-<li><code>normalize_fa</code> (همان تابع فصل 2) امتیاز یک شرکت با کیبورد عربی و <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a>‌ی حذف‌شده را از 83.9 به 96.8 رساند. چرا نه 100؟ چون <code>normalize_fa</code> نیم‌فاصله‌ی نام اول را به فاصله تبدیل می‌کند («نورس هیدرو») ولی در نام دوم نیم‌فاصله حذف شده بود («نورسهیدرو»)، پس یک فاصله تفاوت می‌ماند. <strong>قبل از هر مقایسه normalize کن.</strong></li>
+<li><strong>هشدار مهم:</strong> «شرکت ملی گاز ایران» یک شرکت دیگر است، ولی امتیازش با «شرکت ملی نفت ایران» هنوز 83.3 است. هیچ scorer به‌تنهایی «نفت» و «گاز» را تفاوتی مهم نمی‌داند. پس <a href="12-glossary.html#term-threshold" class="term">آستانه</a> (<code>threshold</code>) را باید از روی داده انتخاب کرد. threshold حدی است که امتیاز باید از آن بالاتر برود تا دو اسم را یکی بدانیم. جفت‌های مرزی را هم باید به آدم داد.</li>
+<li><code>normalize_fa</code> (همان تابع فصل 2) امتیاز یک شرکت با کیبورد عربی و <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a>‌ی حذف‌شده را از 83.9 به 96.8 رساند. چرا نه 100؟ <code>normalize_fa</code> نیم‌فاصله‌ی نام اول را به فاصله تبدیل می‌کند («نورس هیدرو»)، ولی در نام دوم نیم‌فاصله از قبل حذف شده بود («نورسهیدرو»). پس یک فاصله تفاوت می‌ماند. <strong>قبل از هر مقایسه normalize کن.</strong></li>
 <li>Jaccard روی 3-gram برای یک غلط تایپی 0.842 و برای دو اسم نامرتبط 0.0 است. cosine روی TF-IDF هم همین‌طور (0.871 در برابر 0.202).</li>
 <li><code>process.extractOne</code> بهترین اسم را از میان چند کاندید پیدا می‌کند و <code>score_cutoff</code> نتیجه‌های ضعیف را <code>None</code> می‌کند. پارامتر <code>processor</code> (اینجا <code>normalize_fa</code>) روی هر دو طرف اجرا می‌شود. طبق مستندات RapidFuzz، scorerها به‌طور پیش‌فرض خودشان چیزی normalize نمی‌کنند.</li>
 </ul>
@@ -337,16 +379,44 @@ score_cutoff=99 -&gt; None
 <h2 id="3-ساختن-benchmark-فارسی-با-truth-دقیق">3. ساختن benchmark فارسی با truth دقیق</h2>
 </div>
 <div dir="rtl">
-<p>برای ارزیابی به <strong>ground truth</strong> نیاز داریم، یعنی پاسخ درستی که از قبل می‌دانیم. ارزیابی <strong>precision</strong> (از جفت‌هایی که گفتیم، چند درصد درست بود) و <strong>recall</strong> (از جفت‌های درست، چند درصد را پیدا کردیم) و <strong>F1</strong> (میانگین هارمونیک این دو؛ وقتی یکی از دو عدد کوچک باشد، F1 هم کوچک می‌شود) روی «جفت‌ها» انجام می‌شود: هر جفت <bdi><code>(query, master)</code></bdi> یا درست است یا غلط. در اینجا <a href="12-glossary.html#term-query-master" class="term">query</a> اسم کثیفی است که می‌خواهیم وصل کنیم و master فهرست تمیز مرجع است. توضیح بیشتر درباره‌ی این معیارها در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> آمده است.</p>
+<p>برای ارزیابی به <strong>ground truth</strong> نیاز داریم، یعنی پاسخ درستی که از قبل می‌دانیم. ارزیابی روی «جفت‌ها» انجام می‌شود: هر جفت <bdi><code>(query, master)</code></bdi> یا درست است یا غلط. در اینجا <a href="12-glossary.html#term-query-master" class="term">query</a> اسم کثیفی است که می‌خواهیم وصل کنیم و master فهرست تمیز مرجع است.</p>
+<p>سه معیار داریم:</p>
+<ul>
+<li><strong>precision:</strong> از جفت‌هایی که سیستم گفت، چند درصد درست بود.</li>
+<li><strong>recall:</strong> از جفت‌های درست، چند درصد را پیدا کردیم.</li>
+<li><strong>F1:</strong> میانگین هارمونیک این دو. وقتی یکی از دو عدد کوچک باشد، F1 هم کوچک می‌شود.</li>
+</ul>
+<p>مثال: فرض کن سیستم 100 جفت پیشنهاد داد و 90 تا درست بودند. در کل 120 جفت درست وجود داشت:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">precision = 90 / 100 = 0.9
+recall    = 90 / 120 = 0.75
+F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
+</code></pre>
+<div dir="rtl">
+<p>توضیح بیشتر درباره‌ی این معیارها در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> آمده است.</p>
 <p>آزمایش را این‌طور می‌سازیم:</p>
 <ol>
 <li>از پیکره‌ی Arman همه‌ی نام‌ها (شخص، سازمان، مکان و ...) را بیرون می‌کشیم و تکراری‌ها را بعد از normalization یکی می‌کنیم. اگر دو نام فقط در «ي» و «ی» فرق داشته باشند، هر دو یک <strong><a href="12-glossary.html#term-entity" class="term">entity</a></strong> (یک موجودیت واحد در دنیای واقعی) هستند؛ این کار truth را دقیق نگه می‌دارد.</li>
 <li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا هم در dev و هم در test می‌افتاد و نمره‌ی test خوش‌بینانه می‌شد (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
 <li>در هر نیمه، 1000 entity فهرست تمیز <strong>master</strong> را می‌سازند و هرکدام دو املای کثیف (<strong>query</strong>) دارند. 200 entity دیگر در فهرست <strong>نیستند</strong> و هرکدام یک query دارند. این‌ها «ناشناخته» هستند و نباید به هیچ اسمی وصل شوند. نیمه‌ی ناشناخته مهم است: سیستمی که هر چیزی را به نزدیک‌ترین اسم وصل کند، در عمل خطرناک است.</li>
-<li>املاهای کثیف با چند عملگر تصادفی (و <a href="12-glossary.html#term-seed" class="term"><code>seed</code></a> ثابت: عدد اولیه‌ای که باعث می‌شود هر بار اجرا دقیقاً همان نویز ساخته شود) ساخته می‌شوند: کیبورد عربی (<code class="fa">ی</code> به <code class="fa">ي</code> و <code class="fa">ک</code> به <code class="fa">ك</code>)، حذف یا تبدیل نیم‌فاصله به فاصله، تغییر شکل رقم‌ها، جابه‌جا کردن دو کلمه‌ی کنار هم، حذف یک کلمه، اضافه کردن «شرکت» به اول نام سازمان‌ها، و غلط تایپی (حذف یا جابه‌جایی یک حرف). هر query حداقل یک عملگر دارد.</li>
+<li>املاهای کثیف را با چند عملگر تصادفی می‌سازیم. هر query حداقل یک عملگر دارد. <a href="12-glossary.html#term-seed" class="term"><code>seed</code></a> ثابت است، یعنی عدد اولیه‌ای که باعث می‌شود هر بار اجرا دقیقاً همان نویز ساخته شود.</li>
 </ol>
+<p>عملگرهای نویز:</p>
+<ul>
+<li>کیبورد عربی (<code class="fa">ی</code> به <code class="fa">ي</code> و <code class="fa">ک</code> به <code class="fa">ك</code>)</li>
+<li>حذف نیم‌فاصله یا تبدیل آن به فاصله</li>
+<li>تغییر شکل رقم‌ها</li>
+<li>جابه‌جا کردن دو کلمه‌ی کنار هم</li>
+<li>حذف یک کلمه</li>
+<li>اضافه کردن «شرکت» به اول نام سازمان‌ها</li>
+<li>غلط تایپی (حذف یا جابه‌جایی یک حرف)</li>
+</ul>
 <p><strong>نکته‌ی صداقت:</strong> این نویز را ما ساخته‌ایم و ترکیب آن (مثلاً 25 درصد جابه‌جایی کلمه‌ها) روی رتبه‌ی روش‌ها اثر می‌گذارد. پس نتیجه را «برای این ترکیب نویز» بخوان، نه قانون کلی. برای همین بعداً با داده‌ی واقعی Abt-Buy هم مقایسه می‌کنیم.</p>
-<p>فایل مشترک فصل شامل کد ساختن <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> و چند تابع کمکی است. لازم نیست همین حالا همه‌ی جزئیاتش را بفهمی؛ کافی است بدانی اسکریپت‌های بعدی از آن import می‌کنند. فقط <code>pair_metrics</code> را حتماً بخوان: مجموعه‌ی جفت‌های پیش‌بینی‌شده و جفت‌های درست را می‌گیرد، <code>tp</code> (جفت‌های درستِ پیدا‌شده) را با اشتراک دو مجموعه می‌شمارد و precision، recall و F1 را برمی‌گرداند. <code>make_variant</code> نویزهای بند 4 بالا را می‌سازد.</p>
+<p>فایل مشترک فصل شامل کد ساختن <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> و چند تابع کمکی است. لازم نیست همین حالا همه‌ی جزئیاتش را بفهمی. کافی است بدانی اسکریپت‌های بعدی از آن import می‌کنند. دو تابع را بشناس:</p>
+<ul>
+<li><code>pair_metrics</code> را حتماً بخوان. مجموعه‌ی جفت‌های پیش‌بینی‌شده و جفت‌های درست را می‌گیرد. <code>tp</code> (جفت‌های درستِ پیدا‌شده) را با اشتراک دو مجموعه می‌شمارد و precision، recall و F1 را برمی‌گرداند.</li>
+<li><code>make_variant</code> نویزهای بند 4 بالا را می‌سازد.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared helpers for chapter 03: Persian name benchmark (ArmanPersoNER), Abt-Buy loading, evaluation.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
@@ -537,7 +607,14 @@ _CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">
 <p><img src="figures/ch03_pipeline.svg" alt="مسیر وصل کردن اسم‌ها و خطر زنجیره در خوشه‌بندی" loading="lazy"></p>
 <div dir="rtl">
 <p>شش scorer را با دو حالت مقایسه می‌کنیم: روی متن خام و روی متن normalize‌شده. دو شاخص بیشتر هم می‌گیریم: recall به تفکیک نوع نویز (کدام آسیب سخت‌تر است) و تعداد query ناشناخته‌ای که اشتباهاً وصل شد.</p>
-<p>چند نکته برای خواندن کد: <code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) با یک سطر برای هر query و یک ستون برای هر اسم master می‌سازد که خانه‌اش امتیاز آن جفت است (<code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن). <code>argmax(axis=1)</code> در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد. <code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی حساب می‌شود، و <code>sublinear_tf=True</code> فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند. دلیل اینکه scorerها ابتدا روی dev threshold می‌گیرند در <a href="02-text-classification.html#threshold-abstain">فصل 2</a> آمده است.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) می‌سازد با یک سطر برای هر query و یک ستون برای هر اسم master. هر خانه امتیاز آن جفت است. <code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن.</li>
+<li><code>argmax(axis=1)</code> در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد.</li>
+<li><code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی حساب می‌شود.</li>
+<li><code>sublinear_tf=True</code> فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند.</li>
+<li>دلیل اینکه هر scorer ابتدا روی dev threshold می‌گیرد، در <a href="02-text-classification.html#threshold-abstain">فصل 2</a> آمده است.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part B: link noisy Persian names to a master list; scorers x normalization, dev -&gt; test.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
@@ -663,7 +740,9 @@ wrong links: 37; three of them:
 <div dir="rtl">
 <h3 id="خواندن-نتیجه-1">خواندن نتیجه</h3>
 <ul>
-<li><strong>ستون‌ها:</strong> <code>thr(dev)</code> بهترین threshold روی dev و <code>dev-F1</code> F1 همان‌جاست؛ سه ستون آخر precision، recall و F1 روی test با همان threshold است. threshold فقط داخل یک scorer معنی دارد: مقیاس scorerها فرق دارد (مثلاً 71 برای <code>token_sort_ratio</code> ولی 17 برای cosine روی TF-IDF که امتیازهایش به‌طور طبیعی کوچک‌اند)، پس thresholdهای دو سطر را با هم مقایسه نکن. اگر عددهای تو کمی فرق کرد (نسخه‌ی کتابخانه) نگران نباش؛ مهم رتبه‌ی کلی روش‌هاست، نه رقم سوم اعشار.</li>
+<li><strong>ستون‌ها:</strong> <code>thr(dev)</code> بهترین threshold روی dev و <code>dev-F1</code> F1 همان‌جاست. سه ستون آخر precision، recall و F1 روی test با همان threshold است.</li>
+<li><strong>thresholdها را با هم مقایسه نکن.</strong> threshold فقط داخل یک scorer معنی دارد، چون مقیاس scorerها فرق دارد. مثلاً 71 برای <code>token_sort_ratio</code> ولی 17 برای cosine روی TF-IDF که امتیازهایش به‌طور طبیعی کوچک‌اند.</li>
+<li>اگر عددهای تو کمی فرق کرد (نسخه‌ی کتابخانه) نگران نباش. مهم رتبه‌ی کلی روش‌هاست، نه رقم سوم اعشار.</li>
 <li><strong>normalization:</strong> برای پنج scorer از شش‌تا بهتر شد. <code>WRatio</code> از F1 برابر 0.786 به 0.888 رسید، <code>tfidf_char_cosine</code> از 0.810 به 0.873، <code>jaccard_char3</code> از 0.865 به 0.899، و <code>ratio</code> و <code>token_sort_ratio</code> هرکدام حدود 0.023 بهتر شدند. فقط <code>token_set_ratio</code> تقریباً ثابت ماند (0.883 در برابر 0.878). چون حدود 45 درصد queryها با کیبورد عربی نوشته شده‌اند، این نتیجه انتظار می‌رود.</li>
 <li><strong>بهترین روش روی dev:</strong> <code>token_sort_ratio</code> روی متن normalize‌شده با threshold برابر 71. روی test: precision برابر 0.958، recall برابر 0.950 و F1 برابر 0.954. این روش را فقط با dev انتخاب کردیم، نه با test.</li>
 <li><strong>چرا token sort برنده شد؟</strong> چون در این benchmark حدود یک‌چهارم queryها ترتیب کلمه‌هایشان عوض شده (552 از 2200) و token sort دقیقاً همین را حل می‌کند. روش‌های char n-gram با ترکیب نویز دیگری (مثلاً غلط تایپی زیاد و ترتیب ثابت) ممکن است برنده شوند. در Abt-Buy (بخش 6) cosine روی TF-IDF برنده است. <strong>scorer جادویی وجود ندارد؛ روی داده‌ی خودت بسنج.</strong></li>
@@ -679,11 +758,20 @@ wrong links: 37; three of them:
 <div dir="rtl">
 <p>حالا فرض کن فهرست master نداریم و فقط یک ستون با 2200 اسم کثیف داریم. می‌خواهیم اسم‌هایی که یک entity هستند در یک <strong><a href="12-glossary.html#term-clustering" class="term">cluster</a></strong> (خوشه) قرار بگیرند. دو الگوریتم ساده:</p>
 <ol>
-<li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر مؤلفه‌ی همبند یک خوشه است. سریع و ساده، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: A شبیه B است و B شبیه C، پس A و C هم یک خوشه می‌شوند، حتی اگر شبیه هم نباشند.</li>
-<li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): خوشه‌ها را از پایین به بالا ادغام می‌کند و فاصله‌ی دو خوشه را <strong>میانگین</strong> فاصله‌ی همه‌ی جفت‌ها می‌گیرد. برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
+<li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر مؤلفه‌ی همبند یک خوشه است. سریع و ساده است، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: A شبیه B است و B شبیه C، پس A و C هم یک خوشه می‌شوند، حتی اگر شبیه هم نباشند. مثلاً «شرکت نفت ایران» شبیه «شرکت نفت و گاز ایران» است و آن هم شبیه «شرکت گاز ایران». پس هر سه می‌توانند یک خوشه شوند، در حالی که نفت و گاز دو شرکت متفاوت‌اند.</li>
+<li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): خوشه‌ها را از پایین به بالا ادغام می‌کند. فاصله‌ی دو خوشه را <strong>میانگین</strong> فاصله‌ی همه‌ی جفت‌ها می‌گیرد. پس برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند، نه فقط دو عضو. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
 </ol>
-<p>ارزیابی خوشه‌ها هم با جفت‌هاست: همه‌ی جفت رکوردهایی را که در یک خوشه‌اند می‌شماریم (خوشه‌ای با 3 عضو 3 جفت دارد، با 4 عضو 6 جفت) و با جفت‌هایی که واقعاً یک entity هستند مقایسه می‌کنیم. بعد از خوشه‌بندی، اسم canonical هر خوشه را <strong><a href="12-glossary.html#term-medoid" class="term">medoid</a></strong> می‌گیریم: عضوی که میانگین شباهتش با بقیه‌ی اعضا بیشترین است. threshold را باز هم روی dev انتخاب می‌کنیم.</p>
-<p>در کد، شباهت <code>s</code> را با <code>1 - s</code> به <strong>فاصله</strong> تبدیل می‌کنیم، پس «شباهت دست‌کم <code>t</code>» همان «فاصله حداکثر <code>1 - t</code>» است (<code>distance_threshold=1 - t</code>). در <code>connected_components(...)[1]</code> عضو شماره‌ی 1 خروجی، برچسب خوشه‌ی هر رکورد است. <code>np.where(<bdi>شرط</bdi>, <bdi>الف</bdi>, <bdi>ب</bdi>)</code> جایی که شرط درست است «الف» و جای دیگر «ب» را می‌گذارد. دو خط کمکی هم در <code>cluster</code> هست: <code>np.clip(1 - sim, 0, None)</code> فاصله‌های منفی‌شده به‌خاطر خطای گرد کردن اعشار را صفر می‌کند و <code>np.fill_diagonal(dist, 0)</code> فاصله‌ی هر رکورد با خودش را دقیقاً 0 می‌گذارد. در چاپ نمونه‌خوشه‌ها، <code>np.ix_(idx, idx)</code> از ماتریس شباهت فقط سطرها و ستون‌های اعضای همان خوشه را جدا می‌کند.</p>
+<p>ارزیابی خوشه‌ها هم با جفت‌هاست. همه‌ی جفت رکوردهایی را که در یک خوشه‌اند می‌شماریم: خوشه‌ای با 3 عضو 3 جفت دارد و خوشه‌ای با 4 عضو 6 جفت. این جفت‌ها را با جفت‌هایی که واقعاً یک entity هستند مقایسه می‌کنیم.</p>
+<p>بعد از خوشه‌بندی، اسم canonical هر خوشه را <strong><a href="12-glossary.html#term-medoid" class="term">medoid</a></strong> می‌گیریم: عضوی که میانگین شباهتش با بقیه‌ی اعضا بیشترین است. threshold را باز هم روی dev انتخاب می‌کنیم.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li>شباهت <code>s</code> را با <code>1 - s</code> به <strong>فاصله</strong> تبدیل می‌کنیم. پس «شباهت دست‌کم <code>t</code>» همان «فاصله حداکثر <code>1 - t</code>» است (<code>distance_threshold=1 - t</code>).</li>
+<li><code>connected_components(...)[1]</code> عضو شماره‌ی 1 خروجی را می‌گیرد، یعنی برچسب خوشه‌ی هر رکورد.</li>
+<li><code>np.where(condition, a, b)</code> جایی که شرط درست است <code>a</code> و جای دیگر <code>b</code> را می‌گذارد.</li>
+<li><code>np.clip(1 - sim, 0, None)</code> فاصله‌های منفی‌شده به‌خاطر خطای گرد کردن اعشار را صفر می‌کند.</li>
+<li><code>np.fill_diagonal(dist, 0)</code> فاصله‌ی هر رکورد با خودش را دقیقاً 0 می‌گذارد.</li>
+<li><code>np.ix_(idx, idx)</code> در چاپ نمونه‌خوشه‌ها، از ماتریس شباهت فقط سطرها و ستون‌های اعضای همان خوشه را جدا می‌کند.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part C: dedupe a messy Persian name column: cluster the variants, pick a canonical name.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
@@ -810,7 +898,12 @@ clusters from &#x27;token_sort&#x27; (average linkage, threshold 0.75); three cl
 <h3 id="61-هر-محصول-abt-را-به-بهترین-buy-وصل-کن">6.1. هر محصول Abt را به بهترین Buy وصل کن</h3>
 </div>
 <div dir="rtl">
-<p>روش brute force: برای هر ردیف Abt شباهتش را با همه‌ی ردیف‌های Buy بسنج (<bdi>1081 × 1092 ≈ 1.2</bdi> میلیون جفت) و بهترین را بگیر اگر امتیازش از threshold بالاتر بود. <code>process.cdist</code> این ماتریس را سریع و موازی (با <code>workers=-1</code>) می‌سازد. ردیف‌های Abt را به دو نیمه‌ی dev و test تقسیم می‌کنیم و threshold را روی dev انتخاب می‌کنیم.</p>
+<p>روش brute force: برای هر ردیف Abt شباهتش را با همه‌ی ردیف‌های Buy می‌سنجیم و بهترین را می‌گیریم، به شرطی که امتیازش از threshold بالاتر باشد. تعداد جفت‌ها:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">1081 * 1092 = 1,180,452   (about 1.2 million)
+</code></pre>
+<div dir="rtl">
+<p><code>process.cdist</code> این ماتریس را سریع و موازی (با <code>workers=-1</code>) می‌سازد. ردیف‌های Abt را به دو نیمه‌ی dev و test تقسیم می‌کنیم و threshold را روی dev انتخاب می‌کنیم.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part D: match every Abt product to its best Buy product, compare scorers.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> time
@@ -894,12 +987,23 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <h3 id="62-blocking-و-کد-مدل">6.2. blocking و کد مدل</h3>
 </div>
 <div dir="rtl">
-<p>با 100 هزار رکورد در هر طرف، 10 میلیارد جفت داریم. <strong>Blocking</strong> یعنی یک روش ارزان که فقط جفت‌های «احتمالی» را نگه می‌دارد، مثلاً جفت‌هایی که حداقل یک کلید مشترک دارند. دو معیار برای کیفیت blocking:</p>
+<p>فرض کن در هر طرف 100 هزار رکورد داریم. مقایسه‌ی همه‌ی جفت‌ها یعنی 10 میلیارد مقایسه:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">100,000 * 100,000 = 10,000,000,000
+</code></pre>
+<div dir="rtl">
+<p><strong>Blocking</strong> یک روش ارزان است که فقط جفت‌های «احتمالی» را نگه می‌دارد. مثلاً فقط جفت‌هایی که حداقل یک کلید مشترک دارند، مثل یک کد مدل یکسان. کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند. دو معیار برای کیفیت blocking داریم:</p>
 <ul>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم. نشان می‌دهد چقدر کار کم شد (کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند).</li>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
 </ul>
-<p>دو کلید می‌سازیم: (1) <strong>کد مدل</strong> (توکن‌هایی که هم حرف دارند هم عدد، مثل <code>pslx350h</code>) و (2) <strong>توکن نادر</strong> (توکنی که در کل داده فقط در حداکثر 20 رکورد آمده؛ عدد 20 حدسی است و می‌توانی آن را تغییر بدهی). با یک inverted index (دیکشنری از کلید به فهرست رکوردها؛ در کد از <code>defaultdict(list)</code> استفاده شده، دیکشنری‌ای که برای کلید تازه خودش یک فهرست خالی می‌سازد، مثل <code>map.get(k) ?? []</code> در TypeScript) کاندیدها را می‌سازیم. بعد فقط کاندیدها را امتیاز می‌دهیم و اگر کد مدل مشترک بود 50 امتیاز اضافه می‌کنیم (cosine را در 100 ضرب کرده‌ایم، پس 50 یک جهش بزرگ است؛ به همین دلیل امتیازها می‌توانند از 100 هم بالاتر بروند و جست‌وجوی threshold تا 150 ادامه دارد).</p>
+<p>دو کلید می‌سازیم:</p>
+<ol>
+<li><strong>کد مدل</strong>: توکن‌هایی که هم حرف دارند هم عدد، مثل <code>pslx350h</code>.</li>
+<li><strong>توکن نادر</strong>: توکنی که در کل داده فقط در حداکثر 20 رکورد آمده است. عدد 20 حدسی است و می‌توانی آن را تغییر بدهی.</li>
+</ol>
+<p>با یک inverted index کاندیدها را می‌سازیم. inverted index دیکشنری‌ای از کلید به فهرست رکوردهاست. در کد از <code>defaultdict(list)</code> استفاده شده، دیکشنری‌ای که برای کلید تازه خودش یک فهرست خالی می‌سازد (مثل <code>map.get(k) ?? []</code> در TypeScript).</p>
+<p>بعد فقط کاندیدها را امتیاز می‌دهیم و اگر کد مدل مشترک بود، 50 امتیاز اضافه می‌کنیم. cosine را در 100 ضرب کرده‌ایم، پس 50 یک جهش بزرگ است. به همین دلیل امتیازها می‌توانند از 100 هم بالاتر بروند و جست‌وجوی threshold تا 150 ادامه دارد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part E: blocking (cheap candidate generation) + model-code boost.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> defaultdict
@@ -1008,7 +1112,8 @@ blocking + cosine + code boost: threshold(dev)=32  test precision=0.904 recall=0
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/bonyad/lessons/t1/s07-big-o" target="_blank" rel="noopener">Big-O: یک پیش‌بینی، نه یک برچسب</a><span class="more-course">از دوره‌ی بنیاد</span><span class="more-free">رایگان</span></p><h3 id="63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</h3>
 </div>
 <div dir="rtl">
-<p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. ground truth، مؤلفه‌های همبند گراف جفت‌های درست است (1076 entity). علاوه بر دو الگوریتم بخش 5 یک <strong>قانون veto</strong> (حق وتو: یک شرط قطعی که شباهت را صفر می‌کند) هم داریم: دو رکوردی که هر دو کد مدل دارند ولی هیچ کد مشترکی ندارند (مثلاً <code>LN46A850</code> و <code>LN46A860</code>) محصول متفاوت‌اند، هر قدر هم بقیه‌ی اسمشان شبیه باشد.</p>
+<p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. ground truth مؤلفه‌های همبند گراف جفت‌های درست است (1076 entity).</p>
+<p>علاوه بر دو الگوریتم بخش 5، یک <strong>قانون veto</strong> هم داریم. veto یعنی حق وتو: یک شرط قطعی که شباهت را صفر می‌کند. قانون: اگر دو رکورد هر دو کد مدل دارند ولی هیچ کد مشترکی ندارند (مثلاً <code>LN46A850</code> و <code>LN46A860</code>)، محصول متفاوت‌اند، هر قدر هم بقیه‌ی اسمشان شبیه باشد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part F: cluster all records into entities and pick a canonical name per cluster.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
@@ -1334,7 +1439,7 @@ Exercise 3: Persian names
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

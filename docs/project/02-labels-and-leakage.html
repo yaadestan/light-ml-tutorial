@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/02-labels-and-leakage.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -82,11 +82,24 @@
 <h2 id="مفاهیم-این-فصل-هر-کدام-با-یک-مثال-کوچک">مفاهیم این فصل (هر کدام با یک مثال کوچک)</h2>
 <ul>
 <li><strong>برچسب (label):</strong> جوابی که می‌خواهیم مدل پیش‌بینی کند. اینجا <code>y = 1</code> یعنی نظر منفی (ستون <code>feeling</code> برابر <code>SAD</code>) و <code>y = 0</code> یعنی <code>HAPPY</code>.</li>
-<li><strong><a href="../12-glossary.html#term-feature" class="term">ویژگی</a> (feature):</strong> ورودی‌هایی که مدل برای پیش‌بینی می‌بیند. اینجا: <a href="../12-glossary.html#term-ngram" class="term">n-gram</a>‌های متن، یعنی تکه‌های پشت‌سرهم از متن (n تعداد نویسه‌های هر تکه است). مثال: 3-gram‌های نویسه‌ای کلمه‌ی «کتاب» عبارت‌اند از «کتا» و «تاب»؛ وجود یا نبود هر تکه یک ویژگی است. توضیح کامل: <a href="../01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>.</li>
-<li><strong><code>LogisticRegression</code> (<a href="../12-glossary.html#term-logistic-regression" class="term">رگرسیون لجستیک</a>):</strong> مدلی که برای هر ویژگی یک وزن دارد، وزن ویژگی‌های حاضر در نظر را جمع می‌کند و نتیجه را به یک احتمال بین 0 و 1 تبدیل می‌کند. در <a href="06-package-and-serve.html">چالش 6</a> از نزدیک می‌بینیمش؛ فعلاً کافی است بدانی که آموزش آن یعنی پیدا کردن وزن‌ها. در کد دو تنظیم آن را می‌بینی: <code>C=4.0</code> میزان <a href="../12-glossary.html#term-regularization" class="term">regularization</a> است (عدد بزرگ‌تر یعنی مدل آزادتر است که خودش را به داده بچسباند؛ عدد کوچک‌تر یعنی وزن‌ها مهارتر)، و <code>max_iter=300</code> حداکثر تعداد گام‌های آموزش است. ما همه‌جا <code>C=4</code> می‌گذاریم (مقدار پیش‌فرض 1 است؛ عدد 4 یک انتخاب ساده است، نه نتیجه‌ی تنظیم دقیق). هدف این پروژه تنظیم مدل نیست؛ ثابت ماندن <code>C</code> باعث می‌شود تفاوت نتیجه‌ها فقط از تصمیم‌های مربوط به داده و ارزیابی بیاید.</li>
+<li><strong><a href="../12-glossary.html#term-feature" class="term">ویژگی</a> (feature):</strong> ورودی‌هایی که مدل برای پیش‌بینی می‌بیند. اینجا ویژگی‌ها <a href="../12-glossary.html#term-ngram" class="term">n-gram</a>‌های متن‌اند، یعنی تکه‌های پشت‌سرهم از متن. n تعداد نویسه‌های هر تکه است. مثال: <code>3-gram</code>‌های نویسه‌ای کلمه‌ی «کتاب» عبارت‌اند از «کتا» و «تاب». وجود یا نبود هر تکه در نظر یک ویژگی است. توضیح کامل: <a href="../01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>.</li>
+<li><strong><code>LogisticRegression</code> (<a href="../12-glossary.html#term-logistic-regression" class="term">رگرسیون لجستیک</a>):</strong> مدلی که برای هر ویژگی یک وزن دارد. وزن ویژگی‌های حاضر در نظر را جمع می‌کند و نتیجه را به یک احتمال بین 0 و 1 تبدیل می‌کند. مثال: اگر کلمه‌ی «سرد» وزن مثبت بزرگی داشته باشد، هر نظری که «سرد» دارد احتمال «منفی» بیشتری می‌گیرد. آموزش مدل یعنی پیدا کردن این وزن‌ها. در <a href="06-package-and-serve.html">چالش 6</a> از نزدیک می‌بینیمش. در کد دو تنظیم آن را می‌بینی:
+<ul>
+<li><code>C=4.0</code> میزان <a href="../12-glossary.html#term-regularization" class="term">regularization</a> را تعیین می‌کند. عدد بزرگ‌تر یعنی مدل آزادتر است که خودش را به داده بچسباند. عدد کوچک‌تر یعنی وزن‌ها مهارتر می‌شوند.</li>
+<li><code>max_iter=300</code> حداکثر تعداد گام‌های آموزش است.</li>
+<li>ما همه‌جا <code>C=4</code> می‌گذاریم. مقدار پیش‌فرض 1 است و عدد 4 یک انتخاب ساده است، نه نتیجه‌ی تنظیم دقیق. هدف این پروژه تنظیم مدل نیست. ثابت ماندن <code>C</code> باعث می‌شود تفاوت نتیجه‌ها فقط از تصمیم‌های مربوط به داده و ارزیابی بیاید.</li>
+</ul>
+</li>
 <li><strong>نشت داده (leakage):</strong> وقتی ویژگی‌ای در آموزش هست که در لحظه‌ی استفاده‌ی واقعی وجود ندارد یا خودش جوابِ پنهان است. مثال روزمره: امتحانی که برگه‌ی پاسخش را کنار سؤال چاپ کرده‌اند. نمره عالی می‌شود، ولی یاد نگرفته‌ای. توضیح بیشتر: <a href="../01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>.</li>
 <li><strong><a href="../12-glossary.html#term-accuracy" class="term">accuracy</a>:</strong> درصد نظرهایی که درست حدس زده شده‌اند؛ در داده‌ی نامتوازن گمراه‌کننده است (پایین‌تر می‌بینیم).</li>
-<li><strong><a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1:</strong> از هر 100 نظری که مدل «منفی» اعلام کرد، چندتا واقعاً منفی بود (precision)؛ از هر 100 نظر واقعاً منفی، چندتا را پیدا کرد (recall)؛ و F1 <a href="../12-glossary.html#term-mean" class="term">میانگین</a> هماهنگ این دو است. اگر کلاس منفی کمیاب باشد، F1 به‌مراتب صادق‌تر از accuracy است. توضیح: <a href="../01-stats-ml-fundamentals.html#precision-recall">مبانی، precision و recall</a>.</li>
+<li><strong><a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1:</strong>
+<ul>
+<li>precision: از هر 100 نظری که مدل «منفی» اعلام کرد، چندتا واقعاً منفی بود.</li>
+<li>recall: از هر 100 نظر واقعاً منفی، چندتا را مدل پیدا کرد.</li>
+<li>F1: <a href="../12-glossary.html#term-mean" class="term">میانگین</a> هماهنگ این دو است.</li>
+<li>اگر کلاس منفی کمیاب باشد، F1 به‌مراتب صادق‌تر از accuracy است. توضیح: <a href="../01-stats-ml-fundamentals.html#precision-recall">مبانی، precision و recall</a>.</li>
+</ul>
+</li>
 <li><strong>عدم توازن کلاس‌ها (class imbalance):</strong> وقتی یک کلاس خیلی کمیاب‌تر است. اینجا فقط حدود 18٪ نظرها منفی‌اند. مدلی که همیشه بگوید «مثبت» 82٪ accuracy می‌گیرد و هیچ کاری نکرده است.</li>
 <li><strong>تکراری در تقسیم داده:</strong> اگر یک متن هم در <a href="../12-glossary.html#term-train-val-test" class="term">train</a> باشد هم در test، مدل فقط آن را به خاطر آورده و امتحان واقعی نشده.</li>
 <li><strong>تقسیم گروهی (group <a href="../12-glossary.html#term-split" class="term">split</a>):</strong> تقسیمی که ردیف‌های هم‌گروه را همیشه در یک سمت نگه می‌دارد. اینجا گروه همان متن است؛ با <a href="../12-glossary.html#term-hash" class="term">hash</a> متن تصمیم می‌گیریم هر ردیف به train برود یا test، پس متن یکسان هیچ‌وقت در هر دو سمت نمی‌افتد.</li>
@@ -141,15 +154,56 @@
 <h2 id="فایل-کمکی-plibpy-ویژگیها-و-معیارها">فایل کمکی <code>plib.py</code>: ویژگی‌ها و معیارها</h2>
 <p>اسکریپت‌های این پروژه چند تابع مشترک دارند که در <code>code/project/plib.py</code> جمع شده‌اند. این‌ها را تا اینجا فقط اسم‌بردیم؛ چون از همین چالش به بعد همه‌جا استفاده می‌شوند، یک بار با هم نگاه‌شان می‌کنیم. فایل کامل پایین‌تر (در بخش تاشو) هست و لازم نیست هر خطش را بخوانی؛ این سه تابع را بشناس:</p>
 <p><strong><code>prepare(text)</code></strong> همان خط لوله‌ی متن چالش 1 است (ارقام و حروف یکدست، حذف علامت‌ها، کاهش حرف‌های کشیده، برش به 400 نویسه) و ستون <code>norm</code> را می‌سازد.</p>
-<p><strong><code>featurize(texts)</code></strong> متن نرمال‌شده را به یک ردیف عدد برای مدل تبدیل می‌کند. دو مرحله دارد. اول، <code>analyzer</code> هر نظر را به فهرستی از «ویژگی‌های متنی» می‌شکند: تکه‌های 2 تا 4 نویسه‌ای داخل هر کلمه (با یک فاصله‌ی ابتدا و انتها تا شروع و پایان کلمه دیده شود؛ پیشوند <code>c:</code>)، خود کلمه‌ها (<code>w:</code>) و جفت کلمه‌های پشت‌سرهم (<code>w:</code>). مثلاً برای نظر «بد بود» این 18 ویژگی ساخته می‌شود:</p>
+<p><strong><code>featurize(texts)</code></strong> متن نرمال‌شده را به یک ردیف عدد برای مدل تبدیل می‌کند. دو مرحله دارد.</p>
+<p><strong>مرحله‌ی اول: شکستن نظر به ویژگی‌های متنی.</strong> تابع <code>analyzer</code> هر نظر را به فهرستی از ویژگی‌ها می‌شکند. سه نوع ویژگی می‌سازد:</p>
+<ul>
+<li>تکه‌های 2 تا 4 نویسه‌ای داخل هر کلمه، با پیشوند <code>c:</code>. اول و آخر کلمه یک فاصله می‌گذاریم تا شروع و پایان کلمه هم دیده شود.</li>
+<li>خود کلمه‌ها، با پیشوند <code>w:</code>.</li>
+<li>جفت کلمه‌های پشت‌سرهم، که آن‌ها هم پیشوند <code>w:</code> دارند.</li>
+</ul>
+<p>برای نظر «بد بود» این 18 ویژگی ساخته می‌شود:</p>
 <div dir="ltr">
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[&#x27;c: ب&#x27;, &#x27;c:بد&#x27;, &#x27;c:د &#x27;, &#x27;c: بد&#x27;, &#x27;c:بد &#x27;, &#x27;c: بد &#x27;, &#x27;c: ب&#x27;, &#x27;c:بو&#x27;, &#x27;c:ود&#x27;, &#x27;c:د &#x27;, &#x27;c: بو&#x27;,
  &#x27;c:بود&#x27;, &#x27;c:ود &#x27;, &#x27;c: بود&#x27;, &#x27;c:بود &#x27;, &#x27;w:بد&#x27;, &#x27;w:بود&#x27;, &#x27;w:بد بود&#x27;]
 </code></pre>
 </div>
-<p>(فاصله‌ها داخل کوتیشن دیده می‌شوند: <code>'c: <bdi>ب</bdi>'</code> یعنی «فاصله و ب» و <code>'c:<bdi>د</bdi> '</code> یعنی «د و فاصله».) چرا هم تکه‌های حرفی و هم کلمه؟ تکه‌های حرفی غلط املایی و نیم‌فاصله را تحمل می‌کنند («افتضاح» و «افتظاح» تکه‌های مشترک دارند)، و کلمه و جفت‌کلمه معنای عبارت‌هایی مثل «بد بود» را کامل‌تر می‌گیرند. دوم، همین ویژگی‌ها با <a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a> (کلاس <a href="../12-glossary.html#term-hashingvectorizer" class="term">HashingVectorizer</a>) هر کدام به یکی از 262144 (یعنی 2 به توان 18) ستون می‌روند. (چرا این عدد؟ همان اندازه‌ای است که در <a href="../02-text-classification.html">فصل 2</a> برای مدل اصلی گذاشتیم: به‌اندازه‌ی کافی بزرگ که collision تقریباً اثری روی کیفیت نگذارد، و به‌اندازه‌ی کافی کوچک که وزن‌ها در حدود 2 مگابایت جا شوند.) دو جزئیات مهم: (1) هر ویژگی با علامت مثبت یا منفی (علامت خود عدد hash) وارد ستون می‌شود تا اگر دو ویژگی مختلف در یک ستون افتادند (<a href="../12-glossary.html#term-collision" class="term">collision</a>) اثرشان تا حدی همدیگر را خنثی کند، نه اینکه همیشه جمع شود؛ (2) در پایان طول بردار برابر 1 می‌شود (نرمال L2)، تا یک نظر بلند فقط به‌خاطر بلندی امتیاز بزرگ‌تری نگیرد. برای «بد بود» از 18 ویژگی، 16 ستون غیرصفر می‌ماند، چون <code>c: <bdi>ب</bdi></code> و <code>c:<bdi>د</bdi> </code> هر کدام دو بار آمده‌اند و روی هم جمع می‌شوند. خروجی یک ماتریس <a href="../12-glossary.html#term-sparse" class="term">sparse</a> است (تنها درایه‌های غیرصفر ذخیره می‌شوند). <code>featurize</code> فقط کار را با چند پردازه موازی می‌کند، چون <code>analyzer</code> کد خالص Python و کند است.</p>
-<p><strong><code>prf(y, pred)</code></strong> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1 را برای کلاس «منفی» (برچسب 1) حساب می‌کند: <code>tp</code> منفی‌هایی که درست گرفتیم، <code>fp</code> نظرهای راضی که اشتباهاً منفی اعلام کردیم، <code>fn</code> منفی‌هایی که از دست دادیم؛ precision = tp / (tp + fp)، recall = tp / (tp + fn) و F1 = 2PR / (P + R). <code>psi</code> و <code>analyzer_v2</code> را در <a href="05-errors-and-drift.html">چالش 5</a> می‌بینیم.</p>
-<p>بقیه‌ی فایل جزئیات همان سه تابع است. <code>normalize</code> و <code>collapse_repeats</code> مرحله‌های 1 تا 5 چالش 1 را اجرا می‌کنند: <code>CHAR_MAP</code> جدول تبدیل حرف‌هاست (ي و ك عربی به ی و ک فارسی، نیم‌فاصله به فاصله)، <code>DIGITS</code> ارقام فارسی و عربی را به لاتین برمی‌گرداند، <code>JUNK</code> اعراب و کشیده را پیدا می‌کند و <code>NOT_WORD</code> هر نویسه‌ای را پیدا می‌کند که حرف فارسی، رقم، حرف کوچک لاتین یا فاصله نباشد. <code>make_hasher</code> همان <code>HashingVectorizer</code> را با تنظیم‌های بالا می‌سازد، و <code>ANALYZERS</code> نسخه‌ی ویژگی‌ها را (1 یا 2) به تابعش وصل می‌کند.</p>
+<p>فاصله‌ها داخل کوتیشن دیده می‌شوند: <code>'c: <bdi>ب</bdi>'</code> یعنی «فاصله و ب» و <code>'c:<bdi>د</bdi> '</code> یعنی «د و فاصله».</p>
+<p>چرا هم تکه‌های حرفی و هم کلمه؟</p>
+<ul>
+<li>تکه‌های حرفی غلط املایی و نیم‌فاصله را تحمل می‌کنند. مثلاً «افتضاح» و «افتظاح» تکه‌های مشترک دارند.</li>
+<li>کلمه و جفت‌کلمه معنای عبارت‌هایی مثل «بد بود» را کامل‌تر می‌گیرند.</li>
+</ul>
+<p><strong>مرحله‌ی دوم: hashing.</strong> همین ویژگی‌ها با <a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a> (کلاس <a href="../12-glossary.html#term-hashingvectorizer" class="term">HashingVectorizer</a>) هر کدام به یکی از 262144 ستون می‌روند. این عدد 2 به توان 18 است. چرا این عدد؟ همان اندازه‌ای است که در <a href="../02-text-classification.html">فصل 2</a> برای مدل اصلی گذاشتیم. به‌اندازه‌ی کافی بزرگ است که collision تقریباً اثری روی کیفیت نگذارد، و به‌اندازه‌ی کافی کوچک که وزن‌ها در حدود 2 مگابایت جا شوند.</p>
+<p>دو جزئیات مهم دارد:</p>
+<ul>
+<li>هر ویژگی با علامت مثبت یا منفی وارد ستون می‌شود (علامت از خود عدد hash می‌آید). اگر دو ویژگی مختلف در یک ستون بیفتند (<a href="../12-glossary.html#term-collision" class="term">collision</a>)، اثرشان تا حدی همدیگر را خنثی می‌کند و همیشه جمع نمی‌شود.</li>
+<li>در پایان طول بردار برابر 1 می‌شود (نرمال L2). به این ترتیب یک نظر بلند فقط به‌خاطر بلندی امتیاز بزرگ‌تری نمی‌گیرد.</li>
+</ul>
+<p>برای «بد بود» از 18 ویژگی، 16 ستون غیرصفر می‌ماند، چون <code>c: <bdi>ب</bdi></code> و <code>c:<bdi>د</bdi> </code> هر کدام دو بار آمده‌اند و روی هم جمع می‌شوند. خروجی یک ماتریس <a href="../12-glossary.html#term-sparse" class="term">sparse</a> است، یعنی فقط درایه‌های غیرصفر ذخیره می‌شوند. <code>featurize</code> فقط کار را با چند پردازه موازی می‌کند، چون <code>analyzer</code> کد خالص Python و کند است.</p>
+<p><strong><code>prf(y, pred)</code></strong> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1 را برای کلاس «منفی» (برچسب 1) حساب می‌کند. اول سه شمارش را می‌سازد:</p>
+<ul>
+<li><code>tp</code>: منفی‌هایی که درست گرفتیم.</li>
+<li><code>fp</code>: نظرهای راضی که اشتباهاً منفی اعلام کردیم.</li>
+<li><code>fn</code>: منفی‌هایی که از دست دادیم.</li>
+</ul>
+<p>بعد از آن‌ها این سه عدد را می‌سازد:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">precision = tp / (tp + fp)
+recall    = tp / (tp + fn)
+F1        = 2 * precision * recall / (precision + recall)
+</code></pre>
+</div>
+<p>تابع‌های <code>psi</code> و <code>analyzer_v2</code> را در <a href="05-errors-and-drift.html">چالش 5</a> می‌بینیم.</p>
+<p>بقیه‌ی فایل جزئیات همان سه تابع است:</p>
+<ul>
+<li><code>normalize</code> و <code>collapse_repeats</code> مرحله‌های 1 تا 5 چالش 1 را اجرا می‌کنند.</li>
+<li><code>CHAR_MAP</code> جدول تبدیل حرف‌هاست: «ي» و «ك» عربی به «ی» و «ک» فارسی، و نیم‌فاصله به فاصله.</li>
+<li><code>DIGITS</code> ارقام فارسی و عربی را به لاتین برمی‌گرداند.</li>
+<li><code>JUNK</code> اعراب و کشیده را پیدا می‌کند.</li>
+<li><code>NOT_WORD</code> هر نویسه‌ای را پیدا می‌کند که حرف فارسی، رقم، حرف کوچک لاتین یا فاصله نباشد.</li>
+<li><code>make_hasher</code> همان <code>HashingVectorizer</code> را با تنظیم‌های بالا می‌سازد.</li>
+<li><code>ANALYZERS</code> نسخه‌ی ویژگی‌ها (1 یا 2) را به تابعش وصل می‌کند.</li>
+</ul>
 <details>
 <summary dir="rtl">فایل کامل plib.py</summary>
 <div dir="ltr">
@@ -378,7 +432,15 @@ m2, _, _ = fit_eval(X[tr_ok], y[tr_ok], X[bucket], y[bucket])
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:26s}</span> clear rows F1 <span class="hljs-subst">{plib.prf(y[clear], pc)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span> | 6-star rows predicted negative: <span class="hljs-subst">{pa.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
 </code></pre>
 <div dir="rtl">
-<p>چند نکته برای خواندن کد. <code>test = rng.random(len(s)) &lt; 0.2</code> به هر ردیف یک عدد تصادفی بین 0 و 1 می‌دهد و ردیف‌های کمتر از 0.2 را «test» می‌کند (حدود 20٪)؛ <code>X[~test]</code> یعنی ردیف‌های غیر test. <code>R</code> ستاره را به شش ستون صفر و یک تبدیل می‌کند (یکی برای هر مقدار 0، 2، 4، 6، 8، 10؛ به این کار <a href="../12-glossary.html#term-one-hot" class="term">one-hot</a> می‌گویند) تا مدل بتواند برای هر مقدار ستاره یک وزن جدا یاد بگیرد؛ ضرب در 3 فقط ستاره را کمی پررنگ‌تر از ویژگی‌های متن می‌کند، و <code>sparse.hstack([X, R * 3])</code> ستون‌های متن و ستاره را کنار هم می‌چسباند تا مدل هر دو را ببیند. <code>fit_eval(..., **kw)</code> تنظیم‌های اضافه (مثل <code>class_weight</code>) را مستقیم به مدل می‌دهد. <code>bucket</code> همان ایده‌ی تقسیم گروهی است: عدد hash متن را بر 5 تقسیم می‌کنیم و اگر باقی‌مانده 0 بود ردیف به test می‌رود؛ چون hash یک متن همیشه یکی است، متن یکسان همیشه در یک سمت می‌ماند.</p>
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>test = rng.random(len(s)) &lt; 0.2</code> به هر ردیف یک عدد تصادفی بین 0 و 1 می‌دهد و ردیف‌هایی را که عددشان کمتر از 0.2 است «test» می‌کند (حدود 20٪). <code>X[~test]</code> یعنی ردیف‌های غیر test.</li>
+<li><code>R</code> ستاره را به شش ستون صفر و یک تبدیل می‌کند، یکی برای هر مقدار 0، 2، 4، 6، 8، 10. به این کار <a href="../12-glossary.html#term-one-hot" class="term">one-hot</a> می‌گویند. با آن مدل می‌تواند برای هر مقدار ستاره یک وزن جدا یاد بگیرد.</li>
+<li>ضرب در 3 فقط ستاره را کمی پررنگ‌تر از ویژگی‌های متن می‌کند.</li>
+<li><code>sparse.hstack([X, R * 3])</code> ستون‌های متن و ستاره را کنار هم می‌چسباند تا مدل هر دو را ببیند.</li>
+<li><code>fit_eval(..., **kw)</code> تنظیم‌های اضافه (مثل <code>class_weight</code>) را مستقیم به مدل می‌دهد.</li>
+<li><code>bucket</code> همان ایده‌ی تقسیم گروهی است. عدد hash متن را بر 5 تقسیم می‌کنیم و اگر باقی‌مانده 0 بود، ردیف به test می‌رود. چون hash یک متن همیشه یکی است، متن یکسان همیشه در یک سمت می‌ماند.</li>
+</ul>
 <p>خروجی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[A] rows per (rating, label); label 1 = SAD (negative)
@@ -477,14 +539,36 @@ rating
 </table></div><p>مدلی که فقط ستاره را می‌بیند همان 0.991 را می‌گیرد و افزودن متن چیزی به آن اضافه نمی‌کند. پس آن F1 درخشان هیچ ربطی به فهمیدن فارسی نداشت. <strong>تشخیص:</strong> این روش کلی است: هر ویژگی را تنها به مدل بده. اگر یک ویژگی به‌تنهایی تقریباً کل امتیاز را می‌سازد، یا نشت است یا برچسب را از همان ساخته‌اند.</p>
 <p><strong>چرا استفاده از ستاره اشتباه است؟</strong> دو دلیل دارد. اول، این سرویس قرار است متن نظرهایی را هم بگیرد که ستاره ندارند (چت پشتیبانی، شبکه‌های اجتماعی). دوم، اگر ستاره هست، قانونی به سادگی «ستاره کمتر از 5 یعنی منفی» بدون هیچ مدلی کار را تمام می‌کند. چیزی که ارزش دارد فهمیدن شکایت <strong>از روی متن</strong> است. <strong>اصلاح:</strong> فهرست ویژگی‌های مجاز را صریحاً می‌نویسیم و فقط متن را به مدل می‌دهیم. ستون‌های <code>rating</code>، <code>rate</code> و <code>status</code> از این پس فقط برای ارزیابی و تحلیل خطا استفاده می‌شوند، نه ورودی مدل. (در تمرین 1 می‌بینی که ستون <code>rate</code> دقیقاً مساوی <code>rating</code> است و <code>status</code> همیشه یک مقدار دارد.)</p>
 <h3 id="c--متنهای-تکراری">C — متن‌های تکراری</h3>
-<p>در یک تقسیم تصادفی ردیف‌ها، 28.0٪ از ردیف‌های test متنی دارند که عیناً در train هم هست. دقت روی آن‌ها بالاتر است (accuracy 0.973 در برابر 0.874 برای متن‌های دیده‌نشده). اما این اختلاف را نباید همه‌اش «حافظه‌ی مدل» دانست: متن‌های تکراری بیشتر عبارت‌های کوتاه و ساده‌ی مثبت‌اند (مثل «عالی») و ذاتاً آسان‌ترند. نشانه‌اش این است که F1 این دو گروه تقریباً برابر است (0.694 و 0.718)؛ چون کلاس منفی در تکراری‌ها کمیاب است. در تقسیم گروهی (هیچ متنی در هر دو سمت نیست) F1 از 0.717 به 0.710 می‌رسد. دو تقسیم، ردیف‌های test متفاوتی دارند، پس این اختلاف کوچک می‌تواند بخشی‌اش نویز باشد؛ ولی جهتش همان است که انتظار داریم و تقسیم گروهی صادق‌تر است. در این داده اثر تکراری‌ها روی F1 کوچک بود (حدود 0.007)؛ در داده‌ی دیگر ممکن است بزرگ باشد، پس همیشه اندازه بگیر.</p>
+<p>در یک تقسیم تصادفی ردیف‌ها، 28.0٪ از ردیف‌های test متنی دارند که عیناً در train هم هست. دقت روی آن‌ها بالاتر است: accuracy برابر 0.973 در برابر 0.874 برای متن‌های دیده‌نشده.</p>
+<p>ولی این اختلاف را نباید همه‌اش «حافظه‌ی مدل» دانست. متن‌های تکراری بیشتر عبارت‌های کوتاه و ساده‌ی مثبت‌اند (مثل «عالی») و ذاتاً آسان‌ترند. نشانه‌اش این است که F1 این دو گروه تقریباً برابر است (0.694 و 0.718)، چون کلاس منفی در تکراری‌ها کمیاب است.</p>
+<p>حالا تقسیم گروهی را ببین، که در آن هیچ متنی در هر دو سمت نیست. F1 از 0.717 به 0.710 می‌رسد. این دو تقسیم ردیف‌های test متفاوتی دارند، پس بخشی از این اختلاف کوچک می‌تواند نویز باشد. ولی جهتش همان است که انتظار داریم، و تقسیم گروهی صادق‌تر است.</p>
+<p>در این داده اثر تکراری‌ها روی F1 کوچک بود (حدود 0.007). در داده‌ی دیگر ممکن است بزرگ باشد، پس همیشه اندازه بگیر.</p>
 <h3 id="d--عدم-توازن">D — عدم توازن</h3>
-<p>فقط 18.4٪ نظرها منفی‌اند. آموزش با <code>class_weight=&quot;balanced&quot;</code> (یعنی خطا روی کلاس کمیاب وزن بیشتری دارد) recall را از 0.681 به 0.922 می‌رساند و precision را از 0.741 به 0.579 پایین می‌آورد؛ F1 تقریباً ثابت می‌ماند (0.710 و 0.711). یعنی <code>class_weight</code> فقط نقطه‌ی کار را روی منحنی precision و recall جابه‌جا می‌کند. اینکه کدام نقطه خوب است، سؤال تجاری است و در <a href="04-threshold-and-calibration.html">چالش 4</a> با هزینه جواب داده می‌شود.</p>
+<p>فقط 18.4٪ نظرها منفی‌اند. آموزش با <code>class_weight=&quot;balanced&quot;</code> یعنی خطا روی کلاس کمیاب وزن بیشتری دارد. نتیجه:</p>
+<ul>
+<li>recall از 0.681 به 0.922 می‌رسد.</li>
+<li>precision از 0.741 به 0.579 پایین می‌آید.</li>
+<li>F1 تقریباً ثابت می‌ماند (0.710 و 0.711).</li>
+</ul>
+<p>یعنی <code>class_weight</code> فقط نقطه‌ی کار را روی منحنی precision و recall جابه‌جا می‌کند. اینکه کدام نقطه خوب است، سؤال تجاری است و در <a href="04-threshold-and-calibration.html">چالش 4</a> با هزینه جواب داده می‌شود.</p>
 <p><a id="ambiguous-labels"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t2/s07-sampling-balance" target="_blank" rel="noopener">نمونه‌گیری و توازن، بدونِ نشتی</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="e--برچسبهای-مبهم">E — برچسب‌های مبهم</h3>
 <p>به برچسب‌هایی که کاملاً درست یا قطعی نیستند، <a href="../12-glossary.html#term-label-noise" class="term">برچسب نویزی</a> (label noise) می‌گویند؛ مثلاً نظری که امتیاز 6 دارد و برچسبش «راضی» است، ولی متنش گله دارد. چنین برچسب‌هایی سقف کیفیت هر مدل را پایین می‌آورند.</p>
-<p>میانگین احتمال «منفی» که مدل متنی به نظرهای هر امتیاز می‌دهد، رتبه‌بندی منظمی دارد: امتیاز 2 حدود 0.690، امتیاز 4 حدود 0.519، امتیاز 6 حدود 0.334، امتیاز 8 حدود 0.133 و امتیاز 10 فقط 0.023. نظرهای امتیاز 6 در وسط‌اند: برچسبشان «مثبت» است، ولی متنشان اغلب شکایت دارد. 90 نظر با برچسب <code>HAPPY</code> هست که مدل بیش از 90٪ مطمئن است منفی‌اند؛ 65 تای آن‌ها امتیاز 6 دارند. نمونه‌ی متن‌هایشان («کیک سفت و مونده»، «غذا کاملاً سرد») واقعاً شکایت‌اند. همچنین 3,308 متن یکتا وجود دارد که با هر دو برچسب دیده شده است.</p>
-<p><strong>اصلاح:</strong> نظرهای امتیاز 6 را از آموزش کنار می‌گذاریم. نتیجه‌ی آزمایش: روی ردیف‌هایی که برچسب روشن دارند، F1 از 0.777 به 0.840 می‌رسد؛ و مدل جدید 50.9٪ از نظرهای امتیاز 6 را «منفی» اعلام می‌کند (قبلاً 26.3٪)، یعنی مدل جدید خیلی بیشتر از آن‌ها را شکایت می‌داند. این لزوماً «بهتر» نیست و فقط وقتی بهتر است که این نظرها واقعاً شکایت باشند؛ در چالش 5 چند نمونه را با چشم می‌خوانیم. از این پس در ارزیابی هم همین قاعده را داریم: <strong>عدد اصلی روی ردیف‌های با برچسب روشن گزارش می‌شود و نظرهای امتیاز 6 جداگانه بررسی می‌شوند.</strong></p>
+<p>میانگین احتمال «منفی» که مدل متنی به نظرهای هر امتیاز می‌دهد، رتبه‌بندی منظمی دارد:</p>
+<ul>
+<li>امتیاز 2: حدود 0.690</li>
+<li>امتیاز 4: حدود 0.519</li>
+<li>امتیاز 6: حدود 0.334</li>
+<li>امتیاز 8: حدود 0.133</li>
+<li>امتیاز 10: فقط 0.023</li>
+</ul>
+<p>نظرهای امتیاز 6 در وسط‌اند: برچسبشان «مثبت» است، ولی متنشان اغلب شکایت دارد. 90 نظر با برچسب <code>HAPPY</code> هست که مدل بیش از 90٪ مطمئن است منفی‌اند، و 65 تای آن‌ها امتیاز 6 دارند. نمونه‌ی متن‌هایشان («کیک سفت و مونده»، «غذا کاملاً سرد») واقعاً شکایت‌اند. همچنین 3,308 متن یکتا وجود دارد که با هر دو برچسب دیده شده است.</p>
+<p><strong>اصلاح:</strong> نظرهای امتیاز 6 را از آموزش کنار می‌گذاریم. نتیجه‌ی آزمایش:</p>
+<ul>
+<li>روی ردیف‌هایی که برچسب روشن دارند، F1 از 0.777 به 0.840 می‌رسد.</li>
+<li>مدل جدید 50.9٪ از نظرهای امتیاز 6 را «منفی» اعلام می‌کند (قبلاً 26.3٪). یعنی خیلی بیشتر از آن‌ها را شکایت می‌داند.</li>
+</ul>
+<p>این لزوماً «بهتر» نیست. فقط وقتی بهتر است که این نظرها واقعاً شکایت باشند. در چالش 5 چند نمونه را با چشم می‌خوانیم. از این پس در ارزیابی هم همین قاعده را داریم: <strong>عدد اصلی روی ردیف‌های با برچسب روشن گزارش می‌شود و نظرهای امتیاز 6 جداگانه بررسی می‌شوند.</strong></p>
 <p><a id="sec-5"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -557,7 +641,7 @@ clean = pd.read_parquet(<span class="hljs-string">&quot;outputs/project/clean.pa
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="01-stats-ml-fundamentals.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -263,7 +263,20 @@
 <!-- /data-box -->
 <div dir="rtl">
 <h3 id="فایل-کمکی-مشترک-ch01_commonpy">فایل کمکی مشترک: <code>ch01_common.py</code></h3>
-<p>اسکریپت‌های این فصل داده را با چند تابع کوچک از <code>code/ch01_common.py</code> می‌خوانند (کل فایل را پایین ببین؛ لازم نیست جزئیاتش را حفظ کنی). هر تابع یک DataFrame برمی‌گرداند: <code>load_dksf_train()</code> نظرهای فارسی (ستون‌های <code>text</code> و <code>label</code>)، <code>load_sms()</code> پیامک‌های انگلیسی (ستون <code>y</code> برابر 1 یعنی spam)، <code>load_bike_day()</code> داده‌ی روزانه‌ی دوچرخه (ستون <code>dteday</code> تاریخ است) و <code>load_telco()</code> جدول Telco. در فایل خام Telco ستون <code>TotalCharges</code> متن است و برای چند مشتری خالی؛ <code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> آن را عدد می‌کند و هر جای خالی را <code>NaN</code> می‌گذارد. در <code>load_sms</code>، <code>quoting=3</code> یعنی علامت نقل‌قول را حرف معمولی بخوان (پیامک‌ها گاهی <code>&quot;</code> دارند). <code>SEED</code> همان عدد ثابت 42 از <code>common.py</code> است و بلوک <code>sys.stdout.reconfigure</code> فقط برای چاپ درست فارسی در کنسول ویندوز است (<a href="00-setup.html">فصل 0</a>).</p>
+<p>اسکریپت‌های این فصل داده را با چند تابع کوچک از <code>code/ch01_common.py</code> می‌خوانند. کل فایل را پایین ببین؛ لازم نیست جزئیاتش را حفظ کنی. هر تابع یک DataFrame برمی‌گرداند:</p>
+<ul>
+<li><code>load_dksf_train()</code>: نظرهای فارسی (ستون‌های <code>text</code> و <code>label</code>).</li>
+<li><code>load_sms()</code>: پیامک‌های انگلیسی (ستون <code>y</code> برابر 1 یعنی spam).</li>
+<li><code>load_bike_day()</code>: داده‌ی روزانه‌ی دوچرخه (ستون <code>dteday</code> تاریخ است).</li>
+<li><code>load_telco()</code>: جدول Telco.</li>
+</ul>
+<p>چند نکته درباره‌ی کد:</p>
+<ul>
+<li>در فایل خام Telco ستون <code>TotalCharges</code> متن است و برای چند مشتری خالی. <code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> آن را عدد می‌کند و هر جای خالی را <code>NaN</code> می‌گذارد.</li>
+<li>در <code>load_sms</code>، <code>quoting=3</code> یعنی علامت نقل‌قول را حرف معمولی بخوان (پیامک‌ها گاهی <code>&quot;</code> دارند).</li>
+<li><code>SEED</code> همان عدد ثابت 42 از <code>common.py</code> است.</li>
+<li>بلوک <code>sys.stdout.reconfigure</code> فقط برای چاپ درست فارسی در کنسول ویندوز است (<a href="00-setup.html">فصل 0</a>).</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Small loaders shared by the chapter 01 scripts.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
@@ -317,6 +330,7 @@
 mean   = (10 + 12 + 11 + 13 + 500) / 5 = 109.2
 median = sorted -&gt; [10, 11, 12, 13, 500] -&gt; middle = 12
 </code></pre>
+<p><img src="figures/ch01_mean_median.png" alt="پنج زمان پاسخ: یک مقدار پرت میانگین را به 109 می‌کشد ولی median روی 12 می‌ماند" loading="lazy"></p>
 <div dir="rtl">
 <p>یک مقدار پرت (<a href="12-glossary.html#term-outlier" class="term">outlier</a>، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ در بخش breakdown خروجی همین بخش، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.</p>
 <p><a id="variance-std"></a></p>
@@ -344,6 +358,7 @@ distance = [-3, -1, -1, -1, 0, 0, 2, 4]  (value - mean)
 squares  = [9, 1, 1, 1, 0, 0, 4, 16]     sum  = 32
 variance = 32 / 8 = 4                    std  = 2
 </code></pre>
+<p><img src="figures/ch01_std.png" alt="چپ: دو کلاس با میانگین یکسان و پراکندگی متفاوت. راست: تیکت‌های هر روز، فاصله‌شان از میانگین و نوار یک std" loading="lazy"></p>
 <div dir="rtl">
 <p>یعنی روزهای معمولی حدود 3 تا 7 تیکت دارند (5 منهای 2 تا 5 به‌علاوه‌ی 2). اگر فردا 15 تیکت بیاید، خیلی بیرون از این بازه است و ارزش بررسی دارد. فصل <a href="04-anomaly-detection.html">تشخیص ناهنجاری</a> دقیقاً روی همین ایده ساخته شده است.</p>
 <h4 id="تقسیم-بر-8-یا-بر-7">تقسیم بر 8 یا بر 7؟</h4>
@@ -365,27 +380,67 @@ pd.Series(x).std()   <span class="hljs-comment"># 2.14  pandas: ddof=1, divides 
 <p>برای اینکه غافلگیر نشویم، در کدهای این آموزش هرجا std نمونه لازم است <code>ddof=1</code> را صریح می‌نویسیم.</p>
 <p><a id="quantile"></a></p>
 <h3 id="percentile-و-quantile">Percentile و quantile</h3>
-<p><strong>Percentile</strong> (صدک) پنجاهم یعنی مقداری که نیمی از داده‌ها از آن کوچک‌ترند؛ p90 یعنی 90٪ داده‌ها کوچک‌تر از آن‌اند. <strong>quantile</strong> همان مفهوم است، با مقیاس 0 تا 1 به‌جای 0 تا 100 (یعنی quantile برابر 0.5 همان median است). مثال: برای ده عدد 1 تا 10، p25 چند است؟ ده عدد دقیقاً روی چارک 25٪ نمی‌افتند، پس باید بین دو عدد درون‌یابی (interpolation) کرد. <code>numpy</code> به‌طور پیش‌فرض درون‌یابی خطی می‌کند: جایگاه p25 (شمارش جایگاه‌ها از صفر شروع می‌شود) می‌شود <bdi><code>0.25 * (10 - 1) = 2.25</code></bdi>، یعنی بین عنصر سوم (جایگاه 2، مقدار 3) و چهارم (جایگاه 3، مقدار 4)، یک‌چهارم راه بعد از 3؛ پس 3.25. روش‌های دیگری هم هست که در <a href="07-quantile-suggestions.html">فصل 7</a> مقایسه شده‌اند. p25 و p50 و p75 را <strong>چارک</strong> (<a href="12-glossary.html#term-quartile" class="term">quartile</a>) می‌گویند (Q1 و Q2 و Q3). <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> فاصله‌ی p75 تا p25 است و نیمه‌ی میانیِ داده‌ها را می‌پوشاند. p90 و p99 برای «دُم» توزیع مهم‌اند؛ مثلاً برای تعیین سقف سرعت یا ظرفیت.</p>
+<p><strong>Percentile</strong> (صدک) یعنی «چند درصد داده‌ها از این مقدار کوچک‌ترند». p50 مقداری است که نیمی از داده‌ها از آن کوچک‌ترند (همان median) و p90 مقداری است که 90٪ داده‌ها از آن کوچک‌ترند.</p>
+<p>مثال: زمان پاسخ یک API را برای 1000 درخواست اندازه گرفته‌ای. اگر p90 برابر 2 ثانیه باشد، 900 درخواست زودتر از 2 ثانیه جواب گرفته‌اند و 100 درخواست دیرتر. برای همین p90 و p99 را برای تعیین سقف سرعت یا ظرفیت به کار می‌برند.</p>
+<p><strong>quantile</strong> همان مفهوم است، فقط با مقیاس 0 تا 1 به‌جای 0 تا 100. پس quantile برابر 0.5 همان median است.</p>
+<p>مثال محاسبه: برای ده عدد 1 تا 10، p25 چند است؟ ده عدد دقیقاً روی نقطه‌ی 25٪ نمی‌افتند، پس باید بین دو عدد درون‌یابی (interpolation) کرد. <code>numpy</code> به‌طور پیش‌فرض درون‌یابی خطی می‌کند. اول جایگاه p25 را پیدا می‌کنیم (شمارش جایگاه‌ها از صفر شروع می‌شود):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">position = 0.25 * (10 - 1) = 2.25
+</code></pre>
+<div dir="rtl">
+<p>جایگاه 2 مقدار 3 دارد و جایگاه 3 مقدار 4. عدد 2.25 یعنی یک‌چهارم راه بین این دو:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">p25 = 3 + 0.25 * (4 - 3) = 3.25
+</code></pre>
+<div dir="rtl">
+<p>روش‌های دیگری هم هست که در <a href="07-quantile-suggestions.html">فصل 7</a> مقایسه شده‌اند.</p>
+<p>p25 و p50 و p75 را <strong>چارک</strong> (<a href="12-glossary.html#term-quartile" class="term">quartile</a>) می‌گویند (Q1 و Q2 و Q3). <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> فاصله‌ی p75 تا p25 است و نیمه‌ی میانیِ داده‌ها را می‌پوشاند. p90 و p99 برای «دُم» توزیع مهم‌اند؛ مثلاً برای تعیین سقف سرعت یا ظرفیت.</p>
+</div>
+<p><img src="figures/ch01_percentile.png" alt="عددهای 1 تا 10 روی یک خط با P25، P50، P75 و IQR" loading="lazy"></p>
+<div dir="rtl">
 <p><a id="robust-statistics"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s07-distributions" target="_blank" rel="noopener">توزیع: شکلِ داده</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="آمار-robust-mad-iqr-trimmed-mean-و-breakdown-point">آمار robust: MAD، IQR، trimmed mean و breakdown point</h3>
-<p>روشی را <strong>robust</strong> (مقاوم) می‌گوییم که با چند داده‌ی خراب یا پرت زود از کار نیفتد. سه ابزار اصلی:</p>
+<p>روشی را <strong>robust</strong> (مقاوم) می‌گوییم که با چند داده‌ی خراب یا پرت زود از کار نیفتد. مثال: زمان حل تیکت‌های پشتیبانی معمولاً 1 تا 3 ساعت است، ولی یک تیکت فراموش‌شده 500 ساعت باز مانده. میانگین با همان یک تیکت خراب می‌شود، ولی median تقریباً تکان نمی‌خورد. سه ابزار اصلی:</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> (median absolute deviation): median قدرمطلقِ فاصله‌ی داده‌ها از median. جایگزین robust برای std است. اگر آن را در 1.4826 ضرب کنیم، با std یک توزیع نرمال قابل‌مقایسه می‌شود (در scipy با <code>scale=&quot;normal&quot;</code>). مثال: برای <bdi><code>[1, 2, 3, 4, 100]</code></bdi> median برابر 3 است، فاصله‌ها از آن <bdi><code>[2, 1, 0, 1, 97]</code></bdi> می‌شوند و median این فاصله‌ها، یعنی MAD، برابر 1 است؛ مقدار پرت 100 تقریباً اثری روی آن نگذاشت.</li>
+<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> (median absolute deviation): جایگزین robust برای std است. توضیح و مثالش بعد از این فهرست آمده.</li>
 <li><strong>IQR</strong>: همان‌طور که گفتیم.</li>
-<li><strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong>: میانگین، بعد از دور انداختن مثلاً 10٪ بالایی و 10٪ پایینی داده‌ها.</li>
+<li><strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong>: میانگین، بعد از دور انداختن مثلاً 10٪ بالایی و 10٪ پایینی داده‌ها. از 100 داده یعنی 10 تای بزرگ‌ترین و 10 تای کوچک‌ترین را دور می‌ریزیم.</li>
 </ul>
-<p><strong>Breakdown point</strong> یعنی چند درصد از داده را می‌شود خراب کرد تا آماره کاملاً بی‌معنی شود. برای mean و std این عدد صفر است (یک داده‌ی پرت کافی است) و برای median و MAD حدود 50٪. کد پایین همین را نشان می‌دهد: یازده عدد معمولی و یک 100000.</p>
+<p><strong>MAD</strong> را در سه قدم حساب می‌کنیم: median داده‌ها، فاصله‌ی هر داده از آن median (بدون علامت)، و بعد median این فاصله‌ها. مثال برای پنج عدد که یکی پرت است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">data      = [1, 2, 3, 4, 100]
+median    = 3
+distances = [2, 1, 0, 1, 97]
+MAD       = median(distances) = 1
+</code></pre>
+<div dir="rtl">
+<p>مقدار پرت 100 تقریباً اثری روی MAD نگذاشت، در حالی که std را خیلی بزرگ می‌کرد. اگر MAD را در 1.4826 ضرب کنیم، با std یک توزیع نرمال قابل‌مقایسه می‌شود (در scipy با <code>scale=&quot;normal&quot;</code>).</p>
+<p><strong>Breakdown point</strong> یعنی چند درصد از داده را می‌شود خراب کرد تا آماره کاملاً بی‌معنی شود. برای mean و std این عدد صفر است، چون یک داده‌ی پرت کافی است. برای median و MAD حدود 50٪ است. کد پایین همین را نشان می‌دهد: یازده عدد معمولی و یک 100000.</p>
 <p><a id="distributions"></a></p>
 <h3 id="توزیعها-و-histogram">توزیع‌ها و histogram</h3>
-<p><strong><a href="12-glossary.html#term-histogram" class="term">Histogram</a></strong> (هیستوگرام) یعنی شمردن داده‌ها در بازه‌های پشت‌سرهم و کشیدن میله‌ای برای هر بازه (به هر بازه یک <strong><a href="12-glossary.html#term-bin" class="term">bin</a></strong> یا «سطل» می‌گویند و به تقسیم داده به این بازه‌ها binning؛ مثلاً طول متن را در bin‌های 0 تا 5، 5 تا 10، 10 تا 20 و ... می‌شماریم)؛ شکل کلی این میله‌ها «توزیع» داده را نشان می‌دهد. سه شکل رایج را باید بشناسی:</p>
+<p><strong><a href="12-glossary.html#term-histogram" class="term">Histogram</a></strong> (هیستوگرام) یعنی شمردن داده‌ها در بازه‌های پشت‌سرهم. برای هر بازه یک میله می‌کشیم که ارتفاعش تعداد داده‌های همان بازه است. به هر بازه یک <strong><a href="12-glossary.html#term-bin" class="term">bin</a></strong> («سطل») می‌گویند و به تقسیم داده به این بازه‌ها binning. مثلاً طول متن نظرها را در binهای 0 تا 5، 5 تا 10، 10 تا 20 و ... می‌شماریم. شکل کلی میله‌ها «توزیع» داده را نشان می‌دهد. سه شکل رایج را باید بشناسی:</p>
 <ul>
 <li><strong>نرمال</strong> (زنگی و متقارن): mean و median تقریباً برابرند و حدود 68٪ داده‌ها در فاصله‌ی یک std از میانگین قرار دارند.</li>
-<li><strong>کج با دُم بلند</strong> (right-skewed): مثل طول متن، مبلغ پرداخت یا زمان پاسخ. mean از median بزرگ‌تر است. معمولاً با تبدیل <code>log1p</code> (یعنی <code>log(1 + x)</code>؛ «1 +» برای این است که <code>log(0)</code> تعریف‌نشده نباشد) تقریباً نرمال می‌شود. معیار اندازه‌گیری کجی، <strong><a href="12-glossary.html#term-skewness" class="term">skewness</a></strong> است؛ نزدیک صفر یعنی متقارن.</li>
-<li><strong>شمارشی</strong> (count) مثل «چند علامت تعجب در هر نظر». توزیع <strong>Poisson</strong> مدل شمارش رویدادهای مستقل است و در آن mean و variance برابرند. اگر variance خیلی بزرگ‌تر از mean باشد (به این حالت <a href="12-glossary.html#term-overdispersion" class="term">overdispersion</a> می‌گویند)، یعنی رویدادها دسته‌دسته می‌آیند و مدل Poisson ساده کافی نیست.</li>
+<li><strong>کج با دُم بلند</strong> (right-skewed): مثل طول متن، مبلغ پرداخت یا زمان پاسخ. بیشتر داده‌ها کوچک‌اند و تعداد کمی خیلی بزرگ. mean از median بزرگ‌تر است. معمولاً با تبدیل <code>log1p</code> تقریباً نرمال می‌شود. <code>log1p</code> یعنی <code>log(1 + x)</code>؛ «1 +» برای این است که <code>log(0)</code> تعریف‌نشده نباشد. معیار اندازه‌گیری کجی، <strong><a href="12-glossary.html#term-skewness" class="term">skewness</a></strong> است و نزدیک صفر یعنی متقارن.</li>
+<li><strong>شمارشی</strong> (count) مثل «چند علامت تعجب در هر نظر» یا «چند تیکت در هر ساعت». توزیع <strong>Poisson</strong> مدل شمارش رویدادهای مستقل است و در آن mean و variance برابرند. اگر variance خیلی بزرگ‌تر از mean باشد (به این حالت <a href="12-glossary.html#term-overdispersion" class="term">overdispersion</a> می‌گویند)، یعنی رویدادها دسته‌دسته می‌آیند و مدل Poisson ساده کافی نیست. مثلاً بعد از یک قطعی سرور، تیکت‌ها پشت‌سرهم می‌رسند.</li>
 </ul>
+</div>
+<p><img src="figures/ch01_distributions.png" alt="سه شکل رایج توزیع: نرمال، کج با دم بلند و شمارشی، با mean و median هرکدام" loading="lazy"></p>
+<div dir="rtl">
 <p><a id="correlation"></a></p>
 <h3 id="همبستگی-correlation">همبستگی (correlation)</h3>
-<p><strong><a href="12-glossary.html#term-spearman" class="term">Pearson</a></strong> میزان رابطه‌ی خطی دو متغیر را با عددی بین <bdi><code>-1</code></bdi> و <code>1</code> می‌سنجد (1 یعنی هر دو با هم بالا و پایین می‌روند، <bdi><code>-1</code></bdi> یعنی یکی بالا برود دیگری پایین می‌آید، و نزدیک 0 یعنی رابطه‌ی خطی نیست). <strong>Spearman</strong> همان Pearson است که روی رتبه‌ی داده‌ها حساب می‌شود (رتبه یعنی جایگاه در فهرست مرتب‌شده: برای <bdi><code>[10, 50, 30]</code></bdi> رتبه‌ها <bdi><code>[1, 3, 2]</code></bdi> است)، پس هر رابطه‌ی یکنوا (که همیشه فقط بالا برود یا همیشه فقط پایین بیاید، حتی اگر منحنی باشد) را می‌گیرد و در برابر outlier مقاوم‌تر است. یادت باشد: <strong>همبستگی (<a href="12-glossary.html#term-correlation" class="term">correlation</a>) به معنای علّیت (causation) نیست.</strong> فروش بستنی و غرق‌شدن هر دو در تابستان زیاد می‌شوند، ولی یکی علت دیگری نیست. همبستگی فقط برای پیدا کردن <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های مفید و مشکوک شدن به داده خوب است و علت را ثابت نمی‌کند. (ویژگی یا feature یعنی هر عددی که از داده برای مدل می‌سازیم، مثل «تعداد کلمه‌های نظر»؛ در بخش «ج» دقیق‌تر تعریفش می‌کنیم.)</p>
+<p><strong><a href="12-glossary.html#term-spearman" class="term">Pearson</a></strong> میزان رابطه‌ی خطی دو متغیر را با عددی بین <code>-1</code> و <code>1</code> می‌سنجد:</p>
+<ul>
+<li><code>1</code> یعنی هر دو با هم بالا و پایین می‌روند.</li>
+<li><code>-1</code> یعنی وقتی یکی بالا برود، دیگری پایین می‌آید.</li>
+<li>نزدیک <code>0</code> یعنی رابطه‌ی خطی نیست.</li>
+</ul>
+<p>مثال: دمای هوا و فروش بستنی همبستگی مثبت دارند.</p>
+<p><strong>Spearman</strong> همان Pearson است که روی رتبه‌ی داده‌ها حساب می‌شود. رتبه یعنی جایگاه در فهرست مرتب‌شده: برای <code>[10, 50, 30]</code> رتبه‌ها <code>[1, 3, 2]</code> است. پس Spearman هر رابطه‌ی یکنوا را می‌گیرد. رابطه‌ی یکنوا یعنی همیشه فقط بالا برود یا همیشه فقط پایین بیاید، حتی اگر منحنی باشد. Spearman در برابر outlier هم مقاوم‌تر است.</p>
+</div>
+<p><img src="figures/ch01_correlation.png" alt="چهار نمودار پراکندگی با مقدار Pearson و Spearman هرکدام" loading="lazy"></p>
+<div dir="rtl">
+<p>یادت باشد: <strong>همبستگی (<a href="12-glossary.html#term-correlation" class="term">correlation</a>) به معنای علّیت (causation) نیست.</strong> فروش بستنی و غرق‌شدن هر دو در تابستان زیاد می‌شوند، ولی یکی علت دیگری نیست. همبستگی فقط برای پیدا کردن <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های مفید و مشکوک شدن به داده خوب است و علت را ثابت نمی‌کند. ویژگی یا feature یعنی هر عددی که از داده برای مدل می‌سازیم، مثل «تعداد کلمه‌های نظر». در بخش «ج» دقیق‌تر تعریفش می‌کنیم.</p>
 <h3 id="اجرا-کن-بخش-الف">اجرا کن: بخش الف</h3>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part A: descriptive statistics on Persian review lengths.&quot;&quot;&quot;</span>
@@ -504,12 +559,14 @@ label
 <div dir="rtl">
 <p><strong>چه می‌بینیم:</strong></p>
 <ul>
-<li>میانگین طول نظرها 25.77 کلمه است و median برابر 17. نظرها کج‌اند و skewness برابر 5.37 است؛ بعد از <code>log1p</code> به 0.06 می‌رسد، یعنی تقریباً متقارن می‌شود.</li>
-<li>std برابر 31.29 است، ولی MAD خام فقط 10 است (و ضرب‌شده در 1.4826 می‌شود 14.83)؛ چند نظر خیلی طولانی std را باد کرده‌اند ولی MAD را نه. p99 برابر 150 یعنی فقط 1٪ نظرها از 150 کلمه بلندترند. trimmed mean (20.28) هم نسبت به mean (25.77) به median نزدیک‌تر است.</li>
+<li>میانگین طول نظرها 25.77 کلمه است و median برابر 17. نظرها کج‌اند و skewness برابر 5.37 است. بعد از <code>log1p</code> به 0.06 می‌رسد، یعنی تقریباً متقارن می‌شود.</li>
+<li>std برابر 31.29 است، ولی MAD خام فقط 10 است (ضرب‌شده در 1.4826 می‌شود 14.83). چند نظر خیلی طولانی std را باد کرده‌اند ولی MAD را نه.</li>
+<li>p99 برابر 150 است، یعنی فقط 1٪ نظرها از 150 کلمه بلندترند.</li>
+<li>trimmed mean (20.28) نسبت به mean (25.77) به median نزدیک‌تر است.</li>
 <li>در آزمایش breakdown، یک مقدار 100000 میانگین را از 10.2 به 8342.7 و std را از 1.8 به 28864.6 رساند؛ median فقط از 10.0 به 10.5 رفت.</li>
-<li>تعداد <code>!</code> در هر نظر: mean برابر 0.148 ولی variance برابر 0.623 است. یک نمونه‌ی Poisson واقعی با همان mean تقریباً همان variance را دارد، پس این داده overdispersed است.</li>
+<li>تعداد <code>!</code> در هر نظر: mean برابر 0.148 ولی variance برابر 0.623 است. یک نمونه‌ی Poisson واقعی با همان mean تقریباً همان variance را دارد. پس این داده overdispersed است.</li>
 <li>Pearson روی منحنی یکنوا 0.821 است ولی Spearman دقیقاً 1.000. با یک نقطه‌ی خراب، Pearson به 0.269 می‌افتد و Spearman هنوز 0.806 است.</li>
-<li>طول متن و <a href="12-glossary.html#term-label" class="term">برچسب</a>: نظرهای خنثی از همه بلندترند (میانگین 28.90 کلمه) و نظرهای مثبت از همه کوتاه‌تر (22.71). تفاوت میانگین‌ها (حدود 6 کلمه) در برابر std برابر 31 کوچک است؛ پس طول متن یک ویژگی ضعیف اما غیرصفر است. (برچسب‌ها: 0 منفی، 1 مثبت، 2 خنثی.)</li>
+<li>طول متن و <a href="12-glossary.html#term-label" class="term">برچسب</a>: نظرهای خنثی از همه بلندترند (میانگین 28.90 کلمه) و نظرهای مثبت از همه کوتاه‌تر (22.71). برچسب‌ها: 0 منفی، 1 مثبت، 2 خنثی. تفاوت میانگین‌ها (حدود 6 کلمه) در برابر std برابر 31 کوچک است؛ پس طول متن یک ویژگی ضعیف اما غیرصفر است.</li>
 </ul>
 </div>
 <hr>
@@ -518,18 +575,42 @@ label
 <h2 id="بخش-ب-احتمال-bayes-و-sigmoid">بخش ب: احتمال، Bayes و sigmoid</h2>
 <p><a id="probability"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s04-conditional" target="_blank" rel="noopener">احتمالِ شرطی، و بزرگ‌ترین دامِ ریاضی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="احتمال-احتمال-شرطی-و-independence">احتمال، احتمال شرطی و independence</h3>
-<p><strong>احتمال</strong> یک رویداد (event) یعنی نسبتی از موارد که آن رویداد اتفاق می‌افتد: <code>P(spam)</code> یعنی چند درصد پیامک‌ها <a href="12-glossary.html#term-spam-ham" class="term">spam</a> (پیام تبلیغاتی ناخواسته) هستند و بقیه، یعنی پیام‌های عادی، ham نام دارند. <strong><a href="12-glossary.html#term-probability" class="term">احتمال شرطی</a></strong> <code>P(A | B)</code> یعنی «احتمال A، به شرط اینکه B را دیده باشیم» و با <code>P(A and B) / P(B)</code> حساب می‌شود (یعنی از میان موردهایی که B دارند، چند درصدشان A هم دارند). دو رویداد <strong>مستقل</strong> (independent) هستند اگر دانستن یکی چیزی درباره‌ی دیگری نگوید: <code>P(A and B) = P(A) * P(B)</code>.</p>
+<p><strong>احتمال</strong> یک رویداد (event) یعنی چه نسبتی از موارد آن رویداد اتفاق می‌افتد. مثال با پیامک‌ها: <code>P(spam)</code> یعنی چند درصد پیامک‌ها <a href="12-glossary.html#term-spam-ham" class="term">spam</a> هستند. spam پیام تبلیغاتی ناخواسته است و بقیه، یعنی پیام‌های عادی، ham نام دارند.</p>
+<p><strong><a href="12-glossary.html#term-probability" class="term">احتمال شرطی</a></strong> <code>P(A | B)</code> یعنی «احتمال A، به شرط اینکه B را دیده باشیم». یعنی از میان موردهایی که B دارند، چند درصدشان A هم دارند. مثال: <code>P(spam | free)</code> یعنی «از میان پیامک‌هایی که کلمه‌ی free دارند، چند درصد spam‌اند؟» فرمولش:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(A | B) = P(A and B) / P(B)
+</code></pre>
+<div dir="rtl">
+<p>دو رویداد <strong>مستقل</strong> (independent) هستند اگر دانستن یکی چیزی درباره‌ی دیگری نگوید. در این حالت:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(A and B) = P(A) * P(B)
+</code></pre>
+<div dir="rtl">
+<p>مثال: نتیجه‌ی دو پرتاب سکه مستقل است. ولی کلمه‌های <code>free</code> و <code>call</code> در پیامک‌ها مستقل نیستند؛ اندازه‌اش را در «چه می‌بینیم» پایین بخش ب می‌بینی.</p>
 <p><a id="bayes"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="قضیهی-bayes">قضیه‌ی Bayes</h3>
-<p>معمولاً <code>P(word | spam)</code> را (یعنی «چند درصد پیام‌های spam این کلمه را دارند») می‌شود از داده شمرد، ولی چیزی که واقعاً می‌خواهیم <code>P(spam | word)</code> است («پیامی که این کلمه را دارد، با چه احتمالی spam است؟»). قضیه‌ی Bayes این دو را به هم وصل می‌کند:</p>
+<p>معمولاً <code>P(word | spam)</code> را می‌شود از داده شمرد. یعنی «چند درصد پیام‌های spam این کلمه را دارند». ولی چیزی که واقعاً می‌خواهیم <code>P(spam | word)</code> است: «پیامی که این کلمه را دارد، با چه احتمالی spam است؟» قضیه‌ی Bayes این دو را به هم وصل می‌کند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam | word) = P(word | spam) * P(spam) / P(word)
 </code></pre>
 <div dir="rtl">
-<p>نکته‌ی مهم <strong><a href="12-glossary.html#term-prior" class="term">prior</a></strong> است، یعنی همان <code>P(spam)</code> پیش از دیدن کلمه. اگر سهم spam در ترافیک تو بیشتر باشد، پیامی که آن کلمه را دارد با احتمال بیشتری spam است؛ یعنی احتمال نهایی بزرگ‌تر می‌شود (در اجرای پایین می‌بینی). (Naive Bayes نام روشی است که فرض می‌کند کلمه‌ها از هم مستقل‌اند؛ این فرض درست نیست، ولی غالباً نتیجه‌ی خوبی می‌دهد.)</p>
+<p>نکته‌ی مهم <strong><a href="12-glossary.html#term-prior" class="term">prior</a></strong> است، یعنی همان <code>P(spam)</code> پیش از دیدن کلمه. اگر سهم spam در ترافیک تو بیشتر باشد، پیامی که آن کلمه را دارد با احتمال بیشتری spam است و احتمال نهایی بزرگ‌تر می‌شود. در اجرای پایین همین را می‌بینی.</p>
+<p>مثال عددی از همین بخش: <code>P(free | spam) = 0.2664</code>، <code>P(spam) = 0.134</code> و <code>P(free) = 0.0475</code>. جایگذاری در فرمول:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam | free) = 0.2664 * 0.134 / 0.0475 = 0.75 (approximately)
+</code></pre>
+<div dir="rtl">
+<p>یعنی پیامکی که کلمه‌ی free دارد، با احتمال حدود 75٪ spam است، با اینکه فقط 13.4٪ کل پیامک‌ها spam‌اند.</p>
+<p>Naive Bayes نام روشی است که فرض می‌کند کلمه‌ها از هم مستقل‌اند. این فرض درست نیست، ولی غالباً نتیجه‌ی خوبی می‌دهد.</p>
 <p><a id="sigmoid"></a></p>
 <h3 id="تابع-sigmoid-و-log-odds">تابع sigmoid و log-odds</h3>
-<p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> یک «نمره» می‌سازد: برای هر ورودی (feature) یک وزن دارد، حاصل‌ضرب‌ها را جمع می‌کند و یک مقدار ثابت (<a href="12-glossary.html#term-weight" class="term">bias</a>) به آن می‌افزاید (bias نمره‌ی شروع است، وقتی هیچ ویژگی‌ای فعال نیست). این نمره می‌تواند هر عددی بین منفی بی‌نهایت و مثبت بی‌نهایت باشد، ولی ما احتمالی بین 0 و 1 می‌خواهیم. <strong>sigmoid</strong> (تابع logistic) نمره را به احتمال تبدیل می‌کند. در فرمول زیر <code>e</code> عدد ثابت 2.718 است و <code>ln</code> لگاریتم طبیعی (معکوس <code>e^x</code>)؛ لازم نیست حفظشان کنی، فقط ببین خروجی همیشه بین 0 و 1 است:</p>
+<p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> یک «نمره» می‌سازد. سه قدم دارد:</p>
+<ol>
+<li>برای هر ورودی (feature) یک وزن دارد و ورودی را در وزنش ضرب می‌کند.</li>
+<li>حاصل‌ضرب‌ها را جمع می‌کند.</li>
+<li>یک مقدار ثابت (<a href="12-glossary.html#term-weight" class="term">bias</a>) به جمع می‌افزاید. bias نمره‌ی شروع است، وقتی هیچ ویژگی‌ای فعال نیست.</li>
+</ol>
+<p>این نمره می‌تواند هر عددی بین منفی بی‌نهایت و مثبت بی‌نهایت باشد، ولی ما احتمالی بین 0 و 1 می‌خواهیم. <strong>sigmoid</strong> (تابع logistic) نمره را به احتمال تبدیل می‌کند. در فرمول زیر <code>e</code> عدد ثابت 2.718 است و <code>ln</code> لگاریتم طبیعی (معکوس <code>e^x</code>). لازم نیست حفظشان کنی؛ فقط ببین خروجی همیشه بین 0 و 1 است:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sigmoid(z) = 1 / (1 + e^(-z))
 odds       = p / (1 - p)
@@ -537,9 +618,16 @@ log-odds   = ln(odds)  = z      (sigmoid is the inverse of log-odds)
 </code></pre>
 <p><img src="figures/ch01_sigmoid.png" alt="نمودار sigmoid: نمره‌ی z به احتمالی بین 0 و 1 تبدیل می‌شود" loading="lazy"></p>
 <div dir="rtl">
-<p>در نمودار بالا: نمره‌ی صفر دقیقاً احتمال 0.5 می‌دهد، نمره‌ی 3+ احتمال 0.953 و نمره‌ی 3- احتمال 0.047. هرچه نمره از صفر دورتر شود، احتمال به 0 یا 1 نزدیک‌تر می‌شود ولی هیچ‌وقت به خودشان نمی‌رسد.</p>
-<p><strong><a href="12-glossary.html#term-log-odds" class="term">odds</a></strong> یعنی «شانس»: <code>p=0.9</code> یعنی 9 به 1. <strong>log-odds</strong> لگاریتم همین شانس است و روی کل محور اعداد حقیقی تعریف می‌شود. مدل <strong><a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a></strong> دقیقاً همین است: ابتدا <code>z = bias + w1*x1 + w2*x2 + ...</code> و بعد <code>sigmoid(z)</code>. هر وزنِ مثبت یعنی «این ویژگی احتمال را بالا می‌برد». بزرگی وزن هم مهم است: نمره‌ی z را به‌اندازه‌ی وزن بالا می‌برد و sigmoid آن را به احتمال تبدیل می‌کند. این مدل کوچک و قابل‌توضیح، قلب <a href="02-text-classification.html">فصل 2</a> و <a href="08-calibration.html">فصل 8</a> است.</p>
-<p>sigmoid برای دو گزینه (مثبت یا منفی) است. وقتی گزینه‌ها بیشتر از دو تا باشند (مثلاً ورزشی، سیاسی یا اقتصادی)، مدل برای هر گزینه یک نمره می‌سازد و تابعی به نام <strong><a href="12-glossary.html#term-softmax" class="term">softmax</a></strong> همه‌ی نمره‌ها را یک‌جا به احتمال‌هایی تبدیل می‌کند که هرکدام بین 0 و 1 است و جمعشان دقیقاً 1 می‌شود؛ نمره‌ی بزرگ‌تر، احتمال بزرگ‌تر. مثال: نمره‌های <bdi><code>[2, 1, 0]</code></bdi> می‌شوند حدود <bdi><code>[0.67, 0.24, 0.09]</code></bdi>. softmax همان sigmoid است که برای چند گزینه تعمیم یافته؛ در <a href="10-capstone.html">فصل 10</a> از آن استفاده می‌کنیم.</p>
+<p>در نمودار بالا، نمره‌ی <code>0</code> دقیقاً احتمال 0.5 می‌دهد، نمره‌ی <code>3</code> احتمال 0.953 و نمره‌ی <code>-3</code> احتمال 0.047. هرچه نمره از صفر دورتر شود، احتمال به 0 یا 1 نزدیک‌تر می‌شود ولی هیچ‌وقت به خودشان نمی‌رسد.</p>
+<p><strong><a href="12-glossary.html#term-log-odds" class="term">odds</a></strong> یعنی «شانس». مثلاً <code>p=0.9</code> یعنی 9 به 1. <strong>log-odds</strong> لگاریتم همین شانس است و روی کل محور اعداد حقیقی تعریف می‌شود.</p>
+<p>مدل <strong><a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a></strong> دقیقاً همین است. دو قدم دارد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">z = bias + w1*x1 + w2*x2 + ...
+p = sigmoid(z)
+</code></pre>
+<div dir="rtl">
+<p>هر وزنِ مثبت یعنی «این ویژگی احتمال را بالا می‌برد». بزرگی وزن هم مهم است: نمره‌ی z را به‌اندازه‌ی وزن بالا می‌برد و sigmoid آن را به احتمال تبدیل می‌کند. مثال: در تشخیص spam، وزن کلمه‌ی <code>free</code> مثبت و بزرگ است و وزن کلمه‌ای مثل <code>meeting</code> منفی. این مدل کوچک و قابل‌توضیح، قلب <a href="02-text-classification.html">فصل 2</a> و <a href="08-calibration.html">فصل 8</a> است.</p>
+<p>sigmoid برای دو گزینه (مثبت یا منفی) است. وقتی گزینه‌ها بیشتر از دو تا باشند (مثلاً خبر ورزشی، سیاسی یا اقتصادی)، مدل برای هر گزینه یک نمره می‌سازد. تابعی به نام <strong><a href="12-glossary.html#term-softmax" class="term">softmax</a></strong> همه‌ی نمره‌ها را یک‌جا به احتمال تبدیل می‌کند. هر احتمال بین 0 و 1 است و جمعشان دقیقاً 1 می‌شود. نمره‌ی بزرگ‌تر، احتمال بزرگ‌تر. مثال: نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>. softmax همان sigmoid است که برای چند گزینه تعمیم یافته؛ در <a href="10-capstone.html">فصل 10</a> از آن استفاده می‌کنیم.</p>
 <h3 id="اجرا-کن-بخش-ب">اجرا کن: بخش ب</h3>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part B: probability, Bayes on SMS spam, sigmoid and log-odds, n-grams.&quot;&quot;&quot;</span>
@@ -631,11 +719,11 @@ free=1 call=1 -&gt; z=+0.3 -&gt; P(spam)=0.574
 <div dir="rtl">
 <p><strong>چه می‌بینیم:</strong></p>
 <ul>
-<li>در SMS Spam Collection (پیامک‌های انگلیسی؛ 5574 پیام) <code>P(spam)</code> برابر 0.1340 است و کلمه‌ی <code>free</code> در 4.75٪ پیام‌ها هست. (این جستجو بر اساس زیررشته است، پس <code>freemsg</code> را هم می‌گیرد؛ ham هم یعنی پیام عادی و غیر spam.)</li>
+<li>در SMS Spam Collection (پیامک‌های انگلیسی؛ 5574 پیام) <code>P(spam)</code> برابر 0.1340 است و کلمه‌ی <code>free</code> در 4.75٪ پیام‌ها هست. این جستجو بر اساس زیررشته است، پس <code>freemsg</code> را هم می‌گیرد. ham هم یعنی پیام عادی و غیر spam.</li>
 <li><code>P(free | spam)</code> برابر 0.2664 است ولی <code>P(free | ham)</code> فقط 0.0137. با Bayes به <code>P(spam | free) = 0.7509</code> می‌رسیم و شمارش مستقیم همان عدد را می‌دهد.</li>
-<li>اگر نصف ترافیک spam بود، همان کلمه ما را به 0.9512 می‌رساند: prior مهم است. (در کد، <code>P(free)</code> با prior تازه دوباره حساب می‌شود: <code>P(free|spam)*prior + P(free|ham)*(1-prior)</code>، چون سهم spam عوض شده است.)</li>
+<li>اگر نصف ترافیک spam بود، همان کلمه ما را به 0.9512 می‌رساند: prior مهم است. در کد، <code>P(free)</code> با prior تازه دوباره حساب می‌شود، چون سهم spam عوض شده است: <code>P(free|spam)*prior + P(free|ham)*(1-prior)</code>.</li>
 <li><code>free</code> و <code>call</code> مستقل نیستند: <code>P(free and call) = 0.0165</code> ولی حاصل‌ضرب احتمال‌ها 0.0054 می‌شود.</li>
-<li>جدول sigmoid: z=0 یعنی 0.5 و z=6 یعنی 0.9975. در مدل دستی، <code>free</code> به‌تنهایی z=-0.5 و احتمال 0.378 می‌دهد و با <code>call</code> هم 0.574 می‌شود. وزن‌ها اینجا ساختگی‌اند و فقط سازوکار را نشان می‌دهند (bias منفی یعنی بدون هیچ نشانه‌ای، پیام احتمالاً spam نیست: sigmoid(-3) = 0.047)؛ مدل واقعی آن‌ها را از داده یاد می‌گیرد.</li>
+<li>جدول sigmoid: <code>z=0</code> یعنی 0.5 و <code>z=6</code> یعنی 0.9975. در مدل دستی، <code>free</code> به‌تنهایی <code>z=-0.5</code> و احتمال 0.378 می‌دهد و با <code>call</code> هم 0.574 می‌شود. وزن‌ها اینجا ساختگی‌اند و فقط سازوکار را نشان می‌دهند؛ مدل واقعی آن‌ها را از داده یاد می‌گیرد. bias منفی یعنی بدون هیچ نشانه‌ای، پیام احتمالاً spam نیست: <code>sigmoid(-3) = 0.047</code>.</li>
 </ul>
 </div>
 <hr>
@@ -644,13 +732,41 @@ free=1 call=1 -&gt; z=+0.3 -&gt; P(spam)=0.574
 <h2 id="بخش-ج-n-gram-متن-را-عدد-کنیم">بخش ج: n-gram، متن را عدد کنیم</h2>
 <p><a id="vocabulary"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s09-persian-text" target="_blank" rel="noopener">دادهٔ متنیِ فارسی</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h3 id="واژگان-ml-model-feature-label-parameter-hyperparameter">واژگان ML: model، feature، label، parameter، hyperparameter</h3>
-<p>مدل یادگیری ماشین تابعی است که از <strong>featureها</strong> (ورودی‌های عددی، مثلاً تعداد <code>!</code> در یک پیام یا مدت مشتری‌بودن یک مشتری که در مجموعه‌داده‌ی Telco با نام <code>tenure</code> آمده) یک خروجی می‌سازد. در <strong><a href="12-glossary.html#term-supervised" class="term">supervised</a> learning</strong> (یادگیری با ناظر) برای هر نمونه یک <strong>label</strong> (برچسب، یعنی پاسخ درست؛ مثل spam یا ham) داریم و مدل یاد می‌گیرد پاسخ را حدس بزند. در <strong>unsupervised learning</strong> برچسب نداریم و به‌دنبال ساختار در داده می‌گردیم (مثل خوشه‌بندی یا تشخیص <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a>). <strong><a href="12-glossary.html#term-parameter" class="term">Parameter</a></strong> (پارامتر) چیزی است که مدل از داده یاد می‌گیرد، یعنی وزن‌ها و bias. <strong><a href="12-glossary.html#term-hyperparameter" class="term">Hyperparameter</a></strong> چیزی است که تو پیش از آموزش تنظیم می‌کنی (مثل <code>max_depth</code>، یعنی بیشینه‌ی عمق یک درخت تصمیم، یا <code>C</code>، یعنی قدرت تنظیم logistic regression) و باید با <a href="12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب شود. <strong>Training</strong> (آموزش) یعنی پیدا کردن parameterها از روی داده؛ <strong>inference</strong> (استنتاج) یعنی استفاده از مدل آموزش‌دیده برای پیش‌بینی روی داده‌های تازه.</p>
+<p>مدل یادگیری ماشین تابعی است که از <strong>featureها</strong> یک خروجی می‌سازد. feature ورودی عددی است، مثلاً تعداد <code>!</code> در یک پیام یا مدت مشتری‌بودن یک مشتری (در مجموعه‌داده‌ی Telco با نام <code>tenure</code>). اصطلاح‌های اصلی:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-supervised" class="term">supervised</a> learning</strong> (یادگیری با ناظر): برای هر نمونه یک <strong>label</strong> (برچسب، یعنی پاسخ درست؛ مثل spam یا ham) داریم و مدل یاد می‌گیرد پاسخ را حدس بزند.</li>
+<li><strong>unsupervised learning</strong>: برچسب نداریم و به‌دنبال ساختار در داده می‌گردیم، مثل خوشه‌بندی یا تشخیص <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a>.</li>
+<li><strong><a href="12-glossary.html#term-parameter" class="term">Parameter</a></strong> (پارامتر): چیزی که مدل از داده یاد می‌گیرد، یعنی وزن‌ها و bias.</li>
+<li><strong><a href="12-glossary.html#term-hyperparameter" class="term">Hyperparameter</a></strong>: چیزی که تو پیش از آموزش تنظیم می‌کنی و باید با <a href="12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب شود. مثل <code>max_depth</code> (بیشینه‌ی عمق یک درخت تصمیم) یا <code>C</code> (قدرت تنظیم logistic regression).</li>
+<li><strong>Training</strong> (آموزش): پیدا کردن parameterها از روی داده.</li>
+<li><strong>inference</strong> (استنتاج): استفاده از مدل آموزش‌دیده برای پیش‌بینی روی داده‌های تازه.</li>
+</ul>
 <p><a id="ngram"></a></p>
 <h3 id="n-gram">n-gram</h3>
-<p>مدل فقط عدد می‌فهمد، پس متن را به شمارش تکه‌هایش تبدیل می‌کنیم. <strong>n-gram</strong> یعنی n تکه‌ی پشت‌سرهم از متن. مقدار n را خودمان انتخاب می‌کنیم: n=1 یعنی تک‌تک تکه‌ها (unigram)، n=2 یعنی جفت‌های کنار هم (bigram) و n=3 سه‌تایی‌های کنار هم (trigram). اگر تکه‌ها کلمه باشند، <strong>word n-gram</strong> داریم: از «این کتاب خوب است»، 2-gramهای کلمه‌ای «این کتاب»، «کتاب خوب» و «خوب است» ساخته می‌شوند. اگر تکه‌ها نویسه باشند، <strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> داریم: 3-gramهای «کتاب» دو تا هستند، «کتا» و «تاب». char n-gram روی فارسی خوب کار می‌کند: غلط املایی، جمع (<code class="fa">کتاب‌ها</code>)، پیشوند و پسوند فقط چند تکه را عوض می‌کنند و بقیه سر جایشان می‌مانند. بعداً این تکه‌ها را با ابزارهایی مثل <code>CountVectorizer</code>، <code>TfidfVectorizer</code> یا <code>HashingVectorizer</code> شمارش می‌کنیم و به بردار عددی تبدیل می‌کنیم: جدولی که هر سطرش یک متن و هر ستونش یک تکه (n-gram) است و خانه‌ها شمارش‌اند. (فعلاً فقط از <code>CountVectorizer</code> در انتهای اسکریپت زیر استفاده می‌کنیم؛ لازم نیست جزئیات خطِ <code>shared = ...</code> را بفهمی، فقط می‌شمارد چند ستون در هر دو متن غیرصفر است.)</p>
+<p>مدل فقط عدد می‌فهمد، پس متن را به شمارش تکه‌هایش تبدیل می‌کنیم. <strong>n-gram</strong> یعنی n تکه‌ی پشت‌سرهم از متن. مقدار n را خودمان انتخاب می‌کنیم:</p>
+<ul>
+<li><code>n=1</code>: تک‌تک تکه‌ها (unigram)</li>
+<li><code>n=2</code>: جفت‌های کنار هم (bigram)</li>
+<li><code>n=3</code>: سه‌تایی‌های کنار هم (trigram)</li>
+</ul>
+<p>تکه‌ها دو جور می‌توانند باشند:</p>
+<ul>
+<li><strong>word n-gram</strong>: تکه‌ها کلمه‌اند. از «این کتاب خوب است»، <code>2-gram</code>های کلمه‌ای «این کتاب»، «کتاب خوب» و «خوب است» ساخته می‌شوند.</li>
+<li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong>: تکه‌ها نویسه‌اند. <code>3-gram</code>های «کتاب» دو تا هستند: «کتا» و «تاب».</li>
+</ul>
+<p>char n-gram روی فارسی خوب کار می‌کند: غلط املایی، جمع (<code class="fa">کتاب‌ها</code>)، پیشوند و پسوند فقط چند تکه را عوض می‌کنند و بقیه سر جایشان می‌مانند.</p>
+<p>بعداً این تکه‌ها را با ابزارهایی مثل <code>CountVectorizer</code>، <code>TfidfVectorizer</code> یا <code>HashingVectorizer</code> شمارش می‌کنیم و به بردار عددی تبدیل می‌کنیم. نتیجه جدولی است که هر سطرش یک متن و هر ستونش یک تکه (n-gram) است و خانه‌ها شمارش‌اند. فعلاً فقط از <code>CountVectorizer</code> در انتهای اسکریپت زیر استفاده می‌کنیم. لازم نیست جزئیات خطِ <code>shared = ...</code> را بفهمی؛ فقط می‌شمارد چند ستون در هر دو متن غیرصفر است.</p>
 <p><a id="zwnj"></a></p>
 <h3 id="فارسی-zwnj-و-نرمالسازی">فارسی، ZWNJ و نرمال‌سازی</h3>
-<p><strong><a href="12-glossary.html#term-zwnj" class="term">ZWNJ</a></strong> (نیم‌فاصله، <code>U+200C</code>) نویسه‌ای نامرئی است (هر نویسه در یونیکد یک شماره‌ی کد دارد که به شکل <code>U+200C</code> نوشته می‌شود) که دو حرف را بدون چسباندن کنار هم نگه می‌دارد (مثل «می‌خواهم»). پایتون آن را فاصله حساب نمی‌کند، پس <code>split()</code> متن را در آن نقطه نمی‌شکند. بنابراین باید تصمیم بگیری که آن را به فاصله تبدیل کنی یا حذفش کنی. کارهای دیگری که پیش از مدل برای یکدست‌کردن متن (<a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a>) انجام می‌دهیم: تبدیل <code class="fa">ي</code> عربی به <code class="fa">ی</code> و <code class="fa">ك</code> عربی به <code class="fa">ک</code>، تبدیل رقم‌های فارسی و عربی (<code class="fa">۱۲۳</code> و <code class="fa">١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a>، و حذف اعراب و کشیده. پیاده‌سازی کامل در <a href="02-text-classification.html">فصل 2</a> است.</p>
+<p><strong><a href="12-glossary.html#term-zwnj" class="term">ZWNJ</a></strong> (نیم‌فاصله، <code>U+200C</code>) نویسه‌ای نامرئی است که دو حرف را بدون چسباندن کنار هم نگه می‌دارد، مثل «می‌خواهم». هر نویسه در یونیکد یک شماره‌ی کد دارد و شماره‌ی نیم‌فاصله <code>U+200C</code> نوشته می‌شود.</p>
+<p>پایتون آن را فاصله حساب نمی‌کند، پس <code>split()</code> متن را در آن نقطه نمی‌شکند. بنابراین باید تصمیم بگیری آن را به فاصله تبدیل کنی یا حذفش کنی. مثال: یک مشتری ممکن است «می‌شود» یا «می شود» یا «میشود» بنویسد؛ برای مدل این سه کلمه‌ی متفاوت‌اند.</p>
+<p>کارهای دیگری که پیش از مدل برای یکدست‌کردن متن (<a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a>) انجام می‌دهیم:</p>
+<ul>
+<li>تبدیل <code class="fa">ي</code> عربی به <code class="fa">ی</code> و <code class="fa">ك</code> عربی به <code class="fa">ک</code></li>
+<li>تبدیل رقم‌های فارسی و عربی (<code class="fa">۱۲۳</code> و <code class="fa">١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a></li>
+<li>حذف اعراب و کشیده</li>
+</ul>
+<p>پیاده‌سازی کامل در <a href="02-text-classification.html">فصل 2</a> است.</p>
 <h3 id="اجرا-کن-بخش-ج">اجرا کن: بخش ج</h3>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part C: word and character n-grams, with Persian and ZWNJ.&quot;&quot;&quot;</span>
@@ -709,7 +825,14 @@ word     features= 3 shared by both docs=1
 char_wb  features=11 shared by both docs=6
 </code></pre>
 <div dir="rtl">
-<p><strong>چه می‌بینیم:</strong> وقتی فهرست توکن‌ها را چاپ می‌کنیم، ZWNJ به‌صورت <code>\u200c</code> دیده می‌شود؛ همان نویسه‌ی نامرئی است. طول رشته 13 نویسه است و <code>split()</code> فعل را یک توکن (تکه‌ی جداشده) نگه می‌دارد. دو کلمه‌ی <code class="fa">کتابها</code> و <code class="fa">کتابهای</code> در سطح کلمه هیچ اشتراکی ندارند، ولی با char 3-gram (که دور هر کلمه یک فاصله می‌گذاریم تا ابتدا و انتهای کلمه هم به چشم بیاید) از 8 تکه‌ی متفاوت، 5 تکه مشترک است. معیار شباهتی که این‌جا حساب کردیم <strong><a href="12-glossary.html#term-jaccard" class="term">Jaccard</a></strong> است: تعداد تکه‌های مشترک تقسیم بر تعداد کل تکه‌های متفاوت، یعنی 5/8 = 0.625 که با دو رقم اعشار 0.62 چاپ می‌شود (در <a href="03-fuzzy-matching.html">فصل 3</a> بیشتر با آن کار می‌کنیم). در <code>scikit-learn</code> هم دو سند «کتاب خوب» و «کتابهای خوب» با <code>analyzer=&quot;word&quot;</code> فقط یک feature مشترک دارند، ولی با <code>char_wb</code> (n-gramهای نویسه‌ای که از مرز کلمه‌ها رد نمی‌شوند) شش feature مشترک.</p>
+<p><strong>چه می‌بینیم:</strong></p>
+<ul>
+<li>وقتی فهرست توکن‌ها را چاپ می‌کنیم، ZWNJ به‌صورت <code>\u200c</code> دیده می‌شود. همان نویسه‌ی نامرئی است.</li>
+<li>طول رشته 13 نویسه است و <code>split()</code> فعل را یک توکن (تکه‌ی جداشده) نگه می‌دارد.</li>
+<li>دو کلمه‌ی <code class="fa">کتابها</code> و <code class="fa">کتابهای</code> در سطح کلمه هیچ اشتراکی ندارند. با char <code>3-gram</code> از 8 تکه‌ی متفاوت، 5 تکه مشترک است. (دور هر کلمه یک فاصله می‌گذاریم تا ابتدا و انتهای کلمه هم به چشم بیاید.)</li>
+<li>معیار شباهتی که حساب کردیم <strong><a href="12-glossary.html#term-jaccard" class="term">Jaccard</a></strong> است: تعداد تکه‌های مشترک تقسیم بر تعداد کل تکه‌های متفاوت، یعنی <code>5/8 = 0.625</code>. با دو رقم اعشار <code>0.62</code> چاپ می‌شود. در <a href="03-fuzzy-matching.html">فصل 3</a> بیشتر با آن کار می‌کنیم.</li>
+<li>در <code>scikit-learn</code> هم دو سند «کتاب خوب» و «کتابهای خوب» با <code>analyzer=&quot;word&quot;</code> فقط یک feature مشترک دارند، ولی با <code>char_wb</code> (n-gramهای نویسه‌ای که از مرز کلمه‌ها رد نمی‌شوند) شش feature مشترک.</li>
+</ul>
 </div>
 <hr>
 <div dir="rtl">
@@ -732,22 +855,55 @@ char_wb  features=11 shared by both docs=6
 <div dir="rtl">
 <p><a id="leakage"></a></p>
 <h3 id="data-leakage">Data leakage</h3>
-<p><strong><a href="12-glossary.html#term-leakage" class="term">Leakage</a></strong> (نشت داده) یعنی اطلاعاتی از test یا از آینده ناخواسته وارد آموزش شود. انواع رایج آن: انتخاب ویژگی یا مقیاس‌بندی (scaling؛ یکسان‌کردن بازه‌ی عددی ستون‌ها) روی کل داده پیش از split، ردیف‌های تکراری که هم در train هستند و هم در test، و ویژگی‌ای که بعد از رخ‌دادن اتفاق ساخته شده (مثلاً «تاریخ لغو اشتراک» برای پیش‌بینی لغو اشتراک). قاعده این است که هر مرحله‌ای که از داده چیزی یاد می‌گیرد (scaler، انتخاب ویژگی، vectorizer) باید داخل یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> باشد؛ <code>Pipeline</code>، ابزاری در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که چند مرحله را پشت‌سرهم می‌چیند و تضمین می‌کند آن مرحله‌ها در هر دور آموزش فقط روی بخش train آموزش ببینند (به آموزش دادن یک مرحله fit می‌گویند). در کد پایین، 2000 ستون نویز و برچسب‌های تصادفی می‌سازیم؛ چون هیچ الگویی وجود ندارد، هیچ روش درستی نباید <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> بیشتر از حدود 50٪ بگیرد.</p>
+<p><strong><a href="12-glossary.html#term-leakage" class="term">Leakage</a></strong> (نشت داده) یعنی اطلاعاتی از test یا از آینده ناخواسته وارد آموزش شود. انواع رایج:</p>
+<ul>
+<li>انتخاب ویژگی یا مقیاس‌بندی (scaling؛ یکسان‌کردن بازه‌ی عددی ستون‌ها) روی کل داده پیش از split.</li>
+<li>ردیف‌های تکراری که هم در train هستند و هم در test.</li>
+<li>ویژگی‌ای که بعد از رخ‌دادن اتفاق ساخته شده. مثلاً «تاریخ لغو اشتراک» برای پیش‌بینی لغو اشتراک: این ستون فقط بعد از لغو پر می‌شود، پس مدل جواب را از قبل می‌داند.</li>
+</ul>
+<p>قاعده این است: هر مرحله‌ای که از داده چیزی یاد می‌گیرد (scaler، انتخاب ویژگی، vectorizer) باید داخل یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> باشد. <code>Pipeline</code> ابزاری در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که چند مرحله را پشت‌سرهم می‌چیند. تضمین می‌کند آن مرحله‌ها در هر دور آموزش فقط روی بخش train آموزش ببینند (به آموزش دادن یک مرحله fit می‌گویند).</p>
+<p>در کد پایین، 2000 ستون نویز و برچسب‌های تصادفی می‌سازیم. چون هیچ الگویی وجود ندارد، هیچ روش درستی نباید <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> بیشتر از حدود 50٪ بگیرد.</p>
 <p><a id="overfitting"></a></p>
 <h3 id="overfitting-و-underfitting">Overfitting و underfitting</h3>
 <ul>
 <li><strong>Underfitting</strong>: مدل آن‌قدر ساده است که الگو را نمی‌گیرد؛ خطا هم در train بالاست و هم در validation.</li>
-<li><strong>Overfitting</strong>: مدل به‌جای الگو، نویز train را حفظ می‌کند؛ روی train عالی است و روی validation بد.</li>
+<li><strong>Overfitting</strong>: مدل به‌جای الگو، نویز train را حفظ می‌کند؛ روی train عالی است و روی validation بد. مثل دانش‌آموزی که جواب سؤال‌های تمرین را حفظ کرده و در امتحان با سؤال تازه می‌ماند.</li>
 </ul>
-<p>این همان تعادل <strong><a href="12-glossary.html#term-bias-variance" class="term">bias-variance</a></strong> است (این bias غیر از مقدار ثابتِ مدل خطی در بخش «ب» است؛ اینجا یعنی «خطای سیستماتیک ناشی از سادگی بیش از حد»): مدل ساده bias بالا دارد (همیشه کمی اشتباه می‌کند) و مدل پیچیده variance بالا (با عوض‌شدن داده آموزشی، خیلی تغییر می‌کند). هدف، نقطه‌ی میانی است. برای اندازه‌گیری «خطا» در مثال‌های این بخش از دو معیار ساده استفاده می‌کنیم که در بخش «هـ» کامل تعریف می‌شوند: accuracy (درصد پیش‌بینی‌های درست در طبقه‌بندی) و <a href="12-glossary.html#term-mae" class="term">MAE</a> (میانگینِ فاصله‌ی پیش‌بینی از مقدار واقعی در پیش‌بینی عددی). تصویر زیر یک منحنی sin را با 20 نقطه‌ی نویزی و سه مدل چندجمله‌ای نشان می‌دهد (<code>code/ch01_f_figure.py</code>):</p>
+<p>این همان تعادل <strong><a href="12-glossary.html#term-bias-variance" class="term">bias-variance</a></strong> است. (این bias غیر از مقدار ثابتِ مدل خطی در بخش «ب» است؛ اینجا یعنی «خطای سیستماتیک ناشی از سادگی بیش از حد».)</p>
+<ul>
+<li>مدل ساده bias بالا دارد: همیشه کمی اشتباه می‌کند.</li>
+<li>مدل پیچیده variance بالا دارد: با عوض‌شدن داده‌ی آموزشی، خیلی تغییر می‌کند.</li>
+</ul>
+<p>هدف، نقطه‌ی میانی است.</p>
+<p>برای اندازه‌گیری «خطا» در مثال‌های این بخش از دو معیار ساده استفاده می‌کنیم که در بخش «هـ» کامل تعریف می‌شوند: accuracy (درصد پیش‌بینی‌های درست در طبقه‌بندی) و <a href="12-glossary.html#term-mae" class="term">MAE</a> (میانگینِ فاصله‌ی پیش‌بینی از مقدار واقعی در پیش‌بینی عددی). تصویر زیر یک منحنی sin را با 20 نقطه‌ی نویزی و سه مدل چندجمله‌ای نشان می‌دهد (<code>code/ch01_f_figure.py</code>):</p>
 </div>
 <p><img src="figures/ch01_bias_variance.png" alt="bias variance" loading="lazy"></p>
 <div dir="rtl">
 <p><a id="cross-validation"></a></p>
 <h3 id="cross-validation">Cross-validation</h3>
-<p>اگر فقط یک بار داده را تقسیم کنیم، عددی که به دست می‌آید به شانسِ همان تقسیم بستگی دارد. در <strong>k-fold cross-validation</strong> داده را به k قسمت (<a href="12-glossary.html#term-fold" class="term">fold</a>) می‌شکنیم، k بار مدل را آموزش می‌دهیم و هر بار یکی از قسمت‌ها را برای امتحان کنار می‌گذاریم، و در پایان میانگین و پراکندگی نمره‌ها را می‌گیریم. انواع رایج: <code>KFold</code> (تقسیم تصادفی)، <code>StratifiedKFold</code> (حفظ نسبت کلاس‌ها) و <code>TimeSeriesSplit</code> (برای داده‌های زمانی؛ همیشه train قبل از test است). cross-validation برای <strong>مقایسه‌ی مدل‌ها</strong> و <strong>انتخاب hyperparameter</strong> است؛ عدد نهایی را همچنان روی test جدا گزارش کن.</p>
+<p>اگر فقط یک بار داده را تقسیم کنیم، عددی که به دست می‌آید به شانسِ همان تقسیم بستگی دارد. در <strong>k-fold cross-validation</strong> این‌طور عمل می‌کنیم:</p>
+<ol>
+<li>داده را به k قسمت (<a href="12-glossary.html#term-fold" class="term">fold</a>) می‌شکنیم.</li>
+<li>k بار مدل را آموزش می‌دهیم و هر بار یکی از قسمت‌ها را برای امتحان کنار می‌گذاریم.</li>
+<li>در پایان میانگین و پراکندگی نمره‌ها را می‌گیریم.</li>
+</ol>
+<p>مثال: با <code>k=5</code> و 1000 نمونه، هر بار 800 نمونه برای آموزش و 200 نمونه برای امتحان است و در پایان 5 نمره داریم.</p>
+<p>انواع رایج:</p>
+<ul>
+<li><code>KFold</code>: تقسیم تصادفی.</li>
+<li><code>StratifiedKFold</code>: حفظ نسبت کلاس‌ها.</li>
+<li><code>TimeSeriesSplit</code>: برای داده‌های زمانی؛ همیشه train قبل از test است.</li>
+</ul>
+<p>cross-validation برای <strong>مقایسه‌ی مدل‌ها</strong> و <strong>انتخاب hyperparameter</strong> است؛ عدد نهایی را همچنان روی test جدا گزارش کن.</p>
 <h3 id="اجرا-کن-بخش-د">اجرا کن: بخش د</h3>
-<p>کد این بخش از چند مدل آماده استفاده می‌کند: درخت تصمیم (DecisionTree)، جنگل تصادفی (RandomForest، مجموعه‌ای از درخت‌ها)، رگرسیون خطی و logistic regression. جزئیات درونی این مدل‌ها در این فصل مهم نیست؛ فقط به این نگاه کن که چطور آن‌ها را درست ارزیابی می‌کنیم. چند نکته برای خواندن کد: <code>X</code> جدول ویژگی‌ها و <code>y</code> برچسب است؛ <code>.fit(X, y)</code> یعنی آموزش دادن و <code>.score(X, y)</code> یعنی accuracy؛ <code>.fillna(0.0)</code> جای خالی را با 0 پر می‌کند (در Telco فقط 11 مشتری تازه‌وارد با <code>tenure</code> صفر <code>TotalCharges</code> خالی دارند). split 60/20/20 در دو مرحله انجام می‌شود: اول 20٪ برای test کنار می‌رود، بعد از 80٪ باقی‌مانده، یک‌چهارم (<code>test_size=0.25</code>) می‌شود validation، یعنی 20٪ کل. ستون <code>instant</code> در داده‌ی دوچرخه شماره‌ی روز است (1 تا 731)؛ <code>hum</code> رطوبت و <code>windspeed</code> سرعت باد است.</p>
+<p>کد این بخش از چند مدل آماده استفاده می‌کند: درخت تصمیم (DecisionTree)، جنگل تصادفی (RandomForest، مجموعه‌ای از درخت‌ها)، رگرسیون خطی و logistic regression. جزئیات درونی این مدل‌ها در این فصل مهم نیست؛ فقط به این نگاه کن که چطور آن‌ها را درست ارزیابی می‌کنیم. چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>X</code> جدول ویژگی‌ها و <code>y</code> برچسب است.</li>
+<li><code>.fit(X, y)</code> یعنی آموزش دادن و <code>.score(X, y)</code> یعنی accuracy.</li>
+<li><code>.fillna(0.0)</code> جای خالی را با 0 پر می‌کند (در Telco فقط 11 مشتری تازه‌وارد با <code>tenure</code> صفر <code>TotalCharges</code> خالی دارند).</li>
+<li>split <code>60/20/20</code> در دو مرحله انجام می‌شود: اول 20٪ برای test کنار می‌رود، بعد از 80٪ باقی‌مانده، یک‌چهارم (<code>test_size=0.25</code>) می‌شود validation، یعنی 20٪ کل.</li>
+<li>ستون <code>instant</code> در داده‌ی دوچرخه شماره‌ی روز است (1 تا 731)؛ <code>hum</code> رطوبت و <code>windspeed</code> سرعت باد است.</li>
+</ul>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part D: splits, leakage, overfitting, cross-validation.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
@@ -865,11 +1021,13 @@ TimeSeriesSplit folds (train rows -&gt; test rows):
 <p><strong>چه می‌بینیم</strong> (مجموعه‌داده‌ی Telco <a href="12-glossary.html#term-churn" class="term">churn</a> شامل 7043 مشتری یک شرکت مخابراتی؛ churn یعنی مشتری ریزش کرده و سرویس را قطع کرده است. نرخ churn برابر 0.265 است):</p>
 <ul>
 <li>هر سه قسمت نرخ churn برابر 0.265 دارند، یعنی stratify کار کرده است.</li>
-<li>با افزایش عمق درخت تصمیم، accuracy روی train تا 0.992 بالا می‌رود ولی روی validation از 0.784 (عمق 4) به 0.708 می‌افتد: overfitting. عمق 1 هم با 0.735 زیر بهترین نتیجه است: underfitting (این عدد دقیقاً همان accuracy «همیشه نه بگو» است، چون <bdi>1 - 0.265 = 0.735</bdi>). <code>None</code> یعنی درخت بدون محدودیت عمق رشد می‌کند و تقریباً همه‌ی train را حفظ می‌کند.</li>
-<li>در چندجمله‌ای (درجه‌ی 1 یک خط راست است، 3 یک منحنی ملایم و 15 منحنی‌ای بسیار پیچ‌وتاب؛ «train MAE» خطا روی همان 20 نقطه‌ی نویزی است و «error vs truth» خطا نسبت به منحنی sin بدون نویز): درجه‌ی 1 خطای 0.369 دارد (underfit)، درجه‌ی 3 خطای 0.063 و درجه‌ی 15 خطای واقعی 0.117، در حالی که خطای train درجه‌ی 15 از درجه‌ی 3 هم کمتر است (0.128 در برابر 0.141).</li>
+<li>با افزایش عمق درخت تصمیم، accuracy روی train تا 0.992 بالا می‌رود ولی روی validation از 0.784 (عمق 4) به 0.708 می‌افتد: overfitting. <code>None</code> یعنی درخت بدون محدودیت عمق رشد می‌کند و تقریباً همه‌ی train را حفظ می‌کند.</li>
+<li>عمق 1 با 0.735 زیر بهترین نتیجه است: underfitting. این عدد دقیقاً همان accuracy «همیشه نه بگو» است، چون <code>1 - 0.265 = 0.735</code>.</li>
+<li>در چندجمله‌ای، درجه‌ی 1 یک خط راست است، درجه‌ی 3 یک منحنی ملایم و درجه‌ی 15 منحنی‌ای بسیار پیچ‌وتاب. «train MAE» خطا روی همان 20 نقطه‌ی نویزی است و «error vs truth» خطا نسبت به منحنی sin بدون نویز. نتیجه: درجه‌ی 1 خطای 0.369 دارد (underfit)، درجه‌ی 3 خطای 0.063 و درجه‌ی 15 خطای واقعی 0.117. خطای train درجه‌ی 15 با این حال از درجه‌ی 3 هم کمتر است (0.128 در برابر 0.141): مدل نویز را حفظ کرده است.</li>
 <li>cross-validation پنج‌تایی: میانگین حدود 0.79 با std حدود 0.01 است. یعنی تفاوت‌های زیر 1 درصد معمولاً نویزند.</li>
-<li>leakage: انتخاب ویژگی روی کل داده accuracy برابر 0.870 داد، آن هم روی داده‌ای که هیچ الگویی ندارد؛ pipeline صادقانه 0.480 گرفت (نزدیک 0.5 درست همان چیزی است که برای داده‌ی بی‌الگو انتظار داریم). دلیل عدد بالا: از میان 2000 ستون نویز، 20 ستونی که به‌طور اتفاقی بیشتر با برچسب‌ها هم‌خوانند را انتخاب کردیم و برای این انتخاب برچسب‌های همه‌ی ردیف‌ها، از جمله fold‌های امتحان، را دیده بودیم.</li>
-<li>روی داده‌ی دوچرخه (bike sharing) با random KFold مقدار MAE برابر 466 شد ولی با <code>TimeSeriesSplit</code> برابر 957: split تصادفی خطا را نصف نشان داد. دلیل اصلی: در split تصادفی، روزهای همسایه‌ی هر روز آزمون داخل train هستند. (دلیل دوم: در <code>TimeSeriesSplit</code> داده‌ی آموزشی کمتر است و رشد سال 2012 را مدل درختی از گذشته نمی‌تواند حدس بزند.) هر fold حدود 121 ردیف (<bdi><code>731 // 6</code></bdi>) آزمون دارد و train همیشه از ردیف 0 تا قبل از آن ادامه دارد.</li>
+<li>leakage: انتخاب ویژگی روی کل داده accuracy برابر 0.870 داد، آن هم روی داده‌ای که هیچ الگویی ندارد. pipeline صادقانه 0.480 گرفت، و نزدیک 0.5 درست همان چیزی است که برای داده‌ی بی‌الگو انتظار داریم. دلیل عدد بالا: از میان 2000 ستون نویز، 20 ستونی را انتخاب کردیم که به‌طور اتفاقی بیشتر با برچسب‌ها هم‌خوانند. برای این انتخاب برچسب‌های همه‌ی ردیف‌ها را دیده بودیم، از جمله fold‌های امتحان.</li>
+<li>روی داده‌ی دوچرخه (bike sharing) با random KFold مقدار MAE برابر 466 شد ولی با <code>TimeSeriesSplit</code> برابر 957. یعنی split تصادفی خطا را نصف نشان داد. دلیل اصلی: در split تصادفی، روزهای همسایه‌ی هر روز آزمون داخل train هستند. دلیل دوم: در <code>TimeSeriesSplit</code> داده‌ی آموزشی کمتر است و مدل درختی رشد سال 2012 را از گذشته نمی‌تواند حدس بزند.</li>
+<li>هر fold حدود 121 ردیف (<code>731 // 6</code>) آزمون دارد و train همیشه از ردیف 0 تا قبل از آن ادامه دارد.</li>
 </ul>
 </div>
 <hr>
@@ -878,7 +1036,17 @@ TimeSeriesSplit folds (train rows -&gt; test rows):
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="بخش-هـ-معیارهای-ارزیابی-baseline-و-seasonality">بخش هـ: معیارهای ارزیابی، baseline و seasonality</h2>
 <p><a id="confusion-matrix"></a></p>
 <h3 id="ماتریس-درهمریختگی-confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</h3>
-<p>در طبقه‌بندی دودویی (دو کلاس) هر پیش‌بینی یکی از چهار حالت است: <strong>TP</strong> (spam بود و spam گفتیم)، <strong><a href="12-glossary.html#term-false-positive" class="term">FP</a></strong> (ham بود و اشتباهاً spam گفتیم)، <strong>FN</strong> (spam بود و آن را از دست دادیم)، <strong>TN</strong> (ham بود و ham گفتیم). معیارهای طبقه‌بندی (accuracy، precision، recall، F1) از همین چهار عدد ساخته می‌شوند. (در <code>sklearn</code> ترتیبِ <code>confusion_matrix(...).ravel()</code> همین است: <code>tn, fp, fn, tp</code>.)</p>
+<p>در طبقه‌بندی دودویی (دو کلاس) هر پیش‌بینی یکی از چهار حالت است. مثال با spam:</p>
+<ul>
+<li><strong>TP</strong>: spam بود و spam گفتیم.</li>
+<li><strong><a href="12-glossary.html#term-false-positive" class="term">FP</a></strong>: ham بود و اشتباهاً spam گفتیم.</li>
+<li><strong>FN</strong>: spam بود و آن را از دست دادیم.</li>
+<li><strong>TN</strong>: ham بود و ham گفتیم.</li>
+</ul>
+<p>معیارهای طبقه‌بندی (accuracy، precision، recall، F1) از همین چهار عدد ساخته می‌شوند. در <code>sklearn</code> ترتیبِ <code>confusion_matrix(...).ravel()</code> همین است: <code>tn, fp, fn, tp</code>.</p>
+</div>
+<p><img src="figures/ch01_confusion_matrix.png" alt="ماتریس درهم‌ریختگی یک فیلتر spam روی 1000 پیام؛ precision ستون چپ و recall ردیف بالا را می‌خواند" loading="lazy"></p>
+<div dir="rtl">
 <p><a id="accuracy"></a></p>
 <h3 id="accuracy-و-چرا-گاهی-دروغ-میگوید">Accuracy و چرا گاهی دروغ می‌گوید</h3>
 <p><strong>Accuracy</strong> یعنی درصد پیش‌بینی‌های درست. وقتی 87٪ پیام‌ها ham هستند، مدلی که همیشه «ham» می‌گوید accuracy برابر 0.866 دارد و هیچ spam را نمی‌گیرد. پس وقتی کلاس‌ها نامتوازن‌اند، accuracy به‌تنهایی کافی نیست.</p>
@@ -890,26 +1058,49 @@ recall    = TP / (TP + FN)   # of everything really positive, how much did we fi
 F1        = 2 * P * R / (P + R)   # harmonic mean: both P and R must be high
 </code></pre>
 <div dir="rtl">
-<p><strong><a href="12-glossary.html#term-precision" class="term">Precision</a></strong> یعنی از میان چیزهایی که «مثبت» اعلام کردیم، چند درصد واقعاً مثبت بودند. <strong><a href="12-glossary.html#term-recall" class="term">Recall</a></strong> یعنی از میان همه‌ی مثبت‌های واقعی، چند درصد را پیدا کردیم. <strong><a href="12-glossary.html#term-f1" class="term">F1</a></strong> میانگین هماهنگ این دو است و فقط وقتی بالاست که هر دو بالا باشند (مثلاً precision برابر 1 و recall برابر 0.01 فقط F1 حدود 0.02 می‌دهد، نه میانگین 0.5). Precision وقتی مهم‌تر است که «هشدار اشتباه» گران تمام شود (مثلاً مسدودکردن یک کاربر بی‌گناه)، و recall وقتی که «از دست دادن» گران باشد. این دو با هم در تضادند: اگر <strong>threshold</strong> (آستانه‌ی تصمیم) را پایین بیاوری، recall بالا می‌رود و precision معمولاً پایین می‌آید.</p>
+<p><strong><a href="12-glossary.html#term-precision" class="term">Precision</a></strong> یعنی از میان چیزهایی که «مثبت» اعلام کردیم، چند درصد واقعاً مثبت بودند. <strong><a href="12-glossary.html#term-recall" class="term">Recall</a></strong> یعنی از میان همه‌ی مثبت‌های واقعی، چند درصد را پیدا کردیم.</p>
+<p>مثال: فیلتر spam، 10 پیام را spam اعلام کرد و 8 تایشان واقعاً spam بودند؛ پس precision برابر 0.8 است. اگر در کل 40 پیام spam وجود داشت، فقط 8 تا را گرفتیم و recall برابر 0.2 است.</p>
+<p><strong><a href="12-glossary.html#term-f1" class="term">F1</a></strong> میانگین هماهنگ این دو است و فقط وقتی بالاست که هر دو بالا باشند. مثلاً precision برابر 1 و recall برابر 0.01 فقط F1 حدود 0.02 می‌دهد، نه میانگین 0.5.</p>
+<p>Precision وقتی مهم‌تر است که «هشدار اشتباه» گران تمام شود (مثلاً مسدودکردن یک کاربر بی‌گناه)، و recall وقتی که «از دست دادن» گران باشد. این دو با هم در تضادند: اگر <strong>threshold</strong> (آستانه‌ی تصمیم) را پایین بیاوری، recall بالا می‌رود و precision معمولاً پایین می‌آید.</p>
 <p><a id="roc-pr"></a></p>
 <h3 id="threshold-roc-auc-و-pr-auc">Threshold، ROC-AUC و PR-AUC</h3>
-<p>بیشتر مدل‌ها (از جمله logistic regression) برای هر نمونه یک احتمال، یعنی عددی بین 0 و 1، می‌دهند. <strong>Threshold</strong> تصمیم می‌گیرد از چه عددی به بعد بگوییم «مثبت». <strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a></strong> کیفیت رتبه‌بندی نمونه‌ها را مستقل از threshold می‌سنجد. معنایش این است: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به نمونه‌ی مثبت نمره‌ی بالاتری می‌دهد؟ مقدار 0.5 یعنی شانسی و 1 یعنی کامل. <strong>PR-AUC</strong> (که <code>average_precision_score</code> آن را تخمین می‌زند) خلاصه‌ای از رابطه‌ی precision و recall در همه‌ی thresholdهاست و وقتی کلاس مثبت کمیاب است آموزنده‌تر است؛ مقدار پایه‌ی آن برابر نرخ کلاس مثبت است.</p>
+<p>بیشتر مدل‌ها (از جمله logistic regression) برای هر نمونه یک احتمال، یعنی عددی بین 0 و 1، می‌دهند. <strong>Threshold</strong> تصمیم می‌گیرد از چه عددی به بعد بگوییم «مثبت». مثلاً با threshold برابر 0.5، پیامکی که احتمال spam بودنش 0.7 است spam اعلام می‌شود.</p>
+<p><strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a></strong> کیفیت رتبه‌بندی نمونه‌ها را مستقل از threshold می‌سنجد. معنایش این است: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به نمونه‌ی مثبت نمره‌ی بالاتری می‌دهد؟ مقدار 0.5 یعنی شانسی و 1 یعنی کامل.</p>
+<p><strong>PR-AUC</strong> (که <code>average_precision_score</code> آن را تخمین می‌زند) خلاصه‌ای از رابطه‌ی precision و recall در همه‌ی thresholdهاست. وقتی کلاس مثبت کمیاب است آموزنده‌تر است. مقدار پایه‌ی آن برابر نرخ کلاس مثبت است.</p>
 <p><a id="regression-metrics"></a></p>
 <h3 id="خطای-پیشبینی-عددی-mae-rmse-mape-wape-mase">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</h3>
-<p>برای چهار عدد <code>actual = [100, 120, 80, 110]</code> و <code>forecast = [90, 130, 85, 100]</code> خطاها <bdi><code>[-10, 10, 5, -10]</code></bdi> می‌شوند:</p>
+<p>برای چهار عدد زیر، خطا یعنی پیش‌بینی منهای مقدار واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">actual   = [100, 120, 80, 110]
+forecast = [90, 130, 85, 100]
+errors   = [-10, 10, 5, -10]
+</code></pre>
+<div dir="rtl">
+<p>پنج معیار رایج از این خطاها ساخته می‌شود:</p>
 <ul>
-<li><strong>MAE</strong> = میانگین قدرمطلق خطا = 8.75. همان واحد داده.</li>
-<li><strong>RMSE</strong> = جذر میانگین مربع خطا = 9.01. خطاها را اول به توان دو می‌رساند، پس خطاهای بزرگ را بیشتر جریمه می‌کند.</li>
-<li><strong>MAPE</strong> = میانگین خطای درصدی = 8.42٪. مشکل: اگر مقدار واقعی نزدیک صفر باشد منفجر می‌شود.</li>
-<li><strong><a href="12-glossary.html#term-mase" class="term">WAPE</a></strong> = مجموع قدرمطلق خطا / مجموع مقدار واقعی = 8.54٪. نسخه‌ی پایدار MAPE.</li>
-<li><strong>MASE</strong> = MAE تقسیم بر MAE روش <a href="12-glossary.html#term-naive" class="term">naive</a> (تکرار مقدار قبلی؛ همان baseline ساده‌ای که در بخش بعد می‌گوییم، و معمولاً روی داده‌های آموزشی حساب می‌شود). کمتر از 1 یعنی از naive بهتری. برای همان چهار عدد، naive به‌جای 120 و 80 و 110 مقدار قبلی، یعنی 100 و 120 و 80، را می‌گوید؛ خطاها 20 و 40 و 30 می‌شوند و MAE روش naive برابر 30 است، پس <bdi>MASE = 8.75 / 30 = 0.29</bdi>. MASE واحد ندارد و برای مقایسه‌ی سری‌های مختلف عالی است.</li>
+<li><strong>MAE</strong> (میانگین قدرمطلق خطا): <code>8.75</code>. همان واحد داده.</li>
+<li><strong>RMSE</strong> (جذر میانگین مربع خطا): <code>9.01</code>. خطاها را اول به توان دو می‌رساند، پس خطاهای بزرگ را بیشتر جریمه می‌کند.</li>
+<li><strong>MAPE</strong> (میانگین خطای درصدی): 8.42٪. مشکل: اگر مقدار واقعی نزدیک صفر باشد منفجر می‌شود.</li>
+<li><strong><a href="12-glossary.html#term-mase" class="term">WAPE</a></strong> (مجموع قدرمطلق خطا تقسیم بر مجموع مقدار واقعی): <code>35 / 410</code>، یعنی 8.54٪. نسخه‌ی پایدار MAPE.</li>
+<li><strong>MASE</strong>: MAE تقسیم بر MAE روش <a href="12-glossary.html#term-naive" class="term">naive</a>. naive یعنی تکرار مقدار قبلی؛ همان baseline ساده‌ای که در بخش بعد می‌گوییم، و معمولاً روی داده‌های آموزشی حساب می‌شود. کمتر از 1 یعنی از naive بهتری. MASE واحد ندارد و برای مقایسه‌ی سری‌های مختلف عالی است.</li>
 </ul>
+<p>مثال برای همان چهار عدد: naive به‌جای 120 و 80 و 110 مقدار قبلی، یعنی 100 و 120 و 80، را می‌گوید:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">naive errors = [20, 40, 30]    -&gt;  MAE of naive = 30
+MASE = 8.75 / 30 = 0.29
+</code></pre>
+<div dir="rtl">
 <p><a id="baseline"></a></p>
 <h3 id="baseline-هر-پروژه-از-اینجا-شروع-میشود">Baseline: هر پروژه از اینجا شروع می‌شود</h3>
-<p><strong>Baseline</strong> ساده‌ترین روش معقول است: برای طبقه‌بندی، «همیشه کلاس اکثریت را بگو»؛ و برای سری زمانی، <strong>naive</strong> (مقدار دیروز) یا <strong>seasonal naive</strong> (مقدار همان روز هفته‌ی پیش). اگر مدل پیچیده‌ات baseline را نبرد، به درد نمی‌خورد؛ و اگر ببرد، حالا می‌دانی دقیقاً چقدر ارزش دارد. این ایده در <a href="05-forecasting.html">فصل 5</a> به «<a href="12-glossary.html#term-forecast-gate" class="term">forecast gate</a>» تبدیل می‌شود، یعنی قاعده‌ای که پیش‌بینی را فقط وقتی نشان می‌دهد که از baseline بهتر باشد.</p>
+<p><strong>Baseline</strong> ساده‌ترین روش معقول است:</p>
+<ul>
+<li>برای طبقه‌بندی: «همیشه کلاس اکثریت را بگو».</li>
+<li>برای سری زمانی: <strong>naive</strong> (مقدار دیروز) یا <strong>seasonal naive</strong> (مقدار همان روز هفته‌ی پیش).</li>
+</ul>
+<p>مثال: برای پیش‌بینی تعداد تیکت‌های فردا، naive می‌گوید «همان تعداد دیروز» و seasonal naive می‌گوید «همان تعداد همین روز هفته‌ی پیش». اگر مدل پیچیده‌ات baseline را نبرد، به درد نمی‌خورد؛ و اگر ببرد، حالا می‌دانی دقیقاً چقدر ارزش دارد. این ایده در <a href="05-forecasting.html">فصل 5</a> به «<a href="12-glossary.html#term-forecast-gate" class="term">forecast gate</a>» تبدیل می‌شود، یعنی قاعده‌ای که پیش‌بینی را فقط وقتی نشان می‌دهد که از baseline بهتر باشد.</p>
 <p><a id="seasonality"></a></p>
 <h3 id="seasonality-و-trend">Seasonality و trend</h3>
-<p><strong><a href="12-glossary.html#term-seasonality" class="term">Trend</a></strong> (روند) جهت بلندمدت داده است، یعنی رشد یا افت. <strong>Seasonality</strong> (فصلی‌بودن) الگوی تکرارشونده با دوره‌ی ثابت است، مثل الگوی هفتگی یا سالانه. ساده‌ترین راه دیدنشان این است که داده را با <code>groupby</code> بر اساس روز هفته یا ماه گروه کنی و میانگین بگیری. در کد پایین هر دو را روی داده‌های دوچرخه می‌بینیم.</p>
+<p><strong><a href="12-glossary.html#term-seasonality" class="term">Trend</a></strong> (روند) جهت بلندمدت داده است، یعنی رشد یا افت. <strong>Seasonality</strong> (فصلی‌بودن) الگوی تکرارشونده با دوره‌ی ثابت است، مثل الگوی هفتگی یا سالانه. مثال: فروش یک کافه هر جمعه بیشتر از روزهای دیگر است (seasonality هفتگی) و سال‌به‌سال هم رشد می‌کند (trend). ساده‌ترین راه دیدنشان این است که داده را با <code>groupby</code> بر اساس روز هفته یا ماه گروه کنی و میانگین بگیری. در کد پایین هر دو را روی داده‌های دوچرخه می‌بینیم.</p>
 <h3 id="اجرا-کن-بخش-هـ">اجرا کن: بخش هـ</h3>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part E: classification and regression metrics, baselines, seasonality.&quot;&quot;&quot;</span>
@@ -1042,12 +1233,13 @@ mean rentals by month: [2176, 2655, 3692, 4485, 5350, 5772, 5564, 5664, 5767, 51
 <div dir="rtl">
 <p><strong>چه می‌بینیم:</strong></p>
 <ul>
-<li>مثال کوچک: TP=2، FP=1، FN=2، TN=5؛ precision برابر 0.667، recall برابر 0.500 و F1 برابر 0.571 است و دقیقاً با sklearn یکی است.</li>
-<li>Telco: baseline اکثریت accuracy برابر 0.735 دارد ولی recall صفر (هیچ مشتری ریزشی را پیدا نمی‌کند). مدل logistic روی چهار ویژگی عددی ROC-AUC برابر 0.820 و PR-AUC برابر 0.600 دارد (مقدار پایه برای مدل شانسی 0.265 است).</li>
-<li>جدول threshold (ستون flagged تعداد مشتری‌هایی است که با آن آستانه «ریزشی» علامت می‌خورند؛ در test جمعاً 1761 نفر هستند): از 0.2 تا 0.7، precision از 0.449 به 0.792 می‌رسد و recall از 0.876 به 0.122 می‌افتد. بهترین F1 حوالی 0.2 تا 0.3 است. هیچ threshold «درست» مطلقی وجود ندارد؛ انتخابش به هزینه‌ی خطاها بستگی دارد (در <a href="08-calibration.html">فصل 8</a>).</li>
+<li>مثال کوچک: <code>TP=2</code>، <code>FP=1</code>، <code>FN=2</code> و <code>TN=5</code>. precision برابر 0.667، recall برابر 0.500 و F1 برابر 0.571 است و دقیقاً با sklearn یکی است.</li>
+<li>Telco: baseline اکثریت accuracy برابر 0.735 دارد ولی recall صفر، یعنی هیچ مشتری ریزشی را پیدا نمی‌کند. مدل logistic روی چهار ویژگی عددی ROC-AUC برابر 0.820 و PR-AUC برابر 0.600 دارد. مقدار پایه برای مدل شانسی 0.265 است.</li>
+<li>جدول threshold: ستون flagged تعداد مشتری‌هایی است که با آن آستانه «ریزشی» علامت می‌خورند. در test جمعاً 1761 نفر هستند. با بالا رفتن threshold از 0.2 تا 0.7، precision از 0.449 به 0.792 می‌رسد و recall از 0.876 به 0.122 می‌افتد. بهترین F1 حوالی 0.2 تا 0.3 است. هیچ threshold «درست» مطلقی وجود ندارد؛ انتخابش به هزینه‌ی خطاها بستگی دارد (در <a href="08-calibration.html">فصل 8</a>).</li>
 <li>در MAPE: خطای 10 روی مقدار 1 می‌شود 1000٪، ولی همان خطای 10 روی مقدار 1000 فقط 1٪ می‌شود.</li>
-<li><a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (60 روز آخر دوچرخه): naive با MAE برابر 789.6 و MASE برابر 1.090 از seasonal naive (MAE برابر 1488.6) بهتر درآمد. در این داده‌ی روزانه الگوی هفتگی ضعیف است (میانگین روزهای هفته بین 4229 و 4690)؛ احتمالاً آب‌وهوا اثر بیشتری دارد، ولی این فرض را آزمایش نکرده‌ایم. نتیجه‌ی مهم این است که seasonal naive همیشه برنده نیست؛ برای همین هر دو baseline را حساب می‌کنیم. (MASE خودِ naive دقیقاً 1 نیست، چون مقیاس MASE از دوره‌ی train حساب شده و دوره‌ی test نوسان بیشتری دارد.)</li>
-<li>trend و seasonality: میانگین سال 2011 برابر 3406 و سال 2012 برابر 5600 است (رشد)، و میانگین ماهانه از 2176 در ژانویه تا 5772 در ژوئن می‌رود (فصلی‌بودن).</li>
+<li><a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (60 روز آخر دوچرخه): naive با MAE برابر 789.6 و MASE برابر 1.090 از seasonal naive (MAE برابر 1488.6) بهتر درآمد. در این داده‌ی روزانه الگوی هفتگی ضعیف است (میانگین روزهای هفته بین 4229 و 4690). احتمالاً آب‌وهوا اثر بیشتری دارد، ولی این فرض را آزمایش نکرده‌ایم. نتیجه‌ی مهم این است که seasonal naive همیشه برنده نیست؛ برای همین هر دو baseline را حساب می‌کنیم.</li>
+<li>MASE خودِ naive دقیقاً 1 نیست، چون مقیاس MASE از دوره‌ی train حساب شده و دوره‌ی test نوسان بیشتری دارد.</li>
+<li>trend و seasonality: میانگین سال 2011 برابر 3406 و سال 2012 برابر 5600 است (رشد). میانگین ماهانه از 2176 در ژانویه تا 5772 در ژوئن می‌رود (فصلی‌بودن).</li>
 </ul>
 </div>
 <hr>
@@ -1237,7 +1429,7 @@ mean of last 7 days  MAE=  961.6 MASE=1.327
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

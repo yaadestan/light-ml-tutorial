@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
 </head>
 <body data-page="12-glossary.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -159,7 +159,12 @@
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="bayes">Bayes</h3>
 <div dir="rtl">
 <p>قاعده‌ای که احتمال یک علت را بعد از دیدن شواهد به‌روز می‌کند: احتمال spam بودن بعد از دیدن کلمه‌ی «free».</p>
-<p>مثال: با عددهای فرضی: 13٪ پیام‌ها spam‌اند، «free» در 60٪ spamها و 3٪ hamها هست؛ احتمال spam بودن پیامی که «free» دارد حدود <code>0.6×0.13 / (0.6×0.13 + 0.03×0.87) ≈ 0.75</code> است.</p>
+<p>مثال با عددهای فرضی: 13٪ پیام‌ها spam‌اند. کلمه‌ی «free» در 60٪ از spamها و 3٪ از hamها هست. احتمال spam بودن پیامی که «free» دارد این‌طور حساب می‌شود:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam | free) = 0.6 * 0.13 / (0.6 * 0.13 + 0.03 * 0.87) = 0.75 (approximately)
+</code></pre>
+</div>
+<p>یعنی حدود 75٪ از پیام‌هایی که «free» دارند spam‌اند.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#bayes">قضیه‌ی Bayes</a></p>
 </div>
 <p><a id="term-benchmark"></a></p>
@@ -193,7 +198,8 @@
 <p><a id="term-bootstrap"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/bonyad/lessons/t1/s07-big-o" target="_blank" rel="noopener">Big-O: یک پیش‌بینی، نه یک برچسب</a><span class="more-course">از دوره‌ی بنیاد</span><span class="more-free">رایگان</span></p><h3 id="bootstrap">bootstrap</h3>
 <div dir="rtl">
-<p>نمونه‌گیری مکرر با جایگزینی از داده‌ی خودمان برای تخمین عدم‌قطعیت یک عدد، مثلاً بازه‌ی اطمینان تفاوت دو مدل (بازه‌ای که می‌گوید مقدار واقعی احتمالاً کجاست). در «paired bootstrap» هر بار برای هر دو مدل همان ردیف‌ها نمونه‌گیری می‌شود تا تفاوت‌شان منصفانه سنجیده شود.</p>
+<p>نمونه‌گیری مکرر با جایگزینی از داده‌ی خودمان، برای تخمین عدم‌قطعیت یک عدد.</p>
+<p>مثلاً بازه‌ی اطمینان تفاوت دو مدل را می‌سازد، یعنی بازه‌ای که می‌گوید تفاوت واقعی احتمالاً کجاست. در «paired bootstrap» هر بار برای هر دو مدل همان ردیف‌ها نمونه‌گیری می‌شود تا تفاوتشان منصفانه سنجیده شود.</p>
 <p>آموزش کامل: <a href="08-calibration.html#cost-threshold-shadow">کد 2: threshold از روی هزینه، shadow mode و پایش در زمان</a></p>
 </div>
 <p><a id="term-brier-score"></a></p>
@@ -213,7 +219,7 @@
 <p><a id="term-bucket"></a></p>
 <h3 id="bucket">bucket</h3>
 <div dir="rtl">
-<p>یک «سطل» یا خانه؛ در hashing هر ویژگی به یکی از bucketها می‌افتد و در تحلیل فصلی هر ترکیب مثل «سه‌شنبه × ساعت 10» یک bucket است. وقتی سطل یک بازه‌ی عددی باشد (مثل نمودار reliability)، به آن <a href="#term-bin">bin</a> می‌گویند.</p>
+<p>یک «سطل» یا خانه؛ در hashing هر ویژگی به یکی از bucketها می‌افتد و در تحلیل فصلی هر ترکیب مثل «سه‌شنبه ساعت 10» یک bucket است. وقتی سطل یک بازه‌ی عددی باشد (مثل نمودار reliability)، به آن <a href="#term-bin">bin</a> می‌گویند.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#text-to-numbers">شهود: متن چطور عدد می‌شود؟</a></p>
 </div>
 <p><a id="letter-c"></a></p>
@@ -255,7 +261,7 @@
 <h3 id="char-n-gram">char n-gram</h3>
 <div dir="rtl">
 <p>n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املایی و نیم‌فاصله کمتر آزار می‌دهند.</p>
-<p>مثال: «کتاب» ← 3-gramهای «کتا» و «تاب».</p>
+<p>مثال: «کتاب» دو <code>3-gram</code> نویسه‌ای دارد: «کتا» و «تاب».</p>
 <p>آموزش کامل: <a href="02-text-classification.html#char-ngrams">شهود: متن چطور عدد می‌شود؟</a></p>
 </div>
 <p><a id="term-checksum"></a></p>
@@ -314,7 +320,8 @@
 <p><a id="term-confusion-matrix"></a></p>
 <h3 id="confusion-matrix">confusion matrix</h3>
 <div dir="rtl">
-<p>جدول 2×2 از درست و غلط‌های هر کلاس: TP (مثبتِ درست)، FP (مثبتِ غلط)، FN (منفیِ غلط) و TN (منفیِ درست).</p>
+<p>جدول <code>2×2</code> از درست و غلط‌های هر کلاس: TP (مثبتِ درست)، FP (مثبتِ غلط)، FN (منفیِ غلط) و TN (منفیِ درست).</p>
+<p>مثال: از 100 نظر، 20 تا واقعاً منفی‌اند. مدل 15 تا از آن‌ها را درست «منفی» گفته (TP) و 5 تا را از دست داده (FN). از 80 نظر مثبت، 4 تا را اشتباهاً «منفی» گفته (FP) و 76 تا را درست (TN).</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</a></p>
 </div>
 <p><a id="term-connected-components"></a></p>
@@ -327,7 +334,8 @@
 <p><a id="term-correlation"></a></p>
 <h3 id="correlation">correlation</h3>
 <div dir="rtl">
-<p>عددی بین -1 و 1 که می‌گوید دو مقدار چقدر با هم بالا و پایین می‌روند. همبستگی علّیت نیست.</p>
+<p>عددی بین <code>-1</code> و <code>1</code> که می‌گوید دو مقدار چقدر با هم بالا و پایین می‌روند. همبستگی علّیت نیست.</p>
+<p>مثال: تعداد بستنی‌های فروخته‌شده و تعداد شناگران ساحل با هم بالا می‌روند و همبستگی‌شان زیاد است. ولی بستنی باعث شنا نمی‌شود؛ هوای گرم هر دو را بالا می‌برد.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#correlation">همبستگی (correlation)</a></p>
 </div>
 <p><a id="term-cosine"></a></p>
@@ -341,7 +349,7 @@
 <h3 id="cost-matrix">cost matrix</h3>
 <div dir="rtl">
 <p>جدول هزینه یا سود هر نوع تصمیم (درست یا غلط). threshold خوب از روی همین جدول انتخاب می‌شود.</p>
-<p>مثال: false alarm هزینه‌ی 1 و شکایت از دست‌رفته هزینه‌ی 8 دارد؛ پس اشتباه دوم 8 برابر بدتر است و threshold از 0.5 پایین‌تر می‌آید (با احتمال‌های راست، 1/9 ≈ 0.11).</p>
+<p>مثال: false alarm هزینه‌ی 1 و شکایت از دست‌رفته هزینه‌ی 8 دارد؛ پس اشتباه دوم 8 برابر بدتر است و threshold از 0.5 پایین‌تر می‌آید (با احتمال‌های راست، <code>1/9 ≈ 0.11</code>).</p>
 <p>آموزش کامل: <a href="project/04-threshold-and-calibration.html#concepts">مفاهیم این فصل</a></p>
 </div>
 <p><a id="term-coverage"></a></p>
@@ -375,7 +383,7 @@
 <h3 id="cutoff">cutoff</h3>
 <div dir="rtl">
 <p>یک تاریخ ثابت که «امروز» فرض می‌کنیم: فقط داده‌ی قبل از آن را می‌بینیم و بعد پیش‌بینی را با رویدادهای بعد از آن می‌سنجیم.</p>
-<p>مثال: با cutoff برابر 2024-01-01 فقط خریدهای قبل از آن را می‌بینیم و پیش‌بینی را با خریدهای بعد از آن می‌سنجیم.</p>
+<p>مثال: با cutoff برابر <code>2024-01-01</code> فقط خریدهای قبل از آن را می‌بینیم و پیش‌بینی را با خریدهای بعد از آن می‌سنجیم.</p>
 <p>آموزش کامل: <a href="06-recurring-events.html#sec-7">چطور درست ارزیابی کنیم</a></p>
 </div>
 <p><a id="letter-d"></a></p>
@@ -425,7 +433,7 @@
 <h3 id="dense">dense</h3>
 <div dir="rtl">
 <p>آرایه‌ی کامل با همه‌ی درایه‌ها (حتی صفرها)؛ مقابل sparse.</p>
-<p>مثال: وزن‌های 524288 سطل به‌صورت dense حدود 2.1 مگابایت می‌شود.</p>
+<p>مثال: وزن‌های 524288 سطل، اگر به‌صورت dense و با float32 (هر عدد 4 بایت) ذخیره شوند، حدود 2.1 مگابایت می‌شود.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#imbalance-dedupe">baseline و دو دام: تکراری‌ها و class imbalance</a> (آخرین نکته: اندازه‌ی مدل)</p>
 </div>
 <p><a id="term-deprecation"></a></p>
@@ -553,7 +561,7 @@
 <h3 id="f1">F1</h3>
 <div dir="rtl">
 <p>میانگین هماهنگ <a href="#term-precision">precision</a> و <a href="#term-recall">recall</a>: میانگینی که به عدد کوچک‌تر نزدیک‌تر است، پس فقط وقتی بالاست که هر دو بالا باشند. <a href="#term-macro-f1">macro-F1</a> میانگین F1 همه‌ی کلاس‌هاست، با وزن برابر.</p>
-<p>مثال: precision=0.9 و recall=0.1 میانگین ساده 0.5 می‌دهد ولی F1 فقط 0.18 است.</p>
+<p>مثال: اگر <code>precision = 0.9</code> و <code>recall = 0.1</code> باشد، میانگین ساده 0.5 می‌شود ولی F1 فقط 0.18 است.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#precision-recall">Precision، recall و F1</a></p>
 </div>
 <p><a id="term-false-alarm"></a></p>
@@ -696,7 +704,7 @@
 <h3 id="hashingvectorizer">HashingVectorizer</h3>
 <div dir="rtl">
 <p>کلاس sklearn که متن را با hashing trick به بردار عددی ثابت‌اندازه تبدیل می‌کند، بدون اینکه vocabulary بسازد یا چیزی ذخیره کند.</p>
-<p>مثال: <code>HashingVectorizer(n_features=2**18).transform(['<bdi>عالی بود</bdi>'])</code> یک ماتریس 1×262144 می‌دهد.</p>
+<p>مثال: <code>HashingVectorizer(n_features=2**18).transform(['<bdi>عالی بود</bdi>'])</code> یک ماتریس <code>1×262144</code> می‌دهد.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#text-to-numbers">شهود: متن چطور عدد می‌شود؟</a></p>
 </div>
 <p><a id="term-held-out"></a></p>
@@ -734,7 +742,12 @@
 <p><a id="term-http"></a></p>
 <h3 id="http">HTTP</h3>
 <div dir="rtl">
-<p>قرارداد گفت‌وگوی برنامه‌ها روی شبکه: کلاینت یک درخواست با متد (<code>GET</code> برای خواندن، <code>POST</code> برای فرستادن داده) و مسیر می‌فرستد و سرور با یک <strong>کد وضعیت</strong> و بدنه جواب می‌دهد. 200 یعنی موفق، 4xx خطای ورودی کلاینت (مثلاً 400 JSON خراب، 404 مسیر نبود، 413 بدنه‌ی بزرگ، 422 فیلد نامعتبر) و 5xx خطای سرور.</p>
+<p>قرارداد گفت‌وگوی برنامه‌ها روی شبکه. کلاینت یک درخواست می‌فرستد که یک متد دارد (<code>GET</code> برای خواندن، <code>POST</code> برای فرستادن داده) و یک مسیر. سرور با یک <strong>کد وضعیت</strong> و یک بدنه جواب می‌دهد:</p>
+<ul>
+<li>200 یعنی موفق.</li>
+<li>4xx خطای ورودی کلاینت است: مثلاً 400 برای JSON خراب، 404 برای مسیر نبود، 413 برای بدنه‌ی بزرگ و 422 برای فیلد نامعتبر.</li>
+<li>5xx خطای سرور است.</li>
+</ul>
 <p>آموزش کامل: <a href="project/06-package-and-serve.html#sec-4">قدم دوم: کد TypeScript</a></p>
 </div>
 <p><a id="term-hyperparameter"></a></p>
@@ -890,13 +903,23 @@
 <p><a id="term-linear-model"></a></p>
 <h3 id="linear-model">linear model</h3>
 <div dir="rtl">
-<p>مدلی که امتیاز را به‌صورت مجموع وزن‌دار ویژگی‌ها حساب می‌کند: امتیاز = وزن1×ویژگی1 + وزن2×ویژگی2 + ... + عدد ثابت.</p>
+<p>مدلی که امتیاز را به‌صورت مجموع وزن‌دار ویژگی‌ها حساب می‌کند:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">score = w1 * x1 + w2 * x2 + ... + b
+</code></pre>
+</div>
+<p>اینجا <code>x</code> ها ویژگی‌ها، <code>w</code> ها وزن‌ها و <code>b</code> عدد ثابت است.</p>
+<p>مثال با عددهای فرضی: اگر «سرد» وزن 2 و «دیر» وزن 1.5 داشته باشد و عدد ثابت <code>-1</code> باشد، نظری که هر دو کلمه را دارد امتیاز <code>2 + 1.5 - 1 = 2.5</code> می‌گیرد.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#linear-model">مدل خطی و sigmoid</a></p>
 </div>
 <p><a id="term-linkage"></a></p>
 <h3 id="linkage--average-linkage">linkage / average linkage</h3>
 <div dir="rtl">
-<p>«linkage» در تطبیق نام‌ها دو معنا دارد. record linkage نام دیگر <a href="#term-entity-resolution">entity resolution</a> است: وصل‌کردن رکوردهایی که به یک موجودیت اشاره می‌کنند. average linkage قاعده‌ی خوشه‌بندی سلسله‌مراتبی است: فاصله‌ی دو خوشه برابر میانگین فاصله‌ی همه‌ی جفت‌های بین آن‌هاست.</p>
+<p>«linkage» در تطبیق نام‌ها دو معنا دارد:</p>
+<ul>
+<li>record linkage نام دیگر <a href="#term-entity-resolution">entity resolution</a> است: وصل‌کردن رکوردهایی که به یک موجودیت اشاره می‌کنند.</li>
+<li>average linkage قاعده‌ی خوشه‌بندی سلسله‌مراتبی است: فاصله‌ی دو خوشه برابر میانگین فاصله‌ی همه‌ی جفت‌های بین آن‌هاست.</li>
+</ul>
 <p>مثال: خوشه‌ی A دو عضو و خوشه‌ی B یک عضو دارد؛ اگر فاصله‌ی عضوهای A تا عضو B برابر 0.2 و 0.4 باشد، فاصله‌ی دو خوشه 0.3 است.</p>
 <p>آموزش کامل: <a href="03-fuzzy-matching.html#dedupe-clustering">گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</a></p>
 </div>
@@ -910,7 +933,8 @@
 <p><a id="term-log-odds"></a></p>
 <h3 id="log-odds">log-odds</h3>
 <div dir="rtl">
-<p>odds نسبت احتمال رخ‌دادن به نرخ رخ‌ندادن است (0.75 ← 3 به 1)؛ log-odds لگاریتم آن است و همان چیزی است که مدل خطی می‌سازد.</p>
+<p>odds نسبت احتمال رخ‌دادن به احتمال رخ‌ندادن است. log-odds لگاریتم odds است و همان چیزی است که مدل خطی می‌سازد.</p>
+<p>مثال: احتمال 0.75 یعنی odds برابر 3 به 1، چون <code>0.75 / 0.25 = 3</code>.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#sigmoid">تابع sigmoid و log-odds</a></p>
 </div>
 <p><a id="term-logistic-regression"></a></p>
@@ -1015,7 +1039,7 @@
 <h3 id="n-gram">n-gram</h3>
 <div dir="rtl">
 <p>تکه‌ی n‌تایی پشت‌سرهم از حرف‌ها یا کلمه‌ها.</p>
-<p>مثال: «کتاب» ← 3-gramهای «کتا» و «تاب».</p>
+<p>مثال: «کتاب» دو <code>3-gram</code> نویسه‌ای دارد: «کتا» و «تاب».</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#ngram">n-gram</a></p>
 </div>
 <p><a id="term-nab"></a></p>
@@ -1202,8 +1226,8 @@
 <p><a id="term-pinball-loss"></a></p>
 <h3 id="pinball-loss">pinball loss</h3>
 <div dir="rtl">
-<p>معیار خطای مدل‌های quantile: اگر مقدار واقعی بالاتر از پیش‌بینی باشد خطا را در q و اگر پایین‌تر باشد در 1-q ضرب می‌کند؛ پس برای q بالا، کم‌پیش‌بینی‌کردن گران‌تر است.</p>
-<p>مثال: برای q=0.9 و پیش‌بینی 10: اگر مقدار واقعی 12 باشد جریمه <code>0.9 × 2 = 1.8</code> و اگر 8 باشد <code>0.1 × 2 = 0.2</code> است.</p>
+<p>معیار خطای مدل‌های quantile. اگر مقدار واقعی بالاتر از پیش‌بینی باشد، خطا را در <code>q</code> ضرب می‌کند. اگر پایین‌تر باشد، در <code>1-q</code> ضرب می‌کند. پس برای <code>q</code> بالا، کم‌پیش‌بینی‌کردن گران‌تر است.</p>
+<p>مثال: برای <code>q = 0.9</code> و پیش‌بینی 10: اگر مقدار واقعی 12 باشد (کم‌پیش‌بینی کرده‌ایم)، جریمه <code>0.9 × 2 = 1.8</code> است. اگر 8 باشد (زیادپیش‌بینی)، جریمه <code>0.1 × 2 = 0.2</code> است.</p>
 <p>آموزش کامل: <a href="07-quantile-suggestions.html#sec-6">چطور درست ارزیابی کنیم</a> (فقط نامش آمده؛ توضیح اینجاست)</p>
 </div>
 <p><a id="term-pipeline"></a></p>
@@ -1231,7 +1255,7 @@
 <h3 id="precision">precision</h3>
 <div dir="rtl">
 <p>از چیزهایی که مثبت گفتیم چند درصد واقعاً مثبت بودند. precision بالا یعنی هشدارهای کاذب کم است. نقطه‌ی مقابلش <a href="#term-recall">recall</a> است.</p>
-<p>مثال: 10 هشدار، 8 درست: precision=0.8.</p>
+<p>مثال: 10 هشدار دادیم و 8 تای آن‌ها درست بود: <code>precision = 8/10 = 0.8</code>.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#precision-recall">Precision، recall و F1</a></p>
 </div>
 <p><a id="term-prediction-interval"></a></p>
@@ -1305,7 +1329,7 @@
 <h3 id="quantization">quantization</h3>
 <div dir="rtl">
 <p>ذخیره‌ی وزن‌ها با عددهای کم‌دقت‌تر (مثلاً عدد صحیح int8 به‌جای اعشاری 8 بایتی) تا فایل مدل کوچک‌تر شود، به قیمت خطای گردکردنِ بسیار کم. مکمل <a href="#term-pruning">pruning</a> است. (با quantile به معنی صدک اشتباه نشود.)</p>
-<p>مثال: اگر 0.4137 بزرگ‌ترین وزن باشد، ضریب مقیاس 0.4137/127 است و این وزن به عدد صحیح 127 تبدیل می‌شود و موقع استفاده دوباره در ضریب ضرب می‌شود.</p>
+<p>مثال: اگر 0.4137 بزرگ‌ترین وزن باشد، ضریب مقیاس <code>0.4137 / 127</code> است. این وزن به عدد صحیح 127 تبدیل می‌شود و موقع استفاده دوباره در ضریب ضرب می‌شود.</p>
 <p>آموزش کامل: <a href="project/06-package-and-serve.html#prune-quantize">قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON</a></p>
 </div>
 <p><a id="term-quartile"></a></p>
@@ -1335,7 +1359,7 @@
 <h3 id="recall">recall</h3>
 <div dir="rtl">
 <p>از مثبت‌های واقعی چند درصد را گرفتیم. recall بالا یعنی کم چیزی از دست می‌دهیم. با بالا بردن <code>threshold</code> معمولاً <a href="#term-precision">precision</a> بالا و recall پایین می‌رود و برعکس.</p>
-<p>مثال: 16 مورد واقعی، 8 تا را گرفتیم: recall=8/16=0.5.</p>
+<p>مثال: از 16 مورد واقعی، 8 تا را گرفتیم: <code>recall = 8/16 = 0.5</code>.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#precision-recall">Precision، recall و F1</a></p>
 </div>
 <p><a id="term-regex"></a></p>
@@ -1361,7 +1385,11 @@
 <p><a id="term-regularization"></a></p>
 <h3 id="regularization">regularization</h3>
 <div dir="rtl">
-<p>جریمه‌ای روی بزرگ‌شدن وزن‌ها که از overfitting جلوگیری می‌کند؛ پارامتر <code>C</code> یا <code>alpha</code> شدتش را تعیین می‌کند. جهتشان فرق دارد: در <code>LogisticRegression</code> عدد <code>C</code> بزرگ‌تر یعنی جریمه‌ی کمتر، ولی در <code>Ridge</code> و <code>SGDClassifier</code> عدد <code>alpha</code> بزرگ‌تر یعنی جریمه‌ی بیشتر.</p>
+<p>جریمه‌ای روی بزرگ‌شدن وزن‌ها که از overfitting جلوگیری می‌کند. پارامتر <code>C</code> یا <code>alpha</code> شدت آن را تعیین می‌کند، ولی جهتشان فرق دارد:</p>
+<ul>
+<li>در <code>LogisticRegression</code>، عدد <code>C</code> بزرگ‌تر یعنی جریمه‌ی کمتر.</li>
+<li>در <code>Ridge</code> و <code>SGDClassifier</code>، عدد <code>alpha</code> بزرگ‌تر یعنی جریمه‌ی بیشتر.</li>
+</ul>
 <p>آموزش کامل: <a href="02-text-classification.html#linear-model">مدل خطی و sigmoid</a></p>
 </div>
 <p><a id="term-reliability-diagram"></a></p>
@@ -1374,7 +1402,7 @@
 <h3 id="residual">residual</h3>
 <div dir="rtl">
 <p>خطای پیش‌بینی: مقدار واقعی منهای مقدار پیش‌بینی‌شده.</p>
-<p>مثال: مقدار واقعی 40 و پیش‌بینی 35: residual برابر +5 است.</p>
+<p>مثال: مقدار واقعی 40 و پیش‌بینی 35: residual برابر <code>+5</code> است.</p>
 <p>آموزش کامل: <a href="05-forecasting.html#prediction-intervals">بازه‌ی پیش‌بینی و پوشش واقعی</a></p>
 </div>
 <p><a id="term-retrain"></a></p>
@@ -1406,7 +1434,11 @@
 <p><a id="term-pr-auc"></a></p>
 <h3 id="roc-auc--pr-auc">ROC-AUC / PR-AUC</h3>
 <div dir="rtl">
-<p>سطح زیر منحنی‌هایی که کیفیت رتبه‌بندی مدل را در همه‌ی thresholdها خلاصه می‌کنند. معنای ROC-AUC: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به مثبت نمره‌ی بالاتری می‌دهد؟ 0.5 یعنی شانسی و 1 یعنی کامل. PR-AUC سطح زیر منحنی precision در برابر recall است؛ وقتی کلاس مثبت کمیاب است، از ROC-AUC صادق‌تر است، چون مبنای «شانسی»اش نسبت مثبت‌ها در داده است (نه 0.5).</p>
+<p>سطح زیر منحنی‌هایی که کیفیت رتبه‌بندی مدل را در همه‌ی thresholdها خلاصه می‌کنند.</p>
+<ul>
+<li>ROC-AUC: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به مثبت نمره‌ی بالاتری می‌دهد؟ 0.5 یعنی شانسی و 1 یعنی کامل.</li>
+<li>PR-AUC: سطح زیر منحنی precision در برابر recall. وقتی کلاس مثبت کمیاب است، از ROC-AUC صادق‌تر است، چون مبنای «شانسی»اش نسبت مثبت‌ها در داده است (نه 0.5).</li>
+</ul>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#roc-pr">Threshold، ROC-AUC و PR-AUC</a></p>
 </div>
 <p><a id="term-rolling-origin"></a></p>
@@ -1567,7 +1599,7 @@
 <h3 id="svd">SVD</h3>
 <div dir="rtl">
 <p>روشی برای کم‌کردن تعداد بعدها با نگه‌داشتن مهم‌ترین جهت‌ها.</p>
-<p>مثال: ماتریس 100000×262144 ویژگی را به 100000×100 تقریب می‌زنیم و فقط 100 جهت مهم‌تر نگه داشته می‌شود.</p>
+<p>مثال: ماتریس <code>100000×262144</code> ویژگی را به <code>100000×100</code> تقریب می‌زنیم و فقط 100 جهت مهم‌تر نگه داشته می‌شود.</p>
 <p>آموزش کامل: <a href="11-what-next.html#light-vs-heavy">آزمایش: مدل سبک در برابر دو مدل «سنگین‌تر»</a></p>
 </div>
 <p><a id="letter-t"></a></p>
@@ -1618,13 +1650,13 @@
 <h3 id="tokenize">tokenize</h3>
 <div dir="rtl">
 <p>شکستن متن به تکه‌های کوچک‌تر (معمولاً کلمه) تا بشود آن‌ها را شمرد.</p>
-<p>مثال: «کتاب‌های من» → «کتاب‌های»، «من».</p>
+<p>مثال: «کتاب‌های من» به دو token تبدیل می‌شود: «کتاب‌های» و «من».</p>
 <p>آموزش کامل: <a href="00-setup.html#experiment">آزمایش: rule، آمار و مدل کوچک روی نظرهای فارسی</a></p>
 </div>
 <p><a id="term-tolerance"></a></p>
 <h3 id="tolerance">tolerance</h3>
 <div dir="rtl">
-<p>حاشیه‌ی مجاز: اگر فاصله‌ی دو رویداد 7±1 روز باشد هنوز «هفتگی» حساب می‌شود.</p>
+<p>حاشیه‌ی مجاز: اگر فاصله‌ی دو رویداد بین 6 و 8 روز (یعنی <code>7±1</code>) باشد هنوز «هفتگی» حساب می‌شود.</p>
 <p>آموزش کامل: <a href="06-recurring-events.html#mad-tolerance">پیش‌نیاز کوتاه: MAD و تلورانس</a></p>
 </div>
 <p><a id="term-train-val-test"></a></p>
@@ -1674,7 +1706,7 @@
 <h3 id="variance--standard-deviation">variance / standard deviation</h3>
 <div dir="rtl">
 <p>معیارهای پراکندگی: میانگین مربع فاصله از میانگین (variance) و ریشه‌ی آن (standard deviation).</p>
-<p>مثال: برای <code>[10, 12, 14]</code> میانگین 12 است؛ فاصله‌ها <code class="fa">-2، 0، +2</code>؛ variance برابر <code>(4+0+4)/3 ≈ 2.67</code> و standard deviation حدود 1.63 است (با مخرج n).</p>
+<p>مثال: برای <code>[10, 12, 14]</code> میانگین 12 است. فاصله‌ها <code>-2, 0, +2</code> هستند. variance برابر <code>(4 + 0 + 4) / 3 ≈ 2.67</code> است و standard deviation حدود 1.63 (با مخرج n).</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#variance-std">Variance و standard deviation</a></p>
 </div>
 <p><a id="term-vectorization"></a></p>
@@ -1703,7 +1735,12 @@
 <p><a id="term-weight"></a></p>
 <h3 id="weight--bias">weight / bias</h3>
 <div dir="rtl">
-<p>وزن ضریبی است که مدل خطی به هر ویژگی می‌دهد و bias (عدد ثابت) به نمره اضافه می‌شود: <code class="fa">نمره = bias + مجموع (وزن × ویژگی)</code>. وزن‌ها و bias همان parameterهای مدل‌اند. به bias گاهی intercept هم می‌گویند.</p>
+<p>وزن ضریبی است که مدل خطی به هر ویژگی می‌دهد، و bias (عدد ثابت) به نمره اضافه می‌شود:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">score = bias + sum(weight * feature)
+</code></pre>
+</div>
+<p>وزن‌ها و bias همان parameterهای مدل‌اند. به bias گاهی intercept هم می‌گویند.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#sigmoid">تابع sigmoid و log-odds</a></p>
 </div>
 <p><a id="term-winsorized"></a></p>
@@ -1725,8 +1762,18 @@
 <p><a id="term-z-score"></a></p>
 <h3 id="z-score">z-score</h3>
 <div dir="rtl">
-<p>عددی که می‌گوید یک مقدار چند انحراف معیار از میانگین فاصله دارد: z = (x - mean) / std. نسخه‌ی مقاوم آن <a href="#term-robust-z">robust z-score</a> است.</p>
-<p>مثال: میانگین 35 و انحراف معیار 17 باشد، مقدار 70 دو انحراف معیار بالاتر است (z ≈ 2.06).</p>
+<p>عددی که می‌گوید یک مقدار چند انحراف معیار از میانگین فاصله دارد:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">z = (x - mean) / std
+</code></pre>
+</div>
+<p>نسخه‌ی مقاوم آن <a href="#term-robust-z">robust z-score</a> است.</p>
+<p>مثال: میانگین 35 و انحراف معیار 17 باشد. برای مقدار 70 داریم:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">z = (70 - 35) / 17 = 2.06
+</code></pre>
+</div>
+<p>یعنی 70 حدود دو انحراف معیار بالاتر از میانگین است.</p>
 <p>آموزش کامل: <a href="04-anomaly-detection.html#zscore">z-score کلاسیک و مشکلش</a></p>
 </div>
 <p><a id="term-zwnj"></a></p>
@@ -1850,7 +1897,7 @@
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=77bc918180"></script>
+<script src="assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

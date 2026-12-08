@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/index.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -78,7 +78,17 @@
 <p><a id="sec-1"></a></p>
 <aside class="feature"><span class="feature-badge">یادستان</span><p>برای این فصل، دوره‌ی <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><strong>داربست</strong></a> را هم ببین: مهندسی سامانه‌های هوش مصنوعی: تست، استقرار، پایش.</p></aside><h2 id="داستان">داستان</h2>
 <p>شرکت فرضی ما یک سرویس سفارش غذا است. مشتری‌ها بعد از هر سفارش یک امتیاز و گاهی یک نظر می‌نویسند. تیم پشتیبانی نمی‌تواند همه‌ی نظرها را بخواند و می‌خواهد یک سرویس کوچک <strong>نظرهای ناراضی را جدا کند و برایش بفرستد</strong>. به این کار <a href="../12-glossary.html#term-triage" class="term">triage</a> می‌گویند: مثل اورژانس بیمارستان، ورودی‌ها را بر اساس فوریت دسته‌بندی می‌کنیم تا نیروی محدود صرف مهم‌ترین‌ها شود. تو مهندسی هستی که باید این سرویس را بسازی؛ بک‌اند شرکت هم با <a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> نوشته شده است.</p>
-<p>اگر فقط یک مدل آماده را روی داده‌ی تمیز اجرا می‌کردی، پروژه یک روز طول می‌کشید. ولی هر کسی که چنین کاری کرده می‌داند مشکل‌های واقعی جای دیگری‌اند: داده‌ی کثیف، برچسبی که از جای دیگری آمده، تقسیم نادرست، <a href="../12-glossary.html#term-threshold" class="term">آستانه</a>‌ای (threshold) که هزینه را نمی‌بیند، خطاهایی که فقط با چشم پیدا می‌شوند، تغییر دنیا (<a href="../12-glossary.html#term-data-drift" class="term">رانش داده</a> یا <a href="../12-glossary.html#term-drift" class="term">drift</a>)، و سرویسی که باید کنار کدهای دیگر بنشیند. هفت چالش این پروژه همین‌هاست. هر چالش یک فایل جدا دارد و ترتیبشان مهم است.</p>
+<p>اگر فقط یک مدل آماده را روی داده‌ی تمیز اجرا می‌کردی، پروژه یک روز طول می‌کشید. ولی مشکل‌های واقعی جای دیگری‌اند. هفت چالش این پروژه همین‌هاست و هر کدام یک فایل جدا دارد:</p>
+<ul>
+<li><strong>داده‌ی کثیف:</strong> مثلاً نظری که متنش خالی است، یا کلمه‌ای که به دو املا نوشته شده.</li>
+<li><strong>برچسبی که از جای دیگری آمده:</strong> مثلاً مدلی که امتیاز ستاره را می‌بیند و «تقلب» می‌کند (<a href="../12-glossary.html#term-leakage" class="term">leakage</a>).</li>
+<li><strong>تقسیم نادرست داده:</strong> مثلاً آموزش روی نظرهای امسال و آزمون روی نظرهای پارسال.</li>
+<li><strong><a href="../12-glossary.html#term-threshold" class="term">آستانه</a> (threshold) که هزینه را نمی‌بیند:</strong> مثلاً شکایتی که نادیده می‌ماند گران‌تر است از هشدار اشتباهی.</li>
+<li><strong>خطاهایی که فقط با چشم پیدا می‌شوند:</strong> باید چند نمونه‌ی غلط را خودت بخوانی.</li>
+<li><strong>تغییر دنیا (<a href="../12-glossary.html#term-data-drift" class="term">رانش داده</a> یا <a href="../12-glossary.html#term-drift" class="term">drift</a>):</strong> مثلاً مشتری‌ها شروع می‌کنند به نوشتن یک شکل تازه‌ی املایی.</li>
+<li><strong>سرویسی که باید کنار کدهای دیگر بنشیند:</strong> مدل Python باید داخل بک‌اند TypeScript کار کند.</li>
+</ul>
+<p>ترتیب چالش‌ها مهم است.</p>
 <p><a id="sec-2"></a></p>
 <h2 id="نقشهی-چالشها">نقشه‌ی چالش‌ها</h2>
 <div class="table-wrap"><table><thead>
@@ -212,7 +222,13 @@ uv run python code/project/p08_monitoring.py           <span class="hljs-comment
 uv run python code/project/p09_exercises.py            <span class="hljs-comment"># ~2 min  (solutions of the exercises)</span>
 </code></pre>
 <div dir="rtl">
-<p>ترتیب مهم است، چون هر اسکریپت فایلی را می‌خواند که قبلی ساخته است. همه‌ی نتایج با <code>seed = 42</code> ثابت‌اند: اگر اجرا کنی، باید همان اعدادی را ببینی که در متن آمده است. (اگر نسخه‌ی کتابخانه‌ها یا سیستم‌عامل با ما فرق داشته باشد، ممکن است رقم سوم اعشار گاهی کمی جابه‌جا شود؛ اگر اختلاف بزرگ‌تر بود، یعنی جایی از مسیر را فرق گذاشته‌ای.) اسکریپت <code>p09_exercises.py</code> جواب تمرین‌های همه‌ی چالش‌هاست و بخش چالش 6 آن به خروجی <code>p06</code> نیاز دارد؛ اگر <code>p06</code> را هنوز اجرا نکرده‌ای، بخش‌های چالش 1 تا 5 درست چاپ می‌شوند و در بخش چالش 6 پیامی می‌بینی که می‌گوید اول <code>p06_package.py</code> را اجرا کن؛ اگر <code>p01</code> یا <code>p03</code> اجرا نشده باشد، اسکریپت از همان اول با پیام روشن می‌ایستد.</p>
+<p>ترتیب مهم است، چون هر اسکریپت فایلی را می‌خواند که اسکریپت قبلی ساخته است.</p>
+<p>همه‌ی نتایج با <code>seed = 42</code> ثابت‌اند. اگر اجرا کنی، باید همان اعدادی را ببینی که در متن آمده است. اگر نسخه‌ی کتابخانه‌ها یا سیستم‌عامل با ما فرق داشته باشد، ممکن است رقم سوم اعشار کمی جابه‌جا شود. اگر اختلاف بزرگ‌تر بود، جایی از مسیر را فرق گذاشته‌ای.</p>
+<p>اسکریپت <code>p09_exercises.py</code> جواب تمرین‌های همه‌ی چالش‌هاست. بخش چالش 6 آن به خروجی <code>p06</code> نیاز دارد:</p>
+<ul>
+<li>اگر <code>p06</code> را هنوز اجرا نکرده‌ای، بخش‌های چالش 1 تا 5 درست چاپ می‌شوند و در بخش چالش 6 پیامی می‌بینی که می‌گوید اول <code>p06_package.py</code> را اجرا کن.</li>
+<li>اگر <code>p01</code> یا <code>p03</code> اجرا نشده باشد، اسکریپت از همان اول با پیام روشن می‌ایستد.</li>
+</ul>
 <p><a id="sec-6"></a></p>
 <h2 id="ساختار-فایلها">ساختار فایل‌ها</h2>
 </div>
@@ -285,7 +301,7 @@ code/project/
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>

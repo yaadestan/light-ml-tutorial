@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=77bc918180">
+<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
 </head>
 <body data-page="project/05-errors-and-drift.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -81,12 +81,32 @@
 <p><a id="concepts"></a></p>
 <h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
 <ul>
-<li><strong>تحلیل خطا (<a href="../12-glossary.html#term-error-analysis" class="term">error analysis</a>):</strong> خطاهای مدل را فهرست می‌کنیم، به دسته‌های معنادار تقسیم می‌کنیم و برای هر دسته نرخ خطا را جدا اندازه می‌گیریم. اینجا دو نوع خطا داریم: <em>missed complaint</em> (شکایتی که مدل نگرفت؛ همان <a href="../12-glossary.html#term-false-positive" class="term">false negative</a>) و <em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em> (نظری که مدل منفی اعلام کرد ولی برچسبش مثبت است؛ همان false positive).</li>
+<li><strong>تحلیل خطا (<a href="../12-glossary.html#term-error-analysis" class="term">error analysis</a>):</strong> خطاهای مدل را فهرست می‌کنیم، به دسته‌های معنادار تقسیم می‌کنیم و برای هر دسته نرخ خطا را جدا اندازه می‌گیریم. اینجا دو نوع خطا داریم:
+<ul>
+<li><em>missed complaint</em>: شکایتی که مدل نگرفت. همان <a href="../12-glossary.html#term-false-positive" class="term">false negative</a> است.</li>
+<li><em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em>: نظری که مدل منفی اعلام کرد ولی برچسبش مثبت است. همان false positive است.</li>
+</ul>
+</li>
 <li><strong>کلمه‌ی نفی (negator):</strong> کلماتی مثل «نبود»، «نمی»، «بدون». «سرد بود» منفی است ولی «سرد نبود» مثبت. مدل‌های مبتنی بر شمارش کلمه با نفی مشکل دارند.</li>
 <li><strong>کلمه‌ی تضاد (contrast word):</strong> «ولی»، «اما»، «فقط». جمله‌ی «غذا خوب بود ولی سرد رسید» دو نیمه‌ی مخالف دارد و شکایت در نیمه‌ی دوم است.</li>
 <li><strong>حروف لاتین:</strong> گاهی فارسی را با حروف لاتین می‌نویسند («khob bood»). مدل ما این نوشته‌ها را مثل هر کلمه‌ی دیگر می‌بیند، ولی در آموزش بسیار کم دیده است.</li>
-<li><strong><a href="../12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده):</strong> تغییر داده با گذشت زمان. دو نوع داریم: <em>data drift</em> (ورودی‌ها عوض می‌شوند؛ مثلاً کلمه‌های جدید) و <em><a href="../12-glossary.html#term-concept-drift" class="term">concept drift</a></em> (رابطه‌ی ورودی و جواب عوض می‌شود؛ مثلاً همان جمله حالا معنای دیگری دارد). توضیح بیشتر: <a href="../09-model-lifecycle.html">فصل 9</a>.</li>
-<li><strong><a href="../12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index):</strong> عددی که می‌گوید توزیع یک مقدار (اینجا احتمال‌هایی که مدل می‌دهد) چقدر نسبت به دوره‌ی مرجع جابه‌جا شده. مثال: اگر روزی که مدل را آموزش دادیم امتیازها در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) با تعداد برابر پخش شده بودند و حالا همه‌ی آن‌ها در یک سطل بیفتند، PSI بزرگ می‌شود. فرمولش ساده است: اگر <code>r</code> و <code>c</code> سهم داده‌ها در هر سطل برای دوره‌ی مرجع و دوره‌ی تازه باشند، PSI برابر مجموع <code>(c - r) × ln(c / r)</code> روی همه‌ی سطل‌هاست (<code>ln</code> لگاریتم طبیعی است)؛ هر سطلی که سهمش عوض شده باشد چیزی به عدد اضافه می‌کند و اگر هیچ سهمی عوض نشده باشد PSI صفر است. (در کد ما سطل‌ها از دهک‌های دوره‌ی مرجع ساخته می‌شوند: مرزها طوری‌اند که در دوره‌ی مرجع هر سطل دقیقاً 10٪ داده داشته باشد.) قاعده‌ی تجربی: زیر 0.1 پایدار، 0.1 تا 0.25 هشدار، بالای 0.25 تغییر بزرگ.</li>
+<li><strong><a href="../12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده):</strong> تغییر داده با گذشت زمان. دو نوع داریم:
+<ul>
+<li><em>data drift</em>: ورودی‌ها عوض می‌شوند. مثلاً مشتری‌ها کلمه‌های جدید می‌نویسند.</li>
+<li><em><a href="../12-glossary.html#term-concept-drift" class="term">concept drift</a></em>: رابطه‌ی ورودی و جواب عوض می‌شود. مثلاً همان جمله حالا معنای دیگری دارد.</li>
+<li>توضیح بیشتر: <a href="../09-model-lifecycle.html">فصل 9</a>.</li>
+</ul>
+</li>
+<li><strong><a href="../12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index):</strong> عددی که می‌گوید توزیع یک مقدار (اینجا احتمال‌هایی که مدل می‌دهد) چقدر نسبت به دوره‌ی مرجع جابه‌جا شده.
+<ul>
+<li>مثال: روزی که مدل را آموزش دادیم، امتیازها در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) با تعداد برابر پخش شده بودند. اگر حالا همه‌ی امتیازها در یک سطل بیفتند، PSI بزرگ می‌شود.</li>
+<li>فرمول: برای هر سطل، <code>r</code> سهم داده‌ها در دوره‌ی مرجع و <code>c</code> سهم آن در دوره‌ی تازه است. PSI مجموع <code>(c - r) × ln(c / r)</code> روی همه‌ی سطل‌هاست. (<code>ln</code> لگاریتم طبیعی است.)</li>
+<li>هر سطلی که سهمش عوض شده باشد چیزی به عدد اضافه می‌کند. اگر هیچ سهمی عوض نشده باشد، PSI صفر است.</li>
+<li>مثال عددی با دو سطل: سهم‌های مرجع <code>0.5</code> و <code>0.5</code> بوده‌اند و حالا <code>0.8</code> و <code>0.2</code> شده‌اند. سطل اول <code>0.3 × ln(1.6) ≈ 0.141</code> اضافه می‌کند و سطل دوم <code>-0.3 × ln(0.4) ≈ 0.275</code>. مجموع حدود 0.416 است، یعنی تغییر بزرگ.</li>
+<li>در کد ما سطل‌ها از دهک‌های دوره‌ی مرجع ساخته می‌شوند: مرزها طوری‌اند که در دوره‌ی مرجع هر سطل دقیقاً 10٪ داده داشته باشد.</li>
+<li>قاعده‌ی تجربی: زیر 0.1 پایدار، 0.1 تا 0.25 هشدار، بالای 0.25 تغییر بزرگ.</li>
+</ul>
+</li>
 <li><strong><a href="../12-glossary.html#term-oov" class="term">OOV</a> (out of <a href="../12-glossary.html#term-vocabulary" class="term">vocabulary</a>):</strong> سهم کلمه‌هایی که در داده‌ی آموزش هرگز ندیده‌ایم. اگر ناگهان زیاد شود، مردم دارند جور دیگری می‌نویسند.</li>
 </ul>
 </div>
@@ -211,9 +231,15 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <div dir="rtl">
 <p>چند نکته برای خواندن کد:</p>
 <ul>
-<li><code>T = 0.43</code> همان threshold بهترین F1 در چالش 3 است، نه threshold هزینه‌ی چالش 4 (0.14). این‌جا فقط می‌خواهیم نوع خطاها را ببینیم و با عددهای F1 چالش 3 (0.861) مقایسه کنیم؛ با 0.14 شکایت‌های از دست‌رفته کمتر و false alarmها بیشتر می‌شدند، پس اعداد جدول زیر با آن threshold فرق می‌کنند.</li>
+<li><code>T = 0.43</code> همان threshold بهترین F1 در چالش 3 است، نه threshold هزینه‌ی چالش 4 (0.14). اینجا فقط می‌خواهیم نوع خطاها را ببینیم و با عددهای F1 چالش 3 (0.861) مقایسه کنیم. با 0.14 شکایت‌های از دست‌رفته کمتر و false alarmها بیشتر می‌شدند، پس اعداد جدول زیر با آن threshold فرق می‌کنند.</li>
 <li><code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد (<a href="02-labels-and-leakage.html">چالش 2</a>). به همین دلیل در <code>rating</code> فقط 2، 4، 8 و 10 می‌بینیم (2 و 4: منفی؛ 8 و 10: مثبت).</li>
-<li>هر دسته با یک <strong><a href="../12-glossary.html#term-regex" class="term">regex</a></strong> (الگوی جست‌وجو در متن) تعریف شده است. <code>|</code> یعنی «یا»، پس <code>r&quot;<bdi>ولی</bdi>|<bdi>اما</bdi>&quot;</code> نظرهایی را می‌گیرد که «ولی» یا «اما» دارند؛ <code>\b</code> مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود. حرف <code>r</code> قبل از رشته یعنی بک‌اسلش‌ها همان‌طور که هستند به regex برسند.</li>
+<li>هر دسته با یک <strong><a href="../12-glossary.html#term-regex" class="term">regex</a></strong> (الگوی جست‌وجو در متن) تعریف شده است.
+<ul>
+<li><code>|</code> یعنی «یا». پس <code>r&quot;<bdi>ولی</bdi>|<bdi>اما</bdi>&quot;</code> نظرهایی را می‌گیرد که «ولی» یا «اما» دارند.</li>
+<li><code>\b</code> مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود.</li>
+<li>حرف <code>r</code> قبل از رشته یعنی بک‌اسلش‌ها همان‌طور که هستند به regex برسند.</li>
+</ul>
+</li>
 <li><code>lambda d: ...</code> تابع کوتاه بی‌نام است: <code>fn_rate(s)</code> نسبت شکایت‌های واقعی (<code>y == 1</code>) را حساب می‌کند که مدل نفرستاد.</li>
 <li>در <code>{'(0, 10]': 0.845, ...}</code> نماد <code>(0, 10]</code> یعنی «بیشتر از 0 و حداکثر 10 نویسه». این بازه‌ها را <code>pd.cut</code> از روی طول متن می‌سازد و <code>groupby</code> برای هر بازه جدا F1 را حساب می‌کند.</li>
 <li><code>fp.sample(10, random_state=...)</code> ده false alarm تصادفی (ولی تکرارپذیر) برمی‌دارد و <code>itertuples()</code> آن‌ها را ردیف‌به‌ردیف برای چاپ می‌دهد.</li>
@@ -314,10 +340,20 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <td>0.750</td>
 </tr>
 </tbody>
-</table></div><p>بزرگ‌ترین ضعف <strong>کلمه‌ی تضاد</strong> است: 13.1٪ نظرها «ولی/اما/فقط» دارند و در آن‌ها 22.1٪ شکایت‌ها را از دست می‌دهیم، حدود 1.8 برابر <a href="../12-glossary.html#term-mean" class="term">میانگین</a> (0.124). مثال واقعی از شکایت‌های از دست‌رفته: «کباب ها به نسبت خوب بود ولی برنج افتضاح…» (در نمونه‌ی چاپ‌شده) و «حمص عالی بادمجان افتضاح» (در همین test است ولی در نمونه‌ی ششتایی چاپ نشده)، که مدل نیمه‌ی مثبت جمله را بیشتر وزن می‌دهد. نکته‌ی دوم: در نظرهایی که کلمه‌ی نفی دارند false alarm 19.3٪ است (پنج برابر میانگین): مثلاً «اصلاً هم خشک نبود» یا «هیچ وقت ناراضی نبودم» مثبت‌اند ولی مدل «ناراضی» و «خشک» را می‌بیند. دسته‌ی لاتین فقط حدود 0.2٪ ردیف‌ها (حدود 100 ردیف) است؛ با این تعداد نتیجه‌گیری قطعی نمی‌شود.</p>
+</table></div><p>بزرگ‌ترین ضعف <strong>کلمه‌ی تضاد</strong> است. 13.1٪ نظرها «ولی»، «اما» یا «فقط» دارند و در آن‌ها 22.1٪ شکایت‌ها را از دست می‌دهیم. این حدود 1.8 برابر <a href="../12-glossary.html#term-mean" class="term">میانگین</a> (0.124) است. مثال واقعی از شکایت‌های از دست‌رفته: «کباب ها به نسبت خوب بود ولی برنج افتضاح…» (در نمونه‌ی چاپ‌شده) و «حمص عالی بادمجان افتضاح» (در همین test است ولی در نمونه‌ی ششتایی چاپ نشده). مدل نیمه‌ی مثبت جمله را بیشتر وزن می‌دهد.</p>
+<p>نکته‌ی دوم: در نظرهایی که کلمه‌ی نفی دارند، false alarm برابر 19.3٪ است، یعنی حدود پنج برابر میانگین. مثلاً «اصلاً هم خشک نبود» یا «هیچ وقت ناراضی نبودم» مثبت‌اند، ولی مدل «ناراضی» و «خشک» را می‌بیند.</p>
+<p>دسته‌ی لاتین فقط حدود 0.2٪ ردیف‌ها (حدود 100 ردیف) است. با این تعداد نتیجه‌گیری قطعی نمی‌شود.</p>
 <p>بر پایه‌ی طول، F1 برای نظرهای کوتاه (تا 30 نویسه) از میانگین پایین‌تر است (0.845 و 0.818) و برای نظرهای بلندتر از 80 نویسه بالاتر (0.898)؛ چون متن بلند شواهد بیشتری دارد.</p>
 <h3 id="2-در-نمونهی-ما-بیشتر-false-alarmها-واقعاً-false-alarm-نیستند">2. در نمونه‌ی ما بیشتر «false alarm»ها واقعاً false alarm نیستند</h3>
-<p>1,647 false alarm داریم و همه‌شان امتیاز 8 (1162 مورد) یا 10 (485 مورد) دارند. <a href="../12-glossary.html#term-label" class="term">برچسب</a> «مثبت» فقط از ستاره می‌آید، ولی ستاره‌ی 8 هم می‌تواند با یک شکایت همراه باشد. ما ده نمونه‌ی چاپ‌شده را خودمان خواندیم: <strong>شش</strong> مورد شکایت روشن بودند («سیب‌زمینی مونده و سفت»، «نان و قاشق گذاشته نشده بود»، «ماست ترش سفارش دادم ولی کاملاً شیرین بود»، «جوجه خیلی شور بود»…)، یکی شکایتی بود که با پیگیری حل شده، یکی پیشنهاد («از پاکت به جای پلاستیک استفاده شود») و <strong>دو</strong> مورد واقعاً اشتباه مدل بودند («هیچ وقت ناراضی نبودم» و «اصلاً هم خشک نبود»؛ در هر دو، یک کلمه‌ی منفی («ناراضی»، «خشک») با کلمه‌ی نفی خنثی شده است). این قضاوت دستی روی ده نمونه است و نباید به کل 1647 مورد تعمیم داده شود؛ ولی جهت آن روشن است: «خطای مدل» اغلب خطای برچسب است، و همین موضوع پشتیبانی را خوشحال می‌کند چون شکایت‌های پنهان را می‌بیند.</p>
+<p>1,647 false alarm داریم و همه‌شان امتیاز 8 (1162 مورد) یا 10 (485 مورد) دارند. <a href="../12-glossary.html#term-label" class="term">برچسب</a> «مثبت» فقط از ستاره می‌آید، ولی ستاره‌ی 8 هم می‌تواند با یک شکایت همراه باشد.</p>
+<p>ما ده نمونه‌ی چاپ‌شده را خودمان خواندیم:</p>
+<ul>
+<li><strong>شش</strong> مورد شکایت روشن بودند: «سیب‌زمینی مونده و سفت»، «نان و قاشق گذاشته نشده بود»، «ماست ترش سفارش دادم ولی کاملاً شیرین بود»، «جوجه خیلی شور بود» و مانند آن.</li>
+<li>یک مورد شکایتی بود که با پیگیری حل شده بود.</li>
+<li>یک مورد پیشنهاد بود: «از پاکت به جای پلاستیک استفاده شود».</li>
+<li><strong>دو</strong> مورد واقعاً اشتباه مدل بودند: «هیچ وقت ناراضی نبودم» و «اصلاً هم خشک نبود». در هر دو، یک کلمه‌ی منفی («ناراضی»، «خشک») با کلمه‌ی نفی خنثی شده است.</li>
+</ul>
+<p>این قضاوت دستی روی ده نمونه است و نباید به کل 1647 مورد تعمیم داده شود. ولی جهت آن روشن است: «خطای مدل» اغلب خطای برچسب است. همین موضوع پشتیبانی را خوشحال می‌کند، چون شکایت‌های پنهان را می‌بیند.</p>
 <p>شکایت‌های از دست‌رفته (1,293 مورد) بیشتر جمله‌های کوتاه و بدون کلمه‌ی منفی آشکارند: «کیک کج شده بود»، «کیفیت کم شده»، «یک مورد از فاکتور در زمان تحویل کسری داشت». هیچ‌کدام کلمه‌ای مثل «افتضاح» ندارند.</p>
 <h3 id="3-یک-اصلاح-که-جواب-نداد">3. یک اصلاح که جواب نداد</h3>
 <p>برای ضعف کلمه‌ی تضاد یک <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> اضافه کردیم (نسخه‌ی v2): کلمه‌های بعد از <strong>آخرین</strong> کلمه‌ی تضاد را با پیشوند <code>a:</code> دوباره به مدل می‌دهیم، با این فرض که شکایت معمولاً بعد از «ولی» است. نتیجه:</p>
@@ -402,7 +438,15 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <td>0.832</td>
 </tr>
 </tbody>
-</table></div><p>(یک نکته‌ی صادقانه: ردیف‌های validation هم جزو ردیف‌های 2023 این جدول‌اند و هم مرجع PSI، پس PSI سال 2023 تقریباً از قبل صفر است؛ ردیف‌های 2024 و بعد از آن مقایسه‌ی واقعی‌اند.) در این داده <a href="../12-glossary.html#term-drift" class="term">drift</a> قابل‌توجهی نمی‌بینیم: PSI تا 2024H2 حداکثر 0.004 است، OOV ثابت (حدود 0.01) و F1 بین 0.856 و 0.869. تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است، که میانگین امتیاز مدل هم دقیقاً آن را دنبال می‌کند. آخرین ردیف (1,046 نظر، فقط ژانویه‌ی 2025 که تا آن‌جا داده داریم) کم است و PSI برابر 0.037 هنوز زیر 0.1 است؛ F1 برابر 0.832 با این تعداد نمونه تغییر معناداری نیست.</p>
+</table></div><p>یک نکته‌ی صادقانه: ردیف‌های validation هم جزو ردیف‌های 2023 این جدول‌اند و هم مرجع PSI. پس PSI سال 2023 تقریباً از قبل صفر است. ردیف‌های 2024 و بعد از آن مقایسه‌ی واقعی‌اند.</p>
+<p>در این داده <a href="../12-glossary.html#term-drift" class="term">drift</a> قابل‌توجهی نمی‌بینیم:</p>
+<ul>
+<li>PSI تا 2024H2 حداکثر 0.004 است.</li>
+<li>OOV ثابت است (حدود 0.01).</li>
+<li>F1 بین 0.856 و 0.869 می‌ماند.</li>
+</ul>
+<p>تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است. میانگین امتیاز مدل هم دقیقاً آن را دنبال می‌کند.</p>
+<p>آخرین ردیف فقط 1,046 نظر دارد (ژانویه‌ی 2025، چون تا همان‌جا داده داریم). این عدد کم است. PSI برابر 0.037 هنوز زیر 0.1 است، و F1 برابر 0.832 با این تعداد نمونه تغییر معناداری نیست.</p>
 <p><strong>نتیجه‌ی مهم:</strong> <a href="../12-glossary.html#term-retrain" class="term">retrain</a> «چون شش ماه گذشته» لازم نیست. در <a href="07-promotion-and-monitoring.html">چالش 7</a> یک قاعده‌ی روشن برای تصمیم‌گیری می‌نویسیم و نشان می‌دهیم اگر drift واقعی رخ بدهد (مثلاً یک تغییر املای شبیه‌سازی‌شده)، هشدار چطور کار می‌کند.</p>
 <p><a id="sec-4"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
@@ -480,7 +524,7 @@ fp = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.p &gt;= T)]
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=77bc918180"></script>
+<script src="../assets/site.js?v=65901a8acc"></script>
 
 </body>
 </html>
