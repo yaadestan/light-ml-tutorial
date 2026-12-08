@@ -111,6 +111,7 @@
 </ul>
 <p>مثال کوچک: اگر غلظت 5 روز اخیر <code>30, 32, 31, 40, 38</code> بوده باشد، پیش‌بینی naive برای هر 7 روز بعد <code>38</code> است.</p>
 </div>
+<p><img src="figures/ch05_baselines.png" alt="پیش‌بینی naive و seasonal naive روی یک سری هفتگی در برابر مقدار واقعی، با MAE هرکدام" loading="lazy"></p>
 <p><a id="ets"></a></p>
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</h3>
@@ -118,6 +119,7 @@
 <div dir="rtl">
 <p>مدل‌های <strong>ETS</strong> (سه حرف برای Error، <a href="12-glossary.html#term-seasonality" class="term">Trend</a> و Seasonal) از ساده‌ترین ایده شروع می‌کنند: یک «سطح» (level) نگه می‌دارند، یعنی برآوردی از اینکه مقدار «معمولی» این روزها چقدر است. هر روز که عدد جدید می‌رسد، سطح را با <a href="12-glossary.html#term-mean" class="term">میانگین</a>‌گیری نمایی کمی به سمت آن عدد می‌بریم:</p>
 </div>
+<p><img src="figures/ch05_ets_alpha.png" alt="اثر α در میانگین‌گیری نمایی: α کوچک نرم و کند، α بزرگ سریع ولی پرنوسان" loading="lazy"></p>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">level_new = alpha * y_today + (1 - alpha) * level_old
 </code></pre>
 <div dir="rtl">
@@ -150,6 +152,9 @@ level after day 3 = 0.5 * 11 + 0.5 * 11 = 11
 </div>
 <div dir="rtl">
 <p>یک <a href="12-glossary.html#term-split" class="term">split</a> ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. اگر آن 30 روز تصادفاً آرام بوده باشند، مدل بیش از حد خوب به نظر می‌آید.</p>
+</div>
+<p><img src="figures/ch05_rolling_origin.png" alt="rolling-origin backtest: هر origin با داده‌ی تا همان روز آموزش می‌بیند و 7 روز بعد را پیش‌بینی می‌کند" loading="lazy"></p>
+<div dir="rtl">
 <p>روش بهتر <strong>rolling-origin backtest</strong> است. backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم. قدم‌ها:</p>
 <ol>
 <li>یک «نقطه‌ی شروع» (origin یا cutoff) انتخاب می‌کنیم.</li>
@@ -172,6 +177,7 @@ level after day 3 = 0.5 * 11 + 0.5 * 11 = 11
 <li><strong>MASE:</strong> خطای ما را با خطای روش «همان روز هفته‌ی قبل» روی تاریخچه مقایسه می‌کند: MAE پیش‌بینی ما تقسیم بر MAE روش seasonal naive روی داده‌ی گذشته. کمتر از 1 یعنی از seasonal naive بهتر هستیم. فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت <code>MASE = 4.25 / 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
 </ul>
 </div>
+<p><img src="figures/ch05_error_metrics.png" alt="مثال چهارروزه‌ی مقدار واقعی و پیش‌بینی با خطای هر روز و MAE و WAPE و MASE" loading="lazy"></p>
 <p><a id="sec-3"></a></p>
 <div dir="rtl">
 <h2 id="داده-pm25-روزانهی-تهران">داده: PM2.5 روزانه‌ی تهران</h2>

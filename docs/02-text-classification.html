@@ -228,6 +228,7 @@
 all    = 4 + 4 - 2 = 6
 Jaccard = 2 / 6 = 0.33
 </code></pre>
+<p><img src="figures/ch02_ngram_overlap.svg" alt="تکه‌های سه‌حرفی «کتاب»، «کتاب‌ها»، «کتابی» و «دفتر» و شباهت Jaccard هرکدام با «کتاب»" loading="lazy"></p>
 <div dir="rtl">
 <p>یعنی حدود یک‌سوم تکه‌ها بین دو مجموعه مشترک است.</p>
 <p>قطعه‌ی کد زیر این ایده‌ها را روی «کتاب» نشان می‌دهد. <code>CountVectorizer</code> ابزار scikit-learn برای شمردن n-gramهاست. اینجا فقط برای فهرست‌کردن آن‌ها استفاده شده و <code>ngram_range=(3, 3)</code> یعنی فقط سه‌حرفی‌ها. <code>ch02_common</code> فایل کمکی مشترک فصل است که در بخش 2 کامل می‌بینی.</p>
@@ -340,6 +341,9 @@ score +4 -&gt; probability 0.982
 <li>کیبورد عربی: اگر کسی «کتاب فارسی» را با کیبورد عربی بنویسد، به چشم همان است ولی نویسه‌ها فرق دارند و Jaccard از 1.00 به 0.38 می‌افتد. بعد از normalization دوباره 1.00 می‌شود. تابع normalize را در بخش 2 می‌نویسیم.</li>
 <li><strong>hashing trick:</strong> توضیحش در ادامه آمده است. در خروجی دیدی که bucketهای <code>HashingVectorizer</code> با محاسبه‌ی دستی دقیقاً یکی بود.</li>
 </ul>
+</div>
+<p><img src="figures/ch02_hashing.svg" alt="هر تکه با hash به شماره‌ی یک خانه می‌رود؛ بردار 262144 خانه‌ای فقط چند خانه‌ی غیرصفر دارد و با خانه‌های کمتر برخورد بیشتر می‌شود" loading="lazy"></p>
+<div dir="rtl">
 <p><strong>hashing trick قدم‌به‌قدم.</strong> روش معمول این است که برای هر n-gram یک ستون در یک vocabulary (فهرست ثابت n-gramها) بسازند. این فهرست باید ذخیره شود و با داده‌ی تازه بزرگ‌تر می‌شود. hashing trick این فهرست را حذف می‌کند:</p>
 <ol>
 <li>هر n-gram را به یک <strong>تابع <a href="12-glossary.html#term-hash" class="term">hash</a></strong> می‌دهیم. تابع hash هر رشته را به یک عدد صحیح تبدیل می‌کند و ورودی یکسان همیشه همان عدد را می‌دهد. scikit-learn از تابع <a href="12-glossary.html#term-murmurhash" class="term"><code>murmurhash3_32</code></a> استفاده می‌کند. این تابع ممکن است عدد منفی بدهد، برای همین <code>abs</code> می‌گیریم.</li>
@@ -1289,6 +1293,9 @@ hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
 <li><code>t_hi</code>: کم‌ترین آستانه‌ای که روی validation به precision حداقل 0.99 می‌رسد. بالاتر از آن، پیام را خودکار spam می‌نامیم.</li>
 <li><code>t_lo</code>: آستانه‌ای که زیرش حداکثر 1 درصد از spamهای validation قرار می‌گیرد. زیر آن خودکار ham می‌گوییم. بین این دو، پیام به آدم (review) می‌رسد.</li>
 </ol>
+</div>
+<p><img src="figures/ch02_threshold_band.png" alt="هیستوگرام امتیاز پیام‌های ham و spam با دو آستانه‌ی t_lo و t_hi و سه ناحیه: ham خودکار، بررسی انسانی، spam خودکار" loading="lazy"></p>
+<div dir="rtl">
 <p>تابع <code>precision_recall_curve</code> برای هر آستانه‌ی ممکن precision و recall را برمی‌گرداند و <code>t_hi</code> را با آن پیدا می‌کنیم. در آخر نشان می‌دهیم خود scikit-learn هم با <a href="12-glossary.html#term-tuned-threshold" class="term"><code>TunedThresholdClassifierCV</code></a> همین کار را می‌کند. دو نکته‌ی API: با <code>cv=&quot;prefit&quot;</code> باید <code>refit=False</code> بدهی، و داده‌ای که به <code>.fit()</code> می‌دهی باید غیر از داده‌ی آموزش مدل باشد (اینجا validation).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part F: confidence thresholds and an &#x27;abstain / review&#x27; band.&quot;&quot;&quot;</span>

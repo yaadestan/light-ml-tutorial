@@ -151,6 +151,9 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 </div>
 <div dir="rtl">
 <p>داده‌ی ما رفتار تکرارشونده دارد. به این رفتار <strong><a href="12-glossary.html#term-seasonality" class="term">seasonality</a></strong> می‌گوییم (<a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>): شب‌ها آلوده‌تر از بعدازظهرهاست و زمستان آلوده‌تر از بهار. اگر این را نادیده بگیریم، هر شب زمستان «عجیب» به نظر می‌رسد.</p>
+</div>
+<p><img src="figures/ch04_seasonal_bucket.png" alt="میانه و بازه‌ی P5 تا P95 ساعتی PM2.5 در آذر و اردیبهشت؛ عدد 60 در آذر معمول است و در اردیبهشت خیلی بالاست" loading="lazy"></p>
+<div dir="rtl">
 <p>راه ساده‌ی احتساب آن، <strong><a href="12-glossary.html#term-bucket" class="term">سطل</a>‌بندی</strong> (bucket) است. مثل این است که برای هر «ساعت از هر ماه» یک دفترچه‌ی جدا داشته باشیم:</p>
 <ol>
 <li>نقاط گذشته را بر اساس «ماه × ساعت» (یا «روز هفته × ساعت») دسته می‌کنیم. مثلاً سطل «ژانویه ساعت 18» فقط ساعت 18 همه‌ی ژانویه‌های سال‌های گذشته را دارد. به چنین سطلی که بر پایه‌ی زمان ساخته شده <a href="12-glossary.html#term-seasonal-bucket" class="term">seasonal bucket</a> می‌گوییم.</li>
@@ -165,6 +168,9 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 </div>
 <div dir="rtl">
 <p><a href="12-glossary.html#term-isolation-forest" class="term"><code>IsolationForest</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> یک مدل «بدون برچسب» است. ایده‌اش مثل پیدا کردن آدم عجیب در یک میدان شلوغ است: کسی که دور از جمعیت ایستاده با چند خط کشیدن روی نقشه از بقیه جدا می‌شود، ولی کسی که وسط جمعیت است به خط‌های زیادی نیاز دارد.</p>
+</div>
+<p><img src="figures/ch04_isolation.png" alt="برش‌های تصادفی؛ نقطه‌ی پرت با چند برش جدا می‌شود و بقیه با برش‌های خیلی بیشتر" loading="lazy"></p>
+<div dir="rtl">
 <p>مدل این کار را این‌طور انجام می‌دهد:</p>
 <ol>
 <li>تعداد زیادی درخت تصادفی می‌سازد. هر درخت داده را با برش‌های تصادفی تکه می‌کند.</li>
@@ -179,6 +185,9 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 </div>
 <div dir="rtl">
 <p>یک ناهنجاری واقعی معمولاً چند ساعت طول می‌کشد. مثلاً یک روز آلودگی شدید چند ساعت پشت‌سرهم score بالا می‌دهد. اگر برای هر ساعت جدا alert بفرستیم، برای یک اتفاق چند پیام می‌رسد و آدم‌ها خسته می‌شوند.</p>
+</div>
+<p><img src="figures/ch04_alert_merge.png" alt="ساعت‌های flag‌شده که حداکثر 3 ساعت از هم فاصله دارند در یک alert ادغام می‌شوند" loading="lazy"></p>
+<div dir="rtl">
 <p>پس ساعت‌های flag‌شده (ساعت‌هایی که score‌شان از آستانه بالاتر رفته) را ادغام می‌کنیم: اگر فاصله‌ی دو ساعت flag‌شده حداکثر 3 ساعت باشد، هر دو در <strong>یک alert</strong> می‌روند. با 3 ساعت، یک وقفه‌ی کوتاه وسط یک رویداد را دو alert حساب نمی‌کنیم و دو رویداد جدا را هم یکی نمی‌کنیم. با این تعریف دو عدد را اندازه می‌گیریم:</p>
 <ul>
 <li><strong><a href="12-glossary.html#term-recall" class="term">recall</a></strong> (بازیابی): از ناهنجاری‌های واقعی، چند درصد را گرفتیم؟</li>

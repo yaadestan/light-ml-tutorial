@@ -299,6 +299,10 @@ def load_splits():
 
 </div>
 
+![مسیر یک نظر از نرمال‌سازی و مدل و calibration تا abstain و مقصد نهایی](figures/ch10_router.svg)
+
+![softmax با beta‌های مختلف روی امتیازهای 2، 1 و 0](figures/ch10_temperature.png)
+
 ```python
 """Chapter 10 capstone: a review router for Persian text (negative / positive / neutral).
 

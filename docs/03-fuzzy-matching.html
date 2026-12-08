@@ -233,6 +233,9 @@ query  : ملی نفت ایران شرکت
 <li><strong>partial_ratio:</strong> رشته‌ی کوتاه‌تر را با بهترین تکه‌ی هم‌اندازه از رشته‌ی بلندتر مقایسه می‌کند. پس برای متنی که داخل متن بلندتر آمده، امتیاز بالا می‌دهد.</li>
 <li><strong>WRatio:</strong> چند معیار بالا را با وزن‌هایی که خود RapidFuzz تعیین کرده ترکیب می‌کند و بزرگ‌ترین امتیاز را برمی‌گرداند.</li>
 </ul>
+</div>
+<p><img src="figures/ch03_edit_distance.svg" alt="جدول فاصله‌ی ویرایش بین «تهران» و «طهران» با نتیجه‌ی 1" loading="lazy"></p>
+<div dir="rtl">
 <p>فرمول ratio، با مثال «تهران» و «طهران». برای تبدیل یکی به دیگری دو ویرایش لازم است (حذف «ت» و درج «ط»):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ratio = 100 * (1 - edits / (len_a + len_b))
@@ -997,6 +1000,9 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم. نشان می‌دهد چقدر کار کم شد (کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند).</li>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
 </ul>
+</div>
+<p><img src="figures/ch03_blocking.png" alt="همه‌ی جفت‌ها در برابر جفت‌های کاندید بعد از blocking؛ کار خیلی کمتر و چند جفت درست که از دست می‌روند" loading="lazy"></p>
+<div dir="rtl">
 <p>دو کلید می‌سازیم:</p>
 <ol>
 <li><strong>کد مدل</strong>: توکن‌هایی که هم حرف دارند هم عدد، مثل <code>pslx350h</code>.</li>

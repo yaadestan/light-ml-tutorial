@@ -331,7 +331,10 @@ t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
 <td>0.978</td>
 </tr>
 </tbody>
-</table></div><p>با threshold برابر 0.50 هزینه بیش از دو برابر حالت 0.14 است (282 در برابر 117). «بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a>» (226) هم تقریباً دو برابر 117 است، چون F1 فرض می‌کند دو خطا هزینه‌ی برابر دارند. آنچه معنا دارد این است که threshold از <strong>هزینه</strong> می‌آید.</p>
+</table></div></div>
+<p><img src="../figures/p04_cost_threshold.png" alt="هزینه‌ی کل بر حسب threshold؛ کمترین هزینه نزدیک 1/9 است نه 0.5" loading="lazy"></p>
+<div dir="rtl">
+<p>با threshold برابر 0.50 هزینه بیش از دو برابر حالت 0.14 است (282 در برابر 117). «بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a>» (226) هم تقریباً دو برابر 117 است، چون F1 فرض می‌کند دو خطا هزینه‌ی برابر دارند. آنچه معنا دارد این است که threshold از <strong>هزینه</strong> می‌آید.</p>
 <p>جالب این است که threshold نظری (0.111) و threshold پیدا شده روی validation (0.14) نتیجه‌ی تقریباً یکسانی روی test می‌دهند (121 و 117). هر دو راه در این مسئله خوب جواب داده‌اند.</p>
 <p>بهای این انتخاب را هم باید صادقانه گفت: با threshold 0.14، پشتیبانی باید 27.4٪ نظرها را بخواند (در برابر 18.8٪ با 0.5)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> از 0.874 به 0.701 می‌رسد. اگر ظرفیت پشتیبانی کمتر است، هزینه‌ی خطای از دست‌رفته را کمتر بگیر یا صف را بر اساس احتمال مرتب کن. این تصمیم کسب‌وکاری است، نه آماری.</p>
 <h3 id="calibration">calibration</h3>

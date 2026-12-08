@@ -39,6 +39,8 @@
 
 </div>
 
+![یک متن تکراری در split تصادفی هم در train و هم در test می‌افتد؛ split گروهی همه‌ی نسخه‌هایش را به یک سمت می‌برد](../figures/p02_leakage.svg)
+
 <!-- data-box: snappfood-comments -->
 
 <div dir="rtl">

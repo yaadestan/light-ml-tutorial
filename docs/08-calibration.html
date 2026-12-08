@@ -216,6 +216,9 @@ z = +2  -&gt;  p = 0.881
 <li><strong><a href="12-glossary.html#term-ece" class="term">ECE</a></strong> (Expected Calibration Error): برای هر سطل <code class="fa">|سهم واقعی - میانگین پیش‌بینی|</code> را حساب می‌کنیم و با وزنِ سهم نمونه‌های آن سطل جمع می‌کنیم. مثلاً سطلی که میانگین پیش‌بینی‌اش 0.74 است ولی فقط 0.44 نظرهایش واقعاً ناراضی‌اند، خطای 0.30 دارد. ECE ساده است، اما به تعداد سطل‌ها و حجم داده حساس است؛ فقط یکی از ابزارهاست.</li>
 <li><strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a>:</strong> احتمال اینکه یک نظر ناراضیِ تصادفی نمره‌ی بالاتری از یک نظر راضیِ تصادفی بگیرد (0.5 یعنی شانسی، 1 یعنی کامل). <strong>PR-AUC</strong> (در scikit-learn: <code>average_precision_score</code>) خلاصه‌ی منحنی precision-recall است و وقتی کلاس مثبت کمیاب است آموزنده‌تر است.</li>
 </ul>
+</div>
+<p><img src="figures/ch08_brier_logloss.png" alt="جریمه‌ی Brier و log loss بر حسب احتمالی که مدل به کلاس درست داده" loading="lazy"></p>
+<div dir="rtl">
 <p>مثال برای Brier و log loss: مدل به نظری که واقعاً ناراضی است (<code>y = 1</code>) احتمال 0.9 داده و به نظری که واقعاً راضی است (<code>y = 0</code>) احتمال 0.2:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Brier = ((0.9 - 1)² + (0.2 - 0)²) / 2 = (0.01 + 0.04) / 2 = 0.025
@@ -236,6 +239,9 @@ p = 0.99, y = 0  -&gt;  Brier = 0.98 , log loss = 4.61
 <li><code>isotonic</code> (<a href="12-glossary.html#term-isotonic" class="term">isotonic regression</a>): یک تابع پله‌ای غیرنزولی. انعطاف‌پذیرتر است، ولی مستعد <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> است. مستندات می‌گویند وقتی نمونه‌ها بیشتر از حدود 1000 باشند، عملکردش مثل <code>sigmoid</code> یا بهتر است. روی داده‌ی کوچک‌تر خطر overfitting دارد.</li>
 <li><code>temperature</code> (<a href="12-glossary.html#term-temperature-scaling" class="term">temperature scaling</a>): فقط <strong>یک</strong> عدد <code>T</code> دارد و نمره‌ها را بر <code>T</code> تقسیم می‌کند. در scikit-learn نسخه‌ی 1.8 اضافه شد. ساده و کم‌ریسک است. ولی چون جابه‌جایی ندارد، نمی‌تواند یک سوگیری ثابت را اصلاح کند، مثلاً بالا رفتن همه‌ی احتمال‌ها. این نکته در نتیجه‌های پایین دیده می‌شود.</li>
 </ul>
+</div>
+<p><img src="figures/ch08_reliability_methods.png" alt="نمودار reliability یک مدل بیش‌ازحد مطمئن، پیش از calibration و بعد از sigmoid و isotonic" loading="lazy"></p>
+<div dir="rtl">
 <p>فرض کن مدل از قبل fit شده است. آن را در <code>FrozenEstimator</code> می‌پیچیم. با این کار <code>fit</code> آن بی‌اثر می‌شود و <code>CalibratedClassifierCV</code> فقط نگاشت را یاد می‌گیرد. (قبلاً برای این کار <code>cv=&quot;prefit&quot;</code> استفاده می‌شد.) جدا نگه‌داشتن داده‌ی calibration از داده‌ی آموزش با خودت است؛ کتابخانه آن را کنترل نمی‌کند.</p>
 <p><a id="sec-3"></a></p>
 <h2 id="دادهی-فارسی-نظرهای-اسنپفود">داده‌ی فارسی: نظرهای اسنپ‌فود</h2>

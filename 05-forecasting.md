@@ -67,6 +67,8 @@
 
 </div>
 
+![پیش‌بینی naive و seasonal naive روی یک سری هفتگی در برابر مقدار واقعی، با MAE هرکدام](figures/ch05_baselines.png)
+
 <a id="ets"></a>
 
 <div dir="rtl">
@@ -80,6 +82,8 @@
 مدل‌های **ETS** (سه حرف برای Error، [Trend](12-glossary.md#term-seasonality) و Seasonal) از ساده‌ترین ایده شروع می‌کنند: یک «سطح» (level) نگه می‌دارند، یعنی برآوردی از اینکه مقدار «معمولی» این روزها چقدر است. هر روز که عدد جدید می‌رسد، سطح را با [میانگین](12-glossary.md#term-mean)‌گیری نمایی کمی به سمت آن عدد می‌بریم:
 
 </div>
+
+![اثر α در میانگین‌گیری نمایی: α کوچک نرم و کند، α بزرگ سریع ولی پرنوسان](figures/ch05_ets_alpha.png)
 
 ```text
 level_new = alpha * y_today + (1 - alpha) * level_old
@@ -143,6 +147,12 @@ value = trend + weekly + yearly + remainder
 
 یک [split](12-glossary.md#term-split) ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. اگر آن 30 روز تصادفاً آرام بوده باشند، مدل بیش از حد خوب به نظر می‌آید.
 
+</div>
+
+![rolling-origin backtest: هر origin با داده‌ی تا همان روز آموزش می‌بیند و 7 روز بعد را پیش‌بینی می‌کند](figures/ch05_rolling_origin.png)
+
+<div dir="rtl">
+
 روش بهتر **rolling-origin backtest** است. backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم. قدم‌ها:
 
 1. یک «نقطه‌ی شروع» (origin یا cutoff) انتخاب می‌کنیم.
@@ -172,6 +182,8 @@ value = trend + weekly + yearly + remainder
 - **MASE:** خطای ما را با خطای روش «همان روز هفته‌ی قبل» روی تاریخچه مقایسه می‌کند: MAE پیش‌بینی ما تقسیم بر MAE روش seasonal naive روی داده‌ی گذشته. کمتر از 1 یعنی از seasonal naive بهتر هستیم. فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت `MASE = 4.25 / 3.5 = 1.214` می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).
 
 </div>
+
+![مثال چهارروزه‌ی مقدار واقعی و پیش‌بینی با خطای هر روز و MAE و WAPE و MASE](figures/ch05_error_metrics.png)
 
 <a id="sec-3"></a>
 
