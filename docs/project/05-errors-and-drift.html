@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟ · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html" class="active" aria-current="page">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-5--تحلیل-خطا-و-drift-مدل-کجا-اشتباه-میکند-و-آیا-زمان-آن-را-خراب-میکند">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> به‌جای نگاه‌کردن به یک عدد کلی، بفهمیم مدل در کدام نوع نظرها ضعیف است و آن «اشتباه‌ها» واقعاً اشتباه‌اند یا نه. بعد بررسی کنیم که با گذشت زمان، رفتار مدل تغییر می‌کند یا نه.</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="04-threshold-and-calibration.html">چالش قبل: threshold و calibration</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p><a href="../12-glossary.html#term-f1" class="term">F1</a> روی <a href="../12-glossary.html#term-train-val-test" class="term">test</a> برابر 0.861 است و همه راضی‌اند. ولی یک عدد کلی نمی‌گوید <strong>کدام</strong> نظرها را از دست می‌دهیم. پشتیبانی می‌پرسد: «نظری که نوشته <em>غذا خوب بود ولی سرد رسید</em> را می‌گیرید؟». برای جواب‌دادن باید خطاها را دسته‌بندی کنیم. کار دوم: شش ماه بعد باید بدانیم آیا مدل هنوز به همان خوبی کار می‌کند.</p>
+<p><a id="concepts"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong>تحلیل خطا (<a href="../12-glossary.html#term-error-analysis" class="term">error analysis</a>):</strong> خطاهای مدل را فهرست می‌کنیم، به دسته‌های معنادار تقسیم می‌کنیم و برای هر دسته نرخ خطا را جدا اندازه می‌گیریم. اینجا دو نوع خطا داریم: <em>missed complaint</em> (شکایتی که مدل نگرفت؛ همان <a href="../12-glossary.html#term-false-positive" class="term">false negative</a>) و <em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em> (نظری که مدل منفی اعلام کرد ولی برچسبش مثبت است؛ همان false positive).</li>
+<li><strong>کلمه‌ی نفی (negator):</strong> کلماتی مثل «نبود»، «نمی»، «بدون». «سرد بود» منفی است ولی «سرد نبود» مثبت. مدل‌های مبتنی بر شمارش کلمه با نفی مشکل دارند.</li>
+<li><strong>کلمه‌ی تضاد (contrast word):</strong> «ولی»، «اما»، «فقط». جمله‌ی «غذا خوب بود ولی سرد رسید» دو نیمه‌ی مخالف دارد و شکایت در نیمه‌ی دوم است.</li>
+<li><strong>حروف لاتین:</strong> گاهی فارسی را با حروف لاتین می‌نویسند («khob bood»). مدل ما این نوشته‌ها را مثل هر کلمه‌ی دیگر می‌بیند، ولی در آموزش بسیار کم دیده است.</li>
+<li><strong><a href="../12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده):</strong> تغییر داده با گذشت زمان. دو نوع داریم: <em>data drift</em> (ورودی‌ها عوض می‌شوند؛ مثلاً کلمه‌های جدید) و <em><a href="../12-glossary.html#term-concept-drift" class="term">concept drift</a></em> (رابطه‌ی ورودی و جواب عوض می‌شود؛ مثلاً همان جمله حالا معنای دیگری دارد). توضیح بیشتر: <a href="../09-model-lifecycle.html">فصل 9</a>.</li>
+<li><strong><a href="../12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index):</strong> عددی که می‌گوید توزیع یک مقدار (اینجا احتمال‌هایی که مدل می‌دهد) چقدر نسبت به دوره‌ی مرجع جابه‌جا شده. مثال: اگر روزی که مدل را آموزش دادیم امتیازها در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) با تعداد برابر پخش شده بودند و حالا همه‌ی آن‌ها در یک سطل بیفتند، PSI بزرگ می‌شود. فرمولش ساده است: اگر <code>r</code> و <code>c</code> سهم داده‌ها در هر سطل برای دوره‌ی مرجع و دوره‌ی تازه باشند، PSI برابر مجموع <code>(c - r) × ln(c / r)</code> روی همه‌ی سطل‌هاست (<code>ln</code> لگاریتم طبیعی است)؛ هر سطلی که سهمش عوض شده باشد چیزی به عدد اضافه می‌کند و اگر هیچ سهمی عوض نشده باشد PSI صفر است. (در کد ما سطل‌ها از دهک‌های دوره‌ی مرجع ساخته می‌شوند: مرزها طوری‌اند که در دوره‌ی مرجع هر سطل دقیقاً 10٪ داده داشته باشد.) قاعده‌ی تجربی: زیر 0.1 پایدار، 0.1 تا 0.25 هشدار، بالای 0.25 تغییر بزرگ.</li>
+<li><strong><a href="../12-glossary.html#term-oov" class="term">OOV</a> (out of <a href="../12-glossary.html#term-vocabulary" class="term">vocabulary</a>):</strong> سهم کلمه‌هایی که در داده‌ی آموزش هرگز ندیده‌ایم. اگر ناگهان زیاد شود، مردم دارند جور دیگری می‌نویسند.</li>
+</ul>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 5: error analysis (what kind of comment fails?) and drift (does time hurt the model?).
+
+Run: uv run python code/project/p05_error_analysis_drift.py     (needs p03_split_baselines.py first)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+sp = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>)
+tr, va, te = (sp[sp.split == k] <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+va, te = va[va.rating != <span class="hljs-number">6</span>].copy(), te[te.rating != <span class="hljs-number">6</span>].copy()
+T = <span class="hljs-number">0.43</span>                                    <span class="hljs-comment"># the F1-best threshold found on validation in p03</span>
+
+m1 = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(plib.featurize(tr.norm), tr.y)
+te[<span class="hljs-string">&quot;p&quot;</span>] = m1.predict_proba(plib.featurize(te.norm))[:, <span class="hljs-number">1</span>]
+te[<span class="hljs-string">&quot;pred&quot;</span>] = (te.p &gt;= T).astype(<span class="hljs-built_in">int</span>)
+P, R, F = plib.prf(te.y, te.pred)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;model v1 on test: precision <span class="hljs-subst">{P:<span class="hljs-number">.3</span>f}</span> recall <span class="hljs-subst">{R:<span class="hljs-number">.3</span>f}</span> F1 <span class="hljs-subst">{F:<span class="hljs-number">.3</span>f}</span> (n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span>)&quot;</span>)
+
+<span class="hljs-comment"># ---- 1) which kinds of comment fail? --------------------------------------------------------------------------</span>
+GROUPS = {<span class="hljs-string">&quot;has a negator (نبود / نمی / نه / بدون)&quot;</span>: <span class="hljs-string">r&quot;\bنبود|\bنمی|\bنه\b|بدون&quot;</span>,
+          <span class="hljs-string">&quot;talks about delivery (پیک / ارسال / دیر / تاخیر)&quot;</span>: <span class="hljs-string">r&quot;پیک|ارسال|دیر|تاخیر|تحویل&quot;</span>,
+          <span class="hljs-string">&quot;has a contrast word (ولی / اما / فقط)&quot;</span>: <span class="hljs-string">r&quot;\bولی\b|\bاما\b|\bفقط\b&quot;</span>,
+          <span class="hljs-string">&quot;has Latin letters&quot;</span>: <span class="hljs-string">r&quot;[a-z]&quot;</span>}
+fn_rate = <span class="hljs-keyword">lambda</span> d: <span class="hljs-built_in">float</span>((d[d.y == <span class="hljs-number">1</span>].pred == <span class="hljs-number">0</span>).mean())
+fp_rate = <span class="hljs-keyword">lambda</span> d: <span class="hljs-built_in">float</span>((d[d.y == <span class="hljs-number">0</span>].pred == <span class="hljs-number">1</span>).mean())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[1] error rates by kind of comment (all rows: missed complaints <span class="hljs-subst">{fn_rate(te):<span class="hljs-number">.3</span>f}</span>, false alarms <span class="hljs-subst">{fp_rate(te):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+<span class="hljs-keyword">for</span> name, pat <span class="hljs-keyword">in</span> GROUPS.items():
+    s = te[te.norm.<span class="hljs-built_in">str</span>.contains(pat)]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:52s}</span> share <span class="hljs-subst">{<span class="hljs-built_in">len</span>(s) / <span class="hljs-built_in">len</span>(te):<span class="hljs-number">.3</span>f}</span> | missed <span class="hljs-subst">{fn_rate(s):<span class="hljs-number">.3</span>f}</span> | false alarms <span class="hljs-subst">{fp_rate(s):<span class="hljs-number">.3</span>f}</span> | F1 <span class="hljs-subst">{plib.prf(s.y, s.pred)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+te[<span class="hljs-string">&quot;len_bin&quot;</span>] = pd.cut(te.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>(), [<span class="hljs-number">0</span>, <span class="hljs-number">10</span>, <span class="hljs-number">30</span>, <span class="hljs-number">80</span>, <span class="hljs-number">200</span>, <span class="hljs-number">500</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  F1 by length (characters):&quot;</span>, {<span class="hljs-built_in">str</span>(k): <span class="hljs-built_in">round</span>(plib.prf(g.y, g.pred)[<span class="hljs-number">2</span>], <span class="hljs-number">3</span>) <span class="hljs-keyword">for</span> k, g <span class="hljs-keyword">in</span> te.groupby(<span class="hljs-string">&quot;len_bin&quot;</span>, observed=<span class="hljs-literal">True</span>)})
+
+fp, fn = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.pred == <span class="hljs-number">1</span>)], te[(te.y == <span class="hljs-number">1</span>) &amp; (te.pred == <span class="hljs-number">0</span>)]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[2] false alarms: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(fp)}</span>; by star rating <span class="hljs-subst">{fp.rating.value_counts().sort_index().to_dict()}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;    a sample of 10 false alarms (normalized text, stars, score):&quot;</span>)
+<span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> fp.sample(<span class="hljs-number">10</span>, random_state=plib.SEED).itertuples():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{<span class="hljs-built_in">int</span>(r.rating):2d}</span> stars  p=<span class="hljs-subst">{r.p:<span class="hljs-number">.2</span>f}</span>  <span class="hljs-subst">{r.norm[:<span class="hljs-number">95</span>]}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    missed complaints: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(fn)}</span>; sample of 6:&quot;</span>)
+<span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> fn.sample(<span class="hljs-number">6</span>, random_state=plib.SEED).itertuples():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{<span class="hljs-built_in">int</span>(r.rating):2d}</span> stars  p=<span class="hljs-subst">{r.p:<span class="hljs-number">.2</span>f}</span>  <span class="hljs-subst">{r.norm[:<span class="hljs-number">95</span>]}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) a fix for contrast sentences: extra features for the words after the contrast word ----------</span>
+contrast = te.norm.<span class="hljs-built_in">str</span>.contains(GROUPS[<span class="hljs-string">&quot;has a contrast word (ولی / اما / فقط)&quot;</span>])
+m2 = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(plib.featurize(tr.norm, version=<span class="hljs-number">2</span>), tr.y)
+te[<span class="hljs-string">&quot;p2&quot;</span>] = m2.predict_proba(plib.featurize(te.norm, version=<span class="hljs-number">2</span>))[:, <span class="hljs-number">1</span>]
+te[<span class="hljs-string">&quot;pred2&quot;</span>] = (te.p2 &gt;= T).astype(<span class="hljs-built_in">int</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[3] features v2 = v1 + &#x27;words after the last contrast word&#x27; (same model, same threshold)&quot;</span>)
+<span class="hljs-keyword">for</span> name, mask <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;all test rows&quot;</span>, np.ones(<span class="hljs-built_in">len</span>(te), <span class="hljs-built_in">bool</span>)), (<span class="hljs-string">&quot;contrast-word rows&quot;</span>, contrast.to_numpy())):
+    s = te[mask]
+    a, b = plib.prf(s.y, s.pred), plib.prf(s.y, s.pred2)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:20s}</span> v1: P <span class="hljs-subst">{a[<span class="hljs-number">0</span>]:<span class="hljs-number">.3</span>f}</span> R <span class="hljs-subst">{a[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span> F1 <span class="hljs-subst">{a[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span> | v2: P <span class="hljs-subst">{b[<span class="hljs-number">0</span>]:<span class="hljs-number">.3</span>f}</span> R <span class="hljs-subst">{b[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span> F1 <span class="hljs-subst">{b[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) drift: does the deployed model (trained on 2020-2022) get worse later? ----------------------------</span>
+pool = sp[(sp.split != <span class="hljs-string">&quot;train&quot;</span>) &amp; (sp.rating != <span class="hljs-number">6</span>)].copy()
+pool[<span class="hljs-string">&quot;p&quot;</span>] = m1.predict_proba(plib.featurize(pool.norm))[:, <span class="hljs-number">1</span>]
+pool[<span class="hljs-string">&quot;half&quot;</span>] = pool.ts.dt.year.astype(<span class="hljs-built_in">str</span>) + <span class="hljs-string">&quot;H&quot;</span> + ((pool.ts.dt.month &gt; <span class="hljs-number">6</span>) + <span class="hljs-number">1</span>).astype(<span class="hljs-built_in">str</span>)
+ref = pool[pool.split == <span class="hljs-string">&quot;val&quot;</span>].p.to_numpy()
+train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> tr.norm <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> s.split()}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[4] monitoring table per half year (reference = 2023 validation scores)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;period&#x27;</span>:7s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;n&#x27;</span>:&gt;6s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;neg share&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;mean score&#x27;</span>:&gt;10s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;PSI&#x27;</span>:&gt;6s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;OOV words&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;F1 @0.43&#x27;</span>:&gt;8s}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> h, g <span class="hljs-keyword">in</span> pool.groupby(<span class="hljs-string">&quot;half&quot;</span>):
+    toks = [w <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> g.norm <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> s.split()]
+    oov = <span class="hljs-built_in">float</span>(np.mean([w <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> train_vocab <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> toks]))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{h:7s}</span> <span class="hljs-subst">{<span class="hljs-built_in">len</span>(g):6d}</span> <span class="hljs-subst">{g.y.mean():<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{g.p.mean():<span class="hljs-number">10.3</span>f}</span> <span class="hljs-subst">{plib.psi(ref, g.p.to_numpy()):<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{oov:<span class="hljs-number">9.3</span>f}</span> &quot;</span>
+          <span class="hljs-string">f&quot;<span class="hljs-subst">{plib.prf(g.y, (g.p &gt;= T).astype(<span class="hljs-built_in">int</span>))[<span class="hljs-number">2</span>]:<span class="hljs-number">8.3</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد:</p>
+<ul>
+<li><code>T = 0.43</code> همان threshold بهترین F1 در چالش 3 است، نه threshold هزینه‌ی چالش 4 (0.14). این‌جا فقط می‌خواهیم نوع خطاها را ببینیم و با عددهای F1 چالش 3 (0.861) مقایسه کنیم؛ با 0.14 شکایت‌های از دست‌رفته کمتر و false alarmها بیشتر می‌شدند، پس اعداد جدول زیر با آن threshold فرق می‌کنند.</li>
+<li><code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد (<a href="02-labels-and-leakage.html">چالش 2</a>). به همین دلیل در <code>rating</code> فقط 2، 4، 8 و 10 می‌بینیم (2 و 4: منفی؛ 8 و 10: مثبت).</li>
+<li>هر دسته با یک <strong><a href="../12-glossary.html#term-regex" class="term">regex</a></strong> (الگوی جست‌وجو در متن) تعریف شده است. <code>|</code> یعنی «یا»، پس <code>r&quot;ولی|اما&quot;</code> نظرهایی را می‌گیرد که «ولی» یا «اما» دارند؛ <code>\b</code> مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود. حرف <code>r</code> قبل از رشته یعنی بک‌اسلش‌ها همان‌طور که هستند به regex برسند.</li>
+<li><code>lambda d: ...</code> تابع کوتاه بی‌نام است: <code>fn_rate(s)</code> نسبت شکایت‌های واقعی (<code>y == 1</code>) را حساب می‌کند که مدل نفرستاد.</li>
+<li>در <code>{'(0, 10]': 0.845, ...}</code> نماد <code>(0, 10]</code> یعنی «بیشتر از 0 و حداکثر 10 نویسه». این بازه‌ها را <code>pd.cut</code> از روی طول متن می‌سازد و <code>groupby</code> برای هر بازه جدا F1 را حساب می‌کند.</li>
+<li><code>fp.sample(10, random_state=...)</code> ده false alarm تصادفی (ولی تکرارپذیر) برمی‌دارد و <code>itertuples()</code> آن‌ها را ردیف‌به‌ردیف برای چاپ می‌دهد.</li>
+<li><code>plib.psi</code> همان فرمول بالاست: مرزهای سطل‌ها از دهک‌های امتیازهای مرجع می‌آیند، و سهم‌های خیلی کوچک را برای اینکه <code>ln</code> صفر نشود به 0.0001 می‌رسانیم (<code>eps</code> در <code>plib.py</code>).</li>
+</ul>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">model v1 on test: precision 0.847 recall 0.876 F1 0.861 (n=53074)
+
+[1] error rates by kind of comment (all rows: missed complaints 0.124, false alarms 0.039)
+  has a negator (نبود / نمی / نه / بدون)               share 0.094 | missed 0.092 | false alarms 0.193 | F1 0.878
+  talks about delivery (پیک / ارسال / دیر / تاخیر)     share 0.096 | missed 0.139 | false alarms 0.087 | F1 0.828
+  has a contrast word (ولی / اما / فقط)                share 0.131 | missed 0.221 | false alarms 0.057 | F1 0.780
+  has Latin letters                                    share 0.002 | missed 0.308 | false alarms 0.017 | F1 0.750
+  F1 by length (characters): {&#x27;(0, 10]&#x27;: 0.845, &#x27;(10, 30]&#x27;: 0.818, &#x27;(30, 80]&#x27;: 0.856, &#x27;(80, 200]&#x27;: 0.898, &#x27;(200, 500]&#x27;: 0.898}
+
+[2] false alarms: 1647; by star rating {8.0: 1162, 10.0: 485}
+    a sample of 10 false alarms (normalized text, stars, score):
+     8 stars  p=0.67  سیب زمینی ها مونده و سفت بود
+     8 stars  p=0.87  نان و قاشق گذاشته نشده بود بااین که داخل توضیحات هم تاکید کرده بودم
+     8 stars  p=0.60  ابتدا سفارش کامل ارسال نشده بود ولی با پیگیری خوب پشتیبانی و پاسخگویی فروشگاه بسته تکمیلی ارسال
+     8 stars  p=0.57  بعیدمیدونم به گردوی ارسالی بشه گفت ممتاز خیلی خیلی معمولی و البته به این قیمت نمیارزه
+     8 stars  p=0.79  نان به نازکی لواش بود وسبوس آرد کم نسبت به قیمت کوچک وبسیار نازک نان بعنوان پرکنجد گرفتم ولی خی
+     8 stars  p=0.66  ماست ترش سفارش دادم ولی کاملا شیرین بود
+    10 stars  p=0.47  برای اولین بار بهتون سفارش دادم و میخوام بگم حیلی راضی بودم هم نازه بود اصلا هم خشک نبود من تاک
+    10 stars  p=0.44  از پاکت به جای پلاستیک استفاده شود
+    10 stars  p=0.87  هیچ وقت نا راضی نبودم
+     8 stars  p=0.77  جوجه خیلی خیلی شور بود
+    missed complaints: 1293; sample of 6:
+     4 stars  p=0.21  سیب زمبنی اصلا خوب نبود خوراک گردن خوب نبود فقط قیمه لا پلو خوب بود
+     2 stars  p=0.38  کیک کج شده بود
+     4 stars  p=0.38  کباب ها به نسبت خوب بود ولی برنج افتضاح مشتری داره قیمت بالا پرداخت میکنه از کیفیت خوب استفاده 
+     2 stars  p=0.12  یک مورد از فاکتور در زمان تحویل کسری داشت
+     2 stars  p=0.36  گوشتش نچخته بود
+     4 stars  p=0.27  کیفیت کم شده
+
+[3] features v2 = v1 + &#x27;words after the last contrast word&#x27; (same model, same threshold)
+  all test rows        v1: P 0.847 R 0.876 F1 0.861 | v2: P 0.847 R 0.875 F1 0.861
+  contrast-word rows   v1: P 0.781 R 0.779 F1 0.780 | v2: P 0.790 R 0.775 F1 0.782
+
+[4] monitoring table per half year (reference = 2023 validation scores)
+  period       n neg share mean score    PSI OOV words F1 @0.43
+  2023H1   19767     0.209      0.207  0.000     0.009    0.860
+  2023H2   24186     0.202      0.201  0.000     0.010    0.857
+  2024H1   23182     0.204      0.199  0.001     0.010    0.869
+  2024H2   28846     0.192      0.187  0.004     0.010    0.856
+  2025H1    1046     0.160      0.155  0.037     0.011    0.832
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-3"></a></p>
+<h2 id="تحلیل-نتیجهها">تحلیل نتیجه‌ها</h2>
+<p><a id="error-analysis"></a></p>
+<h3 id="1-کدام-نوع-نظر-سختتر-است">1. کدام نوع نظر سخت‌تر است؟</h3>
+<p>روی کل test، 12.4٪ از شکایت‌ها را از دست می‌دهیم (missed) و 3.9٪ از نظرهای مثبت را اشتباهاً منفی می‌دانیم (false alarm). حالا همین نرخ‌ها را برای دسته‌های مختلف می‌بینیم:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>دسته</th>
+<th>سهم از test</th>
+<th>missed</th>
+<th>false alarm</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>همه</td>
+<td>1.000</td>
+<td>0.124</td>
+<td>0.039</td>
+<td>0.861</td>
+</tr>
+<tr>
+<td>کلمه‌ی نفی</td>
+<td>0.094</td>
+<td>0.092</td>
+<td>0.193</td>
+<td>0.878</td>
+</tr>
+<tr>
+<td>درباره‌ی ارسال و تحویل</td>
+<td>0.096</td>
+<td>0.139</td>
+<td>0.087</td>
+<td>0.828</td>
+</tr>
+<tr>
+<td>کلمه‌ی تضاد</td>
+<td>0.131</td>
+<td>0.221</td>
+<td>0.057</td>
+<td>0.780</td>
+</tr>
+<tr>
+<td>حروف لاتین</td>
+<td>0.002</td>
+<td>0.308</td>
+<td>0.017</td>
+<td>0.750</td>
+</tr>
+</tbody>
+</table></div><p>بزرگ‌ترین ضعف <strong>کلمه‌ی تضاد</strong> است: 13.1٪ نظرها «ولی/اما/فقط» دارند و در آن‌ها 22.1٪ شکایت‌ها را از دست می‌دهیم، حدود 1.8 برابر <a href="../12-glossary.html#term-mean" class="term">میانگین</a> (0.124). مثال واقعی از شکایت‌های از دست‌رفته: «کباب ها به نسبت خوب بود ولی برنج افتضاح…» (در نمونه‌ی چاپ‌شده) و «حمص عالی بادمجان افتضاح» (در همین test است ولی در نمونه‌ی ششتایی چاپ نشده)، که مدل نیمه‌ی مثبت جمله را بیشتر وزن می‌دهد. نکته‌ی دوم: در نظرهایی که کلمه‌ی نفی دارند false alarm 19.3٪ است (پنج برابر میانگین): مثلاً «اصلاً هم خشک نبود» یا «هیچ وقت ناراضی نبودم» مثبت‌اند ولی مدل «ناراضی» و «خشک» را می‌بیند. دسته‌ی لاتین فقط حدود 0.2٪ ردیف‌ها (حدود 100 ردیف) است؛ با این تعداد نتیجه‌گیری قطعی نمی‌شود.</p>
+<p>بر پایه‌ی طول، F1 برای نظرهای کوتاه (تا 30 نویسه) از میانگین پایین‌تر است (0.845 و 0.818) و برای نظرهای بلندتر از 80 نویسه بالاتر (0.898)؛ چون متن بلند شواهد بیشتری دارد.</p>
+<h3 id="2-در-نمونهی-ما-بیشتر-false-alarmها-واقعاً-false-alarm-نیستند">2. در نمونه‌ی ما بیشتر «false alarm»ها واقعاً false alarm نیستند</h3>
+<p>1,647 false alarm داریم و همه‌شان امتیاز 8 (1162 مورد) یا 10 (485 مورد) دارند. <a href="../12-glossary.html#term-label" class="term">برچسب</a> «مثبت» فقط از ستاره می‌آید، ولی ستاره‌ی 8 هم می‌تواند با یک شکایت همراه باشد. ما ده نمونه‌ی چاپ‌شده را خودمان خواندیم: <strong>شش</strong> مورد شکایت روشن بودند («سیب‌زمینی مونده و سفت»، «نان و قاشق گذاشته نشده بود»، «ماست ترش سفارش دادم ولی کاملاً شیرین بود»، «جوجه خیلی شور بود»…)، یکی شکایتی بود که با پیگیری حل شده، یکی پیشنهاد («از پاکت به جای پلاستیک استفاده شود») و <strong>دو</strong> مورد واقعاً اشتباه مدل بودند («هیچ وقت ناراضی نبودم» و «اصلاً هم خشک نبود»؛ در هر دو، یک کلمه‌ی منفی («ناراضی»، «خشک») با کلمه‌ی نفی خنثی شده است). این قضاوت دستی روی ده نمونه است و نباید به کل 1647 مورد تعمیم داده شود؛ ولی جهت آن روشن است: «خطای مدل» اغلب خطای برچسب است، و همین موضوع پشتیبانی را خوشحال می‌کند چون شکایت‌های پنهان را می‌بیند.</p>
+<p>شکایت‌های از دست‌رفته (1,293 مورد) بیشتر جمله‌های کوتاه و بدون کلمه‌ی منفی آشکارند: «کیک کج شده بود»، «کیفیت کم شده»، «یک مورد از فاکتور در زمان تحویل کسری داشت». هیچ‌کدام کلمه‌ای مثل «افتضاح» ندارند.</p>
+<h3 id="3-یک-اصلاح-که-جواب-نداد">3. یک اصلاح که جواب نداد</h3>
+<p>برای ضعف کلمه‌ی تضاد یک <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> اضافه کردیم (نسخه‌ی v2): کلمه‌های بعد از <strong>آخرین</strong> کلمه‌ی تضاد را با پیشوند <code>a:</code> دوباره به مدل می‌دهیم، با این فرض که شکایت معمولاً بعد از «ولی» است. نتیجه:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>مجموعه</th>
+<th>v1: F1</th>
+<th>v2: F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>همه‌ی test</td>
+<td>0.861</td>
+<td>0.861</td>
+</tr>
+<tr>
+<td>فقط نظرهای با کلمه‌ی تضاد</td>
+<td>0.780</td>
+<td>0.782</td>
+</tr>
+</tbody>
+</table></div><p>بهبود در حد 0.002 است، یعنی در محدوده‌ی نویز. تصمیم: <strong>v2 را رها می‌کنیم</strong> و v1 را نگه می‌داریم؛ مدل ساده‌تر است و لازم نیست <a href="../12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم تغییر کند. این نمونه نشان می‌دهد چرا هر «اصلاح خوش‌فکر» را باید قبل از انتشار اندازه گرفت. کد <code>analyzer_v2</code> در <code>plib.py</code> مانده است تا بتوانی با ایده‌های دیگر تمرین کنی.</p>
+<p><a id="does-time-hurt"></a></p>
+<h3 id="4-آیا-زمان-مدل-را-خراب-میکند">4. آیا زمان مدل را خراب می‌کند؟</h3>
+<p>جدول مانیتورینگ نیم‌سالانه (مرجع: امتیازهای <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> سال 2023):</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>دوره</th>
+<th>تعداد</th>
+<th>سهم منفی</th>
+<th>میانگین امتیاز</th>
+<th>PSI</th>
+<th>OOV</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023H1</td>
+<td>19767</td>
+<td>0.209</td>
+<td>0.207</td>
+<td>0.000</td>
+<td>0.009</td>
+<td>0.860</td>
+</tr>
+<tr>
+<td>2023H2</td>
+<td>24186</td>
+<td>0.202</td>
+<td>0.201</td>
+<td>0.000</td>
+<td>0.010</td>
+<td>0.857</td>
+</tr>
+<tr>
+<td>2024H1</td>
+<td>23182</td>
+<td>0.204</td>
+<td>0.199</td>
+<td>0.001</td>
+<td>0.010</td>
+<td>0.869</td>
+</tr>
+<tr>
+<td>2024H2</td>
+<td>28846</td>
+<td>0.192</td>
+<td>0.187</td>
+<td>0.004</td>
+<td>0.010</td>
+<td>0.856</td>
+</tr>
+<tr>
+<td>2025H1</td>
+<td>1046</td>
+<td>0.160</td>
+<td>0.155</td>
+<td>0.037</td>
+<td>0.011</td>
+<td>0.832</td>
+</tr>
+</tbody>
+</table></div><p>(یک نکته‌ی صادقانه: ردیف‌های validation هم جزو ردیف‌های 2023 این جدول‌اند و هم مرجع PSI، پس PSI سال 2023 تقریباً از قبل صفر است؛ ردیف‌های 2024 و بعد از آن مقایسه‌ی واقعی‌اند.) در این داده <a href="../12-glossary.html#term-drift" class="term">drift</a> قابل‌توجهی نمی‌بینیم: PSI تا 2024H2 حداکثر 0.004 است، OOV ثابت (حدود 0.01) و F1 بین 0.856 و 0.869. تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است، که میانگین امتیاز مدل هم دقیقاً آن را دنبال می‌کند. آخرین ردیف (1,046 نظر، فقط ژانویه‌ی 2025 که تا آن‌جا داده داریم) کم است و PSI برابر 0.037 هنوز زیر 0.1 است؛ F1 برابر 0.832 با این تعداد نمونه تغییر معناداری نیست.</p>
+<p><strong>نتیجه‌ی مهم:</strong> <a href="../12-glossary.html#term-retrain" class="term">retrain</a> «چون شش ماه گذشته» لازم نیست. در <a href="07-promotion-and-monitoring.html">چالش 7</a> یک قاعده‌ی روشن برای تصمیم‌گیری می‌نویسیم و نشان می‌دهیم اگر drift واقعی رخ بدهد (مثلاً یک تغییر املای شبیه‌سازی‌شده)، هشدار چطور کار می‌کند.</p>
+<p><a id="sec-4"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>قضاوت فقط با یک عدد کلی.</strong> F1 برابر 0.861 همین‌قدر می‌تواند از 0.78 در یک دسته و 0.90 در دسته‌ی دیگر ساخته شده باشد.</li>
+<li><strong>«false alarm» را به‌طور خودکار «خطای مدل» دانستن.</strong> وقتی <a href="../12-glossary.html#term-label-noise" class="term">برچسب نویزی</a> است، گاهی مدل درست می‌گوید و برچسب غلط است. حداقل چند ده نمونه را با چشم بخوان.</li>
+<li><strong>تعمیم از یک نمونه‌ی ده‌تایی.</strong> برای تصمیم‌های بزرگ باید دست‌کم چند صد نمونه را بخوان و تعداد را گزارش کن.</li>
+<li><strong>اضافه‌کردن ویژگی بدون ارزیابی.</strong> v2 منطقی به نظر می‌رسید ولی چیزی اضافه نکرد.</li>
+<li><strong>retrain زمان‌بندی‌شده بدون شواهد.</strong> اگر مانیتورینگ تغییری نشان نمی‌دهد، retrain فقط ریسک انتشار را اضافه می‌کند.</li>
+</ul>
+<p><a id="sec-5"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> 20 شکایت از دست‌رفته‌ی دیگر را با <a href="../12-glossary.html#term-seed" class="term">seed</a> دیگری نمونه‌گیری کن و بخوان (راهنما: در <code>p05_error_analysis_drift.py</code> عدد 6 در <code>fn.sample(6, ...)</code> را 20 و <code>random_state</code> را 7 کن). چه الگوی دیگری می‌بینی؟ (پاسخ باز است؛ نتیجه را با دوستان مقایسه کن.)</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>در اجرای ما شکایت‌های از دست‌رفته بیشتر جمله‌های کوتاه درباره‌ی نقص مشخص بودند («کج شده»، «کسری داشت»، «کم شده»). اگر تو هم همین را دیدی، یعنی مدل <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> ما با نقص‌های فیزیکی خاص و کم‌تکرار مشکل دارد. راه‌حل‌های ممکن: داده‌ی بیشتر یا یک مدل که معنای کلمه را بداند (<a href="../12-glossary.html#term-embedding" class="term">embedding</a>)، که در <a href="../11-what-next.html">فصل 11</a> درباره‌اش حرف می‌زنیم.</p>
+</details>
+<p><strong>تمرین 2.</strong> از بین 1,647 false alarm، چندتا احتمال بیش از 0.8 دارند و چندتا امتیاز 10؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># te: test rows without 6 stars, with the model score in column p (as in p05); T = 0.43</span>
+fp = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.p &gt;= T)]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;false alarms <span class="hljs-subst">{<span class="hljs-built_in">len</span>(fp)}</span>; with p &gt;= 0.8: <span class="hljs-subst">{(fp.p &gt;= <span class="hljs-number">0.8</span>).<span class="hljs-built_in">sum</span>()}</span>; with 10 stars: <span class="hljs-subst">{(fp.rating == <span class="hljs-number">10</span>).<span class="hljs-built_in">sum</span>()}</span>&quot;</span>)
+</code></pre>
+</div>
+<p>(نسخه‌ی کامل در <code>p09_exercises.py</code>.) خروجی:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">false alarms 1647; with p &gt;= 0.8: 296; with 10 stars: 485
+</code></pre>
+</div>
+<p>296 مورد احتمال بالای 0.8 دارند و 485 مورد امتیاز 10. نظرهایی که هر دو شرط را دارند (مدل بسیار مطمئن است و مشتری امتیاز 10 داده) اولین گروهی‌اند که باید با چشم بررسی شوند: یا مدل با اطمینان اشتباه می‌کند (مثل نفی یک کلمه‌ی منفی)، یا ستاره با متن فرق جدی دارد.</p>
+</details>
+<p><strong>تمرین 3 (فکری).</strong> چرا در جدول مانیتورینگ ستون «سهم منفی» و «میانگین امتیاز» تقریباً برابرند؟ این برای چه خوب است؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>اگر مدل <a href="../12-glossary.html#term-calibration" class="term">calibrated</a> باشد، میانگین احتمال‌هایش باید نزدیک سهم واقعی کلاس باشد. این یعنی می‌توانیم <strong>بدون برچسب</strong> (که دیر می‌رسند) میانگین امتیاز را مانیتور کنیم و آن را زودترین نشانه‌ی تغییر سهم شکایت‌ها بدانیم.</p>
+</details>
+</div>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener"><code>LogisticRegression</code></a></li>
+<li>pandas — <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.str.contains.html" target="_blank" rel="noopener"><code>Series.str.contains</code></a>، <a href="https://pandas.pydata.org/docs/reference/api/pandas.cut.html" target="_blank" rel="noopener"><code>pandas.cut</code></a></li>
+<li>NumPy — <a href="https://numpy.org/doc/stable/reference/generated/numpy.histogram.html" target="_blank" rel="noopener"><code>numpy.histogram</code></a></li>
+<li>قاعده‌ی 0.1 و 0.25 برای PSI یک قاعده‌ی تجربی رایج است، نه یک قضیه؛ آستانه‌ها را برای مسئله‌ی خودت با داده‌ی بدون drift calibrate کن (تمرین 1 چالش 7).</li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="04-threshold-and-calibration.html"><span>قبلی</span>چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a><a class="pager-next" href="06-package-and-serve.html"><span>بعدی</span>چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/05-errors-and-drift.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#تحلیل-نتیجهها">تحلیل نتیجه‌ها</a></li><li class="l3"><a href="#1-کدام-نوع-نظر-سختتر-است">1. کدام نوع نظر سخت‌تر است؟</a></li><li class="l3"><a href="#2-در-نمونهی-ما-بیشتر-false-alarmها-واقعاً-false-alarm-نیستند">2. در نمونه‌ی ما بیشتر «false alarm»ها واقعاً false alarm نیستند</a></li><li class="l3"><a href="#3-یک-اصلاح-که-جواب-نداد">3. یک اصلاح که جواب نداد</a></li><li class="l3"><a href="#4-آیا-زمان-مدل-را-خراب-میکند">4. آیا زمان مدل را خراب می‌کند؟</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

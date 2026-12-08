@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html" class="active" aria-current="page">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-3--تقسیم-زمانی-و-baselineهایی-که-شکستشان-سخت-است">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> داده را طوری تقسیم کنیم که مثل آینده‌ی واقعی باشد، و قبل از ستایش مدل، ساده‌ترین جایگزین‌ها را اندازه بگیریم تا بدانیم مدل واقعاً چقدر ارزش اضافه می‌آورد.</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="02-labels-and-leakage.html">چالش قبل: برچسب و نشت داده</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p>بعد از فصل قبل، نشت ستاره را بستیم و <a href="../12-glossary.html#term-label-noise" class="term">برچسب‌های مبهم</a> را کنار گذاشتیم. حالا باید با یک سؤال صادقانه روبه‌رو شویم: «این مدل ماه‌های آینده چقدر خوب خواهد بود؟». جواب به شکل تقسیم داده بستگی دارد. دو پرسش دیگر هم هست که هر مدیر محصولی می‌پرسد: «ساده‌ترین راه‌حل چه می‌کرد؟» و «آیا مدل ارزشش را دارد؟».</p>
+<p><a id="sec-2"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong>تقسیم تصادفی در برابر تقسیم زمانی:</strong> در تقسیم تصادفی، ردیف‌های 2024 در <a href="../12-glossary.html#term-train-val-test" class="term">train</a> و ردیف‌های 2020 در test قرار می‌گیرند؛ یعنی مدل «آینده» را دیده است. در تقسیم زمانی، train قدیمی‌ترین بخش است و test جدیدترین. جزئیات: <a href="../01-stats-ml-fundamentals.html#temporal-split">مبانی، split زمانی</a>.</li>
+<li><strong>train، validation و test:</strong> train برای آموزش، validation برای تنظیم تصمیم‌ها (مثل <a href="../12-glossary.html#term-threshold" class="term">threshold</a>)، و test یک بار و فقط برای گزارش نهایی. تعریف کامل: <a href="../01-stats-ml-fundamentals.html#train-val-test">مبانی، train / validation / test</a>.</li>
+<li><strong>threshold (آستانه):</strong> مدل برای هر نظر یک احتمال می‌دهد. threshold عددی است که اگر احتمال از آن بالاتر باشد، نظر را «منفی» اعلام می‌کنیم.</li>
+<li><strong><a href="../12-glossary.html#term-baseline" class="term">baseline</a>:</strong> ساده‌ترین روشی که می‌شود بدون یادگیری ماشین نوشت. اگر مدل نتواند آن را شکست بدهد، ارزشی ندارد. توضیح: <a href="../01-stats-ml-fundamentals.html#baseline">مبانی، baseline</a>.</li>
+<li><strong>قاعده‌ی کلیدواژه (<a href="../12-glossary.html#term-rule" class="term">rule</a>):</strong> فهرستی از کلمه‌ها مثل «سرد»، «دیر»، «افتضاح»؛ هر نظری که یکی از آن‌ها را داشته باشد «منفی» است.</li>
+<li><strong>Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a>:</strong> مدلی بسیار ساده که برای هر کلمه می‌شمارد در نظرهای منفی چند بار آمده و در نظرهای مثبت چند بار؛ بعد این شواهد را کنار هم می‌گذارد. مثال (با عددهای فرضی): اگر «سرد» در نظرهای منفی 10 برابر شایع‌تر از نظرهای مثبت باشد، هر نظری که «سرد» دارد به سمت منفی کشیده می‌شود. «<a href="../12-glossary.html#term-naive" class="term">Naive</a>» (ساده‌لوح) به این دلیل است که مدل فرض می‌کند کلمه‌ها از هم مستقل‌اند. ما از آن به‌عنوان نماینده‌ی «مدل خیلی ساده‌ی آماری» استفاده می‌کنیم.</li>
+<li><strong>مدل اصلی:</strong> <code>LogisticRegression</code> (مدلی که برای هر <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> یک وزن یاد می‌گیرد؛ توضیح در <a href="02-labels-and-leakage.html">چالش 2</a>) روی <a href="../12-glossary.html#term-ngram" class="term">n-gram</a>‌های <a href="../12-glossary.html#term-hash" class="term">hashed</a>. مفهوم hashing در <a href="../02-text-classification.html">فصل 2</a> توضیح داده شده: به‌جای نگه‌داشتن فهرست همه‌ی n-gram‌ها، با یک تابع hash هر n-gram را به یکی از 262144 خانه نگاشت می‌کنیم. اندازه‌ی مدل ثابت می‌ماند.</li>
+</ul>
+<p><a id="sec-3"></a></p>
+<h2 id="داده-و-تقسیم">داده و تقسیم</h2>
+<p>از نمونه‌های 2020 تا 2022 برای train (150,000 ردیف، بدون نظرهای امتیاز 6)، از 2023 برای validation (50,000) و از 2024 به بعد برای test منجمد (60,000) استفاده می‌کنیم. «منجمد» یعنی تا لحظه‌ی گزارش نهایی هیچ تصمیمی بر پایه‌ی آن نمی‌گیریم. (چرا فقط 150,000 و نه همه‌ی ردیف‌ها؟ تا هر اجرا چند دقیقه طول بکشد، نه ساعت‌ها.) همین نمونه در فایل <code>split_sample.parquet</code> ذخیره می‌شود تا فصل‌های بعد دقیقاً همین ردیف‌ها را بخوانند. اجرا: <code>uv run python code/project/p03_split_baselines.py</code> (بعد از <code>p01</code>؛ حدود 2 دقیقه).</p>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 3: a temporal split vs a random split, and baselines that are hard to beat.
+
+Run: uv run python code/project/p03_split_baselines.py      (needs p01_clean.py first)
+Writes: outputs/project/split_sample.parquet (the exact rows used later by p04..p07)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> CountVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.naive_bayes <span class="hljs-keyword">import</span> MultinomialNB
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+df = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;clean.parquet&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">take</span>(<span class="hljs-params">mask, n</span>):
+    d = df[mask]
+    <span class="hljs-keyword">return</span> d.sample(<span class="hljs-built_in">min</span>(n, <span class="hljs-built_in">len</span>(d)), random_state=plib.SEED)
+
+
+<span class="hljs-comment"># Time order: train = 2020-2022, validation = 2023, test (frozen) = 2024 and later.</span>
+<span class="hljs-comment"># 6-star rows are ambiguous (challenge 2): never used for training, and reported separately.</span>
+tr = take((df.year &lt;= <span class="hljs-number">2022</span>) &amp; (df.rating != <span class="hljs-number">6</span>), <span class="hljs-number">150_000</span>)
+va = take(df.year == <span class="hljs-number">2023</span>, <span class="hljs-number">50_000</span>)
+te = take(df.year &gt;= <span class="hljs-number">2024</span>, <span class="hljs-number">60_000</span>)
+sp = pd.concat([tr.assign(split=<span class="hljs-string">&quot;train&quot;</span>), va.assign(split=<span class="hljs-string">&quot;val&quot;</span>), te.assign(split=<span class="hljs-string">&quot;test&quot;</span>)]).reset_index(drop=<span class="hljs-literal">True</span>)
+dest = plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>
+sp.to_parquet(dest.with_suffix(<span class="hljs-string">&quot;.parquet.part&quot;</span>), index=<span class="hljs-literal">False</span>)
+os.replace(dest.with_suffix(<span class="hljs-string">&quot;.parquet.part&quot;</span>), dest)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train <span class="hljs-subst">{<span class="hljs-built_in">len</span>(tr)}</span> (<span class="hljs-subst">{tr.ts.<span class="hljs-built_in">min</span>():%Y-%m}</span> .. <span class="hljs-subst">{tr.ts.<span class="hljs-built_in">max</span>():%Y-%m}</span>) | val <span class="hljs-subst">{<span class="hljs-built_in">len</span>(va)}</span> | test <span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span> &quot;</span>
+      <span class="hljs-string">f&quot;(<span class="hljs-subst">{te.ts.<span class="hljs-built_in">min</span>():%Y-%m}</span> .. <span class="hljs-subst">{te.ts.<span class="hljs-built_in">max</span>():%Y-%m}</span>) | negative share <span class="hljs-subst">{tr.y.mean():<span class="hljs-number">.3</span>f}</span> / <span class="hljs-subst">{va.y.mean():<span class="hljs-number">.3</span>f}</span> / <span class="hljs-subst">{te.y.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+clear = <span class="hljs-keyword">lambda</span> d: (d.rating != <span class="hljs-number">6</span>).to_numpy()   <span class="hljs-comment"># evaluation rows with an unambiguous label</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;rows with clear labels: val <span class="hljs-subst">{clear(va).<span class="hljs-built_in">sum</span>()}</span>, test <span class="hljs-subst">{clear(te).<span class="hljs-built_in">sum</span>()}</span>&quot;</span>)
+
+Xtr, Xva, Xte = (plib.featurize(d.norm) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (tr, va, te))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">f1_at</span>(<span class="hljs-params">y, p, t</span>):
+    <span class="hljs-keyword">return</span> plib.prf(y, (p &gt;= t).astype(<span class="hljs-built_in">int</span>))[<span class="hljs-number">2</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">best_threshold</span>(<span class="hljs-params">y, p</span>):
+    ts = np.linspace(<span class="hljs-number">0.02</span>, <span class="hljs-number">0.98</span>, <span class="hljs-number">97</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(ts[<span class="hljs-built_in">int</span>(np.argmax([f1_at(y, p, t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> ts]))])
+
+
+<span class="hljs-comment"># ---- 1) does the split change the conclusion? -----------------------------------------------------</span>
+pool = take((df.year &gt;= <span class="hljs-number">2020</span>) &amp; (df.rating != <span class="hljs-number">6</span>), <span class="hljs-number">300_000</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+Xp, yp = plib.featurize(pool.norm), pool.y.to_numpy()
+rng = np.random.default_rng(plib.SEED)
+splits = {
+    <span class="hljs-string">&quot;random rows&quot;</span>: rng.random(<span class="hljs-built_in">len</span>(pool)) &lt; <span class="hljs-number">0.2</span>,
+    <span class="hljs-string">&quot;by customer&quot;</span>: (pd.util.hash_pandas_object(pool.customer, index=<span class="hljs-literal">False</span>).to_numpy() % <span class="hljs-number">5</span>) == <span class="hljs-number">0</span>,
+    <span class="hljs-string">&quot;by time (2024+)&quot;</span>: (pool.year &gt;= <span class="hljs-number">2024</span>).to_numpy(),
+}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[1] same model (C=4), same data, three ways of holding out rows&quot;</span>)
+<span class="hljs-keyword">for</span> name, msk <span class="hljs-keyword">in</span> splits.items():
+    m = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(Xp[~msk], yp[~msk])
+    p = m.predict_proba(Xp[msk])[:, <span class="hljs-number">1</span>]
+    P, R, F = plib.prf(yp[msk], p &gt;= <span class="hljs-number">0.5</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:16s}</span> test rows <span class="hljs-subst">{<span class="hljs-built_in">int</span>(msk.<span class="hljs-built_in">sum</span>()):6d}</span> | negative share <span class="hljs-subst">{yp[msk].mean():<span class="hljs-number">.3</span>f}</span> | &quot;</span>
+          <span class="hljs-string">f&quot;precision <span class="hljs-subst">{P:<span class="hljs-number">.3</span>f}</span> recall <span class="hljs-subst">{R:<span class="hljs-number">.3</span>f}</span> F1 <span class="hljs-subst">{F:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) baselines: majority, a keyword rule, Naive Bayes on words, logistic regression ---------------</span>
+KEYWORDS = [<span class="hljs-string">&quot;افتضاح&quot;</span>, <span class="hljs-string">&quot;مزخرف&quot;</span>, <span class="hljs-string">&quot;بی کیفیت&quot;</span>, <span class="hljs-string">&quot;بد بود&quot;</span>, <span class="hljs-string">&quot;سرد&quot;</span>, <span class="hljs-string">&quot;دیر&quot;</span>, <span class="hljs-string">&quot;نرسید&quot;</span>, <span class="hljs-string">&quot;سفت&quot;</span>, <span class="hljs-string">&quot;بیات&quot;</span>, <span class="hljs-string">&quot;شور&quot;</span>, <span class="hljs-string">&quot;خام&quot;</span>,
+            <span class="hljs-string">&quot;کم بود&quot;</span>, <span class="hljs-string">&quot;نبود&quot;</span>, <span class="hljs-string">&quot;گرون&quot;</span>, <span class="hljs-string">&quot;پشیمون&quot;</span>, <span class="hljs-string">&quot;مونده&quot;</span>]
+rule = <span class="hljs-keyword">lambda</span> d: d.norm.<span class="hljs-built_in">map</span>(<span class="hljs-keyword">lambda</span> s: <span class="hljs-built_in">int</span>(<span class="hljs-built_in">any</span>(k <span class="hljs-keyword">in</span> s <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> KEYWORDS))).to_numpy()
+cv = CountVectorizer(token_pattern=<span class="hljs-string">r&quot;\S+&quot;</span>, min_df=<span class="hljs-number">2</span>, binary=<span class="hljs-literal">True</span>)
+Ctr, Cva, Cte = cv.fit_transform(tr.norm), cv.transform(va.norm), cv.transform(te.norm)
+nb = MultinomialNB(alpha=<span class="hljs-number">1.0</span>).fit(Ctr, tr.y)
+lr = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(Xtr, tr.y)
+
+cv_mask, ct_mask = clear(va), clear(te)
+rows = []
+prob = {<span class="hljs-string">&quot;Naive Bayes (word counts)&quot;</span>: (nb.predict_proba(Cva)[:, <span class="hljs-number">1</span>], nb.predict_proba(Cte)[:, <span class="hljs-number">1</span>]),
+        <span class="hljs-string">&quot;LogisticRegression (hashed n-grams)&quot;</span>: (lr.predict_proba(Xva)[:, <span class="hljs-number">1</span>], lr.predict_proba(Xte)[:, <span class="hljs-number">1</span>])}
+rows.append((<span class="hljs-string">&quot;majority class&quot;</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>))
+yv, yt = va.y.to_numpy()[cv_mask], te.y.to_numpy()[ct_mask]
+rv, rt = rule(va)[cv_mask], rule(te)[ct_mask]
+rows.append((<span class="hljs-string">&quot;keyword rule (16 words)&quot;</span>, *plib.prf(yt, rt)))
+<span class="hljs-keyword">for</span> name, (pv, pt) <span class="hljs-keyword">in</span> prob.items():
+    t = best_threshold(yv, pv[cv_mask])        <span class="hljs-comment"># threshold picked on validation only</span>
+    rows.append((<span class="hljs-string">f&quot;<span class="hljs-subst">{name}</span>, t=<span class="hljs-subst">{t:<span class="hljs-number">.2</span>f}</span>&quot;</span>, *plib.prf(yt, pt[ct_mask] &gt;= t)))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[2] test rows with clear labels (threshold chosen on validation)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;model&#x27;</span>:52s}</span> precision recall  F1&quot;</span>)
+<span class="hljs-keyword">for</span> name, P, R, F <span class="hljs-keyword">in</span> rows:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:52s}</span> <span class="hljs-subst">{P:<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{R:<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{F:<span class="hljs-number">5.3</span>f}</span>&quot;</span>)
+t_lr = best_threshold(yv, prob[<span class="hljs-string">&#x27;LogisticRegression (hashed n-grams)&#x27;</span>][<span class="hljs-number">0</span>][cv_mask])
+p6 = prob[<span class="hljs-string">&#x27;LogisticRegression (hashed n-grams)&#x27;</span>][<span class="hljs-number">1</span>][~ct_mask]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  6-star test rows (<span class="hljs-subst">{<span class="hljs-built_in">int</span>((~ct_mask).<span class="hljs-built_in">sum</span>())}</span>): the model calls <span class="hljs-subst">{np.mean(p6 &gt;= t_lr):<span class="hljs-number">.1</span>%}</span> of them negative (label says 0%)&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) a threshold promise made on one period, kept (or not) in the next ----------------------------</span>
+pv = prob[<span class="hljs-string">&quot;LogisticRegression (hashed n-grams)&quot;</span>][<span class="hljs-number">0</span>][cv_mask]
+ts = np.linspace(<span class="hljs-number">0.05</span>, <span class="hljs-number">0.95</span>, <span class="hljs-number">91</span>)
+t85 = <span class="hljs-built_in">next</span>(t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> ts <span class="hljs-keyword">if</span> plib.prf(yv, pv &gt;= t)[<span class="hljs-number">0</span>] &gt;= <span class="hljs-number">0.85</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[3] smallest threshold with precision &gt;= 0.85 on the 2023 validation rows: <span class="hljs-subst">{t85:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+tt = te[ct_mask]
+ptc = prob[<span class="hljs-string">&quot;LogisticRegression (hashed n-grams)&quot;</span>][<span class="hljs-number">1</span>][ct_mask]
+<span class="hljs-keyword">for</span> yr <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(tt.year.unique()):
+    m = (tt.year == yr).to_numpy()
+    P, R, _ = plib.prf(tt.y.to_numpy()[m], ptc[m] &gt;= t85)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{yr}</span>: negative share <span class="hljs-subst">{tt.y.to_numpy()[m].mean():<span class="hljs-number">.3</span>f}</span> | precision <span class="hljs-subst">{P:<span class="hljs-number">.3</span>f}</span> recall <span class="hljs-subst">{R:<span class="hljs-number">.3</span>f}</span> (n=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>())}</span>)&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد. <code>take(mask, n)</code> از ردیف‌های انتخاب‌شده با <code>mask</code> یک نمونه‌ی تصادفی <code>n</code> تایی می‌گیرد. <code>pd.concat([...])</code> سه جدول train و validation و test را زیر هم می‌گذارد و <code>assign(split=...)</code> به هر کدام ستونی با نام بخش اضافه می‌کند؛ همین جدول در <code>split_sample.parquet</code> ذخیره می‌شود. <code>f1_at(y, p, t)</code> یعنی «اگر هر نظری که احتمالش از <code>t</code> کمتر نیست را منفی بدانیم، <a href="../12-glossary.html#term-f1" class="term">F1</a> چند می‌شود»، و <code>best_threshold</code> همه‌ی <code>t</code>‌های 0.02 تا 0.98 (با گام 0.01) را امتحان می‌کند و آن را که بیشترین F1 را می‌دهد برمی‌گرداند؛ این کار <strong>فقط روی validation</strong> انجام می‌شود. <code>CountVectorizer(token_pattern=r&quot;\S+&quot;, min_df=2, binary=True)</code> متن را به کلمه‌ها می‌شکند (هر تکه‌ی بدون فاصله یک کلمه است)، کلمه‌هایی را که در کمتر از دو نظر آمده‌اند کنار می‌گذارد (کلمه‌ی تک‌بار چیزی برای تعمیم به نظر تازه نمی‌دهد و فقط واژگان را بزرگ می‌کند) و فقط «هست یا نیست» را ثبت می‌کند؛ <code>MultinomialNB(alpha=1.0)</code> همان Naive Bayes است (<code>alpha=1</code> یعنی به شمارش هر کلمه یک واحد اضافه می‌کنیم تا کلمه‌ی ندیده احتمال صفر نگیرد). <code>next(t for t in ts if شرط)</code> در بخش 3 اولین <code>t</code> از فهرست <code>ts</code> را برمی‌گرداند که شرط برایش برقرار است (چون <code>ts</code> صعودی است، کوچک‌ترین threshold را می‌دهد). <code>*plib.prf(...)</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a> و <a href="../12-glossary.html#term-recall" class="term">recall</a> و F1 را در همان ردیف جدول می‌گذارد.</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train 150000 (2020-01 .. 2022-12) | val 50000 | test 60000 (2024-01 .. 2025-01) | negative share 0.215 / 0.181 / 0.174
+rows with clear labels: val 43953, test 53074
+
+[1] same model (C=4), same data, three ways of holding out rows
+  random rows      test rows  59969 | negative share 0.208 | precision 0.862 recall 0.853 F1 0.858
+  by customer      test rows  60545 | negative share 0.207 | precision 0.854 recall 0.852 F1 0.853
+  by time (2024+)  test rows 102438 | negative share 0.202 | precision 0.878 recall 0.840 F1 0.858
+
+[2] test rows with clear labels (threshold chosen on validation)
+  model                                                precision recall  F1
+  majority class                                           0.000  0.000 0.000
+  keyword rule (16 words)                                  0.607  0.547 0.575
+  Naive Bayes (word counts), t=0.39                        0.766  0.897 0.826
+  LogisticRegression (hashed n-grams), t=0.43              0.847  0.876 0.861
+  6-star test rows (6926): the model calls 55.5% of them negative (label says 0%)
+
+[3] smallest threshold with precision &gt;= 0.85 on the 2023 validation rows: 0.46
+  2024: negative share 0.197 | precision 0.860 recall 0.860 (n=52028)
+  2025: negative share 0.160 | precision 0.840 recall 0.820 (n=1046)
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-4"></a></p>
+<h2 id="تحلیل-نتیجهها">تحلیل نتیجه‌ها</h2>
+<h3 id="1-آیا-نوع-تقسیم-نتیجه-را-عوض-میکند-اینجا-نه">1. آیا نوع تقسیم نتیجه را عوض می‌کند؟ اینجا نه</h3>
+<p>همان مدل و همان داده (یک نمونه‌ی 300,000 ردیفی از سال 2020 به بعد، بدون نظرهای امتیاز 6) را با سه روش تقسیم کردیم: ردیف تصادفی، تقسیم بر پایه‌ی مشتری (هر مشتری فقط در یک سمت) و تقسیم زمانی (2024 به بعد). <a href="../12-glossary.html#term-f1" class="term">F1</a> برابر 0.858 و 0.853 و 0.858 شد. فرق‌ها در حد 0.005 است، یعنی در این داده تقسیم زمانی نتیجه را بدتر نکرد. (چرا «بر پایه‌ی مشتری»؟ چون یک مشتری ممکن است عادت نوشتاری خودش را داشته باشد و متن‌های مشابه را بارها بفرستد؛ اگر او هم در train باشد هم در test، آزمون خوش‌بینانه می‌شود.)</p>
+<p>این یک یافته‌ی واقعی و مهم است، حتی اگر هیجان‌انگیز نباشد. ممکن بود زمان مدل را خراب کند؛ اندازه گرفتیم و خراب نکرد. «تقسیم زمانی را انجام بده» یک عادت است، نه یک پیش‌بینی مطمئن درباره‌ی نتیجه. سهم کلاس منفی هم در تقسیم زمانی کمی کمتر است (0.202 در برابر حدود 0.207). این تفاوت کوچک را در بخش 3 و در <a href="05-errors-and-drift.html">چالش 5</a> دوباره می‌بینیم.</p>
+<h3 id="2-baselineها">2. baseline‌ها</h3>
+<p>جدول زیر روی ردیف‌های test با <a href="../12-glossary.html#term-label" class="term">برچسب</a> روشن است. threshold مدل‌های احتمالی روی validation انتخاب شده است، نه روی test: همان <code>best_threshold</code> بالا، یعنی آستانه‌ای که روی validation بیشترین F1 را می‌دهد (برای Naive Bayes شد 0.39 و برای <code>LogisticRegression</code> شد 0.43؛ یعنی «0.5 همیشه درست است» فقط یک عادت است).</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>روش</th>
+<th><a href="../12-glossary.html#term-precision" class="term">precision</a></th>
+<th>recall</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>همیشه «مثبت»</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>قاعده‌ی 16 کلیدواژه</td>
+<td>0.607</td>
+<td>0.547</td>
+<td>0.575</td>
+</tr>
+<tr>
+<td>Naive Bayes (شمارش کلمه)</td>
+<td>0.766</td>
+<td>0.897</td>
+<td>0.826</td>
+</tr>
+<tr>
+<td><a href="../12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a> روی n-gram‌های hashed</td>
+<td>0.847</td>
+<td>0.876</td>
+<td>0.861</td>
+</tr>
+</tbody>
+</table></div><p>چند نکته. قاعده‌ی کلیدواژه با 16 کلمه‌ی دست‌ساز فقط به F1 برابر 0.575 می‌رسد؛ <a href="../12-glossary.html#term-recall" class="term">recall</a> برابر 0.547 یعنی حدود نیمی از شکایت‌ها هیچ‌کدام از این 16 کلمه را ندارند. Naive Bayes که هیچ تنظیم خاصی ندارد، به 0.826 می‌رسد. بنابراین baseline آماری واقعاً سخت است و <code>LogisticRegression</code> فقط حدود 0.035 بالاتر از آن است.</p>
+<p>یک پرسش طبیعی: در چالش 2 مدل فقط‌متن F1 برابر 0.717 داشت، حالا 0.861؟ مدل عوض نشده، <strong>سؤال</strong> عوض شده. در چالش 2 نظرهای امتیاز 6 (برچسب «مثبت» ولی با متنی که اغلب شکایت است) هم در آموزش بودند و هم در ارزیابی؛ هر بار که مدل درست می‌فهمید «این شکایت است»، عدد جریمه‌اش می‌کرد. همان آزمایش چالش 2 نشان داد فقط با ارزیابی روی ردیف‌های با برچسب روشن F1 به 0.777 می‌رسد و با کنارگذاشتن امتیاز 6 از آموزش به 0.840. بقیه‌ی راه تا 0.861 از آستانه‌ی 0.43 (به‌جای 0.5) و داده‌ی دوره‌ای دیگر (آموزش 2020 تا 2022، آزمون 2024 به بعد) می‌آید؛ سهم هر کدام را جدا اندازه نگرفته‌ایم. نتیجه: عدد F1 فقط وقتی با عدد دیگر قابل‌مقایسه است که <strong>مجموعه‌ی ارزیابی و تعریف برچسب</strong> یکی باشد. آیا این اختلاف ارزش دارد؟ بله، چون هر یک صدم F1 یعنی شکایت‌های بیشتری که به دست پشتیبانی می‌رسد؛ ولی خوب است بدانیم قبل از رفتن سراغ مدل‌های سنگین‌تر، فاصله‌ی مدل ما با یک روش ساده فقط چند صدم F1 است.</p>
+<p>نکته‌ی آخر: 6,926 نظر امتیاز 6 در test هستند که از ارزیابی اصلی بیرون گذاشته شده‌اند، و مدل 55.5٪ از آن‌ها را «منفی» می‌داند. برچسب رسمی‌شان صفر است. بسیاری از این‌ها احتمالاً «شکایت پنهان»اند (نه حتماً همه‌شان) و در <a href="05-errors-and-drift.html">چالش 5</a> بیشتر سراغشان می‌رویم.</p>
+<h3 id="3-وعدهای-که-روی-یک-دوره-داده-شد-و-در-دورهی-بعد-نگه-داشته-شد">3. وعده‌ای که روی یک دوره داده شد و در دوره‌ی بعد نگه داشته شد</h3>
+<p>فرض کن به پشتیبانی قول می‌دهیم: «از هر 100 نظری که برایتان می‌فرستیم، دست‌کم 85 تا واقعاً منفی است.» یعنی <a href="../12-glossary.html#term-precision" class="term">precision</a> حداقل 0.85. کوچک‌ترین threshold که روی validation سال 2023 این شرط را برآورده می‌کند 0.46 است (کوچک‌ترین را می‌خواهیم چون threshold کمتر یعنی نظرهای بیشتری فرستاده می‌شود و recall بالاتر می‌رود؛ از میان آستانه‌هایی که وعده را نگه می‌دارند، کم‌ترینشان بیشترین شکایت را می‌گیرد). اگر آن را روی داده‌ی بعدی اعمال کنیم: در 2024 precision برابر 0.860 است (با recall برابر 0.860)، و در 2025 برابر 0.840 با recall برابر 0.820. فقط 1,046 ردیف برای 2025 داریم (ژانویه)، پس آن 0.840 با خطای قابل‌توجهی همراه است و نباید آن را «شکست وعده» خواند.</p>
+<p>درس: این کنترل (تعیین threshold روی گذشته و سنجش روی آینده) یک تمرین ارزان است که هر بار باید تکرار شود. این بار وعده نگه داشته شد؛ بار دیگر ممکن است نشود، و <a href="07-promotion-and-monitoring.html">چالش 7</a> نشان می‌دهد چطور هشدارش را زود بگیریم.</p>
+<p><a id="sec-5"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>انتخاب threshold روی test.</strong> اگر threshold را روی test تنظیم کنی، test دیگر test نیست.</li>
+<li><strong>مقایسه‌ی مدل با «هیچ»، نه با baseline.</strong> گفتن «مدل ما F1 برابر 0.86 دارد» بدون این‌که بدانیم یک Naive Bayes بی‌تنظیم 0.83 می‌گیرد، خوش‌بینی بی‌پایه است.</li>
+<li><strong>تعمیم از یک نتیجه‌ی تقسیم.</strong> این‌که در این داده تقسیم زمانی تفاوتی نساخت، دلیل نمی‌شود که در داده‌ی دیگر هم نسازد. دوباره اندازه بگیر.</li>
+</ul>
+<p><a id="sec-6"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> برای هر یک از 16 کلیدواژه‌ی قاعده، روی validation بشمار چند نظر را می‌گیرد و precision آن چقدر است. کدام کلمه‌ها بدترین‌اند؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> KEYWORDS:   <span class="hljs-comment"># KEYWORDS is defined in p03; va = validation rows without 6-star rows (p09: va = va[va.rating != 6])</span>
+    hit = va.norm.<span class="hljs-built_in">str</span>.contains(k)                       <span class="hljs-comment"># substring</span>
+    whole = va.norm.<span class="hljs-built_in">map</span>(<span class="hljs-keyword">lambda</span> s: <span class="hljs-string">f&quot; <span class="hljs-subst">{k}</span> &quot;</span> <span class="hljs-keyword">in</span> <span class="hljs-string">f&quot; <span class="hljs-subst">{s}</span> &quot;</span>)   <span class="hljs-comment"># whole word</span>
+    <span class="hljs-built_in">print</span>(k, hit.<span class="hljs-built_in">sum</span>(), va.y[hit].mean(), whole.<span class="hljs-built_in">sum</span>(), va.y[whole].mean())
+</code></pre>
+</div>
+<p>(کد کامل و مرتب‌شده در <code>code/project/p09_exercises.py</code> است؛ خروجی آن:)</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">افتضاح     substring:   923 comments, precision 0.974 | whole word:   892 comments, precision 0.974
+مزخرف      substring:    29 comments, precision 1.000 | whole word:    28 comments, precision 1.000
+بی کیفیت   substring:   835 comments, precision 0.945 | whole word:   797 comments, precision 0.949
+بد بود     substring:   446 comments, precision 0.881 | whole word:   432 comments, precision 0.889
+سرد        substring:  1446 comments, precision 0.574 | whole word:  1399 comments, precision 0.575
+دیر        substring:   674 comments, precision 0.218 | whole word:   306 comments, precision 0.317
+نرسید      substring:    39 comments, precision 0.564 | whole word:    11 comments, precision 0.455
+سفت        substring:   464 comments, precision 0.716 | whole word:   448 comments, precision 0.732
+بیات       substring:   294 comments, precision 0.830 | whole word:   286 comments, precision 0.832
+شور        substring:   489 comments, precision 0.562 | whole word:   400 comments, precision 0.600
+خام        substring:   474 comments, precision 0.629 | whole word:   283 comments, precision 0.767
+کم بود     substring:   559 comments, precision 0.322 | whole word:   547 comments, precision 0.322
+نبود       substring:  2675 comments, precision 0.579 | whole word:  2395 comments, precision 0.563
+گرون       substring:   177 comments, precision 0.277 | whole word:   104 comments, precision 0.260
+پشیمون     substring:    42 comments, precision 0.571 | whole word:    35 comments, precision 0.514
+مونده      substring:   769 comments, precision 0.858 | whole word:   763 comments, precision 0.858
+</code></pre>
+</div>
+<p>در ستون substring هر نظری که آن تکه را در خودش داشته باشد حساب شده (مثلاً «دیر» داخل «دیروز» یا «مدیریت» هم پیدا می‌شود)، و در ستون whole word فقط وقتی که کلمه‌ی کامل باشد. بدترین‌ها «گرون» (0.277)، «دیر» (0.218) و «کم بود» (0.322) هستند: کلمه‌هایی که در جمله‌های مثبت هم می‌آیند (مثلاً «گرون ولی عالی بود») و قاعده را خراب می‌کنند. «دیر» با تطبیق کلمه‌ی کامل از 0.218 به 0.317 می‌رسد، ولی هنوز ضعیف است. بهبود قاعده یعنی حذف یا دقیق‌تر کردن همین‌ها؛ ولی هر اصلاحی روی validation امتحان شود، نه test.</p>
+</details>
+<p><strong>تمرین 2.</strong> threshold بهترین F1 را روی 20 زیرنمونه‌ی 2,000 تایی از validation حساب کن. چقدر تغییر می‌کند؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># yv, pv: labels and model probabilities of the clear-label validation rows (as in p03)</span>
+rng = np.random.default_rng(<span class="hljs-number">42</span>)
+best = []
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">20</span>):
+    idx = rng.choice(<span class="hljs-built_in">len</span>(yv), <span class="hljs-number">2000</span>, replace=<span class="hljs-literal">False</span>)   <span class="hljs-comment"># 2000 validation rows, no repeats</span>
+    best.append(best_threshold(yv[idx], pv[idx]))     <span class="hljs-comment"># best_threshold is defined in p03</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">min</span>(best), np.median(best), <span class="hljs-built_in">max</span>(best))
+</code></pre>
+</div>
+<p>(کد کامل در <code>p09_exercises.py</code>.)</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">best-F1 threshold over 20 samples of 2000 comments: min 0.30, median 0.43, max 0.55
+</code></pre>
+</div>
+<p>threshold بهینه روی نمونه‌های کوچک بین 0.30 و 0.55 پراکنده است. یعنی یک validation کوچک threshold را به‌شدت ناپایدار می‌کند. قاعده‌ی عملی: threshold را روی هزاران نظر (نه صدها) تعیین کن، و ترجیحاً با یک بازه‌ی عدم قطعیت (مثل <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>، یعنی نمونه‌گیری مکرر با جایگزینی از همان داده؛ در <a href="07-promotion-and-monitoring.html">چالش 7</a> توضیح داده می‌شود) گزارش کن.</p>
+</details>
+<p><strong>تمرین 3 (فکری).</strong> فرض کن test منجمد تو 100 بار برای «یک ایده‌ی دیگر» استفاده شده است. چه چیزی خراب می‌شود؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>با هر بار تصمیم‌گرفتن بر پایه‌ی عدد test، اطلاعات آن به مدل نشت می‌کند. بعد از صد بار، عدد test دیگر تخمین بی‌طرفانه‌ی آینده نیست، بلکه عددی است که صد بار برایش بهینه‌سازی کرده‌ای. راه‌حل: test را فقط برای گزارش نهایی، و برای تصمیم‌های میانی از validation (یا یک بخش دیگر از زمان) استفاده کن.</p>
+</details>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html" target="_blank" rel="noopener"><code>MultinomialNB</code></a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html" target="_blank" rel="noopener"><code>CountVectorizer</code></a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener"><code>LogisticRegression</code></a></li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html" target="_blank" rel="noopener"><code>TimeSeriesSplit</code></a></li>
+<li>NumPy — <a href="https://numpy.org/doc/stable/reference/random/generator.html" target="_blank" rel="noopener"><code>numpy.random.default_rng</code></a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="02-labels-and-leakage.html"><span>قبلی</span>چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a><a class="pager-next" href="04-threshold-and-calibration.html"><span>بعدی</span>چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/03-split-and-baselines.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#داده-و-تقسیم">داده و تقسیم</a></li><li class="l2"><a href="#تحلیل-نتیجهها">تحلیل نتیجه‌ها</a></li><li class="l3"><a href="#1-آیا-نوع-تقسیم-نتیجه-را-عوض-میکند-اینجا-نه">1. آیا نوع تقسیم نتیجه را عوض می‌کند؟ اینجا نه</a></li><li class="l3"><a href="#2-baselineها">2. baseline‌ها</a></li><li class="l3"><a href="#3-وعدهای-که-روی-یک-دوره-داده-شد-و-در-دورهی-بعد-نگه-داشته-شد">3. وعده‌ای که روی یک دوره داده شد و در دوره‌ی بعد نگه داشته شد</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

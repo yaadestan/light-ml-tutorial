@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 7: پیشنهاد سقف و آستانه با quantile · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html" class="active" aria-current="page">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-7-پیشنهاد-سقف-و-آستانه-با-quantile">فصل 7: پیشنهاد سقف و آستانه با quantile</h1>
+<blockquote>
+<p><strong>هدف این فصل:</strong> از تاریخچه‌ی یک اندازه‌گیری، یک «سطح هشدار» یا «بودجه‌ی پیشنهادی» بسازیم که تقریباً در درصد مشخصی از روزها (یا هفته‌ها) از آن عبور شود؛ عدد را گرد و قابل‌فهم کنیم؛ و روی دوره‌ی بعد از تاریخچه بسنجیم که واقعاً همین‌قدر عبور می‌شود یا نه.</p>
+</blockquote>
+<p><strong>پیش‌نیاز:</strong> <a href="01-stats-ml-fundamentals.html#quantile">percentile و quantile</a>، <a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust</a> و <a href="01-stats-ml-fundamentals.html#seasonality">seasonality (الگوی فصلی)</a> در فصل 1.</p>
+</div>
+<!-- data-box: tehran-pm25,household-power -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-checksum" class="term">checksum</a> (<a href="12-glossary.html#term-sha-256" class="term">SHA-256</a>) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>tehran-pm25</code></th>
+<th>Tehran hourly PM2.5 (Tehran-Airnow) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated (card is empty) - <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>24.0 MB download, 24.0 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py tehran-pm25</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/tehran-pm25/PM2.5_Tehran.xlsx</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>household-power</code></th>
+<th>Individual household electric power consumption (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>20.6 MB download, 133.0 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py household-power</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/household-power/individual+household+electric+power+consumption.zip</code>; then unzip it inside <code>data/household-power/</code> and delete the zip, so that these files exist: <code>household_power_consumption.txt</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><a id="why-quantile"></a></p>
+<h2 id="چرا-quantile-و-چرا-نه-میانگین--دو-انحراف-معیار">چرا quantile؟ (و چرا نه «میانگین + دو انحراف معیار»)</h2>
+<p>سؤال محصولی ساده است: «سقف معقول برای فردا چقدر باشد؟» این سقف می‌تواند سطح هشدار آلودگی هوا باشد، بودجه‌ی مصرف برق یا ظرفیت یک سرور. معمولاً سه چیز را با هم می‌خواهیم:</p>
+<ol>
+<li>اغلب اوقات از آن عبور نشود (مثلاً در 90٪ روزها یا 80٪ هفته‌ها)؛</li>
+<li>آن‌قدر گشاد نباشد که بی‌فایده شود؛</li>
+<li>عدد گرد و قابل‌توضیح باشد («65 میکروگرم»، نه «63.214»).</li>
+</ol>
+<p><strong><a href="12-glossary.html#term-percentile" class="term">Quantile</a></strong> دقیقاً همین را جواب می‌دهد. <code>P90</code> یعنی عددی که 90٪ مشاهده‌ها کمتر یا برابر آن بوده‌اند. فرمول «<a href="12-glossary.html#term-mean" class="term">میانگین</a> + 2 <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a>» فرض می‌کند داده تقریباً نرمال (زنگوله‌ای و متقارن) است و یک نقطه‌ی پرت آن را خراب می‌کند. Quantile هیچ فرضی درباره‌ی شکل توزیع نمی‌کند.</p>
+<p><a id="quantile-concepts"></a></p>
+<h2 id="چند-مفهوم-قبل-از-شروع">چند مفهوم قبل از شروع</h2>
+<p><strong>Percentile و quantile</strong> دو اسم برای یک چیزند: <code>P80</code> همان quantile با <code>q = 0.8</code> است و <code>P50</code> همان <a href="12-glossary.html#term-median" class="term">median</a>. مثال: ده عدد مصرف هفتگی داریم (هفته‌ی پنجم تعطیلات بود و خانه خالی). این‌ها را مرتب می‌کنیم و <code>P80</code> را حساب می‌کنیم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sorted: [ 4, 47, 48, 49, 50, 51, 52, 53, 54, 55 ]   (index 0..9)
+
+P80 with the default method (&quot;linear&quot;):
+  position = q * (n - 1) = 0.8 * 9 = 7.2
+  between sorted[7] = 53 and sorted[8] = 54 -&gt; 53 + 0.2 * (54 - 53) = 53.2
+</code></pre>
+<div dir="rtl">
+<p><strong>روش درون‌یابی</strong> (interpolation method): وقتی <code>position</code> عدد صحیح نیست، باید بین دو همسایه یک عدد انتخاب کرد و روش‌های مختلف این کار را متفاوت انجام می‌دهند. روی داده‌ی کم این تفاوت دیده می‌شود.</p>
+<ul>
+<li>در <strong><a href="12-glossary.html#term-pandas" class="term">pandas</a></strong>: <code>Series.quantile(q, interpolation=...)</code> با پنج گزینه‌ی <code>linear</code> (پیش‌فرض)، <code>lower</code>، <code>higher</code>، <code>midpoint</code> و <code>nearest</code>.</li>
+<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه (9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>؛ فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a>، نسخه‌ی 2.5.5). پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند تا را امتحان می‌کنیم: <code>lower</code> و <code>higher</code> همسایه‌ی پایین‌تر و بالاتر را برمی‌دارند، <code>nearest</code> نزدیک‌ترین همسایه را، <code>midpoint</code> میانگین دو همسایه را، و <code>inverted_cdf</code> و <code>weibull</code> دو فرمول معروف دیگرند.</li>
+<li>اگر عدد باید حتماً یکی از مقدارهای واقعی باشد، <code>inverted_cdf</code> یا <code>higher</code> را انتخاب کن. <code>higher</code> محافظه‌کارانه‌تر است، چون هیچ‌وقت عددی کمتر از نتیجه‌ی <code>linear</code> نمی‌دهد.</li>
+</ul>
+<p><strong>خلاصه‌ی مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> summary): آماری که با چند نقطه‌ی پرت خراب نمی‌شود.</p>
+<ul>
+<li><strong>median</strong>: عدد وسط داده‌ی مرتب‌شده.</li>
+<li><strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong>: میانگین بعد از حذف درصدی از دو سر داده (<code>scipy.stats.trim_mean</code>).</li>
+<li><strong><a href="12-glossary.html#term-winsorized" class="term">winsorized mean</a></strong>: به‌جای حذف، مقدارهای دو سر داده را با نزدیک‌ترین مقدارِ باقی‌مانده جایگزین می‌کند و بعد میانگین می‌گیرد (<code>scipy.stats.mstats.winsorize</code>).</li>
+<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> را در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a> دیدی: <code>IQR</code> فاصله‌ی <code>P25</code> تا <code>P75</code> است.</li>
+</ul>
+<p><strong>نرخ عبور</strong> (<a href="12-glossary.html#term-exceed-rate" class="term">exceed rate</a>): اگر سطح هشدار را <code>P90</code> تاریخچه بگیریم، انتظار داریم در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهای بالاتر از سطح را «exceed rate» می‌نامیم. (<code>1 - exceed rate</code> همان <a href="12-glossary.html#term-coverage" class="term">coverage</a> یا پوشش است؛ در <a href="05-forecasting.html">فصل 5</a> دیدی.) تنها راه فهمیدن اینکه عددمان چنین رفتاری دارد، شمردن روی داده‌ی <strong>بعد از</strong> تاریخچه است، یعنی دوره‌ی <strong><a href="12-glossary.html#term-held-out" class="term">held-out</a></strong> (دوره‌ی کنار گذاشته‌شده که موقع ساختن سطح ندیده‌ایم). روی خودِ تاریخچه تقریباً همیشه همان 10٪ درمی‌آید و چیزی را ثابت نمی‌کند.</p>
+<p><strong>روش <a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>:</strong> برای هر روزِ تست، فقط روزهای <strong>قبل</strong> از آن را تاریخچه حساب می‌کنیم. روزهای قبلیِ خودِ دوره‌ی تست هم بعد از اینکه گذشتند، تاریخچه‌اند، چون در عمل آن‌ها را دیده‌ایم.</p>
+<p><a id="sec-3"></a></p>
+<h2 id="کد-1-لوازم-پایه-روی-یک-مثال-دستساز">کد 1: لوازم پایه روی یک مثال دست‌ساز</h2>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 - human-friendly rounding, shared by the chapter scripts.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">nice_ceiling</span>(<span class="hljs-params">x: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Smallest multiple of a friendly step (1, 2 or 5 times a power of ten) that is &gt;= x.
+
+    The step is the largest 1/2/5 * 10^k that is &lt;= x/10, so we overshoot by at most ~10%.
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> x &lt;= <span class="hljs-number">0</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.0</span>
+    raw = x / <span class="hljs-number">10</span>
+    exp = np.floor(np.log10(raw))
+    base = raw / <span class="hljs-number">10</span>**exp  <span class="hljs-comment"># in [1, 10)</span>
+    step = <span class="hljs-built_in">max</span>(m <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>) <span class="hljs-keyword">if</span> m &lt;= base + <span class="hljs-number">1e-12</span>) * <span class="hljs-number">10</span>**exp
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.ceil(x / step - <span class="hljs-number">1e-9</span>) * step)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 (part 1) - quantiles by hand, interpolation methods, robust summaries.
+
+Run from the project root:  uv run python code/ch07_quantiles_basics.py
+No download needed: tiny hand-made numbers.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> mstats
+
+<span class="hljs-keyword">from</span> ch07_nice <span class="hljs-keyword">import</span> nice_ceiling
+
+<span class="hljs-comment"># Weekly kWh of one household; the 5th value is a holiday week (house empty).</span>
+weeks = np.array([<span class="hljs-number">52.0</span>, <span class="hljs-number">48.0</span>, <span class="hljs-number">55.0</span>, <span class="hljs-number">50.0</span>, <span class="hljs-number">4.0</span>, <span class="hljs-number">51.0</span>, <span class="hljs-number">49.0</span>, <span class="hljs-number">53.0</span>, <span class="hljs-number">47.0</span>, <span class="hljs-number">54.0</span>])
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sorted:&quot;</span>, np.sort(weeks))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;mean            = <span class="hljs-subst">{weeks.mean():<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;median          = <span class="hljs-subst">{np.median(weeks):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;10% trimmed mean= <span class="hljs-subst">{stats.trim_mean(weeks, <span class="hljs-number">0.1</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;winsorized mean = <span class="hljs-subst">{mstats.winsorize(weeks, limits=(<span class="hljs-number">0.1</span>, <span class="hljs-number">0.1</span>)).mean():<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+mad = stats.median_abs_deviation(weeks, scale=<span class="hljs-string">&quot;normal&quot;</span>)  <span class="hljs-comment"># MAD * 1.4826</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;robust sigma (scaled MAD) = <span class="hljs-subst">{mad:<span class="hljs-number">.2</span>f}</span>   plain std = <span class="hljs-subst">{weeks.std(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># P80 by the default method, and what &#x27;method=&#x27; changes on a tiny sample.</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nP80 with different methods (numpy):&quot;</span>)
+<span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;linear&quot;</span>, <span class="hljs-string">&quot;lower&quot;</span>, <span class="hljs-string">&quot;higher&quot;</span>, <span class="hljs-string">&quot;nearest&quot;</span>, <span class="hljs-string">&quot;midpoint&quot;</span>, <span class="hljs-string">&quot;inverted_cdf&quot;</span>, <span class="hljs-string">&quot;weibull&quot;</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{m:&lt;<span class="hljs-number">13</span>}</span> <span class="hljs-subst">{np.quantile(weeks, <span class="hljs-number">0.8</span>, method=m):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># pandas: only &#x27;interpolation&#x27; (linear, lower, higher, midpoint, nearest).</span>
+s = pd.Series(weeks)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\npandas P80 linear:&quot;</span>, <span class="hljs-built_in">round</span>(s.quantile(<span class="hljs-number">0.8</span>), <span class="hljs-number">2</span>), <span class="hljs-string">&quot; higher:&quot;</span>, s.quantile(<span class="hljs-number">0.8</span>, interpolation=<span class="hljs-string">&quot;higher&quot;</span>))
+
+<span class="hljs-comment"># &#x27;mean + 2 sigma&#x27; vs P80 on data with an outlier week.</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nmean + 2*std       = <span class="hljs-subst">{weeks.mean() + <span class="hljs-number">2</span> * weeks.std(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;median + 0.84*MADs = <span class="hljs-subst">{np.median(weeks) + <span class="hljs-number">0.8416</span> * mad:<span class="hljs-number">.2</span>f}</span>   (normal P80 with robust sigma)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;empirical P80      = <span class="hljs-subst">{np.quantile(weeks, <span class="hljs-number">0.8</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># Nice rounding: round UP to a multiple of a friendly 1-2-5 step (see ch07_nice.py).</span>
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nnice_ceiling examples:&quot;</span>)
+<span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> [<span class="hljs-number">0.87</span>, <span class="hljs-number">3.2</span>, <span class="hljs-number">17.4</span>, <span class="hljs-number">53.2</span>, <span class="hljs-number">61.6</span>, <span class="hljs-number">94.0</span>, <span class="hljs-number">101.0</span>, <span class="hljs-number">1234.0</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{v:&gt;<span class="hljs-number">7</span>}</span> -&gt; <span class="hljs-subst">{nice_ceiling(v):g}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sorted: [ 4. 47. 48. 49. 50. 51. 52. 53. 54. 55.]
+mean            = 46.30
+median          = 50.50
+10% trimmed mean= 50.50
+winsorized mean = 50.50
+robust sigma (scaled MAD) = 3.71   plain std = 15.09
+
+P80 with different methods (numpy):
+  linear        53.20
+  lower         53.00
+  higher        54.00
+  nearest       53.00
+  midpoint      53.50
+  inverted_cdf  53.00
+  weibull       53.80
+
+pandas P80 linear: 53.2  higher: 54.0
+
+mean + 2*std       = 76.47
+median + 0.84*MADs = 53.62   (normal P80 with robust sigma)
+empirical P80      = 53.20
+
+nice_ceiling examples:
+     0.87 -&gt; 0.9
+      3.2 -&gt; 3.2
+     17.4 -&gt; 18
+     53.2 -&gt; 55
+     61.6 -&gt; 65
+     94.0 -&gt; 95
+    101.0 -&gt; 110
+   1234.0 -&gt; 1300
+</code></pre>
+<div dir="rtl">
+<h3 id="این-خروجی-چه-میگوید">این خروجی چه می‌گوید؟</h3>
+<ul>
+<li>یک هفته‌ی تعطیلات، <strong>میانگین</strong> را به 46.3 کشید و <strong>انحراف معیار</strong> را به 15.09 رساند. اما median، trimmed mean و winsorized mean هر سه 50.5 ماندند و سیگمای مقاوم (MAD مقیاس‌شده، که در خروجی <code>robust sigma</code> نام دارد) فقط 3.71 است.</li>
+<li>نتیجه: «میانگین + 2 انحراف معیار» عدد 76.47 داد (خیلی گشاد)، در حالی که <code>P80</code> برابر 53.2 است و تقریب نرمالِ مقاوم (<code>median + 0.84 × robust sigma</code>، که 0.84 همان <a href="12-glossary.html#term-z-score" class="term">z-score</a> مربوط به P80 است: در داده‌ی نرمال، 80٪ مقدارها پایین‌تر از «میانگین + 0.84 انحراف معیار» می‌افتند؛ در کد <code>stats.norm.ppf(0.8)</code> این عدد را می‌دهد) برابر 53.62.</li>
+<li>روی همین 10 نقطه، انتخاب <code>method</code> عدد <code>P80</code> را بین 53 و 54 جابه‌جا می‌کند. با داده‌ی کم این تفاوت واقعی است و با صدها نمونه ناچیز می‌شود.</li>
+<li><strong>گرد کردن:</strong> تابع <code>nice_ceiling</code> عدد را <strong>به بالا</strong> به نزدیک‌ترین مضرب یک گام «دوست‌داشتنی» (1، 2 یا 5 ضرب در توانی از 10) می‌رساند (دو عدد کوچک <code>1e-12</code> و <code>1e-9</code> در کد فقط جلوی خطای اعشاری کامپیوتر را می‌گیرند). گام برابر بزرگ‌ترین مقدار 1-2-5 است که از <code>x / 10</code> بیشتر نشود؛ پس حداکثر حدود 10٪ بالاتر می‌رویم (تمرین 3). مثلاً 53.2 می‌شود 55 و 61.6 می‌شود 65. <strong>همیشه به بالا</strong> گرد کن، چون گرد کردن به پایین نرخ عبور را بالا می‌برد.</li>
+</ul>
+<p><a id="sec-4"></a></p>
+<h2 id="دادهی-فارسی-آلودگی-هوای-تهران-pm25">داده‌ی فارسی: آلودگی هوای تهران (PM2.5)</h2>
+<p><strong>PM2.5</strong> ذره‌های معلق ریزتر از 2.5 میکرومتر هستند و با «میکروگرم بر مترمکعب» (µg/m³) سنجیده می‌شوند. مجموعه‌داده‌ی <code>tehran-pm25</code> اندازه‌گیری <strong>ساعتی</strong> این شاخص را برای تهران دارد، از 21 مارس 2011 تا 3 دسامبر 2022 (تحلیل ما فقط تا پایان 2021 را می‌گیرد؛ سال 2022 فقط 79 روز معتبر دارد). ستون <code>Tehran</code> میانگین ایستگاه‌هاست و ما از همین استفاده می‌کنیم. مجوز داده در صفحه‌ی آن اعلام نشده است، پس فقط برای آموزش از آن استفاده می‌کنیم.</p>
+<p><strong>آماده‌سازی</strong> (در <code>ch07_pm25.py</code>): خواندن فایل Excel حدود یک دقیقه طول می‌کشد و فقط یک بار انجام می‌شود؛ بعد یک <a href="12-glossary.html#term-parquet" class="term">parquet</a> کوچک کنار داده ذخیره می‌شود (با نوشتن اتمیک: اول فایل موقت، بعد تغییر نام). ساعت‌های تکراری میانگین‌گیری می‌شوند و میانگین روزانه فقط وقتی معتبر است که دست‌کم 18 ساعت از آن روز اندازه‌گیری شده باشد؛ چون روزی که فقط 2 ساعت اندازه‌گیری دارد تصویر درستی از آن روز نمی‌دهد.</p>
+<p><strong>سؤال:</strong> سطحی پیشنهاد کن که میانگین روزانه‌ی PM2.5 در حدود 10٪ روزها از آن بالاتر برود. <strong>تقسیم زمانی:</strong> تاریخچه 2011 تا 2017، تست 2018 تا 2021. در کد، هم نرخ عبور کلی را می‌بینیم و هم <strong>بدترین ماه تقویمی</strong> را، چون نرخ کلی می‌تواند یک الگوی فصلی شدید را پنهان کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 - daily PM2.5 of Tehran (shared loader).
+
+Source: hourly PM2.5 of Tehran (Tehran-Airnow dataset, the `Tehran` column is the city
+aggregate). Reading the 24 MB Excel file takes about a minute, so the first run caches a
+small parquet next to it (written atomically).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> tempfile
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> common  <span class="hljs-comment"># noqa: E402</span>
+
+MIN_HOURS = <span class="hljs-number">18</span>  <span class="hljs-comment"># a day is trusted only if at least 18 of its 24 hours were measured</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_daily</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Daily mean PM2.5 (ug/m3) with the number of measured hours; NaN mean if &lt; MIN_HOURS.&quot;&quot;&quot;</span>
+    folder = common.dataset_dir(<span class="hljs-string">&quot;tehran-pm25&quot;</span>)
+    cache = folder / <span class="hljs-string">&quot;ch07_daily.parquet&quot;</span>
+    <span class="hljs-keyword">if</span> cache.exists():
+        <span class="hljs-keyword">return</span> pd.read_parquet(cache)
+    raw = pd.read_excel(folder / <span class="hljs-string">&quot;PM2.5_Tehran.xlsx&quot;</span>, usecols=[<span class="hljs-string">&quot;date&quot;</span>, <span class="hljs-string">&quot;Tehran&quot;</span>], engine=<span class="hljs-string">&quot;openpyxl&quot;</span>)
+    raw[<span class="hljs-string">&quot;t&quot;</span>] = pd.to_datetime(raw[<span class="hljs-string">&quot;date&quot;</span>], <span class="hljs-built_in">format</span>=<span class="hljs-string">&quot;%d/%m/%Y %H:%M:%S&quot;</span>)
+    hourly = raw.groupby(<span class="hljs-string">&quot;t&quot;</span>)[<span class="hljs-string">&quot;Tehran&quot;</span>].mean()  <span class="hljs-comment"># a few timestamps appear twice: average them</span>
+    daily = hourly.resample(<span class="hljs-string">&quot;D&quot;</span>).agg([<span class="hljs-string">&quot;mean&quot;</span>, <span class="hljs-string">&quot;count&quot;</span>]).rename(columns={<span class="hljs-string">&quot;mean&quot;</span>: <span class="hljs-string">&quot;pm25&quot;</span>, <span class="hljs-string">&quot;count&quot;</span>: <span class="hljs-string">&quot;hours&quot;</span>})
+    daily.loc[daily[<span class="hljs-string">&quot;hours&quot;</span>] &lt; MIN_HOURS, <span class="hljs-string">&quot;pm25&quot;</span>] = <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>)
+    fd, tmp = tempfile.mkstemp(suffix=<span class="hljs-string">&quot;.part&quot;</span>, <span class="hljs-built_in">dir</span>=folder)
+    os.close(fd)
+    <span class="hljs-keyword">try</span>:
+        daily.to_parquet(tmp)
+        os.replace(tmp, cache)
+    <span class="hljs-keyword">finally</span>:
+        <span class="hljs-keyword">if</span> os.path.exists(tmp):
+            os.remove(tmp)
+    <span class="hljs-keyword">return</span> daily
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 - an &quot;alert level&quot; for Tehran&#x27;s daily PM2.5, suggested from quantiles.
+
+Goal: a threshold that should be exceeded on about 10% of the days. We fit on 2011-2017 and
+judge on 2018-2021 (held out, later in time). We look at the overall exceed rate AND at the
+worst calendar month, because the overall number can hide a strong seasonal pattern.
+
+Run from the project root:  uv run python code/ch07_pm25_alert.py
+Dataset: Tehran-Airnow hourly PM2.5 (licence not stated: educational use), see the data box.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">from</span> ch07_nice <span class="hljs-keyword">import</span> nice_ceiling  <span class="hljs-comment"># noqa: E402</span>
+<span class="hljs-keyword">from</span> ch07_pm25 <span class="hljs-keyword">import</span> MIN_HOURS, load_daily  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+TARGET = <span class="hljs-number">0.90</span>  <span class="hljs-comment"># we want a level that ~10% of days exceed</span>
+daily = load_daily()
+pm = daily[<span class="hljs-string">&quot;pm25&quot;</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;days: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(daily)}</span>   usable (&gt;= <span class="hljs-subst">{MIN_HOURS}</span> measured hours): <span class="hljs-subst">{pm.notna().<span class="hljs-built_in">sum</span>()}</span>   &quot;</span>
+      <span class="hljs-string">f&quot;missing: <span class="hljs-subst">{pm.isna().mean():<span class="hljs-number">.1</span>%}</span>&quot;</span>)
+train = pm[:<span class="hljs-string">&quot;2017-12-31&quot;</span>].dropna()
+test = pm[<span class="hljs-string">&quot;2018-01-01&quot;</span>:<span class="hljs-string">&quot;2021-12-31&quot;</span>].dropna()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train 2011-2017: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(train)}</span> days   test 2018-2021: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span> days&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nlevel (mean daily PM2.5, ug/m3) per year and P90 per year:&quot;</span>)
+by_year = pm.dropna().groupby(pm.dropna().index.year)
+<span class="hljs-built_in">print</span>(pd.DataFrame({<span class="hljs-string">&quot;mean&quot;</span>: by_year.mean(), <span class="hljs-string">&quot;P90&quot;</span>: by_year.quantile(TARGET), <span class="hljs-string">&quot;days&quot;</span>: by_year.size()}).<span class="hljs-built_in">round</span>(<span class="hljs-number">1</span>).T.to_string())
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nP90 per calendar month over the train years (the seasonality):&quot;</span>)
+month_p90 = train.groupby(train.index.month).quantile(TARGET)
+<span class="hljs-built_in">print</span>(month_p90.<span class="hljs-built_in">round</span>(<span class="hljs-number">1</span>).to_frame(<span class="hljs-string">&quot;P90&quot;</span>).T.to_string())
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">month_distance</span>(<span class="hljs-params">a: <span class="hljs-built_in">int</span>, b: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    d = <span class="hljs-built_in">abs</span>(a - b)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">min</span>(d, <span class="hljs-number">12</span> - d)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">same_season</span>(<span class="hljs-params">hist: pd.Series, month: <span class="hljs-built_in">int</span>, q: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Quantile of the history days that lie within +-1 calendar month of `month`.&quot;&quot;&quot;</span>
+    near = hist[[month_distance(m, month) &lt;= <span class="hljs-number">1</span> <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> hist.index.month]]
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.quantile(near, q))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rolling_level</span>(<span class="hljs-params">day: pd.Timestamp, window_days: <span class="hljs-built_in">int</span>, seasonal: <span class="hljs-built_in">bool</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Walk-forward: only days strictly BEFORE `day`, from the last `window_days` days.&quot;&quot;&quot;</span>
+    hist = pm[(pm.index &lt; day) &amp; (pm.index &gt;= day - pd.Timedelta(days=window_days))].dropna()
+    <span class="hljs-keyword">return</span> same_season(hist, day.month, TARGET) <span class="hljs-keyword">if</span> seasonal <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(np.quantile(hist, TARGET))
+
+
+z = stats.norm.ppf(TARGET)
+levels = {
+    <span class="hljs-string">&quot;mean + 1.28 sd (train)&quot;</span>: np.full(<span class="hljs-built_in">len</span>(test), train.mean() + z * train.std(ddof=<span class="hljs-number">1</span>)),
+    <span class="hljs-string">&quot;P90 all days (train)&quot;</span>: np.full(<span class="hljs-built_in">len</span>(test), np.quantile(train, TARGET)),
+    <span class="hljs-string">&quot;P90 same season (train)&quot;</span>: np.array([same_season(train, m, TARGET) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> test.index.month]),
+    <span class="hljs-string">&quot;P90 rolling last 365 days&quot;</span>: np.array([rolling_level(d, <span class="hljs-number">365</span>, <span class="hljs-literal">False</span>) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> test.index]),
+    <span class="hljs-string">&quot;P90 same season, last 3 years&quot;</span>: np.array([rolling_level(d, <span class="hljs-number">3</span> * <span class="hljs-number">365</span>, <span class="hljs-literal">True</span>) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> test.index]),
+}
+
+rows = []
+<span class="hljs-keyword">for</span> name, level <span class="hljs-keyword">in</span> levels.items():
+    exceed = pd.Series(test.to_numpy() &gt; level, index=test.index)
+    monthly = exceed.groupby(exceed.index.month).mean()
+    rows.append({<span class="hljs-string">&quot;method&quot;</span>: name, <span class="hljs-string">&quot;exceed_rate&quot;</span>: exceed.mean(),
+                 <span class="hljs-string">&quot;worst_month&quot;</span>: <span class="hljs-string">f&quot;<span class="hljs-subst">{monthly.idxmax()}</span> (<span class="hljs-subst">{monthly.<span class="hljs-built_in">max</span>():<span class="hljs-number">.2</span>f}</span>)&quot;</span>,
+                 <span class="hljs-string">&quot;best_month&quot;</span>: <span class="hljs-string">f&quot;<span class="hljs-subst">{monthly.idxmin()}</span> (<span class="hljs-subst">{monthly.<span class="hljs-built_in">min</span>():<span class="hljs-number">.2</span>f}</span>)&quot;</span>,
+                 <span class="hljs-string">&quot;avg_level&quot;</span>: <span class="hljs-built_in">float</span>(np.mean(level))})
+res = pd.DataFrame(rows)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nTarget exceed rate = <span class="hljs-subst">{<span class="hljs-number">1</span> - TARGET:<span class="hljs-number">.0</span>%}</span>; the test has <span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span> days, so the &quot;</span>
+      <span class="hljs-string">f&quot;standard error of an exceed rate is about <span class="hljs-subst">{np.sqrt(TARGET * (<span class="hljs-number">1</span> - TARGET) / <span class="hljs-built_in">len</span>(test)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+pd.set_option(<span class="hljs-string">&quot;display.width&quot;</span>, <span class="hljs-number">160</span>)
+<span class="hljs-built_in">print</span>(res.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string(index=<span class="hljs-literal">False</span>))
+
+<span class="hljs-comment"># The chosen method, rounded UP to a friendly number so people can remember it.</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nFriendly alert level for the first test days (P90 same season, last 3 years):&quot;</span>)
+chosen = levels[<span class="hljs-string">&quot;P90 same season, last 3 years&quot;</span>]
+<span class="hljs-keyword">for</span> day, raw_level, actual <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(<span class="hljs-built_in">zip</span>(test.index, chosen, test))[:<span class="hljs-number">4</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{day.date()}</span>: P90 <span class="hljs-subst">{raw_level:<span class="hljs-number">5.1</span>f}</span> -&gt; alert at <span class="hljs-subst">{nice_ceiling(raw_level):g}</span> (actual <span class="hljs-subst">{actual:<span class="hljs-number">.1</span>f}</span>)&quot;</span>)
+nice_level = np.array([nice_ceiling(v) <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> chosen])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;exceed rate with the rounded levels: <span class="hljs-subst">{np.mean(test.to_numpy() &gt; nice_level):<span class="hljs-number">.3</span>f}</span>   &quot;</span>
+      <span class="hljs-string">f&quot;(raw: <span class="hljs-subst">{np.mean(test.to_numpy() &gt; chosen):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>راهنمای کد: <code>train</code> و <code>test</code> دو برش زمانی از همان سری‌اند (<code>pm[:&quot;2017-12-31&quot;]</code> یعنی «از اول تا آخر 2017»). <code>same_season</code> فقط روزهای تاریخچه را نگه می‌دارد که در ±1 ماه تقویمی همان ماهِ روز موردنظرند (<code>month_distance</code> فاصله‌ی دو ماه را دایره‌ای حساب می‌کند، پس دسامبر و ژانویه همسایه‌اند) و از آن‌ها <code>P90</code> می‌گیرد. <code>rolling_level</code> برای هر روزِ تست فقط روزهای <strong>قبل</strong> از آن را در پنجره‌ی آخر برمی‌دارد (walk-forward). <code>sd</code> در نام روش‌ها یعنی انحراف معیار؛ و <code>z = stats.norm.ppf(0.9)</code> همان 1.28 است (برای P90 به‌جای 0.84 مربوط به P80). در هر سطر از جدول نتیجه، <code>exceed_rate</code> نرخ عبور کل 1,434 روز تست است و <code>worst_month</code> و <code>best_month</code> شماره‌ی ماه و نرخ عبور آن ماه را نشان می‌دهند. ستون <code>avg_level</code> میانگین سطحی است که هر روش در کل دوره‌ی تست پیشنهاد داده (روشی که کمتر عبور می‌کند معمولاً سطح بالاتری دارد؛ همین «گشادی» را در بخش بعد با <code>slack_pct</code> هم می‌سنجیم). حرف <code>t</code> بالای جدول‌های سال و ماه فقط اسم ایندکس است و معنای خاصی ندارد. خط <code>sys.path.insert(...)</code> را در فصل 6 توضیح دادیم: اجازه می‌دهد اسکریپت فایل‌های کنار خودش را import کند.</p>
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">days: 4276   usable (&gt;= 18 measured hours): 3926   missing: 8.2%
+train 2011-2017: 2413 days   test 2018-2021: 1434 days
+
+level (mean daily PM2.5, ug/m3) per year and P90 per year:
+t      2011   2012   2013   2014   2015   2016   2017   2018   2019   2020   2021  2022
+mean   39.3   37.6   38.4   37.0   34.9   32.9   33.1   29.5   28.8   28.7   31.9  33.2
+P90    56.0   54.5   54.5   56.7   56.8   50.3   48.6   42.1   44.8   43.7   55.2  56.5
+days  257.0  330.0  365.0  365.0  365.0  366.0  365.0  365.0  365.0  366.0  338.0  79.0
+
+P90 per calendar month over the train years (the seasonality):
+t      1     2     3     4     5     6     7     8     9     10    11    12
+P90  60.5  53.4  44.1  45.9  44.4  52.7  49.8  50.5  45.2  49.0  56.1  71.7
+
+Target exceed rate = 10%; the test has 1434 days, so the standard error of an exceed rate is about 0.008
+                       method  exceed_rate worst_month best_month  avg_level
+       mean + 1.28 sd (train)        0.062   12 (0.27)   4 (0.00)     53.995
+         P90 all days (train)        0.060   12 (0.26)   4 (0.00)     54.450
+      P90 same season (train)        0.035   12 (0.11)   4 (0.00)     53.382
+    P90 rolling last 365 days        0.107   12 (0.38)   4 (0.00)     45.690
+P90 same season, last 3 years        0.084   12 (0.16)   4 (0.03)     45.076
+
+Friendly alert level for the first test days (P90 same season, last 3 years):
+  2018-01-01: P90  62.6 -&gt; alert at 65 (actual 63.5)
+  2018-01-02: P90  62.7 -&gt; alert at 65 (actual 33.9)
+  2018-01-03: P90  62.7 -&gt; alert at 65 (actual 20.3)
+  2018-01-04: P90  62.7 -&gt; alert at 65 (actual 42.2)
+exceed rate with the rounded levels: 0.067   (raw: 0.084)
+</code></pre>
+<div dir="rtl">
+<h3 id="این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</h3>
+<ol>
+<li><strong>حدود 8٪ روزها اندازه‌گیری معتبر ندارند.</strong> از 4,276 روز، 3,926 روز دست‌کم 18 ساعت داده داشتند. این مقدار گم‌شده را نباید نادیده گرفت: آن را شمردیم و به‌جای حدس‌زدن، روزهای ناقص را کنار گذاشتیم.</li>
+<li><strong>سطح PM2.5 در طول سال‌ها تغییر کرده است.</strong> میانگین سالانه از 39.3 در 2011 به 28.7 در 2020 رسید و در 2021 دوباره به 31.9 برگشت. <code>P90</code> هم از حدود 56 به 42 تا 45 در 2018 تا 2020 رسید و در 2021 دوباره به 55.2 رفت. داده‌ی ما علت این تغییرها را نمی‌گوید و ما هم ادعایی نمی‌کنیم؛ فقط تغییر سطح را اندازه گرفتیم.</li>
+<li><strong>فصل‌ها قوی‌اند.</strong> <code>P90</code> در سال‌های تاریخچه برای ماه‌های 12 و 1 (دسامبر و ژانویه) بالاترین است (71.7 و 60.5) و برای ماه‌های بهاری حدود 44 تا 46.</li>
+<li><strong>روش‌های ثابت زیر هدف می‌مانند و عبورها یکنواخت پخش نمی‌شوند.</strong> سه روش ثابت (<code>mean + 1.28 sd</code>، <code>P90 all days</code> و <code>P90 same season</code>) نرخ عبور کلی 0.062، 0.060 و 0.035 دارند، در حالی که هدف 0.10 بود. دلیل اول احتمالاً کاهش سطح آلودگی بعد از 2017 است: سطحی که از گذشته ساخته شده برای آینده گشاد است. دلیل دوم را در خروجی می‌بینیم: بیشتر عبورها در ماه 12 جمع می‌شوند (0.26 تا 0.27) و در ماه 4 هرگز عبوری نیست. یعنی سطح هشدار تقریباً فقط در زمستان صدا می‌کند.</li>
+<li><strong>پنجره‌ی 365 روزه‌ی اخیر نرخ کلی را درست می‌کند، ولی فصلی نیست.</strong> نرخ کلی 0.107 شد، اما در ماه 12 نرخ عبور 0.38 است. یعنی نرخ کلیِ خوب می‌تواند زمستان را پر از هشدار کند و بهار را بدون هشدار بگذارد (در ماه 4 نرخ عبور 0.00 است).</li>
+<li><strong>ترکیب «همان فصل» و «سه سال اخیر» بهتر پخش می‌شود.</strong> نرخ کلی 0.084 است، بدترین ماه (ماه 12) به 0.16 رسید و بهترین ماه (ماه 4) 0.03 است. هنوز کامل نیست، ولی ناهمگنی خیلی کمتر شد.</li>
+<li><strong>گرد کردن به بالا، نرخ عبور را پایین می‌آورد</strong> (از 0.084 به 0.067). مثلاً 62.6 به 65 تبدیل شد. اگر هدف دقیقاً 10٪ است، باید گام گرد کردن را ریزتر بگیری یا quantile را کمی پایین‌تر (مثلاً <code>P88</code>) انتخاب کنی.</li>
+</ol>
+<p><a id="standard-error"></a></p>
+<blockquote>
+<p><strong><a href="12-glossary.html#term-standard-error" class="term">خطای استاندارد</a></strong> (standard error): با 1,434 روز تست، خطای استاندارد یک نرخ 10٪ حدود 0.008 است؛ یعنی نرخ اندازه‌گیری‌شده معمولاً در حدود ±0.01 دور از نرخ واقعی می‌افتد. اما این فرمول روزها را مستقل فرض می‌کند. روزهای پشت‌سرهم آلودگی مشابهی دارند (یک موج آلودگی چند روز می‌ماند)، پس عدم‌قطعیت واقعی بزرگ‌تر است. تفاوت‌های کوچک را جدی نگیر.</p>
+</blockquote>
+<p><a id="sec-5"></a></p>
+<h2 id="دادهی-دوم-انگلیسی-بودجهی-هفتگی-برق-یک-خانوار">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</h2>
+<p>روی داده‌ی فارسی دیدیم که «سطح» و «فصل» هر دو مهم‌اند. حالا همین ایده را روی مجموعه‌داده‌ی دیگری امتحان می‌کنیم تا ببینیم نتیجه تعمیم می‌یابد یا نه: <strong>Individual household electric power consumption</strong> (UCI، مجوز CC BY 4.0). این داده مربوط به یک خانه در فرانسه است، از دسامبر 2006 تا نوامبر 2010، با یک اندازه‌گیری در هر دقیقه (2,075,259 ردیف). سه sub-meter (کنتور فرعی) داریم که مصرف را به وات‌ساعت در دقیقه ثبت می‌کنند: آشپزخانه (<code>kitchen</code>)، رختشویی‌خانه (<code>laundry</code>: ماشین لباسشویی، خشک‌کن و یخچال)، آبگرمکن و تهویه‌ی مطبوع (<code>water_heater_ac</code>)؛ و <code>other</code> که از مصرف کل منهای سه‌تای بالا محاسبه می‌شود. حدود 1.25٪ دقیقه‌ها مقدار ندارند.</p>
+<p>دقیقه‌ها را به <strong>جمع هفتگی بر حسب کیلووات‌ساعت</strong> تبدیل می‌کنیم و یک هفته را فقط وقتی قبول می‌کنیم که دست‌کم 95٪ دقیقه‌هایش اندازه‌گیری شده باشد (چون <code>sum()</code> مقدارهای خالی را نادیده می‌گیرد و هفته‌ی ناقص مصرف کمِ جعلی نشان می‌داد). تاریخچه 2007 تا 2009 (152 هفته) و تست 2010 (42 هفته) است. هدف نرخ عبور 20٪ (<code>P80</code>) است و شش روش را با هم مقایسه می‌کنیم:</p>
+<ul>
+<li><code>mean</code>؛</li>
+<li><code>mean + 0.84 sd</code> (فرض نرمال؛ 0.84 همان z مربوط به 80٪ است)؛</li>
+<li><code>median + 0.84 MADsigma</code> (<code>MADsigma</code> یعنی MAD مقیاس‌شده، برآورد مقاوم انحراف معیار)؛</li>
+<li><code>P80</code> روی همه‌ی هفته‌های تاریخچه؛</li>
+<li><code>P80</code> فقط از هفته‌های ±1 ماه تقویمی؛</li>
+<li><code>P80</code> از 52 هفته‌ی اخیر (<a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>).</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 - weekly kWh per category from the household power dataset (shared helpers).
+
+Dataset: UCI &quot;Individual household electric power consumption&quot; (CC BY 4.0).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_dir
+
+FOLDER = dataset_dir(<span class="hljs-string">&quot;household-power&quot;</span>)  <span class="hljs-comment"># data/household-power/ (downloaded + SHA-256 checked)</span>
+CACHE = FOLDER / <span class="hljs-string">&quot;ch07_weekly.csv&quot;</span>
+TARGET = <span class="hljs-number">0.80</span>  <span class="hljs-comment"># we want a budget that is exceeded in about 20% of the weeks</span>
+CATS = [<span class="hljs-string">&quot;kitchen&quot;</span>, <span class="hljs-string">&quot;laundry&quot;</span>, <span class="hljs-string">&quot;water_heater_ac&quot;</span>, <span class="hljs-string">&quot;other&quot;</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">build_weekly</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Minute readings -&gt; weekly kWh per category. Cached next to the data after the first run.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> CACHE.exists():
+        <span class="hljs-keyword">return</span> pd.read_csv(CACHE, index_col=<span class="hljs-number">0</span>, parse_dates=<span class="hljs-literal">True</span>)
+    raw = pd.read_csv(FOLDER / <span class="hljs-string">&quot;household_power_consumption.txt&quot;</span>, sep=<span class="hljs-string">&quot;;&quot;</span>, na_values=<span class="hljs-string">&quot;?&quot;</span>, low_memory=<span class="hljs-literal">False</span>)
+    raw.index = pd.to_datetime(raw[<span class="hljs-string">&quot;Date&quot;</span>] + <span class="hljs-string">&quot; &quot;</span> + raw[<span class="hljs-string">&quot;Time&quot;</span>], <span class="hljs-built_in">format</span>=<span class="hljs-string">&quot;%d/%m/%Y %H:%M:%S&quot;</span>)
+    <span class="hljs-comment"># Sub-metering is Wh per minute. Global_active_power is kW (average over the minute),</span>
+    <span class="hljs-comment"># so kW * 1000 / 60 = Wh per minute. &quot;other&quot; = everything not on the 3 sub-meters.</span>
+    total_wh = raw[<span class="hljs-string">&quot;Global_active_power&quot;</span>] * <span class="hljs-number">1000</span> / <span class="hljs-number">60</span>
+    minute = pd.DataFrame(
+        {
+            <span class="hljs-string">&quot;kitchen&quot;</span>: raw[<span class="hljs-string">&quot;Sub_metering_1&quot;</span>],
+            <span class="hljs-string">&quot;laundry&quot;</span>: raw[<span class="hljs-string">&quot;Sub_metering_2&quot;</span>],
+            <span class="hljs-string">&quot;water_heater_ac&quot;</span>: raw[<span class="hljs-string">&quot;Sub_metering_3&quot;</span>],
+        }
+    )
+    minute[<span class="hljs-string">&quot;other&quot;</span>] = total_wh - minute[[<span class="hljs-string">&quot;kitchen&quot;</span>, <span class="hljs-string">&quot;laundry&quot;</span>, <span class="hljs-string">&quot;water_heater_ac&quot;</span>]].<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">1</span>)
+    weekly = minute.resample(<span class="hljs-string">&quot;W-SUN&quot;</span>).<span class="hljs-built_in">sum</span>(min_count=<span class="hljs-number">1</span>) / <span class="hljs-number">1000</span>  <span class="hljs-comment"># kWh</span>
+    <span class="hljs-comment"># A week is only trusted if &gt;= 95% of its minutes were measured (missing minutes are</span>
+    <span class="hljs-comment"># silently skipped by sum(), which would fake a low week).</span>
+    coverage = raw[<span class="hljs-string">&quot;Global_active_power&quot;</span>].notna().resample(<span class="hljs-string">&quot;W-SUN&quot;</span>).<span class="hljs-built_in">sum</span>() / (<span class="hljs-number">7</span> * <span class="hljs-number">24</span> * <span class="hljs-number">60</span>)
+    weekly = weekly[coverage &gt;= <span class="hljs-number">0.95</span>]
+    weekly.to_csv(CACHE)
+    <span class="hljs-keyword">return</span> weekly
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rolling_p</span>(<span class="hljs-params">series: pd.Series, test_index: pd.DatetimeIndex, q: <span class="hljs-built_in">float</span>, window: <span class="hljs-built_in">int</span></span>) -&gt; np.ndarray:
+    <span class="hljs-string">&quot;&quot;&quot;Walk-forward: for each test week use only the `window` weeks BEFORE it
+    (earlier test weeks count as history once they have happened).&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> np.array([np.quantile(series[series.index &lt; t].tail(window), q) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> test_index])
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 07 (part 2) - weekly kWh &#x27;budget&#x27; suggestions, evaluated on a held-out year.
+
+Run from the project root:  uv run python code/ch07_household_budget.py
+Dataset: UCI &quot;Individual household electric power consumption&quot; (CC BY 4.0).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+<span class="hljs-keyword">from</span> ch07_nice <span class="hljs-keyword">import</span> nice_ceiling
+<span class="hljs-keyword">from</span> ch07_weekly <span class="hljs-keyword">import</span> CATS, TARGET, build_weekly, rolling_p
+
+weekly = build_weekly()
+train = weekly[(weekly.index &gt;= <span class="hljs-string">&quot;2007-01-01&quot;</span>) &amp; (weekly.index &lt;= <span class="hljs-string">&quot;2009-12-31&quot;</span>)]
+test = weekly[weekly.index &gt;= <span class="hljs-string">&quot;2010-01-01&quot;</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;complete weeks: train=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(train)}</span> (2007-2009)  test=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span> (2010)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nmean weekly kWh  train vs test&quot;</span>)
+<span class="hljs-built_in">print</span>(pd.DataFrame({<span class="hljs-string">&quot;train&quot;</span>: train.mean(), <span class="hljs-string">&quot;test&quot;</span>: test.mean()}).<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">month_distance</span>(<span class="hljs-params">a: <span class="hljs-built_in">int</span>, b: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    d = <span class="hljs-built_in">abs</span>(a - b)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">min</span>(d, <span class="hljs-number">12</span> - d)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">p_seasonal</span>(<span class="hljs-params">hist: pd.Series, month: <span class="hljs-built_in">int</span>, q: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Quantile using only history weeks within +-1 calendar month of `month`.&quot;&quot;&quot;</span>
+    near = hist[[month_distance(m, month) &lt;= <span class="hljs-number">1</span> <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> hist.index.month]]
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.quantile(near, q))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">methods</span>(<span class="hljs-params">hist: pd.Series, test_index: pd.DatetimeIndex</span>) -&gt; <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, np.ndarray]:
+    <span class="hljs-string">&quot;&quot;&quot;Budget suggestion per test week, one array per method.&quot;&quot;&quot;</span>
+    n = <span class="hljs-built_in">len</span>(test_index)
+    mean, sd = hist.mean(), hist.std(ddof=<span class="hljs-number">1</span>)
+    med = hist.median()
+    sigma = stats.median_abs_deviation(hist, scale=<span class="hljs-string">&quot;normal&quot;</span>)
+    z = stats.norm.ppf(TARGET)  <span class="hljs-comment"># 0.8416</span>
+    <span class="hljs-keyword">return</span> {
+        <span class="hljs-string">&quot;mean&quot;</span>: np.full(n, mean),
+        <span class="hljs-string">&quot;mean + 0.84 sd&quot;</span>: np.full(n, mean + z * sd),
+        <span class="hljs-string">&quot;median + 0.84 MADsigma&quot;</span>: np.full(n, med + z * sigma),
+        <span class="hljs-string">&quot;P80 (all weeks)&quot;</span>: np.full(n, np.quantile(hist, TARGET)),
+        <span class="hljs-string">&quot;P80 (same season)&quot;</span>: np.array([p_seasonal(hist, m, TARGET) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> test_index.month]),
+    }
+
+
+rows = []
+<span class="hljs-keyword">for</span> cat <span class="hljs-keyword">in</span> CATS:
+    sug = methods(train[cat], test.index)
+    sug[<span class="hljs-string">&quot;P80 rolling last 52 weeks&quot;</span>] = rolling_p(weekly[cat], test.index, TARGET, <span class="hljs-number">52</span>)
+    actual = test[cat].to_numpy()
+    <span class="hljs-keyword">for</span> name, budget <span class="hljs-keyword">in</span> sug.items():
+        rows.append(
+            {
+                <span class="hljs-string">&quot;category&quot;</span>: cat,
+                <span class="hljs-string">&quot;method&quot;</span>: name,
+                <span class="hljs-string">&quot;exceed_rate&quot;</span>: <span class="hljs-built_in">float</span>((actual &gt; budget).mean()),
+                <span class="hljs-string">&quot;avg_budget&quot;</span>: <span class="hljs-built_in">float</span>(budget.mean()),
+                <span class="hljs-string">&quot;avg_actual&quot;</span>: <span class="hljs-built_in">float</span>(actual.mean()),
+            }
+        )
+res = pd.DataFrame(rows)
+res[<span class="hljs-string">&quot;slack_pct&quot;</span>] = <span class="hljs-number">100</span> * (res.avg_budget / res.avg_actual - <span class="hljs-number">1</span>)
+pd.set_option(<span class="hljs-string">&quot;display.width&quot;</span>, <span class="hljs-number">140</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nTarget exceed rate = <span class="hljs-subst">{<span class="hljs-number">1</span> - TARGET:<span class="hljs-number">.0</span>%}</span>; test has <span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span> weeks &quot;</span>
+      <span class="hljs-string">f&quot;(standard error of an exceed rate ~ <span class="hljs-subst">{np.sqrt(TARGET * (<span class="hljs-number">1</span> - TARGET) / <span class="hljs-built_in">len</span>(test)):<span class="hljs-number">.2</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(res.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string(index=<span class="hljs-literal">False</span>))
+
+<span class="hljs-comment"># The chosen method: rolling P80 of the last 52 weeks, then round up to a friendly number.</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nFinal budgets, rolling P80 rounded up:&quot;</span>)
+<span class="hljs-keyword">for</span> cat <span class="hljs-keyword">in</span> CATS:
+    raw_b = rolling_p(weekly[cat], test.index, TARGET, <span class="hljs-number">52</span>)
+    nice_b = np.array([nice_ceiling(b) <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> raw_b])
+    act = test[cat].to_numpy()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{cat:&lt;<span class="hljs-number">16</span>}</span> exceed raw=<span class="hljs-subst">{np.mean(act &gt; raw_b):<span class="hljs-number">.3</span>f}</span> rounded=<span class="hljs-subst">{np.mean(act &gt; nice_b):<span class="hljs-number">.3</span>f}</span> &quot;</span>
+          <span class="hljs-string">f&quot;avg budget raw=<span class="hljs-subst">{raw_b.mean():<span class="hljs-number">.1</span>f}</span> rounded=<span class="hljs-subst">{nice_b.mean():<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nFirst 5 test weeks, water_heater_ac:&quot;</span>)
+raw_b = rolling_p(weekly[<span class="hljs-string">&quot;water_heater_ac&quot;</span>], test.index, TARGET, <span class="hljs-number">52</span>)
+<span class="hljs-keyword">for</span> ts, b, a_ <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(<span class="hljs-built_in">zip</span>(test.index, raw_b, test[<span class="hljs-string">&quot;water_heater_ac&quot;</span>]))[:<span class="hljs-number">5</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  week ending <span class="hljs-subst">{ts.date()}</span>: P80 <span class="hljs-subst">{b:<span class="hljs-number">6.1</span>f}</span> -&gt; budget <span class="hljs-subst">{nice_ceiling(b):g}</span> kWh (actual <span class="hljs-subst">{a_:<span class="hljs-number">.1</span>f}</span>)&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>راهنمای کد: <code>build_weekly</code> دقیقه‌ها را به هفته (<code>resample(&quot;W-SUN&quot;)</code>، هفته‌ای که یکشنبه تمام می‌شود) جمع می‌زند و هفته‌ی ناقص را کنار می‌گذارد. <code>rolling_p</code> برای هر هفته‌ی تست فقط 52 هفته‌ی قبل از آن را برمی‌دارد، پس هفته‌های تستِ گذشته هم کم‌کم وارد تاریخچه می‌شوند. <code>methods</code> پنج روش ثابت را از تاریخچه‌ی ثابت 2007 تا 2009 می‌سازد و روش ششم (rolling) جدا اضافه می‌شود. ستون‌های جدول: <code>exceed_rate</code> همان نرخ عبور (هدف 0.20)، <code>avg_budget</code> میانگین بودجه و <code>slack_pct</code> اینکه بودجه چند درصد بالاتر از مصرف واقعی بود (منفی یعنی بودجه از مصرف واقعی کمتر بود).</p>
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">complete weeks: train=152 (2007-2009)  test=42 (2010)
+
+mean weekly kWh  train vs test
+                 train   test
+kitchen          11.69   9.79
+laundry          13.60  11.27
+water_heater_ac  62.74  73.16
+other            95.41  83.72
+
+Target exceed rate = 20%; test has 42 weeks (standard error of an exceed rate ~ 0.06)
+       category                    method  exceed_rate  avg_budget  avg_actual  slack_pct
+        kitchen                      mean        0.310      11.695       9.790     19.457
+        kitchen            mean + 0.84 sd        0.119      15.907       9.790     62.482
+        kitchen    median + 0.84 MADsigma        0.119      15.749       9.790     60.869
+        kitchen           P80 (all weeks)        0.119      16.047       9.790     63.911
+        kitchen         P80 (same season)        0.095      15.575       9.790     59.088
+        kitchen P80 rolling last 52 weeks        0.167      13.762       9.790     40.572
+        laundry                      mean        0.214      13.602      11.274     20.650
+        laundry            mean + 0.84 sd        0.048      18.205      11.274     61.470
+        laundry    median + 0.84 MADsigma        0.048      18.510      11.274     64.178
+        laundry           P80 (all weeks)        0.048      17.595      11.274     56.065
+        laundry         P80 (same season)        0.048      17.370      11.274     54.068
+        laundry P80 rolling last 52 weeks        0.214      14.570      11.274     29.230
+water_heater_ac                      mean        0.714      62.738      73.164    -14.249
+water_heater_ac            mean + 0.84 sd        0.429      77.606      73.164      6.072
+water_heater_ac    median + 0.84 MADsigma        0.333      80.690      73.164     10.287
+water_heater_ac           P80 (all weeks)        0.476      75.615      73.164      3.351
+water_heater_ac         P80 (same season)        0.524      73.046      73.164     -0.160
+water_heater_ac P80 rolling last 52 weeks        0.262      85.771      73.164     17.232
+          other                      mean        0.310      95.414      83.717     13.972
+          other            mean + 0.84 sd        0.024     125.202      83.717     49.553
+          other    median + 0.84 MADsigma        0.000     128.430      83.717     53.409
+          other           P80 (all weeks)        0.000     129.290      83.717     54.436
+          other         P80 (same season)        0.071     108.776      83.717     29.932
+          other P80 rolling last 52 weeks        0.119     110.978      83.717     32.562
+
+Final budgets, rolling P80 rounded up:
+  kitchen          exceed raw=0.167 rounded=0.167 avg budget raw=13.8 rounded=14.2
+  laundry          exceed raw=0.214 rounded=0.190 avg budget raw=14.6 rounded=15.0
+  water_heater_ac  exceed raw=0.262 rounded=0.238 avg budget raw=85.8 rounded=88.6
+  other            exceed raw=0.119 rounded=0.071 avg budget raw=111.0 rounded=113.3
+
+First 5 test weeks, water_heater_ac:
+  week ending 2010-01-03: P80   80.3 -&gt; budget 85 kWh (actual 77.1)
+  week ending 2010-01-10: P80   80.0 -&gt; budget 85 kWh (actual 92.9)
+  week ending 2010-01-24: P80   80.3 -&gt; budget 85 kWh (actual 104.9)
+  week ending 2010-01-31: P80   80.4 -&gt; budget 85 kWh (actual 114.0)
+  week ending 2010-02-07: P80   81.4 -&gt; budget 85 kWh (actual 122.4)
+</code></pre>
+<div dir="rtl">
+<h3 id="تحلیل-صادقانهی-نتیجه">تحلیل صادقانه‌ی نتیجه</h3>
+<p>ستون‌ها: <code>exceed_rate</code> نرخ عبور در 42 هفته‌ی تست، <code>avg_budget</code> میانگین بودجه‌ی پیشنهادی، و <code>slack_pct</code> اینکه بودجه چند درصد بالاتر از مصرف واقعی بوده است (اتلاف یا گشادی). هدف 20٪ است و خطای استاندارد آن با 42 هفته حدود 0.06 است. پس نرخ‌هایی تقریباً بین 0.08 و 0.32 (دو خطای استاندارد دور از هدف) همه «سازگار با هدف» هستند و بیش از این نمی‌شود ادعا کرد.</p>
+<ol>
+<li><strong>میانگین به‌عنوان بودجه شکست می‌خورد:</strong> برای <code>water_heater_ac</code> در 71.4٪ هفته‌ها از آن عبور می‌شود (بسیار بیشتر از 20٪)؛ برای <code>kitchen</code> 31٪ است که مرزی است.</li>
+<li><strong>تغییر سطح در 2010:</strong> مصرف <code>water_heater_ac</code> از میانگین 62.74 (2007 تا 2009) به 73.16 (2010) رفت و <code>other</code> از 95.41 به 83.72 افتاد. روش‌های ثابت در آبگرمکن بیش از حد عبور می‌کنند (<code>P80 (all weeks)</code>: 0.476) و در بقیه بیش از حد گشادند (برای <code>other</code>: نرخ عبور 0.000 با 54٪ اتلاف). این همان <strong><a href="12-glossary.html#term-data-drift" class="term">drift</a></strong> است: توزیع آینده با گذشته فرق کرد. همین الگو را روی PM2.5 هم دیدیم.</li>
+<li><strong>روش «همان فصل» نتیجه‌ی مخلوط داد:</strong> در <code>other</code> اتلاف را از 54٪ به 30٪ رساند، ولی در آبگرمکن/AC جلوی تغییر سطح را نگرفت (0.524).</li>
+<li><strong>روش rolling (52 هفته‌ی اخیر) بهتر با هدف می‌خواند:</strong> نرخ عبور: آشپزخانه 0.167، رختشویی‌خانه 0.214، آبگرمکن/AC 0.262، سایر 0.119؛ چون خودش را با سطح تازه تطبیق می‌دهد. اتلافش در آشپزخانه و رختشویی‌خانه 41٪ و 29٪ است، در برابر 54 تا 64٪ برای روش‌های ثابتِ مبتنی بر quantile یا انحراف معیار.</li>
+<li><strong>گرد کردن</strong> فقط نرخ عبور را کم می‌کند (مثلاً <code>other</code> از 0.119 به 0.071) و بودجه‌ی میانگین را کمی بالا می‌برد.</li>
+</ol>
+<p>در خروجی آخر (5 هفته‌ی اول تست) هفته‌ی منتهی به 17 ژانویه 2010 نیست، چون کمتر از 95٪ دقیقه‌هایش اندازه‌گیری شده بود و کنار گذاشته شد (فقط 69٪ دقیقه‌هایش مقدار داشت). به همین ترتیب از 48 هفته‌ی 2010 (داده در پایان نوامبر 2010 تمام می‌شود) 6 هفته‌ی ناقص حذف شد و 42 هفته ماند. دقت کن که در همین 5 هفته، از هفته‌ی دوم به بعد مصرف واقعی هر هفته از بودجه‌ی 85 بالاتر است (92.9 و 104.9 و 114.0 و 122.4)؛ نمونه‌ای از تغییر سطح در عمل.</p>
+<p><strong>جمع‌بندی عملی:</strong> (الف) سطح یا بودجه را از یک پنجره‌ی اخیر بساز، نه از کل تاریخچه. (ب) نرخ عبور را همیشه روی داده‌ی بعدی پایش کن، چون اولین نشانه‌ی <a href="12-glossary.html#term-drift" class="term">drift</a> همین است. (ج) اتلاف را هم گزارش کن، وگرنه «سقف بی‌نهایت» هم نرخ عبور صفر دارد! (د) اگر فصل‌ها قوی‌اند (مثل PM2.5)، «همان فصل در چند سال اخیر» را امتحان کن.</p>
+<blockquote>
+<p><strong>محدودیت:</strong> این فقط یک خانوار است و 42 هفته تست. «rolling بهتر است» یک شاهد است، نه قانون. در پروژه‌ی واقعی چند سری را با هم ارزیابی کن.</p>
+</blockquote>
+<p><a id="sec-6"></a></p>
+<h2 id="چطور-درست-ارزیابی-کنیم">چطور درست ارزیابی کنیم</h2>
+<ul>
+<li><strong>همیشه روی آینده:</strong> نرخ عبور را هرگز روی همان داده‌ای که quantile از آن ساخته شد حساب نکن.</li>
+<li><strong>walk-forward</strong> برای روش‌هایی که با زمان به‌روز می‌شوند.</li>
+<li><strong>دو معیار با هم:</strong> نرخ عبور (کمتر یا بیشتر از هدف؟) و اتلاف (آیا گشاد نیست؟). معیار رسمی که این دو را یکجا می‌سنجد <strong><a href="12-glossary.html#term-pinball-loss" class="term">pinball loss</a></strong> است (برای مدل‌های quantile)؛ اینجا فقط نامش را می‌آوریم.</li>
+<li><strong>بدترین ماه یا بدترین گروه را هم گزارش کن،</strong> نه فقط نرخ کلی. نرخ کلی خوب می‌تواند الگوی فصلی بد را پنهان کند.</li>
+<li><strong>عدم‌قطعیت:</strong> با <code>n</code> مشاهده‌ی مستقل، خطای استاندارد نرخ تقریباً <code>sqrt(p * (1 - p) / n)</code> است. اگر مشاهده‌ها به هم وابسته باشند (مثل روزهای پشت‌سرهم)، بزرگ‌تر است.</li>
+</ul>
+<p><a id="sec-7"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li>استفاده از <code>mean + 2 sd</code> روی داده‌ی چوله یا دارای پرت.</li>
+<li>گرد کردن به پایین یا به «نزدیک‌ترین» (نرخ عبور را بالا می‌برد).</li>
+<li>تاریخچه‌ی خیلی کوتاه برای quantile بالا (<code>P95</code> از 10 نمونه یعنی تقریباً بزرگ‌ترین مقدار).</li>
+<li>اشتباه گرفتن <strong>روز ناقص</strong> با <strong>روز کم‌آلودگی</strong> (اینجا با قانون 18 ساعت و 95٪ پوشش جلویش را گرفتیم).</li>
+<li>نادیده‌گرفتن <a href="12-glossary.html#term-seasonality" class="term">seasonality</a> یا تغییر سطح؛ تغییر سطح را فقط پایش مداوم آشکار می‌کند.</li>
+</ul>
+<p><a id="sec-8"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> بودجه‌ی <code>P95</code> (هدف نرخ عبور 5٪) را با پنجره‌ی 52 هفته برای برق خانوار بساز. به 5٪ می‌رسد؟</p>
+<details>
+<summary>راه‌حل</summary>
+<p>در <code>code/ch07_exercises.py</code> (اجرا: <code>uv run python code/ch07_exercises.py</code>) فقط <code>0.95</code> را به <code>rolling_p</code> می‌دهیم. نتیجه (انتهای فصل): آشپزخانه 0.048 و سایر 0.048 عالی‌اند، اما رختشویی‌خانه و آبگرمکن/AC هر دو 0.119 هستند. با 42 هفته، خطای استاندارد حدود <code>sqrt(0.05 * 0.95 / 42) = 0.034</code> است، پس 0.119 حدود دو خطای استاندارد بالای هدف است: نشانه‌ای از drift در این دو دسته، ولی نه قطعی. quantile بالا به داده‌ی بیشتر و پایش دقیق‌تر نیاز دارد.</p>
+</details>
+<p><strong>تمرین 2.</strong> طول پنجره (13، 26، 52 و 104 هفته) را برای <code>water_heater_ac</code> مقایسه کن.</p>
+<details>
+<summary>راه‌حل</summary>
+<p>نرخ عبور با پنجره‌ی 13 هفته 0.238 است، با 26 هفته 0.214، با 52 هفته 0.262 و با 104 هفته 0.381؛ و میانگین بودجه از 88.7 به 80.8 می‌افتد. پنجره‌ی بلند دیرتر با سطح تازه سازگار می‌شود و سال‌های قدیمی با مصرف کمتر را هم نگه می‌دارد. پنجره‌ی خیلی کوتاه هم نوسان دارد، چون <code>P80</code> از 13 نمونه ناپایدار است. این یک مصالحه‌ی کلاسیک بین پایداری و تطبیق‌پذیری است؛ مقدار را با داده‌ی خودت انتخاب کن.</p>
+</details>
+<p><strong>تمرین 3.</strong> تجربی نشان بده که <code>nice_ceiling</code> هیچ‌وقت زیر ورودی نمی‌رود، حداکثر 10٪ بالاتر می‌رود و یکنوا است (یعنی ورودی بزرگ‌تر هرگز خروجی کوچک‌تر نمی‌دهد).</p>
+<details>
+<summary>راه‌حل</summary>
+<p>روی 100,000 عدد تصادفی (لگاریتم‌یکنواخت بین <code>0.001</code> و <code>10000</code>) آزمایش شد (خروجی انتهای فصل): هیچ‌وقت زیر ورودی نبود (<code>True</code>)، بیشترین اضافه 10.000٪ بود و رفتار یکنوا بود (<code>True</code>). دلیل نظری: گام <code>s</code> از <code>x / 10</code> بزرگ‌تر نیست و گرد کردن به بالا کمتر از یک گام اضافه می‌کند، پس نسبت اضافه حداکثر <code>s / x</code> است، یعنی 10٪. (نکته: آزمایش اثبات نیست. این یک property test است، یعنی خاصیتی را روی نمونه‌های تصادفی بررسی می‌کند؛ اطمینان می‌دهد، ولی قطعیت ریاضی نمی‌دهد.)</p>
+</details>
+<p><strong>تمرین 4 (داده‌ی فارسی).</strong> برای سطح هشدار PM2.5 با روش «همان فصل»، طول تاریخچه را (1، 2، 3 و 5 سال) مقایسه کن. کدام را انتخاب می‌کنی؟</p>
+<details>
+<summary>راه‌حل</summary>
+<p>اسکریپت <code>code/ch07_exercise_pm25_window.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). نرخ عبور کلی با تاریخچه‌ی 1، 2، 3 و 5 ساله به‌ترتیب 0.098، 0.096، 0.084 و 0.063 است و بدترین ماه 0.17، 0.17، 0.16 و 0.13. تاریخچه‌ی کوتاه‌تر به هدف 0.10 نزدیک‌تر است، چون سطح آلودگی بعد از 2017 پایین آمده و تاریخچه‌ی بلند سال‌های آلوده‌تر را هم نگه می‌دارد (میانگین سطح از 43.9 تا 47.5 بالا می‌رود). از طرف دیگر، با یک سال تاریخچه، پنجره‌ی «±1 ماه» فقط حدود 90 روز نمونه دارد و <code>P90</code> ناپایدار است. بدترین ماه با هیچ‌کدام از انتخاب‌ها زیر 0.13 نمی‌رود؛ یعنی طول تاریخچه مشکل اصلی را حل نمی‌کند. اگر مجبور باشم یکی را انتخاب کنم، دو سال را می‌گیرم: نرخ کلی تقریباً روی هدف است و پنجره‌ی «±1 ماه» حدود 180 روز نمونه دارد.</p>
+</details>
+</div>
+<div dir="rtl">
+<p>خروجی تمرین‌های 1 تا 3 (از <code>code/ch07_exercises.py</code>):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">--- exercise 1: rolling 52-week P95, expected exceed rate 5% ---
+kitchen          exceed=0.048  avg budget=19.3 kWh
+laundry          exceed=0.119  avg budget=16.4 kWh
+water_heater_ac  exceed=0.119  avg budget=104.8 kWh
+other            exceed=0.048  avg budget=119.1 kWh
+
+--- exercise 2: window length for water_heater_ac, P80 ---
+last  13 weeks: exceed=0.238 avg budget=88.7
+last  26 weeks: exceed=0.214 avg budget=91.6
+last  52 weeks: exceed=0.262 avg budget=85.8
+last 104 weeks: exceed=0.381 avg budget=80.8
+
+--- exercise 3: nice_ceiling properties on 100000 random numbers ---
+never below the input: True
+largest overshoot: 10.000%
+monotone: True
+</code></pre>
+<div dir="rtl">
+<p>خروجی تمرین 4 (از <code>code/ch07_exercise_pm25_window.py</code>):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">last 1 year(s): exceed rate=0.098  worst month=0.17  best month=0.02  average level=43.9
+last 2 year(s): exceed rate=0.096  worst month=0.17  best month=0.04  average level=44.0
+last 3 year(s): exceed rate=0.084  worst month=0.16  best month=0.03  average level=45.1
+last 5 year(s): exceed rate=0.063  worst month=0.13  best month=0.02  average level=47.5
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-9"></a></p>
+<h2 id="منابع">منابع</h2>
+<ul>
+<li>pandas، <code>Series.quantile</code>: <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.quantile.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.Series.quantile.html</a></li>
+<li>numpy، <code>numpy.quantile</code> (فهرست <code>method</code>ها): <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">https://numpy.org/doc/stable/reference/generated/numpy.quantile.html</a></li>
+<li>scipy، <code>median_abs_deviation</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html</a></li>
+<li>scipy، <code>trim_mean</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.trim_mean.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.trim_mean.html</a></li>
+<li>scipy، <code>mstats.winsorize</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mstats.winsorize.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mstats.winsorize.html</a></li>
+<li>pandas، <code>DataFrame.resample</code>: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html</a></li>
+<li>pandas، <code>read_parquet</code>: <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html</a></li>
+<li>داده‌ی آلودگی هوای تهران (Tehran-Airnow، مجوز اعلام نشده): <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></li>
+<li>داده‌ی مصرف برق: Hebrail و Berard، Individual Household Electric Power Consumption، UCI (CC BY 4.0): <a href="https://doi.org/10.24432/C58K54" target="_blank" rel="noopener">https://doi.org/10.24432/C58K54</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="06-recurring-events.html"><span>قبلی</span>فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a><a class="pager-next" href="08-calibration.html"><span>بعدی</span>فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/07-quantile-suggestions.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#چرا-quantile-و-چرا-نه-میانگین--دو-انحراف-معیار">چرا quantile؟ (و چرا نه «میانگین + دو انحراف معیار»)</a></li><li class="l2"><a href="#چند-مفهوم-قبل-از-شروع">چند مفهوم قبل از شروع</a></li><li class="l2"><a href="#کد-1-لوازم-پایه-روی-یک-مثال-دستساز">کد 1: لوازم پایه روی یک مثال دست‌ساز</a></li><li class="l3"><a href="#این-خروجی-چه-میگوید">این خروجی چه می‌گوید؟</a></li><li class="l2"><a href="#دادهی-فارسی-آلودگی-هوای-تهران-pm25">داده‌ی فارسی: آلودگی هوای تهران (PM2.5)</a></li><li class="l3"><a href="#این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</a></li><li class="l2"><a href="#دادهی-دوم-انگلیسی-بودجهی-هفتگی-برق-یک-خانوار">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</a></li><li class="l3"><a href="#تحلیل-صادقانهی-نتیجه">تحلیل صادقانه‌ی نتیجه</a></li><li class="l2"><a href="#چطور-درست-ارزیابی-کنیم">چطور درست ارزیابی کنیم</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html" class="active" aria-current="page">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-6--مدل-را-کوچک-کنیم-و-در-یک-سرویس-typescript-بنشانیم">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> مدلی که در Python آموزش دیده را به یک فایل <a href="../12-glossary.html#term-json" class="term">JSON</a> حدود 80 کیلوبایتی تبدیل کنیم، آن را در یک سرویس Node/<a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> اجرا کنیم، و با تست خودکار ثابت کنیم که جواب سرویس با جواب Python یکی است.</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="05-errors-and-drift.html">چالش قبل: تحلیل خطا و drift</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p>بک‌اند شرکت با TypeScript نوشته شده است. تیم زیرساخت نمی‌خواهد برای یک مدل کوچک یک سرویس Python جدا، یک صف و یک Docker image نگه‌داری کند. پرسش این است: «آیا می‌شود مدل را همان‌جا در Node اجرا کرد؟». برای یک <a href="../12-glossary.html#term-linear-model" class="term">مدل خطی</a> جواب بله است، به شرط این‌که سه خطر را کنترل کنیم: اندازه‌ی مدل، تفاوت ظریف بین دو زبان، و رفتار سرویس در برابر ورودی بد.</p>
+<p><a id="sec-2"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong>مدل خطی چیست؟</strong> مدل ما (یک مدل خطی، مثل <a href="../12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a>) برای هر <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> یک <strong>وزن</strong> دارد. امتیاز یک نظر = مجموع وزن‌های ویژگی‌هایی که نظر دارد + یک عدد ثابت (<a href="../12-glossary.html#term-weight" class="term">intercept</a>، یعنی همان bias). بعد با تابع <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> (که هر عدد را به بازه‌ی 0 تا 1 می‌برد) به احتمال تبدیل می‌شود. جزئیات: <a href="../01-stats-ml-fundamentals.html#sigmoid">مبانی، sigmoid</a>. یعنی مدل در عمل فقط <strong>یک فهرست از اعداد</strong> است و اجرای آن چند خط کد است.</li>
+<li><strong><a href="../12-glossary.html#term-pruning" class="term">pruning</a> (هرس):</strong> وزن‌هایی که قدر مطلقشان کوچک است تقریباً اثری ندارند. صفرشان می‌کنیم و فقط وزن‌های مهم را نگه می‌داریم.</li>
+<li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، یک عدد صحیح بین منفی 127 و مثبت 127 (در حد یک بایت، یعنی int8) نگه می‌داریم و یک ضریب مقیاس مشترک برای همه (<code>scale = بزرگ‌ترین |وزن| ÷ 127</code>؛ هر وزن تقسیم بر <code>scale</code> و گرد می‌شود). مثال: وزن 0.3070 با مقیاس 0.1535 می‌شود 2 (چون 2 × 0.1535 = 0.307).</li>
+<li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود، پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
+<li><strong><a href="../12-glossary.html#term-parity-test" class="term">parity test</a>:</strong> تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل <strong><a href="../12-glossary.html#term-golden-samples" class="term">golden</a></strong> (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید همان را بدهد.</li>
+<li><strong><a href="../12-glossary.html#term-idempotent" class="term">idempotent</a> بودن:</strong> اگر یک درخواست دوبار برسد (retry شبکه)، جواب یکی است و هیچ حالتی عوض نمی‌شود. سرویس ما فقط یک تابع خالص از متن است، پس این ویژگی رایگان است.</li>
+<li><strong>چرا JSON و نه <a href="../12-glossary.html#term-onnx" class="term">ONNX</a>؟</strong> در <a href="../09-model-lifecycle.html#onnx">فصل 9</a> ONNX را دیدیم، قالب استانداردی که مدل را در زبان‌های دیگر اجرا می‌کند. برای یک مدل خطی لازم نیست: یک کتابخانه‌ی اجرایی بزرگ به سرویس اضافه می‌کند، و پیش‌پردازش متن (نرمال‌سازی و hash) را باز هم باید خودمان در TypeScript بنویسیم. با JSON تمام منطق در کمتر از 150 خط کد (<code>router.ts</code>) می‌ماند که می‌شود خواند و تست کرد. اگر مدل بزرگ‌تر و غیرخطی بود، ONNX انتخاب بهتری می‌شد.</li>
+<li><strong>Node و TypeScript:</strong> نسخه‌ی 24 Node فایل‌های <code>.ts</code> را مستقیم اجرا می‌کند، با این شرط که فقط «نوع‌ها» را حذف می‌کند و سینتکس‌های مخصوص TypeScript که کد تولید می‌کنند (مثل <code>enum</code> یا نوشتن <code>private</code> در پارامتر constructor) پشتیبانی نمی‌شوند. همین باعث شد در <code>router.ts</code> ویژگی‌ها را صریحاً تعریف کنیم.</li>
+</ul>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><a id="prune-quantize"></a></p>
+<h2 id="قدم-اول-آموزش-هرس-کوانتیزه-و-خروجی-json">قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON</h2>
+<p>اسکریپت <code>p06_package.py</code> مدل <a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> را آموزش می‌دهد (روی داده‌ی 2020 تا 2022)، <a href="../12-glossary.html#term-threshold" class="term">threshold</a> را با کمترین هزینه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب می‌کند، و بعد وزن‌ها را هرس و کوانتیزه می‌کند. <strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم:</strong> بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 6: make the model small and export it for the TypeScript service.
+
+Steps: train the champion, prune near-zero weights, quantize to int8, write model.json + golden.json,
+and prove that a pure-Python scorer working from the JSON gives the same probabilities as scikit-learn.
+Run: uv run python code/project/p06_package.py      (needs p03_split_baselines.py first)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> gzip
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> time
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.utils <span class="hljs-keyword">import</span> murmurhash3_32
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+sp = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>)
+tr, va, te = (sp[sp.split == k] <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+va, te = va[va.rating != <span class="hljs-number">6</span>], te[te.rating != <span class="hljs-number">6</span>]
+Xtr, Xva, Xte = (plib.featurize(d.norm) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (tr, va, te))
+yv, yt = va.y.to_numpy(), te.y.to_numpy()
+C_FP, C_FN = <span class="hljs-number">1.0</span>, <span class="hljs-number">8.0</span>                                  <span class="hljs-comment"># the invented costs of challenge 4</span>
+cost = <span class="hljs-keyword">lambda</span> y, flag: <span class="hljs-built_in">float</span>(C_FP * ((flag == <span class="hljs-number">1</span>) &amp; (y == <span class="hljs-number">0</span>)).<span class="hljs-built_in">sum</span>() + C_FN * ((flag == <span class="hljs-number">0</span>) &amp; (y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>()) / <span class="hljs-built_in">len</span>(y) * <span class="hljs-number">1000</span>
+
+model = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(Xtr, tr.y)
+grid = np.linspace(<span class="hljs-number">0.02</span>, <span class="hljs-number">0.98</span>, <span class="hljs-number">97</span>)
+pv = model.predict_proba(Xva)[:, <span class="hljs-number">1</span>]
+tau = <span class="hljs-built_in">float</span>(grid[<span class="hljs-built_in">int</span>(np.argmin([cost(yv, (pv &gt;= t).astype(<span class="hljs-built_in">int</span>)) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> grid]))])   <span class="hljs-comment"># cost-optimal on validation</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;champion trained on <span class="hljs-subst">{<span class="hljs-built_in">len</span>(tr)}</span> rows; decision threshold (lowest validation cost): <span class="hljs-subst">{tau:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+w, b = model.coef_[<span class="hljs-number">0</span>], <span class="hljs-built_in">float</span>(model.intercept_[<span class="hljs-number">0</span>])
+nz = <span class="hljs-built_in">int</span>((w != <span class="hljs-number">0</span>).<span class="hljs-built_in">sum</span>())
+joblib.dump(model, plib.OUT / <span class="hljs-string">&quot;model_sklearn.joblib&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;weights: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(w)}</span> slots, <span class="hljs-subst">{nz}</span> non-zero | scikit-learn pickle <span class="hljs-subst">{(plib.OUT / <span class="hljs-string">&#x27;model_sklearn.joblib&#x27;</span>).stat().st_size / <span class="hljs-number">1e6</span>:<span class="hljs-number">.2</span>f}</span> MB&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">decisions</span>(<span class="hljs-params">Xm, W, bias</span>):
+    p = <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + np.exp(-(Xm @ W + bias)))
+    <span class="hljs-keyword">return</span> p, (p &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+
+
+p_full, d_full = decisions(Xte, w, b)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;full model on test: cost/1000 <span class="hljs-subst">{cost(yt, d_full):<span class="hljs-number">.1</span>f}</span>, F1 <span class="hljs-subst">{plib.prf(yt, d_full)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- prune: drop weights with a tiny absolute value; keep the biggest pruning that costs &lt;= 0.5% on VALIDATION ----</span>
+base_val = cost(yv, decisions(Xva, w, b)[<span class="hljs-number">1</span>])
+chosen = <span class="hljs-number">0.0</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nprune threshold | kept weights | validation cost/1000 (full model: %.1f)&quot;</span> % base_val)
+<span class="hljs-keyword">for</span> min_abs <span class="hljs-keyword">in</span> (<span class="hljs-number">0.0</span>, <span class="hljs-number">0.02</span>, <span class="hljs-number">0.05</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0.5</span>):
+    keep = np.<span class="hljs-built_in">abs</span>(w) &gt; min_abs
+    c = cost(yv, decisions(Xva, np.where(keep, w, <span class="hljs-number">0.0</span>), b)[<span class="hljs-number">1</span>])
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  |w| &gt; <span class="hljs-subst">{min_abs:&lt;<span class="hljs-number">4</span>}</span>   <span class="hljs-subst">{<span class="hljs-built_in">int</span>(keep.<span class="hljs-built_in">sum</span>()):9d}</span>      <span class="hljs-subst">{c:<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> c &lt;= base_val * <span class="hljs-number">1.005</span>:
+        chosen = min_abs
+keep = np.<span class="hljs-built_in">abs</span>(w) &gt; chosen
+index = np.flatnonzero(keep)
+scale = <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(w[index]).<span class="hljs-built_in">max</span>() / <span class="hljs-number">127</span>)
+q = np.<span class="hljs-built_in">round</span>(w[index] / scale).astype(<span class="hljs-built_in">int</span>)                 <span class="hljs-comment"># int8 range [-127, 127]</span>
+w_q = np.zeros_like(w)
+w_q[index] = q * scale
+p_q, d_q = decisions(Xte, w_q, b)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nchosen prune threshold <span class="hljs-subst">{chosen}</span>: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(index)}</span> weights kept; int8 scale <span class="hljs-subst">{scale:<span class="hljs-number">.5</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;after prune + int8 on test: cost/1000 <span class="hljs-subst">{cost(yt, d_q):<span class="hljs-number">.1</span>f}</span> (full <span class="hljs-subst">{cost(yt, d_full):<span class="hljs-number">.1</span>f}</span>), &quot;</span>
+      <span class="hljs-string">f&quot;decisions that changed <span class="hljs-subst">{np.mean(d_q != d_full):<span class="hljs-number">.4</span>f}</span>, max |p - p_full| <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(p_q - p_full).<span class="hljs-built_in">max</span>():<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- write the artifact ---------------------------------------------------------------------------------------------</span>
+artifact = {<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;review-triage&quot;</span>, <span class="hljs-string">&quot;version&quot;</span>: <span class="hljs-string">&quot;1.0.0&quot;</span>, <span class="hljs-string">&quot;features&quot;</span>: <span class="hljs-string">&quot;v1&quot;</span>, <span class="hljs-string">&quot;nFeatures&quot;</span>: plib.N_FEATURES,
+            <span class="hljs-string">&quot;intercept&quot;</span>: b, <span class="hljs-string">&quot;scale&quot;</span>: scale, <span class="hljs-string">&quot;index&quot;</span>: index.tolist(), <span class="hljs-string">&quot;q&quot;</span>: q.tolist(), <span class="hljs-string">&quot;threshold&quot;</span>: tau,
+            <span class="hljs-string">&quot;trainedOn&quot;</span>: <span class="hljs-string">f&quot;<span class="hljs-subst">{tr.ts.<span class="hljs-built_in">min</span>():%Y-%m-%d}</span>..<span class="hljs-subst">{tr.ts.<span class="hljs-built_in">max</span>():%Y-%m-%d}</span>&quot;</span>, <span class="hljs-string">&quot;trainRows&quot;</span>: <span class="hljs-built_in">int</span>(<span class="hljs-built_in">len</span>(tr))}
+path = plib.OUT / <span class="hljs-string">&quot;model.json&quot;</span>
+path.write_text(json.dumps(artifact, separators=(<span class="hljs-string">&quot;,&quot;</span>, <span class="hljs-string">&quot;:&quot;</span>)), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;model.json: <span class="hljs-subst">{path.stat().st_size / <span class="hljs-number">1e3</span>:<span class="hljs-number">.0</span>f}</span> KB&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;model.json gzip: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(gzip.compress(path.read_bytes())) / <span class="hljs-number">1e3</span>:<span class="hljs-number">.0</span>f}</span> KB&quot;</span>)
+
+<span class="hljs-comment"># ---- a Python scorer that reads ONLY the JSON (the reference for the TypeScript twin) --------------------</span>
+art = json.loads(path.read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+dense = np.zeros(art[<span class="hljs-string">&quot;nFeatures&quot;</span>])
+dense[art[<span class="hljs-string">&quot;index&quot;</span>]] = np.array(art[<span class="hljs-string">&quot;q&quot;</span>]) * art[<span class="hljs-string">&quot;scale&quot;</span>]
+hasher = plib.make_hasher()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">texts</span>):
+    z = hasher.transform([plib.prepare(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> texts]) @ dense + art[<span class="hljs-string">&quot;intercept&quot;</span>]
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + np.exp(-z))
+
+
+<span class="hljs-comment"># ---- golden samples: tricky inputs + real test comments, with the probabilities Python computes ----------------</span>
+tricky = [<span class="hljs-string">&quot;غذا عالی بود، ممنون!&quot;</span>, <span class="hljs-string">&quot;غذا سرد بود و دیر رسید&quot;</span>, <span class="hljs-string">&quot;كيفيت بد بود ۱۲۳&quot;</span>, <span class="hljs-string">&quot;می‌خواستم بگم  افتضاح بود&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;   &quot;</span>, <span class="hljs-string">&quot;!!!&quot;</span>,
+          <span class="hljs-string">&quot;عالییییییی&quot;</span>, <span class="hljs-string">&quot;good food, bad delivery&quot;</span>, <span class="hljs-string">&quot;سرد😡😡&quot;</span>, <span class="hljs-string">&quot;İstanbul kebab&quot;</span>, <span class="hljs-string">&quot;ab&quot;</span> * <span class="hljs-number">400</span>, <span class="hljs-string">&quot;خیلی بد &quot;</span> * <span class="hljs-number">80</span>, <span class="hljs-string">&quot;٠١٢٣ ۴۵۶۷ 89&quot;</span>, <span class="hljs-string">&quot;ي&quot;</span> * <span class="hljs-number">5</span>]
+golden_texts = tricky + te.text.sample(<span class="hljs-number">300</span>, random_state=plib.SEED).tolist()
+golden = [{<span class="hljs-string">&quot;text&quot;</span>: t, <span class="hljs-string">&quot;p&quot;</span>: <span class="hljs-built_in">float</span>(p)} <span class="hljs-keyword">for</span> t, p <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(golden_texts, score(golden_texts))]
+<span class="hljs-comment"># Hash vectors computed by scikit-learn: the TypeScript MurmurHash3 must reproduce them exactly.</span>
+hash_inputs = [<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;hello&quot;</span>, <span class="hljs-string">&quot;c: ک&quot;</span>, <span class="hljs-string">&quot;w:عالی&quot;</span>, <span class="hljs-string">&quot;w:خیلی بد&quot;</span>, <span class="hljs-string">&quot;c:ال&quot;</span>, <span class="hljs-string">&quot;تست ۱۲۳&quot;</span>, <span class="hljs-string">&quot;x&quot;</span> * <span class="hljs-number">37</span>]
+hashes = [{<span class="hljs-string">&quot;s&quot;</span>: s_, <span class="hljs-string">&quot;h&quot;</span>: <span class="hljs-built_in">int</span>(murmurhash3_32(s_, seed=<span class="hljs-number">0</span>, positive=<span class="hljs-literal">False</span>))} <span class="hljs-keyword">for</span> s_ <span class="hljs-keyword">in</span> hash_inputs]
+(plib.OUT / <span class="hljs-string">&quot;golden.json&quot;</span>).write_text(json.dumps({<span class="hljs-string">&quot;samples&quot;</span>: golden, <span class="hljs-string">&quot;hashes&quot;</span>: hashes}, ensure_ascii=<span class="hljs-literal">False</span>), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;golden.json: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(golden)}</span> samples, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(hashes)}</span> hash vectors&quot;</span>)
+p_ref = score(te.text.tolist())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;JSON-only Python scorer vs in-memory pruned+int8 model on <span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span> test rows: max |diff| = <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(p_ref - p_q).<span class="hljs-built_in">max</span>():<span class="hljs-number">.2</span>e}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- speed and memory (order of magnitude only; the numbers vary between machines) ---------------------------</span>
+sample = te.text.sample(<span class="hljs-number">500</span>, random_state=plib.SEED).tolist()
+t0 = time.perf_counter()
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> sample:
+    model.predict_proba(hasher.transform([plib.prepare(t)]))
+t_sk = (time.perf_counter() - t0) / <span class="hljs-built_in">len</span>(sample) * <span class="hljs-number">1000</span>
+t0 = time.perf_counter()
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> sample:
+    score([t])
+t_js = (time.perf_counter() - t0) / <span class="hljs-built_in">len</span>(sample) * <span class="hljs-number">1000</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;single-comment latency in Python: scikit-learn <span class="hljs-subst">{t_sk:<span class="hljs-number">.2</span>f}</span> ms | JSON scorer <span class="hljs-subst">{t_js:<span class="hljs-number">.2</span>f}</span> ms (the TypeScript twin is timed in bench.ts)&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد. <code>Xm @ W + bias</code> ضرب ماتریسی است: برای هر نظر، وزن ویژگی‌های حاضر را جمع می‌کند و عدد ثابت را اضافه می‌کند؛ <code>1 / (1 + np.exp(-z))</code> همان sigmoid است. <code>np.abs(w) &gt; min_abs</code> یک ماسک درست/نادرست می‌سازد، <code>np.where(keep, w, 0.0)</code> وزن‌های حذف‌شده را صفر می‌کند و <code>np.flatnonzero(keep)</code> شماره‌ی جایگاه وزن‌های باقی‌مانده را می‌دهد (فقط همین‌ها در JSON ذخیره می‌شوند). <code>np.round(w / scale)</code> وزن را به نزدیک‌ترین عدد صحیح گرد می‌کند. <code>joblib.dump</code> مدل کامل را برای مقایسه و فصل بعد روی دیسک می‌نویسد. <code>murmurhash3_32</code> همان تابع hash خود scikit-learn است و مقدارهایش «پاسخ درست» تست TypeScript می‌شوند. <code>gzip.compress</code> فقط برای اندازه‌گیری حجم فشرده است.</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">champion trained on 150000 rows; decision threshold (lowest validation cost): 0.14
+weights: 262144 slots, 210682 non-zero | scikit-learn pickle 2.10 MB
+full model on test: cost/1000 116.9, F1 0.817
+
+prune threshold | kept weights | validation cost/1000 (full model: 123.1)
+  |w| &gt; 0.0       210682      123.1
+  |w| &gt; 0.02      112013      123.1
+  |w| &gt; 0.05       63060      123.2
+  |w| &gt; 0.1        31176      123.3
+  |w| &gt; 0.2        13825      123.5
+  |w| &gt; 0.3         8805      123.7
+  |w| &gt; 0.5         4901      124.1
+
+chosen prune threshold 0.3: 8805 weights kept; int8 scale 0.15355
+after prune + int8 on test: cost/1000 118.1 (full 116.9), decisions that changed 0.0044, max |p - p_full| 0.1141
+model.json: 81 KB
+model.json gzip: 30 KB
+golden.json: 315 samples, 9 hash vectors
+JSON-only Python scorer vs in-memory pruned+int8 model on 53074 test rows: max |diff| = 0.00e+00
+single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (the TypeScript twin is timed in bench.ts)
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-خروجی">خواندن خروجی</h3>
+<p>مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است؛ فایل <a href="../12-glossary.html#term-pickle" class="term">pickle</a> در <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> حدود 2.1 مگابایت می‌شود. هرس تقریباً بی‌هزینه است: حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند. بعد از کوانتیزه‌کردن به int8، فایل <code>model.json</code> فقط <strong>81 کیلوبایت</strong> است (30 کیلوبایت بعد از فشرده‌سازی با gzip، همان فشرده‌سازی‌ای که سرور وب معمولاً روی پاسخ‌ها اعمال می‌کند). اثر آن روی test: هزینه‌ی هر 1000 نظر از 116.9 به 118.1 می‌رود، 0.44٪ از تصمیم‌ها عوض می‌شود، و بیشترین فاصله‌ی احتمال یک نظر منفرد با مدل کامل 0.114 است. این فاصله برای یک نظر مرزی ممکن است تصمیم را عوض کند؛ برای همین هزینه‌ی کلی را معیار گرفتیم و نه فاصله‌ی تک‌تک احتمال‌ها. آستانه‌ی تصمیم (0.14) هم داخل <code>model.json</code> ذخیره می‌شود (فیلد <code>threshold</code>)؛ پس وزن‌ها و آستانه همیشه با هم نسخه‌بندی می‌شوند و سرویس به عددی بیرون از فایل مدل نیاز ندارد.</p>
+<p>یک نکته: <a href="../12-glossary.html#term-f1" class="term">F1</a> این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است، چون آن عدد با threshold بهترین F1 (0.43) بود و این‌جا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و <a href="../12-glossary.html#term-precision" class="term">precision</a> را پایین می‌آورد (<a href="04-threshold-and-calibration.html">چالش 4</a>).</p>
+<p>سطر آخر: یک <a href="../12-glossary.html#term-scorer" class="term">scorer</a> پایتونی که <strong>فقط از <code>model.json</code> می‌خواند</strong> دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است. سرعت یک نظر در Python با sklearn حدود 1 میلی‌ثانیه (در اجراهای ما بین 0.5 و 1.2) و با scorer مبتنی بر JSON حدود 0.8 میلی‌ثانیه (در اجراهای ما بین 0.35 و 0.8) است. این اعداد بین ماشین‌ها و اجراها تا حدود دو برابر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی و نسبت دو عدد مهم است.</p>
+<p><a id="sec-4"></a></p>
+<h2 id="قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</h2>
+<p>برای اجرای این بخش Node نسخه‌ی 24 یا بالاتر لازم است (<a href="../00-setup.html">فصل 0</a>). با <code>node --version</code> در ترمینال چک کن؛ باید <code>v24</code> یا بالاتر چاپ شود.</p>
+<p>سه فایل داریم: <code>router.ts</code> (هسته‌ی امتیازدهی)، <code>server.ts</code> (سرویس <a href="../12-glossary.html#term-http" class="term">HTTP</a>) و <code>router.test.ts</code> (تست‌ها). <code>router.ts</code> شش چیز را دقیقاً مثل Python انجام می‌دهد: نرمال‌سازی، کوتاه‌کردن حرف‌های تکراری (collapse؛ «عالیییی» می‌شود «عالیی»)، برش به 400 نویسه، ساخت n-gram‌ها، MurmurHash3 و جمع وزن‌ها.</p>
+<p>اگر TypeScript را می‌شناسی، این جدول را رد کن و مستقیم برو سراغ کد. اگر بیشتر Python بلدی، این جدول برای خواندن TypeScript کافی است؛ لازم نیست هر خط را حفظ کنی، هدف دیدن «همان کار Python با نوشتار دیگر» است.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Python</th>
+<th>TypeScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>def f(x: str) -&gt; int:</code></td>
+<td><code>function f(x: string): number {</code> (تایپ بعد از نام می‌آید و بلوک‌ها با <code>{ }</code> هستند)</td>
+</tr>
+<tr>
+<td><code>d.get(k, 0)</code> روی dict</td>
+<td><code>m.get(k) ?? 0</code> روی <code>Map</code> (<code>??</code> یعنی «اگر خالی بود این را بگذار»)</td>
+</tr>
+<tr>
+<td><code>for w in words:</code></td>
+<td><code>for (const w of words) {</code></td>
+</tr>
+<tr>
+<td><code>import x</code></td>
+<td><code>import { x } from &quot;...&quot;</code>؛ <code>export</code> یعنی «از بیرون فایل قابل استفاده است»</td>
+</tr>
+<tr>
+<td><code>re.compile(&quot;...&quot;)</code></td>
+<td><code>/.../gu</code> (<a href="../12-glossary.html#term-regex" class="term">regex</a> بین دو <code>/</code> نوشته می‌شود)</td>
+</tr>
+<tr>
+<td><code>list[str]</code></td>
+<td><code>string[]</code> (فهرستی از رشته‌ها)؛ <code>type X = {...}</code> فقط شکل یک شیء را توصیف می‌کند</td>
+</tr>
+</tbody>
+</table></div><p>در بخش MurmurHash3، عملگرهای <code>&lt;&lt;</code>، <code>&gt;&gt;&gt;</code> و <code>^</code> عمل‌های بیتی روی اعداد 32 بیتی‌اند؛ لازم نیست آن‌ها را بفهمی: همین تابع را با تست خودکار (پایین‌تر) در برابر scikit-learn می‌سنجیم.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// The scoring core of the review-triage service. It must give the SAME probability as the Python</span>
+<span class="hljs-comment">// scorer (code/project/p06_package.py): same normalization, same features, same hashing.</span>
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">Artifact</span> = {
+  <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">version</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">features</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">nFeatures</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">intercept</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">scale</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>[];
+  <span class="hljs-attr">q</span>: <span class="hljs-built_in">number</span>[];
+  <span class="hljs-attr">threshold</span>: <span class="hljs-built_in">number</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">Decision</span> = { <span class="hljs-attr">p</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">route</span>: <span class="hljs-string">&quot;support&quot;</span> | <span class="hljs-string">&quot;auto&quot;</span>; <span class="hljs-attr">modelVersion</span>: <span class="hljs-built_in">string</span> };
+
+<span class="hljs-comment">// ---- 1) text preparation (mirror of plib.normalize + collapse_repeats + [:400]) ----------------</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">CHAR_MAP</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt; = {
+  <span class="hljs-string">&quot;ي&quot;</span>: <span class="hljs-string">&quot;ی&quot;</span>, <span class="hljs-string">&quot;ى&quot;</span>: <span class="hljs-string">&quot;ی&quot;</span>, <span class="hljs-string">&quot;ك&quot;</span>: <span class="hljs-string">&quot;ک&quot;</span>, <span class="hljs-string">&quot;‌&quot;</span>: <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-string">&quot;‍&quot;</span>: <span class="hljs-string">&quot; &quot;</span>,
+};
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">PERSIAN_DIGITS</span> = <span class="hljs-string">&quot;۰۱۲۳۴۵۶۷۸۹&quot;</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">ARABIC_DIGITS</span> = <span class="hljs-string">&quot;٠١٢٣٤٥٦٧٨٩&quot;</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">JUNK</span> = <span class="hljs-regexp">/[ً-ْـ]/gu</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">NOT_WORD</span> = <span class="hljs-regexp">/[^ء-غف-يپچژکگی0-9a-z ]/gu</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">asciiDigit</span>(<span class="hljs-params"><span class="hljs-attr">ch</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span> {
+  <span class="hljs-keyword">const</span> p = <span class="hljs-variable constant_">PERSIAN_DIGITS</span>.<span class="hljs-title function_">indexOf</span>(ch);
+  <span class="hljs-keyword">if</span> (p &gt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">String</span>(p);
+  <span class="hljs-keyword">const</span> a = <span class="hljs-variable constant_">ARABIC_DIGITS</span>.<span class="hljs-title function_">indexOf</span>(ch);
+  <span class="hljs-keyword">return</span> a &gt;= <span class="hljs-number">0</span> ? <span class="hljs-title class_">String</span>(a) : ch;
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">normalize</span>(<span class="hljs-params"><span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span> {
+  <span class="hljs-keyword">let</span> t = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(text).<span class="hljs-title function_">map</span>(asciiDigit).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>).<span class="hljs-title function_">toLowerCase</span>();
+  t = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(t).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">ch</span>) =&gt;</span> <span class="hljs-variable constant_">CHAR_MAP</span>[ch] ?? ch).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>);
+  t = t.<span class="hljs-title function_">replace</span>(<span class="hljs-variable constant_">JUNK</span>, <span class="hljs-string">&quot;&quot;</span>).<span class="hljs-title function_">replace</span>(<span class="hljs-variable constant_">NOT_WORD</span>, <span class="hljs-string">&quot; &quot;</span>).<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/ +/g</span>, <span class="hljs-string">&quot; &quot;</span>);
+  <span class="hljs-keyword">return</span> t.<span class="hljs-title function_">trim</span>();
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">prepare</span>(<span class="hljs-params"><span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">normalize</span>(text).<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/(.)\1{2,}/g</span>su, <span class="hljs-string">&quot;$1$1&quot;</span>).<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">400</span>);
+}
+
+<span class="hljs-comment">// ---- 2) features v1: char 2-4 grams inside words + words + word bigrams ---------------------------------</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">analyzer</span>(<span class="hljs-params"><span class="hljs-attr">norm</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span>[] {
+  <span class="hljs-keyword">const</span> words = norm ? norm.<span class="hljs-title function_">split</span>(<span class="hljs-string">&quot; &quot;</span>) : [];
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">feats</span>: <span class="hljs-built_in">string</span>[] = [];
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> w <span class="hljs-keyword">of</span> words) {
+    <span class="hljs-keyword">const</span> padded = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">` <span class="hljs-subst">${w}</span> `</span>); <span class="hljs-comment">// code points, like Python string indexing</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> n <span class="hljs-keyword">of</span> [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]) {
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i + n &lt;= padded.<span class="hljs-property">length</span>; i++) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;c:&quot;</span> + padded.<span class="hljs-title function_">slice</span>(i, i + n).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>));
+    }
+  }
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> w <span class="hljs-keyword">of</span> words) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;w:&quot;</span> + w);
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i + <span class="hljs-number">1</span> &lt; words.<span class="hljs-property">length</span>; i++) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;w:&quot;</span> + words[i] + <span class="hljs-string">&quot; &quot;</span> + words[i + <span class="hljs-number">1</span>]);
+  <span class="hljs-keyword">return</span> feats;
+}
+
+<span class="hljs-comment">// ---- 3) MurmurHash3 x86 32-bit, seed 0, signed result (what scikit-learn&#x27;s HashingVectorizer uses) -----------</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">murmur3</span>(<span class="hljs-params"><span class="hljs-attr">str</span>: <span class="hljs-built_in">string</span>, seed = <span class="hljs-number">0</span></span>): <span class="hljs-built_in">number</span> {
+  <span class="hljs-keyword">const</span> data = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextEncoder</span>().<span class="hljs-title function_">encode</span>(str);
+  <span class="hljs-keyword">let</span> h = seed &gt;&gt;&gt; <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> nblocks = data.<span class="hljs-property">length</span> &gt;&gt; <span class="hljs-number">2</span>;
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; nblocks; i++) {
+    <span class="hljs-keyword">let</span> k = data[<span class="hljs-number">4</span> * i] | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">8</span>) | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">16</span>) | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">3</span>] &lt;&lt; <span class="hljs-number">24</span>);
+    k = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k, <span class="hljs-number">0xcc9e2d51</span>);
+    k = (k &lt;&lt; <span class="hljs-number">15</span>) | (k &gt;&gt;&gt; <span class="hljs-number">17</span>);
+    k = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k, <span class="hljs-number">0x1b873593</span>);
+    h ^= k;
+    h = (h &lt;&lt; <span class="hljs-number">13</span>) | (h &gt;&gt;&gt; <span class="hljs-number">19</span>);
+    h = (<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">5</span>) + <span class="hljs-number">0xe6546b64</span>) | <span class="hljs-number">0</span>;
+  }
+  <span class="hljs-keyword">let</span> k1 = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> tail = nblocks * <span class="hljs-number">4</span>;
+  <span class="hljs-keyword">switch</span> (data.<span class="hljs-property">length</span> &amp; <span class="hljs-number">3</span>) {
+    <span class="hljs-keyword">case</span> <span class="hljs-number">3</span>: k1 ^= data[tail + <span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">16</span>; <span class="hljs-comment">// falls through</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-number">2</span>: k1 ^= data[tail + <span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">8</span>; <span class="hljs-comment">// falls through</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-number">1</span>:
+      k1 ^= data[tail];
+      k1 = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k1, <span class="hljs-number">0xcc9e2d51</span>);
+      k1 = (k1 &lt;&lt; <span class="hljs-number">15</span>) | (k1 &gt;&gt;&gt; <span class="hljs-number">17</span>);
+      k1 = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k1, <span class="hljs-number">0x1b873593</span>);
+      h ^= k1;
+  }
+  h ^= data.<span class="hljs-property">length</span>;
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">16</span>;
+  h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">0x85ebca6b</span>);
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">13</span>;
+  h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">0xc2b2ae35</span>);
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">16</span>;
+  <span class="hljs-keyword">return</span> h | <span class="hljs-number">0</span>;
+}
+
+<span class="hljs-comment">// ---- 4) the model ---------------------------------------------------------------------------------------------</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TriageModel</span> {
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> weights = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>&gt;();
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span>;
+
+  <span class="hljs-comment">// No &quot;parameter property&quot; shorthand: Node strips types but does not compile TypeScript-only syntax.</span>
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span> = a;
+  }
+
+  <span class="hljs-keyword">static</span> <span class="hljs-title function_">load</span>(<span class="hljs-attr">path</span>: <span class="hljs-built_in">string</span>): <span class="hljs-title class_">TriageModel</span> {
+    <span class="hljs-keyword">const</span> a = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(path, <span class="hljs-string">&quot;utf8&quot;</span>)) <span class="hljs-keyword">as</span> <span class="hljs-title class_">Artifact</span>;
+    <span class="hljs-keyword">if</span> (a.<span class="hljs-property">features</span> !== <span class="hljs-string">&quot;v1&quot;</span> || a.<span class="hljs-property">index</span>.<span class="hljs-property">length</span> !== a.<span class="hljs-property">q</span>.<span class="hljs-property">length</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;unsupported or corrupt model file&quot;</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TriageModel</span>(a).<span class="hljs-title function_">init</span>();
+  }
+
+  <span class="hljs-title function_">init</span>(): <span class="hljs-variable language_">this</span> {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">index</span>.<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params">idx, i</span>) =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">weights</span>.<span class="hljs-title function_">set</span>(idx, <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">q</span>[i] * <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">scale</span>));
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
+  }
+
+  <span class="hljs-keyword">get</span> <span class="hljs-title function_">version</span>(): <span class="hljs-built_in">string</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">version</span>;
+  }
+
+  <span class="hljs-title function_">score</span>(<span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">number</span> {
+    <span class="hljs-keyword">const</span> x = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>&gt;();
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> f <span class="hljs-keyword">of</span> <span class="hljs-title function_">analyzer</span>(<span class="hljs-title function_">prepare</span>(text))) {
+      <span class="hljs-keyword">const</span> h = <span class="hljs-title function_">murmur3</span>(f);
+      <span class="hljs-keyword">const</span> idx = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(h) % <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">nFeatures</span>; <span class="hljs-comment">// abs of the signed hash, like scikit-learn</span>
+      x.<span class="hljs-title function_">set</span>(idx, (x.<span class="hljs-title function_">get</span>(idx) ?? <span class="hljs-number">0</span>) + (h &gt;= <span class="hljs-number">0</span> ? <span class="hljs-number">1</span> : -<span class="hljs-number">1</span>)); <span class="hljs-comment">// alternate_sign</span>
+    }
+    <span class="hljs-keyword">let</span> sq = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> v <span class="hljs-keyword">of</span> x.<span class="hljs-title function_">values</span>()) sq += v * v;
+    <span class="hljs-keyword">const</span> norm = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(sq) || <span class="hljs-number">1</span>; <span class="hljs-comment">// empty text: all-zero vector, avoid dividing by zero</span>
+    <span class="hljs-keyword">let</span> z = <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">intercept</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [idx, v] <span class="hljs-keyword">of</span> x) z += (v / norm) * (<span class="hljs-variable language_">this</span>.<span class="hljs-property">weights</span>.<span class="hljs-title function_">get</span>(idx) ?? <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">exp</span>(-z));
+  }
+
+  <span class="hljs-title function_">route</span>(<span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>): <span class="hljs-title class_">Decision</span> {
+    <span class="hljs-keyword">const</span> p = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">score</span>(text);
+    <span class="hljs-keyword">return</span> { p, <span class="hljs-attr">route</span>: p &gt;= <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">threshold</span> ? <span class="hljs-string">&quot;support&quot;</span> : <span class="hljs-string">&quot;auto&quot;</span>, <span class="hljs-attr">modelVersion</span>: <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">version</span> };
+  }
+}
+</code></pre>
+<div dir="rtl">
+<p>چند نکته‌ی ریز که اگر درست نباشند، سرویس بی‌صدا جواب متفاوت می‌دهد:</p>
+<ul>
+<li>در Python رشته‌ها بر اساس <strong>code point</strong> (شماره‌ی یکتای هر نویسه در <a href="../12-glossary.html#term-unicode" class="term">Unicode</a>) اندیس‌گذاری می‌شوند. در JavaScript <code>string.length</code> بر اساس واحدهای UTF-16 است. به همین دلیل با <code>Array.from</code> به code point‌ها تبدیل می‌کنیم. (بعد از <a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> همه‌ی نویسه‌ها در BMP هستند، ولی این کد برای ورودی خام هم باید درست باشد.)</li>
+<li>MurmurHash3 بیت‌به‌بیت پیاده شده و خروجی آن <strong>عدد علامت‌دار 32 بیتی</strong> است؛ scikit-learn از قدر مطلق این عدد برای انتخاب خانه و از علامتش برای علامت مقدار استفاده می‌کند (<code>alternate_sign</code>).</li>
+<li>یک نظر خالی بردار صفر می‌دهد؛ طول بردار صفر است و تقسیم بر صفر خطا می‌دهد، پس <code>|| 1</code> گذاشته‌ایم.</li>
+</ul>
+<p>سرویس HTTP برنامه‌ای است که روی یک <strong>پورت</strong> (مثلاً 8099) منتظر درخواست می‌ماند. هر درخواست یک <strong>متد</strong> (<code>GET</code> برای خواندن، <code>POST</code> برای فرستادن داده) و یک مسیر (<code>/route</code>) دارد، و هر پاسخ یک <strong>کد وضعیت</strong> که می‌گوید چه شد: 200 یعنی موفق، 4xx یعنی خطای کلاینت (ورودی بد) و 5xx خطای سرور؛ کدهای این سرویس را در فهرست بعد از کد می‌بینی (<a href="../12-glossary.html#term-http" class="term">HTTP</a>).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// A tiny HTTP service around the model. Run:  node code/project/service/server.ts [port]</span>
+<span class="hljs-comment">// POST /route  {&quot;text&quot;: &quot;...&quot;}  -&gt;  {&quot;p&quot;: 0.93, &quot;route&quot;: &quot;support&quot;, &quot;modelVersion&quot;: &quot;1.0.0&quot;}</span>
+<span class="hljs-comment">// GET  /health -&gt;  {&quot;status&quot;: &quot;ok&quot;, &quot;modelVersion&quot;: &quot;1.0.0&quot;}</span>
+<span class="hljs-keyword">import</span> { createServer, <span class="hljs-keyword">type</span> <span class="hljs-title class_">Server</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:http&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">TriageModel</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./router.ts&quot;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_BODY_BYTES</span> = <span class="hljs-number">16</span> * <span class="hljs-number">1024</span>; <span class="hljs-comment">// protects memory: a comment is never this big</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">MAX_TEXT_CHARS</span> = <span class="hljs-number">5000</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">send</span>(<span class="hljs-params"><span class="hljs-attr">res</span>: <span class="hljs-keyword">import</span>(<span class="hljs-string">&quot;node:http&quot;</span>).<span class="hljs-title class_">ServerResponse</span>, <span class="hljs-attr">status</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">body</span>: <span class="hljs-built_in">unknown</span></span>): <span class="hljs-built_in">void</span> {
+  <span class="hljs-keyword">const</span> data = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(body);
+  res.<span class="hljs-title function_">writeHead</span>(status, { <span class="hljs-string">&quot;content-type&quot;</span>: <span class="hljs-string">&quot;application/json; charset=utf-8&quot;</span>, <span class="hljs-string">&quot;content-length&quot;</span>: <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">byteLength</span>(data) });
+  res.<span class="hljs-title function_">end</span>(data);
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">createService</span>(<span class="hljs-params"><span class="hljs-attr">model</span>: <span class="hljs-title class_">TriageModel</span></span>): <span class="hljs-title class_">Server</span> {
+  <span class="hljs-keyword">const</span> server = <span class="hljs-title function_">createServer</span>(<span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+    <span class="hljs-keyword">if</span> (req.<span class="hljs-property">url</span> === <span class="hljs-string">&quot;/health&quot;</span> &amp;&amp; req.<span class="hljs-property">method</span> === <span class="hljs-string">&quot;GET&quot;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">200</span>, { <span class="hljs-attr">status</span>: <span class="hljs-string">&quot;ok&quot;</span>, <span class="hljs-attr">modelVersion</span>: model.<span class="hljs-property">version</span> });
+    <span class="hljs-keyword">if</span> (req.<span class="hljs-property">url</span> !== <span class="hljs-string">&quot;/route&quot;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">404</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;not_found&quot;</span> });
+    <span class="hljs-keyword">if</span> (req.<span class="hljs-property">method</span> !== <span class="hljs-string">&quot;POST&quot;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">405</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;method_not_allowed&quot;</span> });
+    <span class="hljs-keyword">if</span> (!(req.<span class="hljs-property">headers</span>[<span class="hljs-string">&quot;content-type&quot;</span>] ?? <span class="hljs-string">&quot;&quot;</span>).<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&quot;application/json&quot;</span>)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">415</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;json_required&quot;</span> });
+
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">chunks</span>: <span class="hljs-title class_">Buffer</span>[] = [];
+    <span class="hljs-keyword">let</span> size = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">let</span> rejected = <span class="hljs-literal">false</span>;
+    req.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;data&quot;</span>, <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">c</span>: <span class="hljs-title class_">Buffer</span></span>) =&gt;</span> {
+      size += c.<span class="hljs-property">length</span>;
+      <span class="hljs-keyword">if</span> (size &gt; <span class="hljs-variable constant_">MAX_BODY_BYTES</span> &amp;&amp; !rejected) {
+        rejected = <span class="hljs-literal">true</span>;
+        <span class="hljs-title function_">send</span>(res, <span class="hljs-number">413</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;body_too_large&quot;</span> });
+        req.<span class="hljs-title function_">destroy</span>(); <span class="hljs-comment">// stop reading: never buffer an unbounded body</span>
+      } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!rejected) chunks.<span class="hljs-title function_">push</span>(c);
+    });
+    req.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;end&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+      <span class="hljs-keyword">if</span> (rejected) <span class="hljs-keyword">return</span>;
+      <span class="hljs-keyword">let</span> <span class="hljs-attr">body</span>: <span class="hljs-built_in">unknown</span>;
+      <span class="hljs-keyword">try</span> {
+        body = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">concat</span>(chunks).<span class="hljs-title function_">toString</span>(<span class="hljs-string">&quot;utf8&quot;</span>));
+      } <span class="hljs-keyword">catch</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">400</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;invalid_json&quot;</span> });
+      }
+      <span class="hljs-keyword">const</span> text = (body <span class="hljs-keyword">as</span> { <span class="hljs-attr">text</span>?: <span class="hljs-built_in">unknown</span> } | <span class="hljs-literal">null</span>)?.<span class="hljs-property">text</span>;
+      <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> text !== <span class="hljs-string">&quot;string&quot;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">422</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;text_must_be_a_string&quot;</span> });
+      <span class="hljs-keyword">if</span> (text.<span class="hljs-property">length</span> &gt; <span class="hljs-variable constant_">MAX_TEXT_CHARS</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">send</span>(res, <span class="hljs-number">413</span>, { <span class="hljs-attr">error</span>: <span class="hljs-string">&quot;text_too_long&quot;</span> });
+      <span class="hljs-title function_">send</span>(res, <span class="hljs-number">200</span>, model.<span class="hljs-title function_">route</span>(text)); <span class="hljs-comment">// pure function of the text: retries and duplicates are harmless</span>
+    });
+  });
+  server.<span class="hljs-property">requestTimeout</span> = <span class="hljs-number">5000</span>; <span class="hljs-comment">// never wait forever for a slow client</span>
+  server.<span class="hljs-property">headersTimeout</span> = <span class="hljs-number">3000</span>;
+  <span class="hljs-keyword">return</span> server;
+}
+
+<span class="hljs-keyword">const</span> isMain = process.<span class="hljs-property">argv</span>[<span class="hljs-number">1</span>] &amp;&amp; <span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>) === process.<span class="hljs-property">argv</span>[<span class="hljs-number">1</span>];
+<span class="hljs-keyword">if</span> (isMain) {
+  <span class="hljs-keyword">const</span> here = <span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>));
+  <span class="hljs-keyword">const</span> model = <span class="hljs-title class_">TriageModel</span>.<span class="hljs-title function_">load</span>(process.<span class="hljs-property">env</span>.<span class="hljs-property">MODEL_PATH</span> ?? <span class="hljs-title function_">join</span>(here, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;project&quot;</span>, <span class="hljs-string">&quot;model.json&quot;</span>));
+  <span class="hljs-keyword">const</span> port = <span class="hljs-title class_">Number</span>(process.<span class="hljs-property">argv</span>[<span class="hljs-number">2</span>] ?? <span class="hljs-number">8080</span>);
+  <span class="hljs-keyword">const</span> server = <span class="hljs-title function_">createService</span>(model).<span class="hljs-title function_">listen</span>(port, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`triage service on :<span class="hljs-subst">${port}</span>, model <span class="hljs-subst">${model.version}</span>`</span>));
+  process.<span class="hljs-title function_">on</span>(<span class="hljs-string">&quot;SIGTERM&quot;</span>, <span class="hljs-function">() =&gt;</span> server.<span class="hljs-title function_">close</span>(<span class="hljs-function">() =&gt;</span> process.<span class="hljs-title function_">exit</span>(<span class="hljs-number">0</span>))); <span class="hljs-comment">// finish running requests, then stop</span>
+}
+</code></pre>
+<div dir="rtl">
+<p>سرویس چند محافظ ساده دارد که هر کدام جلوی یک خطر واقعی را می‌گیرد:</p>
+<ul>
+<li><strong>ورودی نامعتبر</strong> در مرز سیستم رد می‌شود: JSON خراب (400)، <code>text</code> که رشته نیست (422)، متن بیش از 5000 نویسه (413)، نوع محتوای اشتباه (415)، متد اشتباه (405).</li>
+<li><strong>بدنه‌ی بزرگ:</strong> سرویس بیش از 16 کیلوبایت از بدنه را نمی‌خواند و اتصال را قطع می‌کند؛ پس یک کلاینت بدخواه نمی‌تواند حافظه را پر کند.</li>
+<li><strong>timeout:</strong> <code>requestTimeout</code> و <code>headersTimeout</code> جلوی کلاینت‌های کند را می‌گیرند.</li>
+<li><strong>خاموشی تمیز:</strong> با <code>SIGTERM</code> درخواست‌های در حال اجرا تمام می‌شوند و بعد فرایند بسته می‌شود.</li>
+<li><strong>حریم خصوصی:</strong> متن نظر لاگ نمی‌شود.</li>
+</ul>
+<p>یک نکته‌ی ساختاری هم هست: <code>createService</code> فقط سرور را می‌سازد و گوش نمی‌دهد، و شرط <code>isMain</code> پایین فایل فقط وقتی <code>listen</code> را صدا می‌زند که فایل را مستقیم با <code>node server.ts</code> اجرا کرده باشیم. به همین دلیل تست‌ها می‌توانند همین فایل را <code>import</code> کنند و سرور را روی یک پورت آزاد (<code>listen(0)</code>) بالا بیاورند، بدون اینکه سرور دومی راه بیفتد.</p>
+<p>حالا تست‌ها:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Run:  node --test code/project/service/router.test.ts   (after p06_package.py created outputs/project/model.json)</span>
+<span class="hljs-keyword">import</span> assert <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:assert/strict&quot;</span>;
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">AddressInfo</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:net&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { after, before, describe, test } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:test&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+<span class="hljs-keyword">import</span> { createService } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./server.ts&quot;</span>;
+<span class="hljs-keyword">import</span> { murmur3, normalize, prepare, <span class="hljs-title class_">TriageModel</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./router.ts&quot;</span>;
+
+<span class="hljs-keyword">const</span> out = <span class="hljs-title function_">join</span>(<span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>)), <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;project&quot;</span>);
+<span class="hljs-keyword">const</span> model = <span class="hljs-title class_">TriageModel</span>.<span class="hljs-title function_">load</span>(<span class="hljs-title function_">join</span>(out, <span class="hljs-string">&quot;model.json&quot;</span>));
+<span class="hljs-keyword">const</span> golden = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(out, <span class="hljs-string">&quot;golden.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>)) <span class="hljs-keyword">as</span> {
+  <span class="hljs-attr">samples</span>: { <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">p</span>: <span class="hljs-built_in">number</span> }[];
+  <span class="hljs-attr">hashes</span>: { <span class="hljs-attr">s</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">h</span>: <span class="hljs-built_in">number</span> }[];
+};
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&quot;parity with Python&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;MurmurHash3 matches scikit-learn&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> { s, h } <span class="hljs-keyword">of</span> golden.<span class="hljs-property">hashes</span>) assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">murmur3</span>(s), h, <span class="hljs-string">`hash of <span class="hljs-subst">${<span class="hljs-built_in">JSON</span>.stringify(s)}</span>`</span>);
+  });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;probabilities match on every golden sample&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">let</span> maxDiff = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden.<span class="hljs-property">samples</span>) maxDiff = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(maxDiff, <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(model.<span class="hljs-title function_">score</span>(g.<span class="hljs-property">text</span>) - g.<span class="hljs-property">p</span>));
+    assert.<span class="hljs-title function_">ok</span>(maxDiff &lt; <span class="hljs-number">1e-9</span>, <span class="hljs-string">`max difference <span class="hljs-subst">${maxDiff}</span>`</span>);
+  });
+});
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&quot;text preparation&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;Arabic letters, ZWNJ and digits are unified&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">normalize</span>(<span class="hljs-string">&quot;كيفيت ۱۲۳ می‌شود&quot;</span>), <span class="hljs-string">&quot;کیفیت 123 می شود&quot;</span>);
+  });
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;repeated letters are collapsed and long text is cut&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">prepare</span>(<span class="hljs-string">&quot;عالییییی&quot;</span>), <span class="hljs-string">&quot;عالیی&quot;</span>);
+    assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">prepare</span>(<span class="hljs-string">&quot;a&quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">1000</span>)).<span class="hljs-property">length</span>, <span class="hljs-number">2</span>);
+    assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">prepare</span>(<span class="hljs-string">&quot;ab &quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">500</span>)).<span class="hljs-property">length</span>, <span class="hljs-number">400</span>);
+  });
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;empty input does not crash and is deterministic&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+    assert.<span class="hljs-title function_">equal</span>(model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;&quot;</span>), model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;   &quot;</span>));
+    assert.<span class="hljs-title function_">equal</span>(model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;!!!&quot;</span>), model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;&quot;</span>));
+  });
+});
+
+<span class="hljs-title function_">describe</span>(<span class="hljs-string">&quot;HTTP service&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> server = <span class="hljs-title function_">createService</span>(model);
+  <span class="hljs-keyword">let</span> base = <span class="hljs-string">&quot;&quot;</span>;
+  <span class="hljs-title function_">before</span>(<span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;(<span class="hljs-function">(<span class="hljs-params">ok</span>) =&gt;</span> server.<span class="hljs-title function_">listen</span>(<span class="hljs-number">0</span>, <span class="hljs-string">&quot;127.0.0.1&quot;</span>, ok));
+    base = <span class="hljs-string">`http://127.0.0.1:<span class="hljs-subst">${(server.address() <span class="hljs-keyword">as</span> AddressInfo).port}</span>`</span>;
+  });
+  <span class="hljs-title function_">after</span>(<span class="hljs-function">() =&gt;</span> server.<span class="hljs-title function_">close</span>());
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">post</span> = (<span class="hljs-params"><span class="hljs-attr">body</span>: <span class="hljs-built_in">string</span>, <span class="hljs-keyword">type</span> = <span class="hljs-string">&quot;application/json&quot;</span></span>) =&gt;
+    <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/route`</span>, { <span class="hljs-attr">method</span>: <span class="hljs-string">&quot;POST&quot;</span>, <span class="hljs-attr">headers</span>: { <span class="hljs-string">&quot;content-type&quot;</span>: <span class="hljs-keyword">type</span> }, body });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;routes a clear complaint to support and praise to auto&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">const</span> bad = <span class="hljs-keyword">await</span> (<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;غذا سرد و بیات بود، افتضاح&quot;</span> }))).<span class="hljs-title function_">json</span>();
+    <span class="hljs-keyword">const</span> good = <span class="hljs-keyword">await</span> (<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;عالی بود، ممنون&quot;</span> }))).<span class="hljs-title function_">json</span>();
+    assert.<span class="hljs-title function_">equal</span>(bad.<span class="hljs-property">route</span>, <span class="hljs-string">&quot;support&quot;</span>);
+    assert.<span class="hljs-title function_">equal</span>(good.<span class="hljs-property">route</span>, <span class="hljs-string">&quot;auto&quot;</span>);
+    assert.<span class="hljs-title function_">equal</span>(bad.<span class="hljs-property">modelVersion</span>, model.<span class="hljs-property">version</span>);
+  });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;same request, same answer (safe to retry)&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">const</span> a = <span class="hljs-keyword">await</span> (<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;دیر رسید&quot;</span> }))).<span class="hljs-title function_">json</span>();
+    <span class="hljs-keyword">const</span> b = <span class="hljs-keyword">await</span> (<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;دیر رسید&quot;</span> }))).<span class="hljs-title function_">json</span>();
+    assert.<span class="hljs-title function_">deepEqual</span>(a, b);
+  });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;rejects bad input at the boundary&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-string">&quot;{not json&quot;</span>)).<span class="hljs-property">status</span>, <span class="hljs-number">400</span>);
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-number">5</span> }))).<span class="hljs-property">status</span>, <span class="hljs-number">422</span>);
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;x&quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">6000</span>) }))).<span class="hljs-property">status</span>, <span class="hljs-number">413</span>);
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-string">&quot;{}&quot;</span>, <span class="hljs-string">&quot;text/plain&quot;</span>)).<span class="hljs-property">status</span>, <span class="hljs-number">415</span>);
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/route`</span>)).<span class="hljs-property">status</span>, <span class="hljs-number">405</span>);
+    assert.<span class="hljs-title function_">equal</span>((<span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/nope`</span>)).<span class="hljs-property">status</span>, <span class="hljs-number">404</span>);
+  });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;a huge body is refused (413, or the connection is cut)&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-comment">// The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.</span>
+    <span class="hljs-keyword">const</span> outcome = <span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;x&quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">40_000</span>) })).<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">status</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-string">&quot;reset&quot;</span>);
+    assert.<span class="hljs-title function_">ok</span>(outcome === <span class="hljs-number">413</span> || outcome === <span class="hljs-string">&quot;reset&quot;</span>, <span class="hljs-title class_">String</span>(outcome));
+  });
+
+  <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;health endpoint&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">const</span> h = <span class="hljs-keyword">await</span> (<span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${base}</span>/health`</span>)).<span class="hljs-title function_">json</span>();
+    assert.<span class="hljs-title function_">deepEqual</span>(h, { <span class="hljs-attr">status</span>: <span class="hljs-string">&quot;ok&quot;</span>, <span class="hljs-attr">modelVersion</span>: model.<span class="hljs-property">version</span> });
+  });
+});
+</code></pre>
+<div dir="rtl">
+<p>اجرای تست‌ها (بعد از اجرای <code>p06_package.py</code>):</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">node --<span class="hljs-built_in">test</span> code/project/service/router.test.ts
+</code></pre>
+</div>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">▶ parity with Python
+  ✔ MurmurHash3 matches scikit-learn (0.8727ms)
+  ✔ probabilities match on every golden sample (49.8651ms)
+✔ parity with Python (51.9521ms)
+▶ text preparation
+  ✔ Arabic letters, ZWNJ and digits are unified (0.2008ms)
+  ✔ repeated letters are collapsed and long text is cut (0.4282ms)
+  ✔ empty input does not crash and is deterministic (0.156ms)
+✔ text preparation (1.0793ms)
+▶ HTTP service
+  ✔ routes a clear complaint to support and praise to auto (38.2062ms)
+  ✔ same request, same answer (safe to retry) (4.7482ms)
+  ✔ rejects bad input at the boundary (8.2554ms)
+  ✔ a huge body is refused (413, or the connection is cut) (2.8145ms)
+  ✔ health endpoint (4.2337ms)
+✔ HTTP service (75.1796ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 421.0949
+</code></pre>
+<div dir="rtl">
+<p>سه گروه تست داریم. <strong>Parity:</strong> 9 بردار hash که با scikit-learn تولید شده‌اند و 315 نمونه‌ی golden (15 ورودی دست‌ساز که بعضی عمداً عجیب‌اند: رشته‌ی خالی، ایموجی، <code>İ</code> ترکی، 800 نویسه‌ی تکراری، ارقام عربی و فارسی؛ و 300 نظر واقعی test) باید با اختلاف کمتر از <code>1e-9</code> برابر شوند؛ و هر دو بخش پاس شدند. <strong>آماده‌سازی متن:</strong> نمونه‌های کوچک. <strong>سرویس HTTP:</strong> مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد. تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال)، چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.</p>
+<p><a id="run-service"></a></p>
+<h3 id="اجرای-سرویس">اجرای سرویس</h3>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">node code/project/service/server.ts 8099
+</code></pre>
+</div>
+<p>سرویس تا وقتی ترمینال باز است کار می‌کند (با <code>Ctrl+C</code> بسته می‌شود). از یک ترمینال دیگر، با <a href="../12-glossary.html#term-curl" class="term"><code>curl</code></a> (ابزار خط فرمان برای فرستادن درخواست HTTP) آن را صدا بزن. نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند (ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076). به‌جایش JSON را با Python در یک فایل بنویس (<code>json.dump</code> فارسی را به <code>\uXXXX</code> تبدیل می‌کند که فقط <a href="../12-glossary.html#term-ascii" class="term">ASCII</a> است):</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python -c <span class="hljs-string">&quot;import json; json.dump({&#x27;text&#x27;: &#x27;غذا سرد و بیات بود، افتضاح&#x27;}, open(&#x27;bad.json&#x27;, &#x27;w&#x27;))&quot;</span>
+uv run python -c <span class="hljs-string">&quot;import json; json.dump({&#x27;text&#x27;: &#x27;عالی بود، ممنون&#x27;}, open(&#x27;good.json&#x27;, &#x27;w&#x27;))&quot;</span>
+curl -s -X POST localhost:8099/route -H <span class="hljs-string">&quot;content-type: application/json&quot;</span> -d <span class="hljs-string">&quot;@bad.json&quot;</span>
+</code></pre>
+</div>
+<p>(در PowerShell به‌جای <code>curl</code> بنویس <code>curl.exe</code>، چون <code>curl</code> در آن یک نام مستعار برای فرمان دیگری است؛ و <code>&quot;@bad.json&quot;</code> را حتماً داخل کوتیشن بگذار، چون <code>@</code> به‌تنهایی در PowerShell معنای دیگری دارد.) نتیجه‌ی واقعی این اجرا:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">$ curl -s localhost:8099/health
+{&quot;status&quot;:&quot;ok&quot;,&quot;modelVersion&quot;:&quot;1.0.0&quot;}
+$ curl -s -X POST localhost:8099/route -H &quot;content-type: application/json&quot; -d &quot;@bad.json&quot;   # complaint
+{&quot;p&quot;:0.9974239395332606,&quot;route&quot;:&quot;support&quot;,&quot;modelVersion&quot;:&quot;1.0.0&quot;}
+$ ... same for a praise
+{&quot;p&quot;:0.0000019999328371694236,&quot;route&quot;:&quot;auto&quot;,&quot;modelVersion&quot;:&quot;1.0.0&quot;}
+$ ... invalid JSON
+{&quot;error&quot;:&quot;invalid_json&quot;} (HTTP 400)
+$ ... text is a number
+{&quot;error&quot;:&quot;text_must_be_a_string&quot;} (HTTP 422)
+</code></pre>
+<div dir="rtl">
+<p>نظر «غذا سرد و بیات بود، افتضاح» به <code>support</code> می‌رود (احتمال 0.997) و «عالی بود، ممنون» به <code>auto</code> (احتمال 0.000002). فایل <code>bench.ts</code> زمان یک امتیازدهی را در TypeScript اندازه می‌گیرد. اول مدل را بارگذاری می‌کند، یک دور همه‌ی متن‌های golden را برای «گرم‌شدن» (warm-up) امتیاز می‌دهد، و بعد 20 دور کامل را زمان می‌گیرد و میانگین یک امتیازدهی را چاپ می‌کند:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">typescript</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Timing of the TypeScript scorer. Run: node code/project/service/bench.ts</span>
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">TriageModel</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./router.ts&quot;</span>;
+
+<span class="hljs-keyword">const</span> out = <span class="hljs-title function_">join</span>(<span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>)), <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;project&quot;</span>);
+<span class="hljs-keyword">const</span> t0 = performance.<span class="hljs-title function_">now</span>();
+<span class="hljs-keyword">const</span> model = <span class="hljs-title class_">TriageModel</span>.<span class="hljs-title function_">load</span>(<span class="hljs-title function_">join</span>(out, <span class="hljs-string">&quot;model.json&quot;</span>));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`load model: <span class="hljs-subst">${(performance.now() - t0).toFixed(<span class="hljs-number">0</span>)}</span> ms`</span>);
+<span class="hljs-keyword">const</span> texts = (<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(out, <span class="hljs-string">&quot;golden.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>)) <span class="hljs-keyword">as</span> { <span class="hljs-attr">samples</span>: { <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span> }[] }).<span class="hljs-property">samples</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">s</span>) =&gt;</span> s.<span class="hljs-property">text</span>);
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> t <span class="hljs-keyword">of</span> texts) model.<span class="hljs-title function_">score</span>(t); <span class="hljs-comment">// warm-up</span>
+<span class="hljs-keyword">const</span> N = <span class="hljs-number">20</span>;
+<span class="hljs-keyword">const</span> t1 = performance.<span class="hljs-title function_">now</span>();
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; N; i++) <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> t <span class="hljs-keyword">of</span> texts) model.<span class="hljs-title function_">score</span>(t);
+<span class="hljs-keyword">const</span> per = (performance.<span class="hljs-title function_">now</span>() - t1) / (N * texts.<span class="hljs-property">length</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`score one comment: <span class="hljs-subst">${per.toFixed(<span class="hljs-number">3</span>)}</span> ms (<span class="hljs-subst">${texts.length}</span> different texts x <span class="hljs-subst">${N}</span> rounds)`</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`memory: rss <span class="hljs-subst">${(process.memoryUsage().rss / <span class="hljs-number">1e6</span>).toFixed(<span class="hljs-number">0</span>)}</span> MB`</span>);
+</code></pre>
+<div dir="rtl">
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">load model: 2 ms
+score one comment: 0.111 ms (315 different texts x 20 rounds)
+memory: rss 84 MB
+</code></pre>
+<div dir="rtl">
+<p>بارگذاری مدل چند میلی‌ثانیه است، امتیازدهی هر نظر کسری از میلی‌ثانیه (حدود 0.1 میلی‌ثانیه در اجرای ما) و حافظه‌ی کل فرایند (<code>rss</code>) حدود 84 مگابایت که بیشتر مال خود Node است. اعداد زمان بین اجراها تغییر می‌کنند؛ آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.</p>
+<p><a id="sec-5"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>پیاده‌سازی تقریباً یکسان.</strong> اگر در normalize فقط یک نویسه فرق کند، یک n-gram به خانه‌ی دیگری می‌رود و جواب‌ها آرام آرام از هم دور می‌شوند. <a href="../12-glossary.html#term-golden-samples" class="term">golden test</a> برای همین است.</li>
+<li><strong>کوانتیزه‌کردن بدون اندازه‌گیری هزینه.</strong> هر مرحله‌ی کوچک‌سازی باید با معیار واقعی (اینجا هزینه) ارزیابی شود، نه با «حس» اینکه اندازه‌ی فایل مهم‌تر است.</li>
+<li><strong>اعتماد به <code>string.length</code>.</strong> برای متن فارسی و ایموجی، تعداد code point و تعداد واحد UTF-16 یکی نیست.</li>
+<li><strong>سرویسی که ورودی را باور می‌کند.</strong> هر فیلد را در مرز سیستم اعتبارسنجی کن، حتی در یک سرویس «داخلی».</li>
+<li><strong>نگه‌داشتن مدل و تست در دو جا.</strong> <code>model.json</code> و <code>golden.json</code> باید با هم تولید و با هم نسخه‌بندی شوند (این‌ها را در <a href="../09-model-lifecycle.html">فصل 9</a> با <a href="../12-glossary.html#term-data-versioning" class="term">manifest</a> و <a href="../12-glossary.html#term-checksum" class="term">checksum</a> می‌بینی).</li>
+</ul>
+<p><a id="sec-6"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> هرس را سخت‌تر کن: 0.5 و 1.0. چند وزن می‌ماند (یعنی فایل چقدر کوچک می‌شود) و <a href="../12-glossary.html#term-f1" class="term">F1</a> روی test چه می‌شود؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">|w| &gt; 0.3:   8805 weights, test F1 0.814, flagged 0.276
+|w| &gt; 0.5:   4901 weights, test F1 0.815, flagged 0.274
+|w| &gt; 1.0:   1816 weights, test F1 0.809, flagged 0.277
+</code></pre>
+</div>
+<p>با آستانه‌ی 0.5 فقط 4901 وزن می‌ماند و F1 روی test تقریباً همان است (0.815 در برابر 0.814)؛ با 1.0 فقط 1816 وزن می‌ماند و F1 به 0.809 می‌رسد. پس برای این مدل می‌توان خیلی سخت‌تر هرس کرد، ولی ما با قاعده‌ی «حداکثر 0.5٪ هزینه‌ی بیشتر روی validation» همان 0.3 را انتخاب کردیم. اگر اندازه‌ی فایل برایت مهم‌تر است، قاعده را عوض کن و دوباره اندازه بگیر.</p>
+</details>
+<p><strong>تمرین 2.</strong> یک تست به <code>router.test.ts</code> اضافه کن که ثابت کند متنی که عبارت «abc » در آن 200 بار تکرار شده و متنی که همان عبارت در آن 300 بار تکرار شده احتمال یکسان می‌دهند. چرا باید برابر شوند؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>متن بعد از <code>prepare</code> به 400 نویسه بریده می‌شود، پس هر متنی که 400 نویسه‌ی اول آن همان باشد (بعد از نرمال‌سازی و collapse) همان بردار را می‌سازد. یک راه نوشتن تست:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">ts</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;long inputs are cut at 400 characters&quot;</span>, <span class="hljs-function">() =&gt;</span> {
+  assert.<span class="hljs-title function_">equal</span>(model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;abc &quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">200</span>)), model.<span class="hljs-title function_">score</span>(<span class="hljs-string">&quot;abc &quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">300</span>)));
+});
+</code></pre>
+</div>
+<p>(اگر این تست در پیاده‌سازی خودت رد شد، ترتیب سه مرحله‌ی <code>normalize</code>، collapse و <code>slice</code> را بررسی کن؛ این ترتیب نباید عوض شود.)</p>
+</details>
+<p><strong>تمرین 3 (فکری).</strong> اگر بخواهیم همین سرویس را برای یک مدل با «ویژگی‌های نسخه‌ی 2» (چالش 5) به‌روز کنیم، چه چیزهایی باید همزمان عوض شوند؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>سه چیز: (1) تابع analyzer در <code>router.ts</code> (افزودن ویژگی‌های <code>a:</code>)، (2) فیلد <code>features</code> در فایل مدل و بررسی آن در <code>TriageModel.load</code>، و (3) فایل golden. چون <code>load</code> الان فقط <code>features: &quot;v1&quot;</code> را می‌پذیرد، اگر کسی فایل v2 را به سرویس قدیمی بدهد به‌جای جواب اشتباه، خطای صریح می‌گیرد؛ این همان فایده‌ی نسخه‌دار بودن قرارداد است.</p>
+</details>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>Node.js — <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a>، <a href="https://nodejs.org/api/test.html" target="_blank" rel="noopener"><code>node:test</code></a>، <a href="https://nodejs.org/api/http.html" target="_blank" rel="noopener"><code>node:http</code></a></li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener"><code>HashingVectorizer</code></a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html" target="_blank" rel="noopener"><code>murmurhash3_32</code></a></li>
+<li>MurmurHash3 — <a href="https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp" target="_blank" rel="noopener">مشخصات الگوریتم</a></li>
+<li>MDN — <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/imul" target="_blank" rel="noopener"><code>Math.imul</code></a>، <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from" target="_blank" rel="noopener"><code>Array.from</code></a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="05-errors-and-drift.html"><span>قبلی</span>چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a><a class="pager-next" href="07-promotion-and-monitoring.html"><span>بعدی</span>چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/06-package-and-serve.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#قدم-اول-آموزش-هرس-کوانتیزه-و-خروجی-json">قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON</a></li><li class="l3"><a href="#خواندن-خروجی">خواندن خروجی</a></li><li class="l2"><a href="#قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</a></li><li class="l3"><a href="#اجرای-سرویس">اجرای سرویس</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

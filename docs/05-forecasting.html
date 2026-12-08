@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting) · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html" class="active" aria-current="page">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-5-پیشبینی-سری-زمانی-time-series-forecasting">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف این فصل:</strong> غلظت روزانه‌ی PM2.5 تهران را برای 7 روز آینده پیش‌بینی کنیم و بفهمیم <strong>چه وقت</strong> می‌شود به پیش‌بینی اعتماد کرد. یاد می‌گیریم چطور بسنجیم که یک مدل واقعاً از یک <a href="12-glossary.html#term-baseline" class="term">baseline</a> ساده (روش بدیهی مقایسه، <a href="01-stats-ml-fundamentals.html#baseline">توضیح</a>) بهتر است یا نه، رویدادهای تقویمی شناخته‌شده مانند نوروز را جدا مدیریت کنیم، و برای هر پیش‌بینی بازه‌ای بسازیم که واقعاً در حدود 80 درصد موارد درست باشد.</p>
+</blockquote>
+</div>
+<div dir="rtl">
+<p><a href="index.html">فهرست دوره</a> · فصل قبل: <a href="04-anomaly-detection.html">4، تشخیص ناهنجاری</a> · فصل بعد: <a href="06-recurring-events.html">6، رویدادهای تکرارشونده</a></p>
+</div>
+<hr>
+<p><a id="sec-1"></a></p>
+<div dir="rtl">
+<h2 id="چیزی-که-تا-آخر-فصل-میسازی">چیزی که تا آخر فصل می‌سازی</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>baseline‌های <strong><a href="12-glossary.html#term-naive" class="term">naive</a></strong> و <strong>seasonal naive</strong>، و اینکه چرا همیشه اول آن‌ها را می‌سازیم</li>
+<li>مدل‌های <a href="12-glossary.html#term-ets" class="term">ETS</a> (با <code>statsforecast</code> و با <code>statsmodels</code>)، <a href="12-glossary.html#term-mstl" class="term">MSTL</a>، و یک مدل «سبک» (رگرسیون <a href="12-glossary.html#term-ridge" class="term">ridge</a>) روی <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های (feature) تقویمی</li>
+<li><strong><a href="12-glossary.html#term-rolling-origin" class="term">rolling-origin</a> <a href="12-glossary.html#term-backtest" class="term">backtest</a></strong> با 120 نقطه‌ی شروع و چهار معیار خطا (<a href="12-glossary.html#term-mae" class="term">MAE</a>، <a href="12-glossary.html#term-mase" class="term">WAPE</a>، sMAPE، MASE)</li>
+<li>اندازه‌گیری اثر <strong>نوروز</strong> به‌عنوان رویداد شناخته‌شده و دادن آن به مدل</li>
+<li>یک <strong><a href="12-glossary.html#term-forecast-gate" class="term">forecast gate</a></strong> (دروازه‌ی پیش‌بینی): پیش‌بینی را فقط وقتی نشان بده که اخیراً از baseline بهتر بوده است</li>
+<li>بازه‌ی پیش‌بینی (<a href="12-glossary.html#term-prediction-interval" class="term">prediction interval</a>: «مقدار آینده با احتمال 80 درصد بین این دو عدد است») با چند روش (<a href="12-glossary.html#term-residual" class="term">residual</a>، <a href="12-glossary.html#term-conformal" class="term">conformal</a>، <a href="12-glossary.html#term-mapie" class="term">MAPIE</a> <a href="12-glossary.html#term-enbpi" class="term">EnbPI</a>) و اندازه‌گیری <strong>پوشش واقعی</strong> (<a href="12-glossary.html#term-coverage" class="term">coverage</a>: چند درصد از مقدارهای واقعی واقعاً داخل بازه افتادند)</li>
+<li>یک مثال دوم (دوچرخه‌های اشتراکی) برای دو دامی که داده‌ی تهران نشان نمی‌دهد</li>
+</ul>
+</div>
+<p><a id="sec-2"></a></p>
+<div dir="rtl">
+<h2 id="شهود">شهود</h2>
+</div>
+<p><a id="forecast-baseline"></a></p>
+<div dir="rtl">
+<h3 id="پیشبینی-یعنی-چه-و-چرا-اول-baseline">پیش‌بینی یعنی چه، و چرا اول baseline؟</h3>
+</div>
+<div dir="rtl">
+<p>پیش‌بینی (forecast) یعنی با دانستن مقدارهای گذشته‌ی یک <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (دنباله‌ی مقدارهایی که به ترتیب زمان ثبت شده‌اند)، مقدارهای <code>h</code> گام بعدی را حدس بزنیم. به <code>h</code> می‌گوییم <strong>افق</strong> (<a href="12-glossary.html#term-horizon" class="term">horizon</a>). در این فصل <code>h = 7</code> است، یعنی از امروز تا یک هفته‌ی بعد.</p>
+<p>قبل از هر مدلی باید دو روش ساده را امتحان کنیم، چون هر مدلی که می‌سازیم باید دست‌کم از آن‌ها بهتر باشد (درباره‌ی baseline: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1</a>):</p>
+<ul>
+<li><strong>Naive:</strong> پیش‌بینی هر روز آینده = آخرین مقدار دیده‌شده. «فردا مثل امروز».</li>
+<li><strong>Seasonal naive:</strong> پیش‌بینی هر روز = مقدار همان روز در هفته‌ی قبل. «سه‌شنبه‌ی آینده مثل سه‌شنبه‌ی گذشته».</li>
+</ul>
+<p>مثال کوچک: اگر غلظت 5 روز اخیر <code>30, 32, 31, 40, 38</code> بوده باشد، پیش‌بینی naive برای هر 7 روز بعد <code>38</code> است.</p>
+</div>
+<p><a id="ets"></a></p>
+<div dir="rtl">
+<h3 id="ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</h3>
+</div>
+<div dir="rtl">
+<p>مدل‌های <strong>ETS</strong> (سه حرف برای Error، <a href="12-glossary.html#term-seasonality" class="term">Trend</a> و Seasonal) یک «سطح» (level) نگه می‌دارند و آن را با <a href="12-glossary.html#term-mean" class="term">میانگین</a>‌گیری نمایی به‌روز می‌کنند: <code>level_new = α × y_today + (1 - α) × level_old</code>. یعنی سطح جدید ترکیبی از مقدار امروز و سطح قبلی است و <code>α</code> (عددی بین 0 و 1) تعیین می‌کند به مقدار امروز چقدر وزن بدهیم. اگر <code>α = 0.5</code> و مقدارها <code>10, 12, 11</code> باشند، سطح‌ها <code>10</code>، <code>11</code> و <code>11</code> می‌شوند و پیش‌بینی ساده همان آخرین سطح است (11). هرچه <code>α</code> بزرگ‌تر باشد، مدل زودتر به تغییرات واکنش نشان می‌دهد. اگر علاوه بر سطح، یک روند (trend) و یک الگوی فصلی (seasonal، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>) هم اضافه کنیم، به آن <strong>Holt-Winters</strong> می‌گوییم. هر جزء می‌تواند جمعی (A)، ضربی (M) یا غایب (N) باشد؛ پس <code>A,N,A</code> یعنی «خطای جمعی، بدون روند، فصل جمعی». کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند؛ معیارش <a href="12-glossary.html#term-aic" class="term">AIC</a> است (به‌طور دقیق‌تر AICc، نسخه‌ای از AIC که برای نمونه‌ی کم تصحیح شده)، نمره‌ای که کیفیت برازش را با پیچیدگی مدل جریمه می‌کند و هرچه کمتر باشد بهتر است.</p>
+</div>
+<p><a id="mstl"></a></p>
+<div dir="rtl">
+<h3 id="mstl-بیش-از-یک-فصل">MSTL: بیش از یک فصل</h3>
+</div>
+<div dir="rtl">
+<p>داده‌ی ما دست‌کم دو چرخه دارد: هفتگی (7 روز) و سالانه (365 روز). <strong>MSTL</strong> (تجزیه‌ی روند و فصل برای چند فصل همزمان) سری را به «روند + مؤلفه‌ی هفتگی + مؤلفه‌ی سالانه + باقی‌مانده» تجزیه می‌کند. در <code>statsforecast</code> پیش‌بینی هر مؤلفه‌ی فصلی با seasonal naive انجام می‌شود و روند با مدلی که خودمان تعیین می‌کنیم (<code>trend_forecaster</code>؛ پیش‌فرض یک ETS بدون فصل).</p>
+</div>
+<p><a id="backtest"></a></p>
+<div dir="rtl">
+<h3 id="چرا-backtest-و-نه-یک-تقسیم-ساده">چرا backtest و نه یک تقسیم ساده؟</h3>
+</div>
+<div dir="rtl">
+<p>یک <a href="12-glossary.html#term-split" class="term">split</a> ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. روش بهتر <strong>rolling-origin backtest</strong> است (backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم). یک «نقطه‌ی شروع» (origin یا cutoff) انتخاب می‌کنیم، مدل را فقط با داده‌های تا آن روز می‌سازیم، 7 روز بعد را پیش‌بینی می‌کنیم و با واقعیت می‌سنجیم؛ بعد origin را یک هفته جلو می‌بریم و همین کار را تکرار می‌کنیم. اینجا 120 origin داریم، یعنی <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی. این همان ایده‌ی <code>TimeSeriesSplit</code> و <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> زمانی در <a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a> است. تقسیم همیشه زمانی است و هرگز تصادفی نیست (<a href="01-stats-ml-fundamentals.html#temporal-split">توضیح</a>).</p>
+</div>
+<p><a id="error-metrics"></a></p>
+<div dir="rtl">
+<h3 id="معیارهای-خطا">معیارهای خطا</h3>
+</div>
+<div dir="rtl">
+<p>(توضیح کامل‌تر: <a href="01-stats-ml-fundamentals.html#regression-metrics">معیارهای رگرسیون</a>.) مثال کوچک: چهار روز، با مقدار واقعی <code>y = [108, 130, 95, 118]</code> و پیش‌بینی <code>f = [104, 126, 92, 112]</code>. خطاهای مطلق <code>[4, 4, 3, 6]</code> هستند.</p>
+<ul>
+<li><strong>MAE</strong> (میانگین خطای مطلق): <code>(4+4+3+6)/4 = 4.25</code>. واحدش همان واحد داده است.</li>
+<li><strong>WAPE</strong> (جمع خطاهای مطلق ÷ جمع مقدارهای واقعی): <code>17/451 ≈ 0.038</code>. یعنی «خطا چند درصد از کل است». MAPE (میانگینِ خطای مطلق هر روز ÷ مقدار واقعی همان روز) وقتی مقدار واقعیِ یک روز به صفر نزدیک شود منفجر می‌شود؛ WAPE به‌خاطر جمع‌کردن اول، چنین مشکلی ندارد.</li>
+<li><strong>sMAPE:</strong> میانگینِ <code>2|y-f| / (|y|+|f|)</code> روی همه‌ی روزها؛ نسخه‌ی متقارن‌شده‌ی درصد خطا.</li>
+<li><strong>MASE:</strong> MAE پیش‌بینی ما ÷ MAE روش seasonal naive روی داده‌ی گذشته (یعنی خطای «همان روز هفته‌ی قبل» روی تاریخچه). کمتر از 1 یعنی «از seasonal naive بهتر هستیم». فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت MASE برابر <code>4.25 ÷ 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
+</ul>
+</div>
+<p><a id="sec-3"></a></p>
+<div dir="rtl">
+<h2 id="داده-pm25-روزانهی-تهران">داده: PM2.5 روزانه‌ی تهران</h2>
+</div>
+<!-- data-box: tehran-pm25, bike-sharing -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>tehran-pm25</code></th>
+<th>Tehran hourly PM2.5 (Tehran-Airnow) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated (card is empty) - <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>24.0 MB download, 24.0 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py tehran-pm25</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/tehran-pm25/PM2.5_Tehran.xlsx</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>bike-sharing</code></th>
+<th>Bike Sharing (Capital Bikeshare, Washington DC) (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>280.0 KB download, 1.2 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py bike-sharing</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/bike-sharing/bike+sharing+dataset.zip</code>; then unzip it inside <code>data/bike-sharing/</code> and delete the zip, so that these files exist: <code>Readme.txt</code>, <code>day.csv</code>, <code>hour.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/bike-sharing/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p>سری ساعتی همان است که در <a href="04-anomaly-detection.html">فصل 4</a> دیدی. برای پیش‌بینی روزانه، هر روز را با <strong>میانگین ساعت‌هایش</strong> نشان می‌دهیم، با یک قاعده‌ی حداقل پوشش: اگر از 24 ساعت یک روز کمتر از 18 ساعت داده داشته باشیم، آن روز را «گمشده» می‌گیریم و میانگینی نمی‌سازیم که فقط با چند ساعت محاسبه شده است. در بازه‌ی استفاده‌شده (از سال 1392؛ سال‌های 2011 و 2012 حدود 10 درصد ساعت خالی دارند، <a href="04-anomaly-detection.html">فصل 4</a>) هیچ روزی این قاعده را نقض نمی‌کند، ولی کد با یک <code>assert</code> (دستوری که اگر شرطش برقرار نباشد برنامه را متوقف می‌کند) مطمئن می‌شود روزی گمشده نباشد، چون مدل‌ها سری بدون حفره می‌خواهند. جدول نهایی «بلند» است: برای هر روز یک سطر با ستون‌های <code>unique_id</code> (نام سری)، <code>ds</code> (تاریخ) و <code>y</code> (مقدار)؛ <code>statsforecast</code> این سه نام را دقیقاً با همین املا می‌خواهد و با <code>unique_id</code> می‌تواند چند سری را در یک جدول نگه دارد.</p>
+<p>یک جزئیات مهم: ستون <code>event</code> را هم می‌سازیم. این ستون برای 1 تا 13 فروردین (تعطیلات نوروز، تا سیزده‌به‌در) برابر 1 است. تقویم از قبل معلوم است، پس برای روزهای آینده هم می‌شود از آن استفاده کرد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - data loading and the rolling-origin backtest.
+
+Main example : Tehran daily PM2.5 (Persian-context series, 9 years)   -&gt; name &quot;pm25&quot;
+Second example: UCI Bike Sharing daily totals (2 years)               -&gt; name &quot;bike&quot;
+
+Run:  uv run python code/ch05_backtest.py
+Other ch05 scripts import the loaders, `get_cv` and the metric helpers from here.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> statsforecast <span class="hljs-keyword">import</span> StatsForecast
+<span class="hljs-keyword">from</span> statsforecast.models <span class="hljs-keyword">import</span> MSTL, AutoETS, Naive, SeasonalNaive
+
+<span class="hljs-keyword">from</span> ch04_pm25 <span class="hljs-keyword">import</span> load_pm25_hourly
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_file, out_dir
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)  <span class="hljs-comment"># statsforecast is chatty about short series</span>
+
+<span class="hljs-comment"># One entry per dataset: horizon H, step between forecast origins, number of origins, training length cap.</span>
+CONFIGS = {
+    <span class="hljs-string">&quot;pm25&quot;</span>: <span class="hljs-built_in">dict</span>(H=<span class="hljs-number">7</span>, STEP=<span class="hljs-number">7</span>, N_WINDOWS=<span class="hljs-number">120</span>, INPUT_SIZE=<span class="hljs-number">1095</span>),   <span class="hljs-comment"># 120 weekly origins = the last 2.3 years</span>
+    <span class="hljs-string">&quot;bike&quot;</span>: <span class="hljs-built_in">dict</span>(H=<span class="hljs-number">14</span>, STEP=<span class="hljs-number">7</span>, N_WINDOWS=<span class="hljs-number">24</span>, INPUT_SIZE=<span class="hljs-literal">None</span>),
+}
+MIN_HOURS = <span class="hljs-number">18</span>                    <span class="hljs-comment"># a day counts only if at least 18 of its 24 hourly values exist</span>
+MODELS = [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-string">&quot;SeasonalNaive&quot;</span>, <span class="hljs-string">&quot;AutoETS&quot;</span>, <span class="hljs-string">&quot;MSTL&quot;</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_pm25_daily</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Daily mean PM2.5 of Tehran (long format: unique_id, ds, y) from 2013-03-21 (1 Farvardin 1392).&quot;&quot;&quot;</span>
+    h = load_pm25_hourly()
+    h = h[h.timestamp &gt;= <span class="hljs-string">&quot;2013-03-21&quot;</span>].set_index(<span class="hljs-string">&quot;timestamp&quot;</span>)
+    g = h.pm25.resample(<span class="hljs-string">&quot;D&quot;</span>)
+    daily = g.mean().where(g.count() &gt;= MIN_HOURS)       <span class="hljs-comment"># too few hours -&gt; the day is missing, not a biased mean</span>
+    jal = h[[<span class="hljs-string">&quot;jm&quot;</span>, <span class="hljs-string">&quot;jd&quot;</span>]].resample(<span class="hljs-string">&quot;D&quot;</span>).first()
+    <span class="hljs-keyword">assert</span> daily.notna().<span class="hljs-built_in">all</span>(), <span class="hljs-string">&quot;missing days would need an explicit gap policy&quot;</span>
+    <span class="hljs-keyword">return</span> pd.DataFrame({
+        <span class="hljs-string">&quot;unique_id&quot;</span>: <span class="hljs-string">&quot;pm25&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>: daily.index, <span class="hljs-string">&quot;y&quot;</span>: daily.to_numpy(),
+        <span class="hljs-comment"># Nowruz holidays: 1..13 Farvardin (a scheduled event, known years in advance)</span>
+        <span class="hljs-string">&quot;event&quot;</span>: ((jal.jm == <span class="hljs-number">1</span>) &amp; (jal.jd &lt;= <span class="hljs-number">13</span>)).to_numpy().astype(<span class="hljs-built_in">int</span>),
+    })
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_bike</span>() -&gt; pd.DataFrame:
+    day = pd.read_csv(dataset_file(<span class="hljs-string">&quot;bike-sharing&quot;</span>, <span class="hljs-string">&quot;day.csv&quot;</span>), parse_dates=[<span class="hljs-string">&quot;dteday&quot;</span>])
+    <span class="hljs-keyword">return</span> pd.DataFrame({<span class="hljs-string">&quot;unique_id&quot;</span>: <span class="hljs-string">&quot;bike&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>: day.dteday, <span class="hljs-string">&quot;y&quot;</span>: day.cnt.astype(<span class="hljs-built_in">float</span>), <span class="hljs-string">&quot;event&quot;</span>: day.holiday})
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; pd.DataFrame:
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;pm25&quot;</span>: load_pm25_daily, <span class="hljs-string">&quot;bike&quot;</span>: load_bike}[name]()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">get_cv</span>(<span class="hljs-params">df: pd.DataFrame, name: <span class="hljs-built_in">str</span></span>) -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Rolling-origin cross-validation of the four statsforecast models (cached in outputs/).&quot;&quot;&quot;</span>
+    cache = out_dir() / <span class="hljs-string">f&quot;ch05_cv_<span class="hljs-subst">{name}</span>.csv&quot;</span>
+    <span class="hljs-keyword">if</span> cache.exists():
+        <span class="hljs-keyword">return</span> pd.read_csv(cache, parse_dates=[<span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;cutoff&quot;</span>])
+    c = CONFIGS[name]
+    sf = StatsForecast(
+        models=[
+            Naive(),
+            SeasonalNaive(season_length=<span class="hljs-number">7</span>),
+            AutoETS(season_length=<span class="hljs-number">7</span>),
+            <span class="hljs-comment"># MSTL = Multiple Seasonal-Trend decomposition using LOESS: weekly + yearly seasonality</span>
+            <span class="hljs-comment"># are removed, the remaining trend is forecast with ETS (no season).</span>
+            MSTL(season_length=[<span class="hljs-number">7</span>, <span class="hljs-number">365</span>], trend_forecaster=AutoETS(model=<span class="hljs-string">&quot;ZZN&quot;</span>)),
+        ],
+        freq=<span class="hljs-string">&quot;D&quot;</span>,
+        n_jobs=<span class="hljs-number">1</span>,
+    )
+    cv = sf.cross_validation(df=df[[<span class="hljs-string">&quot;unique_id&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]], h=c[<span class="hljs-string">&quot;H&quot;</span>], step_size=c[<span class="hljs-string">&quot;STEP&quot;</span>],
+                             n_windows=c[<span class="hljs-string">&quot;N_WINDOWS&quot;</span>], input_size=c[<span class="hljs-string">&quot;INPUT_SIZE&quot;</span>])
+    cv.to_csv(cache, index=<span class="hljs-literal">False</span>)
+    <span class="hljs-keyword">return</span> cv
+
+
+<span class="hljs-comment"># ---------------------------------------------------------------- metrics</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">wape</span>(<span class="hljs-params">y, f</span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(y - f).<span class="hljs-built_in">sum</span>() / np.<span class="hljs-built_in">abs</span>(y).<span class="hljs-built_in">sum</span>())
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">smape</span>(<span class="hljs-params">y, f</span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.mean(<span class="hljs-number">2</span> * np.<span class="hljs-built_in">abs</span>(y - f) / (np.<span class="hljs-built_in">abs</span>(y) + np.<span class="hljs-built_in">abs</span>(f))))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">mase_window</span>(<span class="hljs-params">y, f, history: np.ndarray, m: <span class="hljs-built_in">int</span> = <span class="hljs-number">7</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;MAE of the forecast divided by the in-sample MAE of the seasonal-naive forecast.&quot;&quot;&quot;</span>
+    scale = np.mean(np.<span class="hljs-built_in">abs</span>(history[m:] - history[:-m]))
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.mean(np.<span class="hljs-built_in">abs</span>(y - f)) / scale)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score_table</span>(<span class="hljs-params">cv: pd.DataFrame, df: pd.DataFrame, models=MODELS</span>) -&gt; pd.DataFrame:
+    rows = []
+    <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> models:
+        mases = []
+        <span class="hljs-keyword">for</span> cutoff, g <span class="hljs-keyword">in</span> cv.groupby(<span class="hljs-string">&quot;cutoff&quot;</span>):
+            history = df.loc[df.ds &lt;= cutoff, <span class="hljs-string">&quot;y&quot;</span>].to_numpy()
+            mases.append(mase_window(g.y.to_numpy(), g[m].to_numpy(), history))
+        rows.append({
+            <span class="hljs-string">&quot;model&quot;</span>: m,
+            <span class="hljs-string">&quot;MAE&quot;</span>: <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(cv.y - cv[m]).mean()),
+            <span class="hljs-string">&quot;WAPE&quot;</span>: wape(cv.y, cv[m]),
+            <span class="hljs-string">&quot;sMAPE&quot;</span>: smape(cv.y, cv[m]),
+            <span class="hljs-string">&quot;MASE&quot;</span>: <span class="hljs-built_in">float</span>(np.mean(mases)),
+        })
+    <span class="hljs-keyword">return</span> pd.DataFrame(rows).set_index(<span class="hljs-string">&quot;model&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load(<span class="hljs-string">&quot;pm25&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(df)}</span> days: <span class="hljs-subst">{df.ds.<span class="hljs-built_in">min</span>().date()}</span> .. <span class="hljs-subst">{df.ds.<span class="hljs-built_in">max</span>().date()}</span>  &quot;</span>
+          <span class="hljs-string">f&quot;(mean <span class="hljs-subst">{df.y.mean():<span class="hljs-number">.1</span>f}</span>, min <span class="hljs-subst">{df.y.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>, max <span class="hljs-subst">{df.y.<span class="hljs-built_in">max</span>():<span class="hljs-number">.1</span>f}</span> ug/m3)&quot;</span>)
+    cv = get_cv(df, <span class="hljs-string">&quot;pm25&quot;</span>)
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(cutoffs)}</span> windows, first cutoff <span class="hljs-subst">{pd.Timestamp(cutoffs[<span class="hljs-number">0</span>]).date()}</span>, &quot;</span>
+          <span class="hljs-string">f&quot;last cutoff <span class="hljs-subst">{pd.Timestamp(cutoffs[-<span class="hljs-number">1</span>]).date()}</span>, rows <span class="hljs-subst">{<span class="hljs-built_in">len</span>(cv)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(score_table(cv, df).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+
+    <span class="hljs-comment"># How does error grow with the horizon? (day 1 .. day 7 after the cutoff)</span>
+    cv = cv.assign(step=(cv.ds - cv.cutoff).dt.days)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nMAE (ug/m3) by horizon day&quot;</span>)
+    by_step = cv.groupby(<span class="hljs-string">&quot;step&quot;</span>).apply(
+        <span class="hljs-keyword">lambda</span> g: pd.Series({m: np.<span class="hljs-built_in">abs</span>(g.y - g[m]).mean() <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> MODELS}), include_groups=<span class="hljs-literal">False</span>
+    )
+    <span class="hljs-built_in">print</span>(by_step.loc[[<span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">7</span>]].<span class="hljs-built_in">round</span>(<span class="hljs-number">1</span>).to_string())
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<div dir="rtl">
+<h3 id="چه-چیزی-داخل-این-سری-است">چه چیزی داخل این سری است؟</h3>
+<p>قبل از مدل‌سازی، سری را با MSTL تجزیه می‌کنیم. این کار را روی <code>log(y)</code> (لگاریتم طبیعی هر مقدار، با <code>np.log</code>) انجام می‌دهیم، چون لگاریتم ضرب را به جمع تبدیل می‌کند: اثری مثل «1.3 برابر» در لگاریتم به یک مقدار ثابت جمع‌شونده تبدیل می‌شود و به‌جای «+10» که برای روز تمیز و روز پرآلودگی معنای متفاوتی دارد، با درصد کار می‌کنیم. برگشت به واحد اصلی با <code>np.exp</code> است که وارونه‌ی <code>log</code> است: <code>exp(log(25)) = 25</code>. خروجی زیر <code>std</code> (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. <code>asfreq(&quot;D&quot;)</code> به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد <code>NaN</code> می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: <code>uv run python code/ch05_decompose.py</code> (اینجا MSTL از <code>statsmodels</code> است؛ در بخش بعد همین نام از <code>statsforecast</code> می‌آید).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - what is inside the series? Decomposition with statsmodels MSTL (weekly + yearly seasonality).
+
+We work on log(y): effects of weather and season are multiplicative (&quot;x1.4&quot;), and in logs they become additive.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> statsmodels.tsa.seasonal <span class="hljs-keyword">import</span> MSTL
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> load
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load(<span class="hljs-string">&quot;pm25&quot;</span>)
+    y = np.log(df.set_index(<span class="hljs-string">&quot;ds&quot;</span>).y.asfreq(<span class="hljs-string">&quot;D&quot;</span>))
+    res = MSTL(y, periods=(<span class="hljs-number">7</span>, <span class="hljs-number">365</span>)).fit()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of log(y):                 <span class="hljs-subst">{y.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of the weekly component:   <span class="hljs-subst">{res.seasonal[<span class="hljs-string">&#x27;seasonal_7&#x27;</span>].std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of the yearly component:   <span class="hljs-subst">{res.seasonal[<span class="hljs-string">&#x27;seasonal_365&#x27;</span>].std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of the trend:              <span class="hljs-subst">{res.trend.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of the remainder:          <span class="hljs-subst">{res.resid.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+    names = [<span class="hljs-string">&quot;Mon&quot;</span>, <span class="hljs-string">&quot;Tue&quot;</span>, <span class="hljs-string">&quot;Wed&quot;</span>, <span class="hljs-string">&quot;Thu&quot;</span>, <span class="hljs-string">&quot;Fri&quot;</span>, <span class="hljs-string">&quot;Sat&quot;</span>, <span class="hljs-string">&quot;Sun&quot;</span>]
+    wk = np.exp(res.seasonal[<span class="hljs-string">&quot;seasonal_7&quot;</span>].groupby(y.index.day_of_week).mean())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nweekly pattern, multiplier vs an average day:   &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{n}</span> <span class="hljs-subst">{v:<span class="hljs-number">.2</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> n, v <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(names, wk)))
+    yr = np.exp(res.seasonal[<span class="hljs-string">&quot;seasonal_365&quot;</span>].groupby(y.index.month).mean())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;yearly pattern, multiplier by Gregorian month:  &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{m}</span> <span class="hljs-subst">{v:<span class="hljs-number">.2</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> m, v <span class="hljs-keyword">in</span> yr.items()))
+    tr = np.exp(res.trend).resample(<span class="hljs-string">&quot;YS&quot;</span>).mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nyearly level (exp of the trend, ug/m3):  &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{d.year}</span> <span class="hljs-subst">{v:<span class="hljs-number">.1</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> d, v <span class="hljs-keyword">in</span> tr.items()))
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">std of log(y):                 0.392
+std of the weekly component:   0.094
+std of the yearly component:   0.244
+std of the trend:              0.113
+std of the remainder:          0.260
+
+weekly pattern, multiplier vs an average day:   Mon 1.02  Tue 1.04  Wed 1.04  Thu 1.02  Fri 0.94  Sat 0.96  Sun 0.99
+yearly pattern, multiplier by Gregorian month:  1 1.23  2 1.03  3 0.79  4 0.73  5 0.79  6 1.00  7 1.06  8 0.99  9 1.03  10 1.03  11 1.15  12 1.37
+
+yearly level (exp of the trend, ug/m3):  2013 37.4  2014 34.4  2015 31.9  2016 30.9  2017 31.2  2018 27.7  2019 25.9  2020 27.3  2021 28.7  2022 28.1
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>چرخه‌ی سالانه قوی‌ترین مؤلفه است</strong> (انحراف معیار یا std برابر 0.244): ژانویه 1.23 برابر و دسامبر 1.37 برابر یک ماه میانگین است، در حالی که مارس تا مه فقط 0.73 تا 0.79 است (ماه‌ها میلادی‌اند).</li>
+<li><strong>چرخه‌ی هفتگی ضعیف است</strong> (std برابر 0.094): جمعه 0.94 و سه‌شنبه و چهارشنبه 1.04 است.</li>
+<li><strong>روند</strong> از 37.4 در سال 2013 به 25.9 در سال 2019 پایین آمده و بعد کمی بالا رفته است.</li>
+<li><strong>باقی‌مانده‌ی بزرگ</strong> (0.260) یعنی بخش بزرگی از نوسان روزانه را روند و فصل‌ها توضیح نمی‌دهند؛ احتمالاً به آب‌وهوا و رویدادهای روزانه مربوط است (این را در داده‌ی ما نمی‌توانیم بررسی کنیم). همین نشان می‌دهد چرا پیش‌بینی سخت است و چرا انتظار داریم baseline ساده در این سری قوی باشد.</li>
+</ul>
+</div>
+<p><a id="sec-4"></a></p>
+<div dir="rtl">
+<h2 id="1-backtest-پایه">1. backtest پایه</h2>
+</div>
+<div dir="rtl">
+<p>اسکریپتی که بالا دیدی همین کار را می‌کند: داده را می‌خواند (<code>load</code>)، چهار مدل را از <code>statsforecast</code> روی 120 origin اجرا می‌کند (<code>get_cv</code>) و چهار معیار را حساب می‌کند (<code>score_table</code>). با <code>uv run python code/ch05_backtest.py</code> اجرایش کن (همه‌ی اسکریپت‌های این فصل همین شکل را دارند: <code>code/ch05_&lt;نام&gt;.py</code>). هر origin مدل را فقط با 3 سال (1095 روز) آخر می‌سازد (<code>input_size</code>)؛ هم برای سرعت و هم چون داده‌ی خیلی قدیمی کمتر به کار می‌آید. اجرای اول چند دقیقه طول می‌کشد (نتیجه در <code>outputs/</code> ذخیره می‌شود و اجرای بعدی فوری است). در <code>MSTL(...)</code> همان کد، <code>AutoETS(model=&quot;ZZN&quot;)</code> یعنی «خطا و روند را خودت انتخاب کن (<code>Z</code>) و فصل نداشته باش (<code>N</code>)»، چون فصل‌ها را MSTL خودش جدا کرده است؛ LOESS روش هموارسازی‌ای است که MSTL با آن روند و فصل‌ها را از هم جدا می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">3287 days: 2013-03-21 .. 2022-03-20  (mean 32.7, min 7.2, max 115.3 ug/m3)
+120 windows, first cutoff 2019-12-01, last cutoff 2022-03-13, rows 840
+                  MAE   WAPE  sMAPE   MASE
+model                                     
+Naive           9.946  0.319  0.315  0.890
+SeasonalNaive  11.530  0.370  0.342  1.031
+AutoETS        10.277  0.330  0.308  0.920
+MSTL           10.441  0.335  0.334  0.934
+
+MAE (ug/m3) by horizon day
+      Naive  SeasonalNaive  AutoETS  MSTL
+step                                     
+1       6.5           12.5      6.5   7.4
+3      11.2           12.5     11.3  11.8
+7      11.4           11.4     12.4  11.4
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
+<ul>
+<li><strong>Naive از seasonal naive، AutoETS و MSTL بهتر است</strong> (WAPE برابر 0.319 در برابر 0.370، 0.330 و 0.335). این یافته‌ی مهمی است: مدل‌های «پیچیده‌تر» اینجا چیزی اضافه نکرده‌اند. جدول افق سرنخی می‌دهد: در روز اول، خطای naive و AutoETS هر دو 6.5 است، یعنی غلظت امروز به دیروز بسیار نزدیک است؛ و چون الگوی هفتگی ضعیف است، «همان روز هفته‌ی قبل» اطلاعات خوبی نیست. (این توضیح یک فرضیه‌ی معقول است، نه چیزی که جداگانه آزمایش کرده باشیم.)</li>
+<li><strong>MASE برای Naive برابر 0.890 است</strong>، یعنی از seasonal naive روی داده‌ی گذشته بهتر است؛ چون seasonal naive برای این داده baseline ضعیفی است.</li>
+<li><strong>خطا با افق بالا می‌رود:</strong> برای Naive از 6.5 در روز اول به 11.4 در روز هفتم می‌رسد؛ و در روز هفتم چهار مدل بین 11.4 و 12.4 هستند، یعنی تقریباً به هم نزدیک می‌شوند. (Seasonal naive از همان روز اول حدود 12 است، چون به یک هفته‌ی قبل نگاه می‌کند و افق برایش فرقی نمی‌کند.)</li>
+<li>sMAPE و WAPE همیشه ترتیب یکسانی نمی‌دهند (AutoETS در sMAPE بهترین است، در WAPE نه). معیاری را انتخاب کن که با تصمیم کسب‌وکار هم‌خوان‌تر است و پیش از دیدن نتیجه آن را ثابت کن.</li>
+</ul>
+</div>
+<p><a id="sec-5"></a></p>
+<div dir="rtl">
+<h2 id="2-ets-با-statsmodels">2. ETS با statsmodels</h2>
+</div>
+<div dir="rtl">
+<p><code>statsmodels</code> هم خانواده‌ی ETS را دارد (کلاس <code>ETSModel</code>)، با این مزیت که ساختار مدل را دقیقاً خودمان انتخاب می‌کنیم و می‌توانیم بازه‌ی پیش‌بینی پارامتریک بگیریم (بازه‌ای که از فرض نرمال‌بودن خطا ساخته می‌شود). اجرا: <code>uv run python code/ch05_statsmodels_ets.py</code>. باز هم روی <code>log(y)</code> کار می‌کنیم، چون اثرها ضربی‌اند. سه پیکربندی را مقایسه می‌کنیم: <code>A,N,N</code> (فقط سطح)، <code>A,N,A</code> (سطح + الگوی هفتگی) و <code>A,Ad,A</code> (مثل قبلی ولی با روند «میرا»، damped: روندی که هر روز ضعیف‌تر می‌شود تا پیش‌بینی بی‌نهایت بالا یا پایین نرود). نکته: وقتی پیش‌بینی را در مقیاس لگاریتمی با <code>exp</code> به مقیاس اصلی برمی‌گردانیم، <strong><a href="12-glossary.html#term-median" class="term">median</a></strong> پیش‌بینی را به دست می‌آوریم، نه میانگین؛ و median کمی پایین‌تر از میانگین واقعی است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - the same rolling-origin backtest with statsmodels ETSModel (Holt-Winters family).
+
+We model log(y): PM2.5 changes multiplicatively (a smog day is &quot;x1.5&quot;, not &quot;+15&quot;), and in log space an
+ADDITIVE ETS model is a multiplicative one in the original units.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> statsmodels.tsa.exponential_smoothing.ets <span class="hljs-keyword">import</span> ETSModel
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> CONFIGS, get_cv, load, wape
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)
+C = CONFIGS[<span class="hljs-string">&quot;pm25&quot;</span>]
+
+CONFIGS_ETS = {
+    <span class="hljs-comment"># name: (trend, damped_trend, seasonal)</span>
+    <span class="hljs-string">&quot;A,N,N  (level only)&quot;</span>: (<span class="hljs-literal">None</span>, <span class="hljs-literal">False</span>, <span class="hljs-literal">None</span>),
+    <span class="hljs-string">&quot;A,N,A  (level + weekly season)&quot;</span>: (<span class="hljs-literal">None</span>, <span class="hljs-literal">False</span>, <span class="hljs-string">&quot;add&quot;</span>),
+    <span class="hljs-string">&quot;A,Ad,A (damped trend + weekly season)&quot;</span>: (<span class="hljs-string">&quot;add&quot;</span>, <span class="hljs-literal">True</span>, <span class="hljs-string">&quot;add&quot;</span>),
+}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">y_log: pd.Series, trend, damped, seasonal</span>):
+    model = ETSModel(y_log, error=<span class="hljs-string">&quot;add&quot;</span>, trend=trend, damped_trend=damped,
+                     seasonal=seasonal, seasonal_periods=<span class="hljs-number">7</span> <span class="hljs-keyword">if</span> seasonal <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>)
+    <span class="hljs-keyword">return</span> model.fit(disp=<span class="hljs-literal">False</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load(<span class="hljs-string">&quot;pm25&quot;</span>)
+    cv = get_cv(df, <span class="hljs-string">&quot;pm25&quot;</span>)
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    series = df.set_index(<span class="hljs-string">&quot;ds&quot;</span>).y.asfreq(<span class="hljs-string">&quot;D&quot;</span>)
+    log_y = np.log(series)
+
+    <span class="hljs-comment"># 1) which configuration does the information criterion like on the last training set?</span>
+    last_train = log_y[log_y.index &lt;= cutoffs[-<span class="hljs-number">1</span>]].iloc[-C[<span class="hljs-string">&quot;INPUT_SIZE&quot;</span>]:]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;AIC on the last training window (lower is better)&quot;</span>)
+    <span class="hljs-keyword">for</span> name, (t, d, s) <span class="hljs-keyword">in</span> CONFIGS_ETS.items():
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:40s}</span> AIC=<span class="hljs-subst">{fit(last_train, t, d, s).aic:<span class="hljs-number">9.1</span>f}</span>&quot;</span>)
+
+    <span class="hljs-comment"># 2) rolling-origin backtest on the same windows as the statsforecast cross_validation</span>
+    preds = {name: [] <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> CONFIGS_ETS}
+    truth = []
+    <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cutoffs:
+        train = log_y[log_y.index &lt;= c].iloc[-C[<span class="hljs-string">&quot;INPUT_SIZE&quot;</span>]:]
+        truth.append(series[(series.index &gt; c) &amp; (series.index &lt;= c + pd.Timedelta(days=C[<span class="hljs-string">&quot;H&quot;</span>]))])
+        <span class="hljs-keyword">for</span> name, (t, d, s) <span class="hljs-keyword">in</span> CONFIGS_ETS.items():
+            preds[name].append(np.exp(fit(train, t, d, s).forecast(C[<span class="hljs-string">&quot;H&quot;</span>])))
+    y = pd.concat(truth)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nBacktest WAPE (<span class="hljs-subst">{<span class="hljs-built_in">len</span>(cutoffs)}</span> windows x <span class="hljs-subst">{C[<span class="hljs-string">&#x27;H&#x27;</span>]}</span> days), lower is better&quot;</span>)
+    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> CONFIGS_ETS:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:40s}</span> WAPE=<span class="hljs-subst">{wape(y.to_numpy(), pd.concat(preds[name]).to_numpy()):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;statsforecast AutoETS (for reference)&#x27;</span>:40s}</span> WAPE=<span class="hljs-subst">{wape(cv.y, cv.AutoETS):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;Naive (for reference)&#x27;</span>:40s}</span> WAPE=<span class="hljs-subst">{wape(cv.y, cv.Naive):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+    <span class="hljs-comment"># 3) a parametric 80% interval from statsmodels for the last window</span>
+    res = fit(last_train, <span class="hljs-literal">None</span>, <span class="hljs-literal">False</span>, <span class="hljs-literal">None</span>)
+    pred = res.get_prediction(start=<span class="hljs-built_in">len</span>(last_train), end=<span class="hljs-built_in">len</span>(last_train) + C[<span class="hljs-string">&quot;H&quot;</span>] - <span class="hljs-number">1</span>).summary_frame(alpha=<span class="hljs-number">0.2</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nFirst 3 days of the last forecast (A,N,N), with the 80% interval (back-transformed)&quot;</span>)
+    <span class="hljs-built_in">print</span>(np.exp(pred[[<span class="hljs-string">&quot;mean&quot;</span>, <span class="hljs-string">&quot;pi_lower&quot;</span>, <span class="hljs-string">&quot;pi_upper&quot;</span>]]).head(<span class="hljs-number">3</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">1</span>).to_string())
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">AIC on the last training window (lower is better)
+  A,N,N  (level only)                      AIC=    365.0
+  A,N,A  (level + weekly season)           AIC=    355.7
+  A,Ad,A (damped trend + weekly season)    AIC=    361.3
+
+Backtest WAPE (120 windows x 7 days), lower is better
+  A,N,N  (level only)                      WAPE=0.316
+  A,N,A  (level + weekly season)           WAPE=0.318
+  A,Ad,A (damped trend + weekly season)    WAPE=0.316
+  statsforecast AutoETS (for reference)    WAPE=0.330
+  Naive (for reference)                    WAPE=0.319
+
+First 3 days of the last forecast (A,N,N), with the 80% interval (back-transformed)
+            mean  pi_lower  pi_upper
+2022-03-14  25.5      17.7      36.7
+2022-03-15  25.5      15.5      41.8
+2022-03-16  25.5      14.0      46.3
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>معیار AIC (کمتر بهتر است) مدل <code>A,N,A</code> را ترجیح می‌دهد (355.7 در برابر 365.0 برای مدل فقط-سطح). ولی در <strong>backtest</strong> هر سه تقریباً یکسان‌اند (WAPE از 0.316 تا 0.318) و فقط هم‌سطح Naive (0.319) هستند. AIC و backtest همیشه یک چیز نمی‌گویند؛ backtest به تصمیم واقعی نزدیک‌تر است.</li>
+<li><code>ETSModel</code> روی مقیاس لگاریتمی (0.316) کمی بهتر از <code>AutoETS</code> روی مقدار خام (0.330) است. این فقط یک مشاهده است، چون دو کتابخانه با تنظیمات و تبدیل متفاوت اجرا شده‌اند.</li>
+<li>بازه‌ی پارامتریک در مقیاس لگاریتمی نامتقارن می‌شود (17.7 تا 36.7 حول 25.5)، که برای مقدارهای مثبت منطقی‌تر از بازه‌ی متقارن است.</li>
+</ul>
+</div>
+<p><a id="known-events"></a></p>
+<div dir="rtl">
+<h2 id="3-نوروز-رویداد-شناختهشده-را-اول-اندازه-بگیر">3. نوروز: رویداد شناخته‌شده را اول اندازه بگیر</h2>
+</div>
+<div dir="rtl">
+<p>تعطیلات نوروز (1 تا 13 فروردین) هر سال در همان تاریخ تقویمی می‌افتد، پس از قبل می‌دانیم کی می‌آید. اما آیا واقعاً روی PM2.5 اثر دارد؟ <strong>قبل از اینکه چیزی به مدل بدهیم، اثرش را اندازه می‌گیریم.</strong> برای هر سال، میانگین 13 روز نوروز را با یک دوره‌ی کنترل مقایسه می‌کنیم: روزهای 25 تا 12 قبل از اول فروردین و روزهای 18 تا 30 بعد از اول فروردین. این روزها در همان فصل‌اند و چرخه‌ی آهسته‌ی سالانه را تا حدی خنثی می‌کنند. نسبت میانگین نوروز به میانگین کنترل را «ratio» می‌نامیم؛ کمتر از 1 یعنی در نوروز آلودگی پایین‌تر بوده است. اجرا: <code>uv run python code/ch05_events.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - a known scheduled event: Nowruz (1-13 Farvardin, 21 March - 2 April).
+
+Before we teach the model about an event we MEASURE it. For every Jalali year we compare the mean
+PM2.5 of the 13 holiday days with a control period: the days -25..-12 before 1 Farvardin and +18..+30 after it.
+(Control days sit in the same season, so the slow yearly pattern cancels out.)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> ch04_pm25 <span class="hljs-keyword">import</span> load_pm25_hourly
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    h = load_pm25_hourly()
+    h = h[h.timestamp &gt;= <span class="hljs-string">&quot;2013-03-21&quot;</span>]
+    d = h.groupby(h.timestamp.dt.normalize()).agg(pm=(<span class="hljs-string">&quot;pm25&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>), jy=(<span class="hljs-string">&quot;jy&quot;</span>, <span class="hljs-string">&quot;first&quot;</span>), jm=(<span class="hljs-string">&quot;jm&quot;</span>, <span class="hljs-string">&quot;first&quot;</span>), jd=(<span class="hljs-string">&quot;jd&quot;</span>, <span class="hljs-string">&quot;first&quot;</span>))
+    rows = []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> d.index[(d.jm == <span class="hljs-number">1</span>) &amp; (d.jd == <span class="hljs-number">1</span>)]:
+        off = (d.index - t).days
+        holiday = d.pm[(off &gt;= <span class="hljs-number">0</span>) &amp; (off &lt;= <span class="hljs-number">12</span>)].mean()
+        control = d.pm[((off &gt;= -<span class="hljs-number">25</span>) &amp; (off &lt;= -<span class="hljs-number">12</span>)) | ((off &gt;= <span class="hljs-number">18</span>) &amp; (off &lt;= <span class="hljs-number">30</span>))].mean()
+        rows.append({<span class="hljs-string">&quot;jalali_year&quot;</span>: <span class="hljs-built_in">int</span>(d.jy[t]), <span class="hljs-string">&quot;holiday_mean&quot;</span>: holiday, <span class="hljs-string">&quot;control_mean&quot;</span>: control, <span class="hljs-string">&quot;ratio&quot;</span>: holiday / control})
+    r = pd.DataFrame(rows).set_index(<span class="hljs-string">&quot;jalali_year&quot;</span>)
+    <span class="hljs-built_in">print</span>(r.<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>).to_string())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nmedian ratio = <span class="hljs-subst">{r.ratio.median():<span class="hljs-number">.2</span>f}</span>, min = <span class="hljs-subst">{r.ratio.<span class="hljs-built_in">min</span>():<span class="hljs-number">.2</span>f}</span>, max = <span class="hljs-subst">{r.ratio.<span class="hljs-built_in">max</span>():<span class="hljs-number">.2</span>f}</span>, &quot;</span>
+          <span class="hljs-string">f&quot;years with ratio &lt; 1: <span class="hljs-subst">{(r.ratio &lt; <span class="hljs-number">1</span>).<span class="hljs-built_in">sum</span>()}</span> of <span class="hljs-subst">{<span class="hljs-built_in">len</span>(r)}</span>&quot;</span>)
+
+    <span class="hljs-comment"># Which day-offsets form the dip? Median ratio of every day to its year&#x27;s control mean.</span>
+    ctl = r.control_mean
+    prof = {}
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> d.index[(d.jm == <span class="hljs-number">1</span>) &amp; (d.jd == <span class="hljs-number">1</span>)]:
+        <span class="hljs-keyword">for</span> o <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(-<span class="hljs-number">4</span>, <span class="hljs-number">20</span>):
+            day = t + pd.Timedelta(days=o)
+            <span class="hljs-keyword">if</span> day <span class="hljs-keyword">in</span> d.index:
+                prof.setdefault(o, []).append(d.pm[day] / ctl[<span class="hljs-built_in">int</span>(d.jy[t])])
+    p = pd.Series({o: <span class="hljs-built_in">float</span>(np.median(v)) <span class="hljs-keyword">for</span> o, v <span class="hljs-keyword">in</span> prof.items()}).sort_index()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nmedian ratio to control by day offset (0 = 1 Farvardin; day 12 = 13 Farvardin)&quot;</span>)
+    <span class="hljs-built_in">print</span>(p.<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>).to_string())
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">             holiday_mean  control_mean  ratio
+jalali_year                                   
+1392                25.50         36.01   0.71
+1393                20.20         32.34   0.62
+1394                16.03         29.71   0.54
+1395                17.64         26.48   0.67
+1396                16.04         29.16   0.55
+1397                31.57         25.64   1.23
+1398                12.50         19.61   0.64
+1399                13.69         24.01   0.57
+1400                24.53         25.88   0.95
+
+median ratio = 0.64, min = 0.54, max = 1.23, years with ratio &lt; 1: 8 of 9
+
+median ratio to control by day offset (0 = 1 Farvardin; day 12 = 13 Farvardin)
+-4     1.09
+-3     0.85
+-2     1.00
+-1     0.67
+ 0     0.66
+ 1     0.56
+ 2     0.64
+ 3     0.57
+ 4     0.60
+ 5     0.77
+ 6     0.75
+ 7     0.54
+ 8     0.69
+ 9     0.61
+ 10    0.66
+ 11    0.60
+ 12    0.62
+ 13    0.60
+ 14    0.72
+ 15    0.73
+ 16    0.75
+ 17    0.86
+ 18    0.95
+ 19    0.99
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>در <strong>8 سال از 9 سال</strong> نسبت کمتر از 1 است. میانه‌ی نسبت‌ها 0.64 است، یعنی در نوروز PM2.5 حدود 36 درصد پایین‌تر از دوره‌ی کنترل بوده است.</li>
+<li>جدول میانه‌ی نسبت به تفکیک روز نشان می‌دهد افت از <strong>آخرین روز اسفند (یک روز قبل از اول فروردین)</strong> شروع می‌شود، تا حدود <strong>سیزده‌به‌در (آفست 12)</strong> ادامه دارد و بعد دوباره بالا می‌رود و در آفست 19 به حدود 1 می‌رسد.</li>
+<li>یک سال استثنا هست: 1397 با نسبت 1.23 (و 1400 با 0.95، تقریباً بدون اثر). علتش را از این داده نمی‌توانیم بفهمیم و نباید توضیحی بسازیم که شاهدی ندارد؛ فقط یادمان می‌ماند که «8 از 9» یعنی «همیشه» نه.</li>
+<li>فرضیه‌ی قابل‌قبول (نه اثبات‌شده): ترافیک شهر در این روزها کم می‌شود. داده‌ی ما ترافیک را ندارد.</li>
+</ul>
+</div>
+<p><a id="ridge-light"></a></p>
+<div dir="rtl">
+<h2 id="4-یک-مدل-سبک-ridge-روی-ویژگیهای-تقویمی-و-سطح-اخیر">4. یک مدل سبک: ridge روی ویژگی‌های تقویمی و سطح اخیر</h2>
+</div>
+<div dir="rtl">
+<p>حالا یک مدل <strong>سبک</strong> می‌سازیم. <strong>رگرسیون خطی</strong> یعنی پیش‌بینی یک عدد با جمع وزن‌دار ورودی‌ها، مثلاً <code>y ≈ w1·x1 + w2·x2 + ...</code>؛ وزن‌ها از داده یاد گرفته می‌شوند. <strong>Ridge</strong> همان رگرسیون خطی است، با این تفاوت که وزن‌های بزرگ را جریمه می‌کند تا مدل زیادی به داده‌ی آموزش نچسبد، یعنی <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> نکند (<a href="01-stats-ml-fundamentals.html#overfitting">توضیح</a>). در کد <code>Ridge(alpha=1.0)</code> یعنی قدرت جریمه 1 است (بزرگ‌تر = وزن‌های کوچک‌تر؛ این <code>alpha</code> با <code>α</code> در ETS ربطی ندارد) و <code>StandardScaler</code> ستون‌ها را هم‌مقیاس می‌کند تا جریمه به همه‌ی ستون‌ها منصفانه اعمال شود. برای هر افق <code>k</code> از 1 تا 7 یک مدل جدا می‌سازیم (روش <strong>direct</strong>: لازم نیست پیش‌بینی خودمان را دوباره به مدل بدهیم). هدف، <code>log(y)</code> در روز <code>t+k</code> است (<code>t</code> روز پیش‌بینی یا «امروز» است) و ورودی‌ها این‌ها هستند:</p>
+<ul>
+<li><code>log y</code> امروز و میانگین <code>log y</code> در هفت روز اخیر</li>
+<li>2 <a href="12-glossary.html#term-harmonics" class="term">هارمونیک</a> سالانه: هر هارمونیک یک جفت <code>sin</code> و <code>cos</code> از «روز سال» است، یعنی یک موج با دوره‌ی یک سال. چند موج را که با هم جمع کنیم، شکل سالانه ساخته می‌شود.</li>
+<li>روز هفته (6 ستون صفر و یک؛ مثلاً «آیا امروز سه‌شنبه است؟»)</li>
+<li>ستون <code>event</code> برای <strong>روز هدف</strong> (نوروز یا نه)، که از قبل معلوم است</li>
+</ul>
+<p>مدل بدون ستون <code>event</code> را هم می‌سازیم (<code>LightNoEvent</code>) تا اثر آن را جدا بسنجیم. قاعده‌ی «فقط ورودی‌ای را به کار ببر که در لحظه‌ی پیش‌بینی معلوم است» همان <strong>جلوگیری از <a href="12-glossary.html#term-leakage" class="term">leakage</a></strong> است (<a href="01-stats-ml-fundamentals.html#leakage">توضیح</a>): در <code>forecast_window</code> هر نمونه‌ی آموزش فقط روزهایی را می‌بیند که تا <code>cutoff</code> معلوم‌اند. اجرا: <code>uv run python code/ch05_light.py</code> (اجرای اول چند دقیقه طول می‌کشد، چون مدل برای هر 120 پنجره و هر 7 افق ساخته می‌شود).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - a &quot;light&quot; model: direct multi-horizon ridge regression on log(y).
+
+For every horizon k = 1..H we fit one small linear model
+    log y(t+k) ~ log y(t) + mean(log y over the last 7 days) + yearly sin/cos (2 harmonics)
+                 + weekday dummies + event flag of the TARGET day
+Everything on the right-hand side is known when we forecast, so no recursion is needed.
+The event flag (Nowruz holidays) is a scheduled event: it is known years in advance.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> Ridge
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+<span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> StandardScaler
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> CONFIGS, get_cv, load, score_table, wape
+
+K_HARMONICS = <span class="hljs-number">2</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">calendar</span>(<span class="hljs-params">ds: pd.Series, event: np.ndarray, use_event: <span class="hljs-built_in">bool</span></span>) -&gt; np.ndarray:
+    <span class="hljs-string">&quot;&quot;&quot;Features of the TARGET day (known in advance).&quot;&quot;&quot;</span>
+    doy = ds.dt.dayofyear.to_numpy()
+    cols = []
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, K_HARMONICS + <span class="hljs-number">1</span>):
+        cols += [np.sin(<span class="hljs-number">2</span> * np.pi * k * doy / <span class="hljs-number">365.25</span>), np.cos(<span class="hljs-number">2</span> * np.pi * k * doy / <span class="hljs-number">365.25</span>)]
+    dow = ds.dt.day_of_week.to_numpy()
+    cols += [(dow == d).astype(<span class="hljs-built_in">float</span>) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">7</span>)]   <span class="hljs-comment"># Monday is the reference</span>
+    <span class="hljs-keyword">if</span> use_event:
+        cols.append(event.astype(<span class="hljs-built_in">float</span>))
+    <span class="hljs-keyword">return</span> np.column_stack(cols)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">forecast_window</span>(<span class="hljs-params">df: pd.DataFrame, cutoff: pd.Timestamp, H: <span class="hljs-built_in">int</span>, use_event: <span class="hljs-built_in">bool</span></span>) -&gt; np.ndarray:
+    <span class="hljs-string">&quot;&quot;&quot;Forecast the H days after `cutoff` using ONLY data up to `cutoff`.&quot;&quot;&quot;</span>
+    d = df[df.ds &lt;= cutoff].reset_index(drop=<span class="hljs-literal">True</span>)
+    ly = np.log(d.y.to_numpy())
+    last7 = pd.Series(ly).rolling(<span class="hljs-number">7</span>).mean().to_numpy()
+    out = np.empty(H)
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, H + <span class="hljs-number">1</span>):
+        <span class="hljs-comment"># training origins t whose target t+k is already observed (t+k &lt;= last index)</span>
+        t = np.arange(<span class="hljs-number">6</span>, <span class="hljs-built_in">len</span>(d) - k)
+        tgt = d.iloc[t + k]
+        X = np.column_stack([ly[t], last7[t], calendar(tgt.ds, tgt.event.to_numpy(), use_event)])
+        model = make_pipeline(StandardScaler(), Ridge(alpha=<span class="hljs-number">1.0</span>)).fit(X, ly[t + k])
+        fut = pd.Series([cutoff + pd.Timedelta(days=k)])
+        ev = df.loc[df.ds == fut[<span class="hljs-number">0</span>], <span class="hljs-string">&quot;event&quot;</span>].to_numpy()
+        x_now = np.column_stack([[ly[-<span class="hljs-number">1</span>]], [last7[-<span class="hljs-number">1</span>]], calendar(fut, ev, use_event)])
+        out[k - <span class="hljs-number">1</span>] = np.exp(model.predict(x_now)[<span class="hljs-number">0</span>])
+    <span class="hljs-keyword">return</span> out
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">add_light</span>(<span class="hljs-params">cv: pd.DataFrame, df: pd.DataFrame, name: <span class="hljs-built_in">str</span></span>) -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Return cv with extra columns Light (with event flag) and LightNoEvent, same windows.&quot;&quot;&quot;</span>
+    H = CONFIGS[name][<span class="hljs-string">&quot;H&quot;</span>]
+    cv = cv.sort_values([<span class="hljs-string">&quot;cutoff&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>]).reset_index(drop=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">for</span> col, use_event <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;Light&quot;</span>, <span class="hljs-literal">True</span>), (<span class="hljs-string">&quot;LightNoEvent&quot;</span>, <span class="hljs-literal">False</span>)]:
+        cv[col] = np.concatenate([forecast_window(df, c, H, use_event) <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())])
+    <span class="hljs-keyword">return</span> cv
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">get_full_cv</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">tuple</span>[pd.DataFrame, pd.DataFrame]:
+    df = load(name)
+    <span class="hljs-keyword">return</span> df, add_light(get_cv(df, name), df, name)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df, cv = get_full_cv(<span class="hljs-string">&quot;pm25&quot;</span>)
+    <span class="hljs-built_in">print</span>(score_table(cv, df, [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-string">&quot;SeasonalNaive&quot;</span>, <span class="hljs-string">&quot;AutoETS&quot;</span>, <span class="hljs-string">&quot;MSTL&quot;</span>, <span class="hljs-string">&quot;LightNoEvent&quot;</span>, <span class="hljs-string">&quot;Light&quot;</span>]).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+    ev = cv.merge(df[[<span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;event&quot;</span>]], on=<span class="hljs-string">&quot;ds&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nWAPE on Nowruz days (1-13 Farvardin) vs all other days&quot;</span>)
+    <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-string">&quot;AutoETS&quot;</span>, <span class="hljs-string">&quot;LightNoEvent&quot;</span>, <span class="hljs-string">&quot;Light&quot;</span>]:
+        e, o = ev[ev.event == <span class="hljs-number">1</span>], ev[ev.event == <span class="hljs-number">0</span>]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{m:13s}</span> Nowruz days (n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(e)}</span>): <span class="hljs-subst">{wape(e.y, e[m]):<span class="hljs-number">.3</span>f}</span>   other days (n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(o)}</span>): <span class="hljs-subst">{wape(o.y, o[m]):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">                  MAE   WAPE  sMAPE   MASE
+model                                     
+Naive           9.946  0.319  0.315  0.890
+SeasonalNaive  11.530  0.370  0.342  1.031
+AutoETS        10.277  0.330  0.308  0.920
+MSTL           10.441  0.335  0.334  0.934
+LightNoEvent    8.290  0.266  0.259  0.742
+Light           8.317  0.267  0.259  0.745
+
+WAPE on Nowruz days (1-13 Farvardin) vs all other days
+  Naive         Nowruz days (n=26): 0.539   other days (n=814): 0.315
+  AutoETS       Nowruz days (n=26): 0.510   other days (n=814): 0.326
+  LightNoEvent  Nowruz days (n=26): 0.410   other days (n=814): 0.263
+  Light         Nowruz days (n=26): 0.369   other days (n=814): 0.265
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>مدل سبک روی همه‌ی معیارها بهترین است:</strong> WAPE برابر 0.267 در برابر 0.319 برای Naive (حدود 16 درصد بهتر) و MASE برابر 0.745. MAE از 9.9 به 8.3 میکروگرم بر مترمکعب رسید.</li>
+<li><strong>روی روزهای نوروز</strong> (فقط 26 روز در 120 پنجره، یعنی دو نوروز) خطای Naive بسیار بالاست (0.539 در برابر 0.315 در روزهای دیگر). <code>LightNoEvent</code> به 0.410 و <code>Light</code> (با ستون <code>event</code>) به 0.369 می‌رسد؛ یعنی ستون <code>event</code> روی نوروز کمک می‌کند. ولی 26 روز نمونه‌ی کوچکی است و فقط دو نوروز را می‌بیند، پس این برآورد لرزان است. روی بقیه‌ی روزها تفاوتی نیست (0.263 و 0.265) و در کل WAPE عملاً تغییری نمی‌کند (0.266 در برابر 0.267).</li>
+<li>از کجا بفهمیم کدام بخش مدل کار می‌کند؟ در تمرین 4 هارمونیک‌های سالانه را حذف می‌کنیم و می‌بینیم WAPE فقط از 0.267 به 0.274 می‌رسد؛ پس بیشتر برتری از <strong>میانگین هفت روز اخیر و برگشت به سطح معمول</strong> می‌آید، نه از شکل سالانه.</li>
+</ul>
+</div>
+<p><a id="forecast-gate"></a></p>
+<div dir="rtl">
+<h2 id="5-forecast-gate-فقط-وقتی-نشان-بده-که-میارزد">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</h2>
+</div>
+<div dir="rtl">
+<p>در یک محصول واقعی، پیش‌بینیِ بد گاهی از نبودِ پیش‌بینی بدتر است. <strong>forecast gate</strong> دروازه‌ای است که پیش‌بینی را فقط وقتی به کاربر نشان می‌دهد که مدل در چند پنجره‌ی اخیر (پنجره‌هایی که نتیجه‌شان کامل معلوم شده) دست‌کم 5 درصد از baseline بهتر بوده باشد. نکته‌ی ظریف: وقتی در origin شماره‌ی <code>j</code> تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه <strong>تمام شده‌اند</strong>. با <code>h = 7</code> و گام 7، پنجره‌ی <code>j-1</code> آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی <code>j</code> برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).</p>
+<p>baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. به <code>K = 8</code> پنجره‌ی آخر نگاه می‌کنیم و اگر کمتر از 4 پنجره‌ی تمام‌شده داشته باشیم، پیش‌بینی را نشان نمی‌دهیم؛ این دوره‌ی گرم‌شدن (warm-up) است، یعنی هنوز شواهد کافی برای تصمیم نداریم. هر سه عدد (<code>K = 8</code>، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 <code>K</code> و حاشیه را عوض می‌کنیم. اجرا: <code>uv run python code/ch05_gate.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - the forecast gate: show a forecast only if it has recently beaten a naive baseline.
+
+The decision at origin j uses ONLY windows that were fully observed at that time
+(window i is finished when cutoff_i + H &lt;= cutoff_j, i.e. i &lt;= j - H/STEP).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> CONFIGS, wape
+<span class="hljs-keyword">from</span> ch05_light <span class="hljs-keyword">import</span> get_full_cv
+
+BASELINE = <span class="hljs-string">&quot;Naive&quot;</span>
+K = <span class="hljs-number">8</span>          <span class="hljs-comment"># how many finished windows the gate looks at (8 weeks = 56 days)</span>
+MIN_K = <span class="hljs-number">4</span>      <span class="hljs-comment"># fewer finished windows than this -&gt; warm-up, do not show</span>
+MARGIN = <span class="hljs-number">0.95</span>  <span class="hljs-comment"># candidate must be at least 5% better than the baseline</span>
+H, STEP = CONFIGS[<span class="hljs-string">&quot;pm25&quot;</span>][<span class="hljs-string">&quot;H&quot;</span>], CONFIGS[<span class="hljs-string">&quot;pm25&quot;</span>][<span class="hljs-string">&quot;STEP&quot;</span>]
+LAG = H // STEP  <span class="hljs-comment"># 1 -&gt; window j-1 is the newest finished one</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">run_gate</span>(<span class="hljs-params">cv: pd.DataFrame, candidate: <span class="hljs-built_in">str</span>, k: <span class="hljs-built_in">int</span> = K, margin: <span class="hljs-built_in">float</span> = MARGIN</span>) -&gt; pd.DataFrame:
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    per_window = {c: cv[cv.cutoff == c] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cutoffs}
+    rows = []
+    <span class="hljs-keyword">for</span> j, c <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(cutoffs):
+        finished = cutoffs[<span class="hljs-built_in">max</span>(<span class="hljs-number">0</span>, j - LAG - k + <span class="hljs-number">1</span>) : <span class="hljs-built_in">max</span>(<span class="hljs-number">0</span>, j - LAG + <span class="hljs-number">1</span>)]
+        warmup = <span class="hljs-built_in">len</span>(finished) &lt; MIN_K
+        <span class="hljs-keyword">if</span> warmup:                     <span class="hljs-comment"># not enough evidence yet -&gt; do not show</span>
+            show = <span class="hljs-literal">False</span>
+        <span class="hljs-keyword">else</span>:
+            hist = pd.concat([per_window[f] <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> finished])
+            show = wape(hist.y, hist[candidate]) &lt;= margin * wape(hist.y, hist[BASELINE])
+        w = per_window[c]
+        rows.append({
+            <span class="hljs-string">&quot;cutoff&quot;</span>: c, <span class="hljs-string">&quot;show&quot;</span>: show, <span class="hljs-string">&quot;warmup&quot;</span>: warmup,
+            <span class="hljs-string">&quot;abs_err_candidate&quot;</span>: <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(w.y - w[candidate]).<span class="hljs-built_in">sum</span>()),
+            <span class="hljs-string">&quot;abs_err_baseline&quot;</span>: <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(w.y - w[BASELINE]).<span class="hljs-built_in">sum</span>()),
+            <span class="hljs-string">&quot;abs_y&quot;</span>: <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">abs</span>(w.y).<span class="hljs-built_in">sum</span>()),
+        })
+    <span class="hljs-keyword">return</span> pd.DataFrame(rows)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df, cv = get_full_cv(<span class="hljs-string">&quot;pm25&quot;</span>)
+    <span class="hljs-keyword">for</span> candidate <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;AutoETS&quot;</span>, <span class="hljs-string">&quot;MSTL&quot;</span>, <span class="hljs-string">&quot;Light&quot;</span>]:
+        r = run_gate(cv, candidate)
+        shown, hidden = r[r.show], r[~r.show]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n=== candidate: <span class="hljs-subst">{candidate}</span> vs baseline <span class="hljs-subst">{BASELINE}</span> (K=<span class="hljs-subst">{K}</span>, margin=<span class="hljs-subst">{MARGIN}</span>) ===&quot;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;windows: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(r)}</span>, shown: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(shown)}</span>, hidden: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(hidden)}</span> (of which warm-up: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(r.warmup.<span class="hljs-built_in">sum</span>())}</span>)&quot;</span>)
+        <span class="hljs-keyword">for</span> label, part <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;shown&quot;</span>, shown), (<span class="hljs-string">&quot;hidden&quot;</span>, hidden), (<span class="hljs-string">&quot;all&quot;</span>, r)]:
+            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(part) == <span class="hljs-number">0</span>:
+                <span class="hljs-keyword">continue</span>
+            cand = part.abs_err_candidate.<span class="hljs-built_in">sum</span>() / part.abs_y.<span class="hljs-built_in">sum</span>()
+            base = part.abs_err_baseline.<span class="hljs-built_in">sum</span>() / part.abs_y.<span class="hljs-built_in">sum</span>()
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{label:7s}</span> WAPE candidate=<span class="hljs-subst">{cand:<span class="hljs-number">.3</span>f}</span>  baseline=<span class="hljs-subst">{base:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">
+=== candidate: AutoETS vs baseline Naive (K=8, margin=0.95) ===
+windows: 120, shown: 20, hidden: 100 (of which warm-up: 4)
+  shown   WAPE candidate=0.347  baseline=0.339
+  hidden  WAPE candidate=0.326  baseline=0.314
+  all     WAPE candidate=0.330  baseline=0.319
+
+=== candidate: MSTL vs baseline Naive (K=8, margin=0.95) ===
+windows: 120, shown: 19, hidden: 101 (of which warm-up: 4)
+  shown   WAPE candidate=0.401  baseline=0.342
+  hidden  WAPE candidate=0.321  baseline=0.314
+  all     WAPE candidate=0.335  baseline=0.319
+
+=== candidate: Light vs baseline Naive (K=8, margin=0.95) ===
+windows: 120, shown: 71, hidden: 49 (of which warm-up: 4)
+  shown   WAPE candidate=0.302  baseline=0.357
+  hidden  WAPE candidate=0.215  baseline=0.263
+  all     WAPE candidate=0.267  baseline=0.319
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>AutoETS و MSTL در واقع برتری ندارند</strong> (WAPE کلی 0.330 و 0.335 در برابر 0.319). gate هم نتوانست آن‌ها را درست جدا کند: در 20 پنجره‌ی «نمایش‌داده‌شده» WAPE مدل AutoETS برابر 0.347 و WAPE baseline برابر 0.339 است؛ یعنی حتی در پنجره‌هایی که gate نشانشان داده، کمی بدتر بوده است. وقتی مدل برتری واقعی ندارد، تصمیم gate چیزی جز نویز نیست. فایده‌ی عملی gate در اینجا فقط این است که این مدل‌ها را به‌ندرت نشان می‌دهد (20 از 120 پنجره).</li>
+<li><strong>مدل سبک</strong> واقعاً برتری دارد و gate آن را در 71 از 120 پنجره نشان می‌دهد؛ روی همین پنجره‌ها WAPE برابر 0.302 است در برابر 0.357 برای baseline.</li>
+<li><strong>هزینه‌ی احتیاط:</strong> در 49 پنجره‌ی مخفی‌شده هم مدل سبک بهتر بود (0.215 در برابر 0.263). یعنی gate با 8 پنجره‌ی هفتگی و حاشیه‌ی 5 درصد گاهی پیش‌بینی خوب را هم پنهان می‌کند. در تمرین 2 حاشیه و <code>K</code> را تغییر می‌دهیم.</li>
+</ul>
+</div>
+<p><a id="prediction-intervals"></a></p>
+<div dir="rtl">
+<h2 id="6-بازهی-پیشبینی-و-پوشش-واقعی">6. بازه‌ی پیش‌بینی و پوشش واقعی</h2>
+</div>
+<div dir="rtl">
+<p>یک عدد تنها کافی نیست؛ می‌خواهیم بگوییم مثلاً «بین 18 و 37». یک <strong>بازه‌ی پیش‌بینی 80 درصدی</strong> (prediction interval) باید در 80 درصد موارد مقدار واقعی را در بر بگیرد. به این درصد <strong>coverage</strong> (پوشش) می‌گوییم و باید آن را اندازه بگیریم، چون اغلب با ادعا فرق دارد. چهار روش می‌سنجیم:</p>
+<ol>
+<li><strong>parametric:</strong> بازه‌ای که خود مدل (اینجا AutoETS) از فرض نرمال‌بودن خطا می‌سازد. مدل نقطه‌ای این روش AutoETS است، نه مدل سبک.</li>
+<li><strong>residual:</strong> پیش‌بینی ± <code>z × std</code>، که <code>std</code> از خطاهای گذشته (residualها) حساب می‌شود و <code>z</code> همان ضریب توزیع نرمال برای سطح 80 درصد است (حدود 1.28؛ در کد <code>norm.ppf(0.9)</code>، یعنی «عددی که 90 درصد توزیع نرمال استاندارد زیر آن است»؛ پس 10 درصد دم بالا و 10 درصد دم پایین بیرون بازه می‌مانند). این روش هم فرض می‌کند خطا نرمال است.</li>
+<li><strong>conformal:</strong> به‌جای فرض درباره‌ی توزیع، خطاهای نسبی گذشته (<code>|log(y / forecast)|</code>) را مرتب می‌کنیم و بازه را از <a href="12-glossary.html#term-percentile" class="term">صدک</a> 80 آن‌ها می‌سازیم. اگر نمونه‌ها <strong><a href="12-glossary.html#term-exchangeability" class="term">exchangeable</a></strong> باشند (یعنی ترتیبشان فرقی نکند و از یک توزیع بیایند)، پوشش دست‌کم برابر سطح اسمی تضمین می‌شود. ما تصحیح نمونه‌ی محدود را هم اعمال می‌کنیم: <code>ceil((n+1)·level)</code>-امین خطای مرتب‌شده (<code>ceil</code> یعنی گرد کردن به بالا؛ مثلاً با 84 خطا و سطح 0.8، <code>ceil(85 × 0.8) = 68</code>، پس خطای شماره‌ی 68 از میان 84 خطای مرتب‌شده بازه را می‌سازد). در سری زمانی خطاهای پشت‌سرهم دقیقاً exchangeable نیستند، پس این تضمین فقط تقریبی است و برای همین پوشش واقعی را اندازه می‌گیریم.</li>
+<li><strong>conformal_recent:</strong> همان conformal، ولی فقط با 12 پنجره‌ی اخیر (برای وقتی که اندازه‌ی خطا در طول زمان تغییر می‌کند).</li>
+</ol>
+<p>مثل gate، برای پنجره‌ی <code>j</code> فقط خطاهای پنجره‌های تمام‌شده به کار می‌روند. اولین پنجره‌ای که ارزیابی می‌کنیم دست‌کم 12 پنجره‌ی تمام‌شده (84 خطا) پشت سر دارد، تا صدک از چند خطای معدود ساخته نشود (در عمل کد با 13 پنجره‌ی تمام‌شده، یعنی 91 خطا شروع می‌کند)؛ برای همین 13 پنجره‌ی اول کنار می‌روند و به‌جای 840 نقطه، برای هر روش 749 نقطه (<code>840 - 13 × 7</code>) می‌سنجیم. اجرا: <code>uv run python code/ch05_intervals.py</code>. در انتهای کد، <code>groupby(&quot;method&quot;).agg(...)</code> برای هر روش میانگین پوشش و عرض را می‌گیرد، <code>pd.cut(res.step, [0, 2, 5, 7])</code> روز افق را در سه سطل «روز 1 و 2»، «روز 3 تا 5» و «روز 6 و 7» می‌ریزد (بازه‌ی <code>(0, 2]</code> یعنی بیشتر از 0 و حداکثر 2)، و <code>pivot_table</code> پوشش هر روش را در هر سطل یک‌جا در جدول می‌گذارد. اجرای اول چند دقیقه برای محاسبه‌ی بازه‌ی AutoETS زمان می‌برد (بعد از آن نتیجه ذخیره می‌شود).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - 80% prediction intervals and their REAL coverage (Tehran daily PM2.5, 7-day horizon).
+
+Point forecast: the light ridge model (&quot;Light&quot;). Recipes, all evaluated on the same later windows:
+  1. residual         : forecast +- z * std of past out-of-sample errors (assumes normal errors)
+  2. conformal        : forecast * exp(+-q), q = conformal quantile of ALL past |log(y / forecast)|
+  3. conformal_recent : same, but only the last 12 finished windows (adapts to change)
+  4. parametric (AutoETS) : the interval that statsforecast computes from the ETS model itself (other point model)
+For window j we only use windows i &lt;= j - H/STEP (they are fully observed at cutoff_j).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> norm
+<span class="hljs-keyword">from</span> statsforecast <span class="hljs-keyword">import</span> StatsForecast
+<span class="hljs-keyword">from</span> statsforecast.models <span class="hljs-keyword">import</span> AutoETS
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> CONFIGS, load
+<span class="hljs-keyword">from</span> ch05_light <span class="hljs-keyword">import</span> get_full_cv
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> out_dir
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)
+C = CONFIGS[<span class="hljs-string">&quot;pm25&quot;</span>]
+H, STEP = C[<span class="hljs-string">&quot;H&quot;</span>], C[<span class="hljs-string">&quot;STEP&quot;</span>]
+LEVEL = <span class="hljs-number">80</span>
+LAG = H // STEP
+MIN_FINISHED = <span class="hljs-number">12</span>   <span class="hljs-comment"># the first evaluated window needs at least 12 finished windows (84 errors)</span>
+RECENT = <span class="hljs-number">12</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">conformal_quantile</span>(<span class="hljs-params">scores: np.ndarray, level: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Split-conformal quantile: the ceil((n+1)*level)-th smallest score (finite-sample correction).&quot;&quot;&quot;</span>
+    n = <span class="hljs-built_in">len</span>(scores)
+    k = <span class="hljs-built_in">min</span>(n, math.ceil((n + <span class="hljs-number">1</span>) * level))
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.sort(scores)[k - <span class="hljs-number">1</span>])
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">autoets_level_cv</span>(<span class="hljs-params">df: pd.DataFrame</span>) -&gt; pd.DataFrame:
+    cache = out_dir() / <span class="hljs-string">&quot;ch05_cv_pm25_level80.csv&quot;</span>
+    <span class="hljs-keyword">if</span> cache.exists():
+        <span class="hljs-keyword">return</span> pd.read_csv(cache, parse_dates=[<span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;cutoff&quot;</span>])
+    sf = StatsForecast(models=[AutoETS(season_length=<span class="hljs-number">7</span>)], freq=<span class="hljs-string">&quot;D&quot;</span>, n_jobs=<span class="hljs-number">1</span>)
+    cv = sf.cross_validation(df=df[[<span class="hljs-string">&quot;unique_id&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]], h=H, step_size=STEP, n_windows=C[<span class="hljs-string">&quot;N_WINDOWS&quot;</span>],
+                             input_size=C[<span class="hljs-string">&quot;INPUT_SIZE&quot;</span>], level=[LEVEL])
+    cv.to_csv(cache, index=<span class="hljs-literal">False</span>)
+    <span class="hljs-keyword">return</span> cv
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df, cv = get_full_cv(<span class="hljs-string">&quot;pm25&quot;</span>)
+    cv_ets = autoets_level_cv(df)
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    p = LEVEL / <span class="hljs-number">100</span>
+    z = norm.ppf(<span class="hljs-number">0.5</span> + p / <span class="hljs-number">2</span>)
+    rel = <span class="hljs-keyword">lambda</span> d: np.<span class="hljs-built_in">abs</span>(np.log(d.y / d.Light)).to_numpy()
+
+    rows = []
+    <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(MIN_FINISHED + LAG, <span class="hljs-built_in">len</span>(cutoffs)):
+        past = cv[cv.cutoff.isin(cutoffs[: j - LAG + <span class="hljs-number">1</span>])]
+        cur = cv[cv.cutoff == cutoffs[j]]
+        sd = <span class="hljs-built_in">float</span>((past.y - past.Light).std())
+        q = conformal_quantile(rel(past), p)
+        recent = cv[cv.cutoff.isin(cutoffs[<span class="hljs-built_in">max</span>(<span class="hljs-number">0</span>, j - LAG - RECENT + <span class="hljs-number">1</span>) : j - LAG + <span class="hljs-number">1</span>])]
+        q2 = conformal_quantile(rel(recent), p)
+        ets = cv_ets[cv_ets.cutoff == cutoffs[j]]
+        bounds = {
+            <span class="hljs-string">&quot;residual&quot;</span>: (cur.Light - z * sd, cur.Light + z * sd),
+            <span class="hljs-string">&quot;conformal&quot;</span>: (cur.Light * np.exp(-q), cur.Light * np.exp(q)),
+            <span class="hljs-string">&quot;conformal_recent&quot;</span>: (cur.Light * np.exp(-q2), cur.Light * np.exp(q2)),
+        }
+        <span class="hljs-keyword">for</span> name, (lo, hi) <span class="hljs-keyword">in</span> bounds.items():
+            rows.append(pd.DataFrame({<span class="hljs-string">&quot;method&quot;</span>: name, <span class="hljs-string">&quot;step&quot;</span>: (cur.ds - cur.cutoff).dt.days, <span class="hljs-string">&quot;covered&quot;</span>: ((cur.y &gt;= lo) &amp; (cur.y &lt;= hi)).astype(<span class="hljs-built_in">float</span>), <span class="hljs-string">&quot;width&quot;</span>: hi - lo}))
+        rows.append(pd.DataFrame({<span class="hljs-string">&quot;method&quot;</span>: <span class="hljs-string">&quot;parametric (AutoETS)&quot;</span>, <span class="hljs-string">&quot;step&quot;</span>: (ets.ds - ets.cutoff).dt.days,
+                                  <span class="hljs-string">&quot;covered&quot;</span>: ((ets.y &gt;= ets[<span class="hljs-string">&quot;AutoETS-lo-80&quot;</span>]) &amp; (ets.y &lt;= ets[<span class="hljs-string">&quot;AutoETS-hi-80&quot;</span>])).astype(<span class="hljs-built_in">float</span>),
+                                  <span class="hljs-string">&quot;width&quot;</span>: ets[<span class="hljs-string">&quot;AutoETS-hi-80&quot;</span>] - ets[<span class="hljs-string">&quot;AutoETS-lo-80&quot;</span>]}))
+    res = pd.concat(rows)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;nominal coverage = <span class="hljs-subst">{LEVEL}</span>%, evaluated points per method = <span class="hljs-subst">{<span class="hljs-built_in">len</span>(res) // <span class="hljs-number">4</span>}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(res.groupby(<span class="hljs-string">&quot;method&quot;</span>).agg(coverage=(<span class="hljs-string">&quot;covered&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>), mean_width=(<span class="hljs-string">&quot;width&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>)).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+
+    res[<span class="hljs-string">&quot;horizon&quot;</span>] = pd.cut(res.step, [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">7</span>], labels=[<span class="hljs-string">&quot;day 1-2&quot;</span>, <span class="hljs-string">&quot;day 3-5&quot;</span>, <span class="hljs-string">&quot;day 6-7&quot;</span>])
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\ncoverage by horizon bucket&quot;</span>)
+    <span class="hljs-built_in">print</span>(res.pivot_table(index=<span class="hljs-string">&quot;method&quot;</span>, columns=<span class="hljs-string">&quot;horizon&quot;</span>, values=<span class="hljs-string">&quot;covered&quot;</span>, aggfunc=<span class="hljs-string">&quot;mean&quot;</span>, observed=<span class="hljs-literal">True</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+
+    <span class="hljs-comment"># Coverage should hold in every season, not only on average: split the evaluated points by winter vs rest.</span>
+    ds = pd.concat([cv[cv.cutoff == cutoffs[j]].ds <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(MIN_FINISHED + LAG, <span class="hljs-built_in">len</span>(cutoffs))]).reset_index(drop=<span class="hljs-literal">True</span>)
+    sub = res[res.method == <span class="hljs-string">&quot;conformal_recent&quot;</span>].reset_index(drop=<span class="hljs-literal">True</span>)
+    winter = ds.dt.month.isin([<span class="hljs-number">12</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>]).to_numpy()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nconformal_recent coverage in Dec-Feb: <span class="hljs-subst">{sub.covered[winter].mean():<span class="hljs-number">.3</span>f}</span>  (n=<span class="hljs-subst">{winter.<span class="hljs-built_in">sum</span>()}</span>),  other months: <span class="hljs-subst">{sub.covered[~winter].mean():<span class="hljs-number">.3</span>f}</span>  (n=<span class="hljs-subst">{(~winter).<span class="hljs-built_in">sum</span>()}</span>)&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">nominal coverage = 80%, evaluated points per method = 749
+                      coverage  mean_width
+method                                    
+conformal                0.809      26.160
+conformal_recent         0.814      25.621
+parametric (AutoETS)     0.772      31.777
+residual                 0.828      28.598
+
+coverage by horizon bucket
+horizon               day 1-2  day 3-5  day 6-7
+method                                         
+conformal               0.846    0.788    0.804
+conformal_recent        0.874    0.788    0.794
+parametric (AutoETS)    0.785    0.726    0.827
+residual                0.841    0.813    0.836
+
+conformal_recent coverage in Dec-Feb: 0.750  (n=180),  other months: 0.835  (n=569)
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>conformal</strong> (روی مدل سبک) پوشش 0.809 دارد، یعنی تقریباً همان 80 درصدِ ادعا، با عرض میانگین 26.2 میکروگرم بر مترمکعب. <strong>residual</strong> کمی بیش از حد محتاط است (0.828 با بازه‌ی عریض‌تر 28.6). <strong>parametric</strong> با فرض نرمال 0.772 پوشش می‌دهد، یعنی کمتر از ادعا، با عرض 31.8 (البته مدل نقطه‌ای‌اش هم متفاوت است).</li>
+<li>پوشش با <strong>افق</strong> تغییر می‌کند: روز 1 و 2 بیش از حد پوشش می‌دهد (0.874 برای <code>conformal_recent</code>) و روزهای 3 تا 7 پایین‌تر است (حدود 0.79). دلیلش احتمالاً این است که یک مقدار <code>q</code> برای همه‌ی افق‌ها به کار رفته است. راه بهتر این است که برای هر افق جداگانه <code>q</code> حساب کنیم.</li>
+<li>پوشش با <strong>فصل</strong> هم یکنواخت نیست: <code>conformal_recent</code> در دسامبر تا فوریه (تقریباً از دهم آذر تا نهم اسفند) فقط 0.750 پوشش داده و در بقیه‌ی ماه‌ها 0.835. احتمالاً چون زمستان نوسان بیشتری دارد و فرض exchangeability برقرار نیست. «پوشش میانگین 0.81» دو واقعیت متفاوت را در هم ریخته است.</li>
+</ul>
+</div>
+<p><a id="enbpi"></a></p>
+<div dir="rtl">
+<h3 id="mapie-و-enbpi">MAPIE و EnbPI</h3>
+</div>
+<div dir="rtl">
+<p>کتابخانه‌ی <strong>MAPIE</strong> (نسخه‌ی 1.6) روش‌های conformal را آماده دارد. برای سری زمانی از <code>TimeSeriesRegressor</code> با روش <code>enbpi</code> استفاده می‌کنیم. ایده‌ی آن چنین است: چند مدل روی نمونه‌های <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> ساخته می‌شود (bootstrap یعنی چند بار نمونه‌گیری با جایگذاری از داده‌ی آموزش تا چند مدل کمی متفاوت داشته باشیم؛ در سری زمانی نمونه‌ها را به‌صورت بلوک‌های پیوسته برمی‌داریم تا ترتیب زمانی به هم نریزد). خطای هر نقطه از مدل‌هایی گرفته می‌شود که آن نقطه را ندیده‌اند (خطای out-of-sample، یعنی خطا روی داده‌ی دیده‌نشده در آموزش). بازه برابر است با پیش‌بینی ± صدک آن خطاها. دو حالت را می‌سنجیم: یک بار <a href="12-glossary.html#term-calibration" class="term">calibrate</a> کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با <code>update</code> خطاها را جلو ببریم. اینجا پیش‌بینی <strong>یک‌روزه</strong> است و آخرین سال (از اول فروردین 1400) test است. اجرا: <code>uv run python code/ch05_mapie_enbpi.py</code>.</p>
+<p>مدل نقطه‌ای این بخش یک Ridge است که از <strong>ویژگی‌های تأخیری</strong> (<a href="12-glossary.html#term-lag" class="term">lag</a>) استفاده می‌کند. lag یعنی مقدار همان سری در گذشته‌ی نزدیک: <code>lag1</code> مقدار دیروز، <code>lag2</code> مقدار پریروز و <code>lag7</code> مقدار یک هفته‌ی پیش است. مثال: برای پیش‌بینی فردا، اگر دیروز 40 و هفته‌ی پیش 55 بوده، همین دو عدد به‌عنوان ویژگی به مدل می‌رسند. فقط مقدارهایی را به‌عنوان lag می‌دهیم که هنگام پیش‌بینی واقعاً شناخته‌شده باشند، وگرنه نشت داده پیش می‌آید.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - MAPIE (v1) EnbPI intervals for ONE-day-ahead forecasts, with and without online update.
+
+Point model: Ridge regression on log(y) with lag features. The interval is built by MAPIE&#x27;s
+TimeSeriesRegressor (EnbPI = ensemble batch prediction intervals, built for time series).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> mapie.metrics.regression <span class="hljs-keyword">import</span> regression_coverage_score, regression_mean_width_score
+<span class="hljs-keyword">from</span> mapie.regression <span class="hljs-keyword">import</span> TimeSeriesRegressor
+<span class="hljs-keyword">from</span> mapie.subsample <span class="hljs-keyword">import</span> BlockBootstrap
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> Ridge
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+<span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> StandardScaler
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> load
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)
+ALPHA = <span class="hljs-number">0.2</span>                            <span class="hljs-comment"># 80% intervals</span>
+TEST_START = pd.Timestamp(<span class="hljs-string">&quot;2021-03-21&quot;</span>)  <span class="hljs-comment"># the last year is the test set</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">build_features</span>(<span class="hljs-params">df: pd.DataFrame</span>) -&gt; <span class="hljs-built_in">tuple</span>[pd.DataFrame, pd.Series]:
+    d = df.set_index(<span class="hljs-string">&quot;ds&quot;</span>)
+    y = np.log(d.y)
+    X = pd.DataFrame(index=y.index)
+    X[<span class="hljs-string">&quot;lag1&quot;</span>], X[<span class="hljs-string">&quot;lag2&quot;</span>], X[<span class="hljs-string">&quot;lag7&quot;</span>] = y.shift(<span class="hljs-number">1</span>), y.shift(<span class="hljs-number">2</span>), y.shift(<span class="hljs-number">7</span>)   <span class="hljs-comment"># known when we forecast tomorrow</span>
+    doy = X.index.dayofyear.to_numpy()
+    X[<span class="hljs-string">&quot;sin1&quot;</span>], X[<span class="hljs-string">&quot;cos1&quot;</span>] = np.sin(<span class="hljs-number">2</span> * np.pi * doy / <span class="hljs-number">365.25</span>), np.cos(<span class="hljs-number">2</span> * np.pi * doy / <span class="hljs-number">365.25</span>)
+    X[<span class="hljs-string">&quot;dow&quot;</span>] = X.index.day_of_week
+    X[<span class="hljs-string">&quot;event&quot;</span>] = d.event
+    X = X.dropna()
+    <span class="hljs-keyword">return</span> X, y.loc[X.index]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    X, y = build_features(load(<span class="hljs-string">&quot;pm25&quot;</span>))
+    train, test = X.index &lt; TEST_START, X.index &gt;= TEST_START
+    model = make_pipeline(StandardScaler(), Ridge(alpha=<span class="hljs-number">1.0</span>))
+    cv = BlockBootstrap(n_resamplings=<span class="hljs-number">20</span>, n_blocks=<span class="hljs-number">10</span>, overlapping=<span class="hljs-literal">False</span>, random_state=SEED)
+    y_true = np.exp(y[test].to_numpy())
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">make</span>() -&gt; TimeSeriesRegressor:
+        <span class="hljs-keyword">return</span> TimeSeriesRegressor(model, method=<span class="hljs-string">&quot;enbpi&quot;</span>, cv=cv, agg_function=<span class="hljs-string">&quot;mean&quot;</span>, n_jobs=<span class="hljs-number">1</span>)
+
+    <span class="hljs-comment"># (a) calibrate once, never update</span>
+    m = make().fit(X[train], y[train])
+    pred_a, pis_a = m.predict(X[test], confidence_level=<span class="hljs-number">1</span> - ALPHA, ensemble=<span class="hljs-literal">True</span>)
+    <span class="hljs-comment"># (b) after every day, feed the observed value back (the calibration errors slide forward)</span>
+    m = make().fit(X[train], y[train])
+    Xt, yt = X[test], y[test]
+    pred_b, pis_b = np.zeros(<span class="hljs-built_in">len</span>(Xt)), np.zeros((<span class="hljs-built_in">len</span>(Xt), <span class="hljs-number">2</span>, <span class="hljs-number">1</span>))
+    p0, i0 = m.predict(Xt.iloc[:<span class="hljs-number">1</span>], confidence_level=<span class="hljs-number">1</span> - ALPHA, ensemble=<span class="hljs-literal">True</span>)
+    pred_b[:<span class="hljs-number">1</span>], pis_b[:<span class="hljs-number">1</span>] = p0, i0
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(Xt)):
+        m.update(Xt.iloc[step - <span class="hljs-number">1</span> : step], yt.iloc[step - <span class="hljs-number">1</span> : step])
+        p, i = m.predict(Xt.iloc[step : step + <span class="hljs-number">1</span>], confidence_level=<span class="hljs-number">1</span> - ALPHA, ensemble=<span class="hljs-literal">True</span>)
+        pred_b[step : step + <span class="hljs-number">1</span>], pis_b[step : step + <span class="hljs-number">1</span>] = p, i
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train days=<span class="hljs-subst">{train.<span class="hljs-built_in">sum</span>()}</span>  test days=<span class="hljs-subst">{test.<span class="hljs-built_in">sum</span>()}</span>  nominal coverage=<span class="hljs-subst">{<span class="hljs-number">1</span> - ALPHA:<span class="hljs-number">.0</span>%}</span>&quot;</span>)
+    mae = np.mean(np.<span class="hljs-built_in">abs</span>(y_true - np.exp(pred_a)))
+    naive_mae = np.mean(np.<span class="hljs-built_in">abs</span>(y_true - np.exp(X.loc[test, <span class="hljs-string">&quot;lag1&quot;</span>].to_numpy())))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;1-day-ahead MAE (ug/m3): ridge = <span class="hljs-subst">{mae:<span class="hljs-number">.2</span>f}</span>   naive (yesterday) = <span class="hljs-subst">{naive_mae:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> name, pis <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;EnbPI, no update&quot;</span>, pis_a), (<span class="hljs-string">&quot;EnbPI, with update&quot;</span>, pis_b)]:
+        lo, hi = np.exp(pis[:, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>]), np.exp(pis[:, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>])   <span class="hljs-comment"># back to ug/m3</span>
+        iv = np.stack([lo, hi], axis=<span class="hljs-number">1</span>)[:, :, <span class="hljs-literal">None</span>]
+        cov = regression_coverage_score(y_true, iv)[<span class="hljs-number">0</span>]
+        width = regression_mean_width_score(iv)[<span class="hljs-number">0</span>]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:20s}</span> coverage=<span class="hljs-subst">{cov:<span class="hljs-number">.3</span>f}</span>  mean width=<span class="hljs-subst">{width:<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train days=2915  test days=365  nominal coverage=80%
+1-day-ahead MAE (ug/m3): ridge = 5.96   naive (yesterday) = 6.10
+EnbPI, no update     coverage=0.822  mean width=19.1
+EnbPI, with update   coverage=0.822  mean width=19.1
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>مدل ridge برای یک روز بعد MAE برابر 5.96 دارد و روش «دیروز» 6.10.</li>
+<li>پوشش EnbPI برابر 0.822 است (ادعا: 0.80) با عرض 19.1.</li>
+<li><code>update</code> اینجا <strong>تفاوت قابل‌دیدنی</strong> ایجاد نکرد (با سه رقم اعشار عرض و پوشش یکی است؛ در مقیاس لگاریتمی عرض میانگین 0.619 بدون <code>update</code> در برابر 0.623 با <code>update</code> است، یعنی <code>update</code> کار می‌کند ولی اثرش ناچیز است). توضیح محتمل: 2915 خطا در calibration داریم و هر روز فقط یکی به آن‌ها اضافه می‌شود. احتمالاً اگر calibration کوچک‌تر باشد (مثلاً 500 روز) <code>update</code> اثر بیشتری دارد، ولی این را روی این داده امتحان نکرده‌ایم.</li>
+</ul>
+</div>
+<p><a id="sec-10"></a></p>
+<div dir="rtl">
+<h2 id="7-مثال-دوم-دوچرخههای-اشتراکی-دو-دام">7. مثال دوم: دوچرخه‌های اشتراکی (دو دام)</h2>
+</div>
+<div dir="rtl">
+<p>مجموعه‌ی UCI Bike Sharing تعداد روزانه‌ی کرایه‌ی دوچرخه در واشینگتن است (731 روز، 2 سال). این سری دو درس دارد که سری تهران نشان نمی‌دهد:</p>
+<ol>
+<li><strong>دام دو چرخه:</strong> با فقط دو سال داده، هر روز از سال فقط دو مشاهده دارد. مؤلفه‌ی سالانه‌ی MSTL می‌تواند این دو مشاهده را «حفظ» کند و باقی‌مانده را به‌طور مصنوعی بسیار کوچک نشان دهد. <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> باقی‌مانده با مؤلفه‌ی سالانه 0.011 است، در برابر 0.260 وقتی فقط مؤلفه‌ی هفتگی داریم (این 0.260 همان عدد سری تهران نیست؛ تصادفاً برابر شده است)؛ این <strong>مشکوک</strong> است، چون داده نمی‌تواند این‌قدر قابل پیش‌بینی باشد. در سری تهران با 9 سال داده این مشکل وجود ندارد.</li>
+<li><strong>تعطیلات رسمی</strong> به‌عنوان رویداد جدا: گذشته را تمیز می‌کنیم (مقدار روز تعطیل را با median همان روز هفته در 1 و 2 هفته‌ی قبل و بعد عوض می‌کنیم)، مدل را روی سری تمیز می‌سازیم، یک <strong>ضریب تعطیلی</strong> از گذشته برآورد می‌کنیم و پیش‌بینی روزهای تعطیل را در آن ضرب می‌کنیم.</li>
+</ol>
+<p>اجرا: <code>uv run python code/ch05_bike_second.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - second example: UCI Bike Sharing (2 years, daily) - two lessons the Tehran series cannot give.
+
+1. The &quot;two cycles&quot; trap: with only TWO years, a yearly seasonal component has two observations per
+   day of the year, so a decomposition can memorise it.
+2. Scheduled events handled SEPARATELY (public holidays): clean the past, forecast, multiply by a factor.
+   Recipe per forecast origin (data up to the cutoff only):
+     a. replace past holiday values by the median of the same weekday +-1 and +-2 weeks (holidays excluded)
+     b. fit AutoETS on the cleaned series
+     c. holiday factor = median(actual / cleaned value) over past holidays
+     d. forecast, then multiply the horizon days that are holidays by the factor
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> statsforecast <span class="hljs-keyword">import</span> StatsForecast
+<span class="hljs-keyword">from</span> statsforecast.models <span class="hljs-keyword">import</span> AutoETS
+<span class="hljs-keyword">from</span> statsmodels.tsa.seasonal <span class="hljs-keyword">import</span> MSTL
+
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> CONFIGS, get_cv, load, score_table, wape
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)
+H = CONFIGS[<span class="hljs-string">&quot;bike&quot;</span>][<span class="hljs-string">&quot;H&quot;</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">clean_holidays</span>(<span class="hljs-params">train: pd.DataFrame</span>) -&gt; <span class="hljs-built_in">tuple</span>[pd.DataFrame, <span class="hljs-built_in">float</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Return (series with holidays replaced, holiday factor). `train` has ds, y, event.&quot;&quot;&quot;</span>
+    y = train.set_index(<span class="hljs-string">&quot;ds&quot;</span>).y
+    is_hol = train.set_index(<span class="hljs-string">&quot;ds&quot;</span>).event.astype(<span class="hljs-built_in">bool</span>)
+    cleaned, ratios = y.copy(), []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> y.index[is_hol]:
+        neigh = [t + pd.Timedelta(days=d) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (-<span class="hljs-number">14</span>, -<span class="hljs-number">7</span>, <span class="hljs-number">7</span>, <span class="hljs-number">14</span>)]
+        vals = [y[n] <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> neigh <span class="hljs-keyword">if</span> n <span class="hljs-keyword">in</span> y.index <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> is_hol[n]]
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(vals) &gt;= <span class="hljs-number">2</span>:
+            cleaned[t] = <span class="hljs-built_in">float</span>(np.median(vals))
+            ratios.append(y[t] / cleaned[t])
+    out = train.copy()
+    out[<span class="hljs-string">&quot;y&quot;</span>] = cleaned.to_numpy()
+    <span class="hljs-keyword">return</span> out, (<span class="hljs-built_in">float</span>(np.median(ratios)) <span class="hljs-keyword">if</span> ratios <span class="hljs-keyword">else</span> <span class="hljs-number">1.0</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load(<span class="hljs-string">&quot;bike&quot;</span>)
+    cv = get_cv(df, <span class="hljs-string">&quot;bike&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(df)}</span> days, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(cv.cutoff.unique())}</span> windows of <span class="hljs-subst">{H}</span> days&quot;</span>)
+    <span class="hljs-built_in">print</span>(score_table(cv, df).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- 1. the two-cycles trap&quot;</span>)
+    y = np.log(df.set_index(<span class="hljs-string">&quot;ds&quot;</span>).y.asfreq(<span class="hljs-string">&quot;D&quot;</span>))
+    weekly = MSTL(y, periods=(<span class="hljs-number">7</span>,)).fit()
+    both = MSTL(y, periods=(<span class="hljs-number">7</span>, <span class="hljs-number">365</span>)).fit()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of log(y):                         <span class="hljs-subst">{y.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of remainder, weekly season only:  <span class="hljs-subst">{weekly.resid.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;std of remainder, weekly + yearly:     <span class="hljs-subst">{both.resid.std():<span class="hljs-number">.3</span>f}</span>   # suspiciously small&quot;</span>)
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- 2. holidays as a separate scheduled event&quot;</span>)
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    sf = StatsForecast(models=[AutoETS(season_length=<span class="hljs-number">7</span>)], freq=<span class="hljs-string">&quot;D&quot;</span>, n_jobs=<span class="hljs-number">1</span>)
+    hol_days = <span class="hljs-built_in">set</span>(df.loc[df.event == <span class="hljs-number">1</span>, <span class="hljs-string">&quot;ds&quot;</span>])
+    rows = []
+    <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cutoffs:
+        train = df[df.ds &lt;= c]
+        truth = df[(df.ds &gt; c) &amp; (df.ds &lt;= c + pd.Timedelta(days=H))].set_index(<span class="hljs-string">&quot;ds&quot;</span>).y
+        raw = sf.forecast(df=train[[<span class="hljs-string">&quot;unique_id&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]], h=H).set_index(<span class="hljs-string">&quot;ds&quot;</span>).AutoETS
+        clean, factor = clean_holidays(train)
+        base = sf.forecast(df=clean[[<span class="hljs-string">&quot;unique_id&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]], h=H).set_index(<span class="hljs-string">&quot;ds&quot;</span>).AutoETS
+        adj = base.copy()
+        <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> adj.index:
+            <span class="hljs-keyword">if</span> d <span class="hljs-keyword">in</span> hol_days:
+                adj[d] = base[d] * factor
+        rows.append(pd.DataFrame({<span class="hljs-string">&quot;y&quot;</span>: truth, <span class="hljs-string">&quot;raw&quot;</span>: raw, <span class="hljs-string">&quot;cleaned&quot;</span>: base, <span class="hljs-string">&quot;cleaned+factor&quot;</span>: adj,
+                                  <span class="hljs-string">&quot;is_holiday&quot;</span>: [d <span class="hljs-keyword">in</span> hol_days <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> truth.index], <span class="hljs-string">&quot;factor&quot;</span>: factor}))
+    r = pd.concat(rows)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;windows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(cutoffs)}</span>  points=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(r)}</span>  holiday points=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(r.is_holiday.<span class="hljs-built_in">sum</span>())}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;holiday factor estimated at the last origin: <span class="hljs-subst">{r.factor.iloc[-<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;variant&#x27;</span>:16s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;WAPE all&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;WAPE holidays&#x27;</span>:&gt;14s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;WAPE non-holidays&#x27;</span>:&gt;18s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;raw&quot;</span>, <span class="hljs-string">&quot;cleaned&quot;</span>, <span class="hljs-string">&quot;cleaned+factor&quot;</span>]:
+        h, n = r[r.is_holiday], r[~r.is_holiday]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{v:16s}</span> <span class="hljs-subst">{wape(r.y, r[v]):<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{wape(h.y, h[v]):<span class="hljs-number">14.3</span>f}</span> <span class="hljs-subst">{wape(n.y, n[v]):<span class="hljs-number">18.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">731 days, 24 windows of 14 days
+                    MAE   WAPE  sMAPE   MASE
+model                                       
+Naive          1223.440  0.200  0.276  1.396
+SeasonalNaive  1145.244  0.187  0.233  1.304
+AutoETS         966.236  0.158  0.190  1.099
+MSTL           1067.771  0.175  0.212  1.220
+
+--- 1. the two-cycles trap
+std of log(y):                         0.583
+std of remainder, weekly season only:  0.260
+std of remainder, weekly + yearly:     0.011   # suspiciously small
+
+--- 2. holidays as a separate scheduled event
+windows=24  points=336  holiday points=9
+holiday factor estimated at the last origin: 0.902
+variant           WAPE all  WAPE holidays  WAPE non-holidays
+raw                  0.158          0.443              0.152
+cleaned              0.152          0.427              0.147
+cleaned+factor       0.151          0.375              0.147
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>در این داده (2 سال، افق 14 روز) AutoETS بهترین است (WAPE برابر 0.158) و Naive بدترین (0.200)؛ درست برعکس تهران. به همین دلیل می‌گوییم <strong>همیشه خودت اندازه بگیر</strong>.</li>
+<li>تعطیلات: تمیزکردن WAPE را از 0.158 به 0.152 می‌رساند و ضریب 0.902 آن را به 0.151. روی خود روزهای تعطیل بهبود بزرگ‌تر است (از 0.443 به 0.375)، ولی فقط 9 نقطه‌ی تعطیل داریم، پس این عددها لرزان‌اند.</li>
+</ul>
+</div>
+<p><a id="sec-11"></a></p>
+<div dir="rtl">
+<h2 id="چکلیست-تولید">چک‌لیست تولید</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>اول baseline (Naive و seasonal naive) و بعد مدل. اگر مدل از baseline بهتر نیست، همان baseline را مستقر کن.</li>
+<li>backtest را زمانی و rolling بساز؛ هرگز split تصادفی نه.</li>
+<li>معیارها را پیش از دیدن نتیجه انتخاب کن (WAPE برای تصمیم‌های «درصدی»، MASE برای مقایسه‌ی سری‌های مختلف).</li>
+<li>رویداد شناخته‌شده را اول اندازه بگیر و بعد به مدل بده.</li>
+<li>gate را برای هر کانال پیش‌بینی (هر شهر، هر محصول) جداگانه اجرا کن، نه یک بار برای کل مدل.</li>
+<li>پوشش بازه را به‌صورت دوره‌ای اندازه بگیر و به تفکیک افق و فصل نگاه کن.</li>
+<li>مدل‌ها را به‌صورت دوره‌ای (مثلاً هر هفته) با داده‌ی تازه دوباره بساز و <a href="12-glossary.html#term-data-drift" class="term">drift</a> (تغییر تدریجی ویژگی داده‌ی ورودی نسبت به زمان آموزش) را زیر نظر بگیر (<a href="09-model-lifecycle.html">فصل 9</a>).</li>
+</ul>
+</div>
+<p><a id="sec-12"></a></p>
+<div dir="rtl">
+<h2 id="اشتباههای-رایج">اشتباه‌های رایج</h2>
+</div>
+<div dir="rtl">
+<ol>
+<li><strong>مقایسه نکردن با Naive.</strong> اینجا Naive از دو مدل «حرفه‌ای» بهتر بود.</li>
+<li><strong>یک split و یک عدد.</strong> با 120 origin اطمینان بسیار بیشتری داریم.</li>
+<li><strong>استفاده از آینده در gate یا conformal.</strong> فقط پنجره‌های تمام‌شده.</li>
+<li><strong>تنظیم مدل روی همان backtest که گزارش می‌شود.</strong> اگر تعداد هارمونیک را با همین 120 پنجره انتخاب کنیم، عدد نهایی خوش‌بینانه است. ما <code>K_HARMONICS = 2</code> را از قبل ثابت گرفتیم و فقط در تمرین 4 مقایسه کردیم.</li>
+<li><strong>اعتماد به «پوشش میانگین».</strong> باید به تفکیک افق و فصل هم نگاه کرد.</li>
+<li><strong>ادعای اثر تقویمی بدون اندازه‌گیری.</strong> نوروز اثر داشت، ولی نه در همه‌ی سال‌ها (در 1397 نسبت 1.23 بود، یعنی برعکس).</li>
+<li><strong>استفاده از مؤلفه‌ی سالانه‌ی MSTL روی دو سال داده</strong> (دام دو چرخه).</li>
+<li><strong>برگرداندن میانگین لگاریتم با <code>exp</code> و فکر کردن به اینکه میانگین است.</strong> نتیجه median است.</li>
+</ol>
+</div>
+<p><a id="sec-13"></a></p>
+<div dir="rtl">
+<h2 id="تمرینها">تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>کد همه‌ی تمرین‌ها در یک فایل است. بعد از تلاش خودت اجرایش کن: <code>uv run python code/ch05_exercises.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - code behind the exercise solutions.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> warnings
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">import</span> ch05_gate
+<span class="hljs-keyword">import</span> ch05_light
+<span class="hljs-keyword">from</span> ch05_backtest <span class="hljs-keyword">import</span> mase_window, smape, wape
+<span class="hljs-keyword">from</span> ch05_intervals <span class="hljs-keyword">import</span> LAG, MIN_FINISHED, conformal_quantile
+<span class="hljs-keyword">from</span> ch05_light <span class="hljs-keyword">import</span> get_full_cv
+
+warnings.filterwarnings(<span class="hljs-string">&quot;ignore&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exercise_1</span>() -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Metrics by hand on 4 days with a seasonal period of 4 (toy numbers).&quot;&quot;&quot;</span>
+    history = np.array([<span class="hljs-number">100</span>, <span class="hljs-number">120</span>, <span class="hljs-number">90</span>, <span class="hljs-number">110</span>, <span class="hljs-number">104</span>, <span class="hljs-number">126</span>, <span class="hljs-number">92</span>, <span class="hljs-number">112</span>], dtype=<span class="hljs-built_in">float</span>)  <span class="hljs-comment"># 2 &quot;weeks&quot; of 4 days</span>
+    y = np.array([<span class="hljs-number">108</span>, <span class="hljs-number">130</span>, <span class="hljs-number">95</span>, <span class="hljs-number">118</span>], dtype=<span class="hljs-built_in">float</span>)
+    f = np.array([<span class="hljs-number">104</span>, <span class="hljs-number">126</span>, <span class="hljs-number">92</span>, <span class="hljs-number">112</span>], dtype=<span class="hljs-built_in">float</span>)                           <span class="hljs-comment"># seasonal naive = last &quot;week&quot;</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;MAE=<span class="hljs-subst">{np.mean(np.<span class="hljs-built_in">abs</span>(y - f)):<span class="hljs-number">.2</span>f}</span>  WAPE=<span class="hljs-subst">{wape(y, f):<span class="hljs-number">.3</span>f}</span>  sMAPE=<span class="hljs-subst">{smape(y, f):<span class="hljs-number">.3</span>f}</span>  &quot;</span>
+          <span class="hljs-string">f&quot;MASE=<span class="hljs-subst">{mase_window(y, f, history, m=<span class="hljs-number">4</span>):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exercise_2</span>(<span class="hljs-params">cv: pd.DataFrame</span>) -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Make the gate stricter or looser: K (how many windows it looks at) and the margin.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">for</span> k, margin <span class="hljs-keyword">in</span> [(<span class="hljs-number">8</span>, <span class="hljs-number">0.95</span>), (<span class="hljs-number">16</span>, <span class="hljs-number">0.95</span>), (<span class="hljs-number">8</span>, <span class="hljs-number">1.0</span>), (<span class="hljs-number">8</span>, <span class="hljs-number">0.8</span>)]:
+        r = ch05_gate.run_gate(cv, <span class="hljs-string">&quot;Light&quot;</span>, k=k, margin=margin)
+        shown = r[r.show]
+        w = shown.abs_err_candidate.<span class="hljs-built_in">sum</span>() / shown.abs_y.<span class="hljs-built_in">sum</span>() <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(shown) <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;K=<span class="hljs-subst">{k:2d}</span> margin=<span class="hljs-subst">{margin}</span>: shown <span class="hljs-subst">{<span class="hljs-built_in">len</span>(shown):3d}</span>/<span class="hljs-subst">{<span class="hljs-built_in">len</span>(r)}</span>  WAPE on shown windows = <span class="hljs-subst">{w:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exercise_3</span>(<span class="hljs-params">cv: pd.DataFrame</span>) -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Conformal intervals on ABSOLUTE errors instead of relative ones (80%).&quot;&quot;&quot;</span>
+    cutoffs = <span class="hljs-built_in">sorted</span>(cv.cutoff.unique())
+    covered, widths = [], []
+    <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(MIN_FINISHED + LAG, <span class="hljs-built_in">len</span>(cutoffs)):
+        past = cv[cv.cutoff.isin(cutoffs[: j - LAG + <span class="hljs-number">1</span>])]
+        cur = cv[cv.cutoff == cutoffs[j]]
+        q = conformal_quantile((past.y - past.Light).<span class="hljs-built_in">abs</span>().to_numpy(), <span class="hljs-number">0.8</span>)
+        covered += <span class="hljs-built_in">list</span>(((cur.y &gt;= cur.Light - q) &amp; (cur.y &lt;= cur.Light + q)))
+        widths.append(<span class="hljs-number">2</span> * q)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;absolute-error conformal: coverage=<span class="hljs-subst">{np.mean(covered):<span class="hljs-number">.3</span>f}</span>  mean width=<span class="hljs-subst">{np.mean(widths):<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exercise_4</span>(<span class="hljs-params">df: pd.DataFrame, cv: pd.DataFrame</span>) -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Ablation: how many yearly sin/cos harmonics does the light model need? (0 = none at all)&quot;&quot;&quot;</span>
+    base = cv[[<span class="hljs-string">&quot;unique_id&quot;</span>, <span class="hljs-string">&quot;ds&quot;</span>, <span class="hljs-string">&quot;cutoff&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]]
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>):
+        ch05_light.K_HARMONICS = k
+        out = ch05_light.add_light(base, df, <span class="hljs-string">&quot;pm25&quot;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;yearly harmonics = <span class="hljs-subst">{k}</span>:  WAPE = <span class="hljs-subst">{wape(out.y, out.Light):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    ch05_light.K_HARMONICS = <span class="hljs-number">2</span>
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    data, cv_all = get_full_cv(<span class="hljs-string">&quot;pm25&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Exercise 1&quot;</span>);  exercise_1()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 2&quot;</span>); exercise_2(cv_all)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 3&quot;</span>); exercise_3(cv_all)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 4&quot;</span>); exercise_4(data, cv_all)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Exercise 1
+MAE=4.25  WAPE=0.038  sMAPE=0.038  MASE=1.214
+
+Exercise 2
+K= 8 margin=0.95: shown  71/120  WAPE on shown windows = 0.302
+K=16 margin=0.95: shown  75/120  WAPE on shown windows = 0.275
+K= 8 margin=1.0: shown  79/120  WAPE on shown windows = 0.290
+K= 8 margin=0.8: shown  38/120  WAPE on shown windows = 0.304
+
+Exercise 3
+absolute-error conformal: coverage=0.794  mean width=24.9
+
+Exercise 4
+yearly harmonics = 0:  WAPE = 0.274
+yearly harmonics = 1:  WAPE = 0.270
+yearly harmonics = 2:  WAPE = 0.267
+yearly harmonics = 4:  WAPE = 0.266
+</code></pre>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> با <code>history = [100, 120, 90, 110, 104, 126, 92, 112]</code> (دو «هفته‌ی 4 روزه»)، <code>y = [108, 130, 95, 118]</code> و <code>f = [104, 126, 92, 112]</code> معیارهای MAE، WAPE و MASE را با دست حساب کن.</p>
+<details dir="rtl">
+<summary dir="rtl">حل</summary>
+<div dir="rtl">
+<p>خطاهای مطلق <code>[4, 4, 3, 6]</code> هستند، پس <code>MAE = 4.25</code> و <code>WAPE = 17 / 451 ≈ 0.038</code>. برای MASE مقیاس را از تاریخچه می‌گیریم: اختلاف هر مقدار با مقدار 4 گام قبل‌تر <code>[4, 6, 2, 2]</code> است و میانگینش 3.5 می‌شود. پس <code>MASE = 4.25 / 3.5 ≈ 1.214</code>. خروجی کد هم همین را نشان می‌دهد.</p>
+</div>
+</details>
+<p><strong>تمرین 2.</strong> gate را سخت‌گیرتر و آسان‌گیرتر کن (با تغییر <code>K</code> و حاشیه) و ببین چند پنجره نشان داده می‌شود و WAPE روی آن‌ها چقدر است.</p>
+<details dir="rtl">
+<summary dir="rtl">حل</summary>
+<div dir="rtl">
+<p>با <code>K=8</code> و حاشیه‌ی 0.95: 71 پنجره و WAPE برابر 0.302. با <code>K=16</code>: 75 پنجره و 0.275 (نگاه به تاریخچه‌ی بلندتر، تصمیم بهتر). با حاشیه‌ی 1.0 (فقط «بهتر از baseline»): 79 پنجره و 0.290. با حاشیه‌ی 0.8 (دست‌کم 20 درصد بهتر): فقط 38 پنجره و 0.304. حاشیه‌ی سخت‌گیرانه‌تر تعداد نمایش را کم می‌کند، ولی کیفیت پنجره‌های نمایش‌داده‌شده را بهتر نمی‌کند (0.304 در برابر 0.302). بزرگ‌تر کردن <code>K</code> کمک می‌کند (البته مجموعه‌ی پنجره‌های نمایش‌داده‌شده در هر ردیف فرق دارد، پس مقایسه‌ی مستقیم دقیق نیست). هر دو نتیجه به نوسان نمونه‌ها حساس‌اند؛ برای ارزیابی جدی‌تر باید backtest طولانی‌تری بسازی.</p>
+</div>
+</details>
+<p><strong>تمرین 3.</strong> بازه‌ی conformal را با خطای <strong>مطلق</strong> (به‌جای خطای نسبی) بساز. پوشش و عرض چقدر می‌شود؟</p>
+<details dir="rtl">
+<summary dir="rtl">حل</summary>
+<div dir="rtl">
+<p>پوشش 0.794 و عرض میانگین 24.9 می‌شود. نسبت به روش نسبی (پوشش 0.809 و عرض 26.2) بازه باریک‌تر است و پوشش کمی کمتر. توضیح محتمل: روش مطلق برای همه‌ی روزها عرض ثابتی می‌دهد، پس روزهای کم‌آلودگی را بیش از حد و روزهای پرآلودگی را کمتر از حد لازم می‌پوشاند؛ روش نسبی عرض را با بزرگ‌ترشدن پیش‌بینی بزرگ‌تر می‌کند.</p>
+</div>
+</details>
+<p><strong>تمرین 4.</strong> در مدل سبک تعداد هارمونیک‌های سالانه را 0، 1، 2 و 4 کن. چه اتفاقی می‌افتد؟</p>
+<details dir="rtl">
+<summary dir="rtl">حل</summary>
+<div dir="rtl">
+<p>WAPE به‌ترتیب 0.274، 0.270، 0.267 و 0.266 می‌شود. حتی بدون هیچ هارمونیک سالانه (0.274) مدل خیلی بهتر از Naive (0.319) است؛ پس بیشتر برتری از ویژگی‌های سطح اخیر (امروز و میانگین هفت روز) و روز هفته می‌آید و هارمونیک‌ها فقط کمی کمک می‌کنند. درس: همیشه یک <a href="12-glossary.html#term-ablation" class="term">ablation</a> بگیر (یک جزء را حذف کن و اثرش را اندازه بگیر) تا بدانی کدام بخش مدل واقعاً کار می‌کند.</p>
+</div>
+</details>
+</div>
+<p><a id="sec-14"></a></p>
+<div dir="rtl">
+<h2 id="جمعبندی">جمع‌بندی</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>در PM2.5 تهران، Naive از AutoETS و MSTL بهتر بود؛ برای دوچرخه‌ها برعکس. <strong>همیشه اندازه بگیر.</strong></li>
+<li>یک مدل سبک (ridge روی سطح اخیر و تقویم) حدود 16 درصد از Naive بهتر شد و 7 روز آینده را با MASE برابر 0.745 پیش‌بینی کرد.</li>
+<li>نوروز واقعاً اثر دارد (میانه‌ی نسبت 0.64 و 8 سال از 9)، ولی فقط 26 روز نمونه داریم و بهبود حاصل از دادن آن به مدل کوچک و لرزان است.</li>
+<li>gate وقتی مدل برتری واقعی دارد مفید است؛ وقتی ندارد، فقط نویز تولید می‌کند.</li>
+<li>conformal پوشش 0.809 داد (نزدیک 80 درصد)، ولی پوشش در زمستان پایین‌تر بود (0.75). پوشش را به تفکیک افق و فصل بسنج.</li>
+<li>فصل بعد: رفتار تکرارشونده‌ی مشتری‌ها (کی دوباره می‌آید؟).</li>
+</ul>
+</div>
+<p><a id="sec-15"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>Hyndman و Athanasopoulos، <em>Forecasting: Principles and Practice</em> (FPP3): معیارهای خطا: <a href="https://otexts.com/fpp3/accuracy.html" target="_blank" rel="noopener">https://otexts.com/fpp3/accuracy.html</a>؛ ارزیابی با cross-validation سری زمانی: <a href="https://otexts.com/fpp3/tscv.html" target="_blank" rel="noopener">https://otexts.com/fpp3/tscv.html</a>؛ ETS: <a href="https://otexts.com/fpp3/ets.html" target="_blank" rel="noopener">https://otexts.com/fpp3/ets.html</a></li>
+<li>statsmodels 0.15.0، <code>ETSModel</code>: <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.exponential_smoothing.ets.ETSModel.html" target="_blank" rel="noopener">https://www.statsmodels.org/stable/generated/statsmodels.tsa.exponential_smoothing.ets.ETSModel.html</a></li>
+<li>statsmodels 0.15.0، <code>MSTL</code>: <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.MSTL.html" target="_blank" rel="noopener">https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.MSTL.html</a></li>
+<li>Nixtla statsforecast، مدل‌ها (<code>AutoETS</code>، <code>SeasonalNaive</code>، <code>MSTL</code>): <a href="https://nixtlaverse.nixtla.io/statsforecast/src/core/models.html" target="_blank" rel="noopener">https://nixtlaverse.nixtla.io/statsforecast/src/core/models.html</a></li>
+<li>Nixtla statsforecast، <code>cross_validation</code> (پارامترهای <code>h</code>، <code>step_size</code>، <code>n_windows</code>، <code>input_size</code>، <code>level</code>): <a href="https://nixtlaverse.nixtla.io/statsforecast/src/core/core.html" target="_blank" rel="noopener">https://nixtlaverse.nixtla.io/statsforecast/src/core/core.html</a></li>
+<li>Nixtla statsforecast، راهنمای شروع: <a href="https://nixtlaverse.nixtla.io/statsforecast/docs/getting-started/getting_started_complete.html" target="_blank" rel="noopener">https://nixtlaverse.nixtla.io/statsforecast/docs/getting-started/getting_started_complete.html</a></li>
+<li>Nixtla statsforecast، <code>ConformalIntervals</code> (روش جایگزین conformal درون خود کتابخانه): <a href="https://nixtlaverse.nixtla.io/statsforecast/docs/tutorials/conformalprediction.html" target="_blank" rel="noopener">https://nixtlaverse.nixtla.io/statsforecast/docs/tutorials/conformalprediction.html</a></li>
+<li>MAPIE v1، فهرست API (<code>TimeSeriesRegressor</code>، <code>BlockBootstrap</code>): <a href="https://mapie.readthedocs.io/en/latest/api/" target="_blank" rel="noopener">https://mapie.readthedocs.io/en/latest/api/</a></li>
+<li>MAPIE v1، مثال EnbPI برای سری زمانی: <a href="https://mapie.readthedocs.io/en/latest/generated/regression/2-advanced-analysis/plot_timeseries_enbpi/" target="_blank" rel="noopener">https://mapie.readthedocs.io/en/latest/generated/regression/2-advanced-analysis/plot_timeseries_enbpi/</a></li>
+<li>Angelopoulos و Bates، <em>A Gentle Introduction to Conformal Prediction</em>: <a href="https://arxiv.org/abs/2107.07511" target="_blank" rel="noopener">https://arxiv.org/abs/2107.07511</a></li>
+<li>Xu و Xie، <em>Conformal prediction for dynamic time-series</em> (EnbPI): <a href="https://arxiv.org/abs/2010.09107" target="_blank" rel="noopener">https://arxiv.org/abs/2010.09107</a></li>
+<li>scikit-learn، <code>Ridge</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html</a></li>
+<li>مجموعه‌داده‌ی Tehran-Airnow: <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></li>
+<li>UCI Bike Sharing Dataset: <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="04-anomaly-detection.html"><span>قبلی</span>فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a><a class="pager-next" href="06-recurring-events.html"><span>بعدی</span>فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/05-forecasting.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#چیزی-که-تا-آخر-فصل-میسازی">چیزی که تا آخر فصل می‌سازی</a></li><li class="l2"><a href="#شهود">شهود</a></li><li class="l3"><a href="#پیشبینی-یعنی-چه-و-چرا-اول-baseline">پیش‌بینی یعنی چه، و چرا اول baseline؟</a></li><li class="l3"><a href="#ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</a></li><li class="l3"><a href="#mstl-بیش-از-یک-فصل">MSTL: بیش از یک فصل</a></li><li class="l3"><a href="#چرا-backtest-و-نه-یک-تقسیم-ساده">چرا backtest و نه یک تقسیم ساده؟</a></li><li class="l3"><a href="#معیارهای-خطا">معیارهای خطا</a></li><li class="l2"><a href="#داده-pm25-روزانهی-تهران">داده: PM2.5 روزانه‌ی تهران</a></li><li class="l3"><a href="#چه-چیزی-داخل-این-سری-است">چه چیزی داخل این سری است؟</a></li><li class="l2"><a href="#1-backtest-پایه">1. backtest پایه</a></li><li class="l3"><a href="#خواندن-نتیجه">خواندن نتیجه</a></li><li class="l2"><a href="#2-ets-با-statsmodels">2. ETS با statsmodels</a></li><li class="l2"><a href="#3-نوروز-رویداد-شناختهشده-را-اول-اندازه-بگیر">3. نوروز: رویداد شناخته‌شده را اول اندازه بگیر</a></li><li class="l2"><a href="#4-یک-مدل-سبک-ridge-روی-ویژگیهای-تقویمی-و-سطح-اخیر">4. یک مدل سبک: ridge روی ویژگی‌های تقویمی و سطح اخیر</a></li><li class="l2"><a href="#5-forecast-gate-فقط-وقتی-نشان-بده-که-میارزد">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</a></li><li class="l2"><a href="#6-بازهی-پیشبینی-و-پوشش-واقعی">6. بازه‌ی پیش‌بینی و پوشش واقعی</a></li><li class="l3"><a href="#mapie-و-enbpi">MAPIE و EnbPI</a></li><li class="l2"><a href="#7-مثال-دوم-دوچرخههای-اشتراکی-دو-دام">7. مثال دوم: دوچرخه‌های اشتراکی (دو دام)</a></li><li class="l2"><a href="#چکلیست-تولید">چک‌لیست تولید</a></li><li class="l2"><a href="#اشتباههای-رایج">اشتباه‌های رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#جمعبندی">جمع‌بندی</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

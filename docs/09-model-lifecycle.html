@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 9: چرخه‌ی عمر مدل در production · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html" class="active" aria-current="page">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-9-چرخهی-عمر-مدل-در-production">فصل 9: چرخه‌ی عمر مدل در production</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> یاد بگیری یک مدل سبک را مثل یک «محصول نرم‌افزاری» نگه‌داری کنی: داده‌اش نسخه داشته باشد، تست نهایی‌اش دست‌نخورده بماند، مدل جدید فقط با شواهد جای مدل قبلی را بگیرد، تغییر دنیا را که به آن «<a href="12-glossary.html#term-data-drift" class="term">رانش داده</a>» (<a href="12-glossary.html#term-drift" class="term">drift</a>) می‌گویند به‌موقع بفهمی، حریم خصوصی رعایت شود و در آخر مدل را داخل یک سرویس <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>/Node اجرا کنی.</p>
+</blockquote>
+<p>تا اینجا مدل ساختیم و ارزیابی کردیم. ولی مدلی که یک بار روی لپ‌تاپ خوب جواب داده، هنوز «محصول» نیست. «محصول» یعنی مدلی که در <a href="12-glossary.html#term-production" class="term">production</a> (محیط واقعی و زنده‌ای که کاربران از آن استفاده می‌کنند) کار می‌کند و تو می‌توانی سه سؤال را درباره‌اش جواب بدهی:</p>
+<ol>
+<li><em>این مدل با کدام داده ساخته شد و می‌توانم دقیقاً همان را دوباره بسازم؟</em></li>
+<li><em>مدل جدید واقعاً بهتر است یا فقط به‌نظر می‌آید؟ اگر بدتر شد چطور برگردم؟</em></li>
+<li><em>شش ماه بعد که دنیا عوض شد، از کجا بفهمم؟</em></li>
+</ol>
+<p>این فصل برای همین سه سؤال است. سناریوی ما فیلتر پیامک <a href="12-glossary.html#term-spam-ham" class="term">اسپم</a> (SMS Spam Collection) است، چون کوچک است و با لپ‌تاپ در چند ثانیه اجرا می‌شود. هر چیزی که اینجا یاد می‌گیری درباره‌ی هر مدل سبک دیگری هم صدق می‌کند. اگر مدل متنی این فصل (<a href="12-glossary.html#term-tf-idf" class="term">tf-idf</a> و <a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a>) برایت تازه است، اول فصل <a href="02-text-classification.html">2</a> (مدل خطی روی متن) و <a href="03-fuzzy-matching.html#similarity-measures">3</a> (TF-IDF) را ببین؛ هر جا از آن چیزی لازم باشد، همین‌جا هم کوتاه یادآوری می‌کنیم.</p>
+</div>
+<p><a id="sec-1"></a></p>
+<div dir="rtl">
+<h2 id="نقشهی-فصل-و-ترتیب-اجرا">نقشه‌ی فصل و ترتیب اجرا</h2>
+</div>
+<div dir="rtl">
+<p>اسکریپت‌ها را به‌ترتیب شماره اجرا کن، چون بعضی خروجی قبلی را می‌خوانند (در پوشه‌ی <code>outputs/ch09/</code>). همه‌ی دستورها از ریشه‌ی پروژه (کنار <code>pyproject.toml</code>) اجرا می‌شوند.</p>
+</div>
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>اسکریپت</th>
+<th>چه می‌کند</th>
+<th>به چه نیاز دارد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code/ch09_lib.py</code></td>
+<td>توابع مشترک: خواندن داده، <a href="12-glossary.html#term-data-versioning" class="term">shard</a>، manifest، <a href="12-glossary.html#term-psi" class="term">PSI</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>code/ch09_01_versioning.py</code></td>
+<td>shard‌های immutable، manifest، <a href="12-glossary.html#term-checksum" class="term">checksum</a>، <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>code/ch09_02_promotion.py</code></td>
+<td><a href="12-glossary.html#term-champion-challenger" class="term">champion/challenger</a>، قانون <a href="12-glossary.html#term-promotion" class="term">promotion</a>، <a href="12-glossary.html#term-registry" class="term">registry</a>، rollback</td>
+<td>خروجی 01</td>
+</tr>
+<tr>
+<td><code>code/ch09_03_shadow.py</code></td>
+<td><a href="12-glossary.html#term-shadow-mode" class="term">shadow deployment</a></td>
+<td>خروجی 02</td>
+</tr>
+<tr>
+<td><code>code/ch09_04_drift.py</code></td>
+<td>PSI، <a href="12-glossary.html#term-ks-test" class="term">KS</a>، <a href="12-glossary.html#term-adwin" class="term">ADWIN</a>، <a href="12-glossary.html#term-online-learning" class="term">یادگیری آنلاین</a> با river</td>
+<td>خروجی 02</td>
+</tr>
+<tr>
+<td><code>code/ch09_05_privacy.py</code></td>
+<td><a href="12-glossary.html#term-masking" class="term">masking</a> و <a href="12-glossary.html#term-k-anonymity" class="term">k-anonymity</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>code/ch09_06_export.py</code></td>
+<td>export به <a href="12-glossary.html#term-json" class="term">JSON</a> و <a href="12-glossary.html#term-onnx" class="term">ONNX</a></td>
+<td>خروجی 01</td>
+</tr>
+<tr>
+<td><code>code/ch09_score.ts</code></td>
+<td>امتیازدهی در Node با وزن‌های JSON</td>
+<td>خروجی 06</td>
+</tr>
+<tr>
+<td><code>code/ch09_score_onnx.mjs</code></td>
+<td>امتیازدهی در Node با onnxruntime-node</td>
+<td>خروجی 06 و <code>npm install</code></td>
+</tr>
+<tr>
+<td><code>code/ch09_exercises.py</code></td>
+<td>حل تمرین‌ها</td>
+<td>خروجی 02</td>
+</tr>
+</tbody>
+</table></div></div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch09_01_versioning.py
+uv run python code/ch09_02_promotion.py
+uv run python code/ch09_03_shadow.py
+uv run python code/ch09_04_drift.py
+uv run python code/ch09_05_privacy.py
+uv run python code/ch09_06_export.py
+node code/ch09_score.ts
+</code></pre>
+<div dir="rtl">
+<p>دو اسکریپت آخر (<code>.ts</code> و <code>.mjs</code>) پایتون نیستند و با Node.js اجرا می‌شوند (نسخه‌ی 24 یا بالاتر). این بخش برای تو که برنامه‌نویس TypeScript هستی آشناترین بخش فصل است: همان مدلی را که در پایتون آموزش دادیم در یک سرویس Node اجرا می‌کنیم و عدد خروجی را با پایتون مقایسه می‌کنیم. اگر Node نصب نیست، این بخش را (بخش 7) رد کن؛ بقیه‌ی فصل به آن نیاز ندارد (<a href="00-setup.html#setup-env">نصب Node در راه‌اندازی</a>).</p>
+<blockquote>
+<p><strong>دو نکته‌ی صادقانه درباره‌ی داده.</strong> (1) مجموعه‌داده‌ی SMS هیچ ستون زمان ندارد؛ ما ترتیب فایل را به‌عنوان یک «زمان ساختگی» (<code>ts</code>) به کار می‌بریم تا مکانیک <a href="12-glossary.html#term-split" class="term">split</a> زمانی را تمرین کنیم. در پروژه‌ی واقعی باید زمان واقعی رویداد را داشته باشی. (2) مجموعه‌داده فرستنده ندارد؛ در بخش حریم خصوصی <code>user</code> را ساختگی (تصادفی با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت) می‌سازیم و صریحاً می‌گوییم ساختگی است. هر جا نتیجه‌ای «شبیه‌سازی» باشد، در متن همین را می‌نویسیم.</p>
+</blockquote>
+</div>
+<!-- data-box: sms-spam -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>sms-spam</code></th>
+<th>SMS Spam Collection (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>203.4 KB download, 483.8 KB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py sms-spam</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/sms-spam/sms+spam+collection.zip</code>; then unzip it inside <code>data/sms-spam/</code> and delete the zip, so that these files exist: <code>SMSSpamCollection</code>, <code>readme</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/sms-spam/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<hr>
+<p><a id="versioning"></a></p>
+<div dir="rtl">
+<h2 id="1-نسخهبندی-داده-shardهای-immutable-manifest-و-checksum">1. نسخه‌بندی داده: shard‌های immutable، manifest و checksum</h2>
+</div>
+<div dir="rtl">
+<h3 id="شهود">شهود</h3>
+<p>فرض کن دو هفته پیش مدلی ساختی و حالا کسی می‌پرسد «با چه داده‌ای؟». اگر داده یک فایل <code>train.csv</code> است که هر کس گاهی یک ردیف به آن اضافه یا اصلاح می‌کند، جواب نداری. راه‌حل شبیه کاری است که Git و Docker می‌کنند:</p>
+<ul>
+<li>داده را به <strong>shard</strong> (تکه‌های کوچک فایل) می‌شکنیم و هر shard بعد از نوشته‌شدن <strong>هرگز تغییر نمی‌کند</strong> (immutable). داده‌ی جدید یعنی shard جدید.</li>
+<li>یک <strong><a href="12-glossary.html#term-manifest" class="term">manifest</a></strong> (فهرست) می‌نویسیم: اسم هر shard، تعداد ردیف، بازه‌ی زمانی، و <strong>sha256</strong> محتوایش. sha256 یک تابع <a href="12-glossary.html#term-hash" class="term">hash</a> است: هر محتوا را به یک «اثر انگشت» 64 نویسه‌ای تبدیل می‌کند و اگر حتی یک بایت عوض شود، اثر انگشت کاملاً فرق می‌کند. به همین اثر انگشت <strong><a href="12-glossary.html#term-checksum" class="term">checksum</a></strong> هم می‌گویند.</li>
+<li><strong>شناسه‌ی نسخه‌ی مجموعه‌داده</strong> = sha256 خودِ manifest. پس نسخه یعنی «این دقیقاً همان مجموعه‌ی بایت‌ها».</li>
+</ul>
+<p>مثال کوچک: manifest نسخه‌ی v1 سه shard دارد با hash‌های <code>a1…</code>, <code>b2…</code>, <code>c3…</code>. برای v2 یک shard چهارم اضافه می‌کنیم و manifest جدید می‌نویسیم. سه shard قبلی دست‌نخورده‌اند، پس مدل‌های آموزش‌دیده روی v1 همچنان قابل بازتولیدند و هر کس بخواهد می‌تواند «v2 منهای v1» را دقیق بگیرد.</p>
+<p>برای اینکه هیچ‌وقت روی داده‌ی خراب آموزش ندهی، تابع <code>load_split</code> قبل از خواندن، checksum همه‌ی shard‌ها را وارسی می‌کند و در صورت اختلاف همان لحظه با خطای صریح متوقف می‌شود (به این رفتار fail fast می‌گویند).</p>
+<h3 id="تکراریها-و-نشت-داده-leakage">تکراری‌ها و نشت داده (leakage)</h3>
+<p>در SMS پیام‌های دقیقاً تکراری زیادی هست. اگر یکی در <a href="12-glossary.html#term-train-val-test" class="term">train</a> و نسخه‌ی عیناً مشابهش در test باشد، به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم؛ به این اتفاق <a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) می‌گویند (<a href="01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>). پس در <code>load_sms</code> تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).</p>
+</div>
+<div dir="rtl">
+<h3 id="کد-توابع-مشترک">کد: توابع مشترک</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 helpers: SMS data loading, immutable shards, manifest + checksums.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> hashlib
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">import</span> common
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_sms</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Return the SMS Spam Collection as columns: ts (int), label (0 ham / 1 spam), text.
+
+    The dataset has NO timestamps. We use the file order as a *pseudo* timeline,
+    only to practise temporal splitting mechanics. Exact duplicate texts are dropped
+    (keeping the first) because duplicates across splits are a classic leakage source.
+    &quot;&quot;&quot;</span>
+    folder = common.dataset_dir(<span class="hljs-string">&quot;sms-spam&quot;</span>)
+    df = pd.read_csv(folder / <span class="hljs-string">&quot;SMSSpamCollection&quot;</span>, sep=<span class="hljs-string">&quot;\t&quot;</span>, header=<span class="hljs-literal">None</span>,
+                     names=[<span class="hljs-string">&quot;label&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>], quoting=<span class="hljs-number">3</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)  <span class="hljs-comment"># quoting=3: treat &quot; as ordinary text</span>
+    df = df.drop_duplicates(subset=<span class="hljs-string">&quot;text&quot;</span>, keep=<span class="hljs-string">&quot;first&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+    df[<span class="hljs-string">&quot;label&quot;</span>] = (df[<span class="hljs-string">&quot;label&quot;</span>] == <span class="hljs-string">&quot;spam&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+    df.insert(<span class="hljs-number">0</span>, <span class="hljs-string">&quot;ts&quot;</span>, <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(df)))
+    <span class="hljs-keyword">return</span> df
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sha256_file</span>(<span class="hljs-params">path: Path</span>) -&gt; <span class="hljs-built_in">str</span>:
+    h = hashlib.sha256()
+    <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(path, <span class="hljs-string">&quot;rb&quot;</span>) <span class="hljs-keyword">as</span> f:
+        <span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> <span class="hljs-built_in">iter</span>(<span class="hljs-keyword">lambda</span>: f.read(<span class="hljs-number">1</span> &lt;&lt; <span class="hljs-number">20</span>), <span class="hljs-string">b&quot;&quot;</span>):  <span class="hljs-comment"># read 1 MiB at a time</span>
+            h.update(chunk)
+    <span class="hljs-keyword">return</span> h.hexdigest()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">write_shards</span>(<span class="hljs-params">df: pd.DataFrame, folder: Path, shard_size: <span class="hljs-built_in">int</span>, start_index: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Write df as immutable JSON-lines shards. Existing shard files are never overwritten.&quot;&quot;&quot;</span>
+    folder.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)
+    entries = []
+    <span class="hljs-keyword">for</span> i, lo <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(df), shard_size)):
+        part = df.iloc[lo:lo + shard_size]
+        path = folder / <span class="hljs-string">f&quot;shard-<span class="hljs-subst">{start_index + i:04d}</span>.jsonl&quot;</span>
+        <span class="hljs-keyword">if</span> path.exists():
+            <span class="hljs-keyword">raise</span> FileExistsError(<span class="hljs-string">f&quot;<span class="hljs-subst">{path}</span> already exists: shards are immutable&quot;</span>)
+        part.to_json(path, orient=<span class="hljs-string">&quot;records&quot;</span>, lines=<span class="hljs-literal">True</span>, force_ascii=<span class="hljs-literal">False</span>)
+        os.chmod(path, <span class="hljs-number">0o444</span>)  <span class="hljs-comment"># read-only on disk: a guard rail, not real security</span>
+        entries.append({<span class="hljs-string">&quot;file&quot;</span>: path.name, <span class="hljs-string">&quot;rows&quot;</span>: <span class="hljs-built_in">len</span>(part), <span class="hljs-string">&quot;ts_min&quot;</span>: <span class="hljs-built_in">int</span>(part.ts.<span class="hljs-built_in">min</span>()),
+                        <span class="hljs-string">&quot;ts_max&quot;</span>: <span class="hljs-built_in">int</span>(part.ts.<span class="hljs-built_in">max</span>()), <span class="hljs-string">&quot;sha256&quot;</span>: sha256_file(path)})
+    <span class="hljs-keyword">return</span> entries
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">write_manifest</span>(<span class="hljs-params">folder: Path, shards: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>], splits: <span class="hljs-built_in">dict</span>, version: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Write manifest.json and return the dataset version id (sha256 of its content).&quot;&quot;&quot;</span>
+    manifest = {<span class="hljs-string">&quot;version&quot;</span>: version, <span class="hljs-string">&quot;schema&quot;</span>: {<span class="hljs-string">&quot;ts&quot;</span>: <span class="hljs-string">&quot;int&quot;</span>, <span class="hljs-string">&quot;label&quot;</span>: <span class="hljs-string">&quot;int&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;str&quot;</span>},
+                <span class="hljs-string">&quot;shards&quot;</span>: shards, <span class="hljs-string">&quot;splits&quot;</span>: splits}
+    body = json.dumps(manifest, indent=<span class="hljs-number">2</span>, sort_keys=<span class="hljs-literal">True</span>)
+    path = folder / <span class="hljs-string">&quot;manifest.json&quot;</span>
+    path.write_text(body, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+    <span class="hljs-keyword">return</span> hashlib.sha256(body.encode(<span class="hljs-string">&quot;utf-8&quot;</span>)).hexdigest()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">verify_manifest</span>(<span class="hljs-params">folder: Path</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Return a list of problems (empty list = dataset intact).&quot;&quot;&quot;</span>
+    manifest = json.loads((folder / <span class="hljs-string">&quot;manifest.json&quot;</span>).read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+    problems = []
+    <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> manifest[<span class="hljs-string">&quot;shards&quot;</span>]:
+        p = folder / s[<span class="hljs-string">&quot;file&quot;</span>]
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> p.exists():
+            problems.append(<span class="hljs-string">f&quot;missing <span class="hljs-subst">{s[<span class="hljs-string">&#x27;file&#x27;</span>]}</span>&quot;</span>)
+        <span class="hljs-keyword">elif</span> sha256_file(p) != s[<span class="hljs-string">&quot;sha256&quot;</span>]:
+            problems.append(<span class="hljs-string">f&quot;checksum mismatch <span class="hljs-subst">{s[<span class="hljs-string">&#x27;file&#x27;</span>]}</span>&quot;</span>)
+    <span class="hljs-keyword">return</span> problems
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_split</span>(<span class="hljs-params">folder: Path, split: <span class="hljs-built_in">str</span></span>) -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Load the shards that belong to a named split (&#x27;train&#x27; / &#x27;val&#x27; / &#x27;test&#x27;).&quot;&quot;&quot;</span>
+    manifest = json.loads((folder / <span class="hljs-string">&quot;manifest.json&quot;</span>).read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+    problems = verify_manifest(folder)
+    <span class="hljs-keyword">if</span> problems:  <span class="hljs-comment"># never train or evaluate on data that fails its checksum</span>
+        <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">f&quot;dataset corrupted: <span class="hljs-subst">{problems}</span>&quot;</span>)
+    names = manifest[<span class="hljs-string">&quot;splits&quot;</span>][split]
+    <span class="hljs-keyword">return</span> pd.concat([pd.read_json(folder / n, lines=<span class="hljs-literal">True</span>) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> names], ignore_index=<span class="hljs-literal">True</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">psi</span>(<span class="hljs-params">ref, cur, bins=<span class="hljs-number">10</span>, eps=<span class="hljs-number">1e-4</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Population Stability Index. Bin edges come from the REFERENCE quantiles only.&quot;&quot;&quot;</span>
+    edges = np.quantile(ref, np.linspace(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, bins + <span class="hljs-number">1</span>))
+    edges[<span class="hljs-number">0</span>], edges[-<span class="hljs-number">1</span>] = -np.inf, np.inf
+    edges = np.unique(edges)
+    r = np.histogram(ref, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(ref)
+    c = np.histogram(cur, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(cur)
+    r, c = np.clip(r, eps, <span class="hljs-literal">None</span>), np.clip(c, eps, <span class="hljs-literal">None</span>)  <span class="hljs-comment"># eps: an empty bin must not give log(0)</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">sum</span>((c - r) * np.log(c / r)))
+</code></pre>
+<div dir="rtl">
+<h3 id="کد-اسکریپت-اول">کد: اسکریپت اول</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 1: immutable shards, manifest + checksums, temporal split, frozen test set.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> shutil
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+df = lib.load_sms()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rows after dedupe:&quot;</span>, <span class="hljs-built_in">len</span>(df), <span class="hljs-string">&quot;| spam share: %.3f&quot;</span> % df.label.mean())
+
+<span class="hljs-comment"># ---- 1) v1: first 4000 rows as 1000-row shards, split by TIME (shard order) ----</span>
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+<span class="hljs-keyword">if</span> folder.exists():  <span class="hljs-comment"># re-runnable demo: unlock read-only files, then delete</span>
+    <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> folder.glob(<span class="hljs-string">&quot;*&quot;</span>):
+        p.chmod(<span class="hljs-number">0o666</span>)
+    shutil.rmtree(folder)
+v1 = df.iloc[:<span class="hljs-number">4000</span>]
+shards = lib.write_shards(v1, folder, shard_size=<span class="hljs-number">1000</span>)
+names = [s[<span class="hljs-string">&quot;file&quot;</span>] <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> shards]
+splits = {<span class="hljs-string">&quot;train&quot;</span>: names[:<span class="hljs-number">2</span>], <span class="hljs-string">&quot;val&quot;</span>: names[<span class="hljs-number">2</span>:<span class="hljs-number">3</span>], <span class="hljs-string">&quot;test&quot;</span>: names[<span class="hljs-number">3</span>:]}  <span class="hljs-comment"># oldest -&gt; newest</span>
+v1_id = lib.write_manifest(folder, shards, splits, version=<span class="hljs-string">&quot;v1&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;v1 version id:&quot;</span>, v1_id[:<span class="hljs-number">16</span>], <span class="hljs-string">&quot;| shards:&quot;</span>, names)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;verify:&quot;</span>, lib.verify_manifest(folder) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;OK&quot;</span>)
+
+<span class="hljs-keyword">for</span> split <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>):
+    part = lib.load_split(folder, split)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{split:5s}</span> rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(part):5d}</span> ts=[<span class="hljs-subst">{part.ts.<span class="hljs-built_in">min</span>()}</span>, <span class="hljs-subst">{part.ts.<span class="hljs-built_in">max</span>()}</span>] spam=<span class="hljs-subst">{part.label.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) the frozen benchmark is read-only: writing to it fails ----</span>
+<span class="hljs-keyword">try</span>:
+    (folder / names[<span class="hljs-number">3</span>]).write_text(<span class="hljs-string">&quot;oops&quot;</span>)
+<span class="hljs-keyword">except</span> PermissionError:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;write to frozen shard -&gt; PermissionError (good)&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) tampering is detected by the checksum ----</span>
+tamper = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1_tampered&quot;</span>
+<span class="hljs-keyword">if</span> tamper.exists():
+    <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> tamper.glob(<span class="hljs-string">&quot;*&quot;</span>):
+        p.chmod(<span class="hljs-number">0o666</span>)
+    shutil.rmtree(tamper)
+shutil.copytree(folder, tamper)
+victim = tamper / names[<span class="hljs-number">0</span>]
+victim.chmod(<span class="hljs-number">0o666</span>)
+victim.write_text(victim.read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>).replace(<span class="hljs-string">&quot;free&quot;</span>, <span class="hljs-string">&quot;FREE&quot;</span>, <span class="hljs-number">1</span>), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;tampered copy -&gt;&quot;</span>, lib.verify_manifest(tamper))
+
+<span class="hljs-comment"># ---- 4) v2 = v1 shards (untouched) + one new shard; a NEW manifest, old one unchanged ----</span>
+folder2 = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v2&quot;</span>
+<span class="hljs-keyword">if</span> folder2.exists():
+    <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> folder2.glob(<span class="hljs-string">&quot;*&quot;</span>):
+        p.chmod(<span class="hljs-number">0o666</span>)
+    shutil.rmtree(folder2)
+shutil.copytree(folder, folder2)
+new = lib.write_shards(df.iloc[<span class="hljs-number">4000</span>:<span class="hljs-number">5000</span>], folder2, shard_size=<span class="hljs-number">1000</span>, start_index=<span class="hljs-number">4</span>)
+splits2 = {<span class="hljs-string">&quot;train&quot;</span>: names[:<span class="hljs-number">3</span>], <span class="hljs-string">&quot;val&quot;</span>: [new[<span class="hljs-number">0</span>][<span class="hljs-string">&quot;file&quot;</span>]], <span class="hljs-string">&quot;test&quot;</span>: names[<span class="hljs-number">3</span>:]}  <span class="hljs-comment"># same frozen test shard</span>
+v2_id = lib.write_manifest(folder2, shards + new, splits2, version=<span class="hljs-string">&quot;v2&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;v2 version id:&quot;</span>, v2_id[:<span class="hljs-number">16</span>], <span class="hljs-string">&quot;| frozen test shard identical:&quot;</span>,
+      shards[<span class="hljs-number">3</span>][<span class="hljs-string">&quot;sha256&quot;</span>] == [s <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> shards + new <span class="hljs-keyword">if</span> s[<span class="hljs-string">&quot;file&quot;</span>] == names[<span class="hljs-number">3</span>]][<span class="hljs-number">0</span>][<span class="hljs-string">&quot;sha256&quot;</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;v1 still verifies:&quot;</span>, lib.verify_manifest(folder) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;OK&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows after dedupe: 5171 | spam share: 0.126
+v1 version id: 99cedbd43b773301 | shards: [&#x27;shard-0000.jsonl&#x27;, &#x27;shard-0001.jsonl&#x27;, &#x27;shard-0002.jsonl&#x27;, &#x27;shard-0003.jsonl&#x27;]
+verify: OK
+train rows= 2000 ts=[0, 1999] spam=0.139
+val   rows= 1000 ts=[2000, 2999] spam=0.116
+test  rows= 1000 ts=[3000, 3999] spam=0.126
+write to frozen shard -&gt; PermissionError (good)
+tampered copy -&gt; [&#x27;checksum mismatch shard-0000.jsonl&#x27;]
+v2 version id: f80c840de824d044 | frozen test shard identical: True
+v1 still verifies: OK
+</code></pre>
+<div dir="rtl">
+<p>چند نکته از خروجی:</p>
+<ul>
+<li>split به‌صورت <strong>زمانی</strong> است: train = دو shard اول، val = shard سوم، test = shard چهارم. یعنی همیشه از گذشته به آینده.</li>
+<li>shard تست read-only شد و نوشتن در آن <code>PermissionError</code> داد. این فقط یک نرده‌ی محافظ است (امنیت واقعی نیست)؛ محافظ واقعی همان checksum در manifest است.</li>
+<li>نسخه‌ی دست‌کاری‌شده با <code>checksum mismatch</code> گرفته شد.</li>
+<li>manifest ‏v2 یک shard جدید دارد، ولی shard تست همان است. تست «منجمد» (frozen) یعنی همین.</li>
+</ul>
+</div>
+<hr>
+<p><a id="sec-3"></a></p>
+<div dir="rtl">
+<h2 id="2-split-زمانی-و-benchmark-منجمد">2. split زمانی و benchmark منجمد</h2>
+</div>
+<div dir="rtl">
+<h3 id="چرا-split-تصادفی-گاهی-دروغ-میگوید">چرا split تصادفی گاهی دروغ می‌گوید؟</h3>
+<p>هر مجموعه‌داده را برای آموزش به سه بخش train، validation و test تقسیم می‌کنیم؛ توضیح کامل در <a href="01-stats-ml-fundamentals.html#train-val-test">مبانی</a> آمده است. در production مدل همیشه روی <strong>آینده</strong> کار می‌کند. اگر داده را تصادفی بُر بزنی، ردیف‌های «فردا» در train می‌افتند و مدل از آینده نشت می‌گیرد و نتیجه‌ی test خوش‌بینانه می‌شود (<a href="01-stats-ml-fundamentals.html#temporal-split">مبانی، split زمانی</a>). پس:</p>
+<ul>
+<li><strong>train</strong>: قدیمی‌ترین بخش.</li>
+<li><strong>validation (val)</strong>: بعدی؛ برای انتخاب تنظیم‌های مدل (<a href="12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>، مثل <code>C</code>) و <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی تصمیم (threshold: عددی که اگر احتمال اسپم‌بودن از آن بیشتر باشد، پیام را اسپم اعلام می‌کنیم).</li>
+<li><strong>test</strong>: جدیدترین بخش؛ فقط برای گزارش نهایی.</li>
+</ul>
+<p><a id="frozen-benchmark"></a></p>
+<h3 id="benchmark-منجمد-frozen">benchmark منجمد (frozen)</h3>
+<p>test را یک بار می‌سازی، hash آن را در manifest ثبت می‌کنی و <strong>هرگز برای تنظیم مدل سراغش نمی‌روی</strong>. اگر هر بار با test مدل را «بهتر» کنی، test عملاً تبدیل به val می‌شود و دیگر عدد صادقانه‌ای ندارد (به این می‌گویند <em>peeking</em>، یعنی overfit شدن به test؛ <a href="01-stats-ml-fundamentals.html#overfitting">مبانی، overfitting</a>). قانون عملی:</p>
+<ol>
+<li>همه‌ی انتخاب‌ها (threshold، C، <a href="12-glossary.html#term-feature" class="term">feature</a>) فقط با val.</li>
+<li>test فقط برای تصمیم نهایی «promote بشود یا نه».</li>
+<li>وقتی test واقعاً لو رفت (مثلاً چون بارها از آن استفاده شد)، یک test جدید از داده‌ی تازه‌تر بساز و نسخه‌اش را عوض کن.</li>
+</ol>
+<p>در این فصل split بر پایه‌ی shard است (<code>splits</code> در manifest). این را هم در نظر داشته باش که <em>تعداد اسپم‌ها در val کم است</em> (حدود 116 پیام)؛ پس هر threshold که روی آن انتخاب شود نویزی است. این موضوع در بخش بعد دیده می‌شود.</p>
+</div>
+<hr>
+<p><a id="champion-challenger"></a></p>
+<div dir="rtl">
+<h2 id="3-champion--challenger-چه-موقع-مدل-جدید-جای-قبلی-را-بگیرد">3. champion / challenger: چه موقع مدل جدید جای قبلی را بگیرد؟</h2>
+</div>
+<div dir="rtl">
+<p><strong><a href="12-glossary.html#term-champion-challenger" class="term">champion</a></strong> مدل فعلی در production است و <strong>challenger</strong> نامزد جایگزین. قانون <a href="12-glossary.html#term-promotion" class="term">promotion</a> را <em>قبل از دیدن نتیجه</em> می‌نویسیم، وگرنه ناخودآگاه آن را با نتیجه تنظیم می‌کنیم.</p>
+<p>در کد:</p>
+<ul>
+<li>champion: tf-idf روی کلمه‌های تکی و جفتی + logistic regression. (tf-idf هر پیام را به یک بردار عددی تبدیل می‌کند و به کلمه‌های نادرتر وزن بیشتری می‌دهد؛ logistic regression یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> است: برای هر ویژگی یک وزن دارد و جمع وزن‌دار را به احتمال تبدیل می‌کند. tf-idf در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> و مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> توضیح داده شده‌اند.)</li>
+<li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5؛ یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای (مثلاً «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود) که در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
+<li>هر مدل threshold خودش را روی <strong>val</strong> می‌گیرد: کمترین threshold که <a href="12-glossary.html#term-precision" class="term">precision</a> را <bdi>≥ 0.98</bdi> کند. (precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود؛ precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. <a href="12-glossary.html#term-recall" class="term">recall</a> یعنی از اسپم‌های واقعی چند درصد را گرفتیم؛ <a href="01-stats-ml-fundamentals.html#precision-recall">مبانی</a>.)</li>
+<li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong>: 2000 بار از ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی ممکن است یک ردیف چند بار بیاید)، برای هر دو مدل از <em>همان</em> نمونه، و هر بار تفاوت recall را حساب می‌کنیم. 95٪ میانی این 2000 عدد، «بازه‌ی 95٪» تفاوت است و نشان می‌دهد تفاوت چقدر قابل‌اعتماد است.</li>
+<li>قانون: challenger فقط وقتی promote می‌شود که (الف) precision آن روی test <bdi>≥ 0.97</bdi> باشد، (ب) حد پایین بازه‌ی تفاوت recall از <bdi>-0.01</bdi> بزرگ‌تر باشد (یعنی بدتر نشده باشد)، (ج) <a href="12-glossary.html#term-mean" class="term">میانگین</a> تفاوت از 0 بزرگ‌تر باشد.</li>
+<li><strong><a href="12-glossary.html#term-registry" class="term">registry</a></strong>: یک فایل <a href="12-glossary.html#term-json" class="term">JSON</a> با <code>current</code> و <code>history</code>. promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود؛ یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن» (به این الگو <a href="12-glossary.html#term-compare-and-set" class="term">compare-and-set</a> هم می‌گویند). اگر دو نفر هم‌زمان promote کنند، دومی خطا می‌گیرد و مدل اشتباهی جایگزین نمی‌شود. نوشتن هم اتمیک است (<code>os.replace</code>)، پس خواننده هیچ‌وقت فایل نیمه‌نوشته نمی‌بیند.</li>
+<li><strong>rollback</strong> (برگشت به نسخه‌ی قبلی) را <em>قبل از اینکه لازمش شود</em> تمرین می‌کنیم.</li>
+<li><strong>ذخیره‌ی مدل:</strong> <a href="12-glossary.html#term-joblib" class="term">joblib</a>: <code>joblib.dump(model, path)</code> مدل آموزش‌دیده‌ی scikit-learn را روی دیسک می‌نویسد و <code>joblib.load(path)</code> آن را برمی‌گرداند. برای استفاده‌ی خودمان روی همین ماشین خوب است؛ برای فرستادن مدل به جای دیگر راه بهتری در بخش 7 می‌بینی (و دلیلش را: فایل joblib/pickle خطر امنیتی دارد).</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 2: champion vs challenger on the frozen benchmark, promotion rule, rollback.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> os
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> precision_recall_curve
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+train, val, test = (lib.load_split(folder, s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+models_dir = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;models&quot;</span>
+models_dir.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_champion</span>():  <span class="hljs-comment"># word 1-2 grams</span>
+    <span class="hljs-keyword">return</span> make_pipeline(TfidfVectorizer(ngram_range=(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>), min_df=<span class="hljs-number">2</span>, sublinear_tf=<span class="hljs-literal">True</span>),
+                         LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_challenger</span>():  <span class="hljs-comment"># char n-grams (robust to typos / obfuscation)</span>
+    <span class="hljs-keyword">return</span> make_pipeline(TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), min_df=<span class="hljs-number">2</span>,
+                                         sublinear_tf=<span class="hljs-literal">True</span>),
+                         LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">pick_threshold</span>(<span class="hljs-params">y, p, min_precision=<span class="hljs-number">0.98</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Lowest threshold whose precision on `y` is &gt;= min_precision (max recall under the guardrail).&quot;&quot;&quot;</span>
+    prec, rec, thr = precision_recall_curve(y, p)
+    ok = np.where(prec[:-<span class="hljs-number">1</span>] &gt;= min_precision)[<span class="hljs-number">0</span>]
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(thr[ok[<span class="hljs-number">0</span>]]) <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(ok) <span class="hljs-keyword">else</span> <span class="hljs-number">1.0</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">prec_rec</span>(<span class="hljs-params">y, p, thr</span>):
+    pred = p &gt;= thr
+    tp = <span class="hljs-built_in">int</span>((pred &amp; (y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>())
+    <span class="hljs-keyword">return</span> tp / <span class="hljs-built_in">max</span>(<span class="hljs-built_in">int</span>(pred.<span class="hljs-built_in">sum</span>()), <span class="hljs-number">1</span>), tp / <span class="hljs-built_in">int</span>((y == <span class="hljs-number">1</span>).<span class="hljs-built_in">sum</span>())
+
+
+scores = {}
+<span class="hljs-keyword">for</span> name, factory <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;champion&quot;</span>, make_champion), (<span class="hljs-string">&quot;challenger&quot;</span>, make_challenger)):
+    model = factory().fit(train.text, train.label)
+    joblib.dump(model, models_dir / <span class="hljs-string">f&quot;<span class="hljs-subst">{name}</span>.joblib&quot;</span>)
+    thr = pick_threshold(val.label.to_numpy(), model.predict_proba(val.text)[:, <span class="hljs-number">1</span>])
+    p_test = model.predict_proba(test.text)[:, <span class="hljs-number">1</span>]
+    scores[name] = (thr, p_test)
+    pr, rc = prec_rec(test.label.to_numpy(), p_test, thr)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:10s}</span> threshold=<span class="hljs-subst">{thr:<span class="hljs-number">.3</span>f}</span>  TEST precision=<span class="hljs-subst">{pr:<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{rc:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- promotion rule: paired bootstrap of the recall difference on the frozen test set ----</span>
+y = test.label.to_numpy()
+rng = np.random.default_rng(common.SEED)
+diffs, precs = [], []
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2000</span>):
+    idx = rng.integers(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(y), <span class="hljs-built_in">len</span>(y))  <span class="hljs-comment"># same resample for both models = paired</span>
+    yb = y[idx]
+    <span class="hljs-keyword">if</span> yb.<span class="hljs-built_in">sum</span>() == <span class="hljs-number">0</span>:
+        <span class="hljs-keyword">continue</span>
+    (pc, rc_c), (pn, rc_n) = (prec_rec(yb, scores[n][<span class="hljs-number">1</span>][idx], scores[n][<span class="hljs-number">0</span>]) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;champion&quot;</span>, <span class="hljs-string">&quot;challenger&quot;</span>))
+    diffs.append(rc_n - rc_c)
+    precs.append(pn)
+lo, hi = np.percentile(diffs, [<span class="hljs-number">2.5</span>, <span class="hljs-number">97.5</span>])
+pr_n, _ = prec_rec(y, scores[<span class="hljs-string">&quot;challenger&quot;</span>][<span class="hljs-number">1</span>], scores[<span class="hljs-string">&quot;challenger&quot;</span>][<span class="hljs-number">0</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;recall diff (challenger - champion): mean=<span class="hljs-subst">{np.mean(diffs):+<span class="hljs-number">.3</span>f}</span>  95% CI=[<span class="hljs-subst">{lo:+<span class="hljs-number">.3</span>f}</span>, <span class="hljs-subst">{hi:+<span class="hljs-number">.3</span>f}</span>]&quot;</span>)
+
+<span class="hljs-comment"># Rule: precision guardrail AND the CI must not show a regression worse than 1 point AND mean gain &gt; 0.</span>
+promote_ok = pr_n &gt;= <span class="hljs-number">0.97</span> <span class="hljs-keyword">and</span> lo &gt; -<span class="hljs-number">0.01</span> <span class="hljs-keyword">and</span> np.mean(diffs) &gt; <span class="hljs-number">0</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;promote challenger?&quot;</span>, promote_ok)
+
+<span class="hljs-comment"># ---- registry with optimistic concurrency + atomic write + rollback ----</span>
+REG = models_dir / <span class="hljs-string">&quot;registry.json&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">read_registry</span>():
+    <span class="hljs-keyword">return</span> json.loads(REG.read_text()) <span class="hljs-keyword">if</span> REG.exists() <span class="hljs-keyword">else</span> {<span class="hljs-string">&quot;current&quot;</span>: <span class="hljs-literal">None</span>, <span class="hljs-string">&quot;history&quot;</span>: []}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">write_registry</span>(<span class="hljs-params">reg</span>):
+    tmp = REG.with_suffix(<span class="hljs-string">&quot;.tmp&quot;</span>)
+    tmp.write_text(json.dumps(reg, indent=<span class="hljs-number">2</span>))
+    os.replace(tmp, REG)  <span class="hljs-comment"># atomic: readers never see a half-written file</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">promote</span>(<span class="hljs-params">version, threshold, expected_current</span>):
+    reg = read_registry()
+    <span class="hljs-keyword">if</span> reg[<span class="hljs-string">&quot;current&quot;</span>] != expected_current:  <span class="hljs-comment"># someone else promoted meanwhile -&gt; refuse</span>
+        <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">f&quot;conflict: current is <span class="hljs-subst">{reg[<span class="hljs-string">&#x27;current&#x27;</span>]}</span>, expected <span class="hljs-subst">{expected_current}</span>&quot;</span>)
+    reg[<span class="hljs-string">&quot;history&quot;</span>].append({<span class="hljs-string">&quot;version&quot;</span>: version, <span class="hljs-string">&quot;threshold&quot;</span>: threshold})
+    reg[<span class="hljs-string">&quot;current&quot;</span>] = version
+    write_registry(reg)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rollback</span>(<span class="hljs-params">expected_current</span>):
+    reg = read_registry()
+    <span class="hljs-keyword">if</span> reg[<span class="hljs-string">&quot;current&quot;</span>] != expected_current <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(reg[<span class="hljs-string">&quot;history&quot;</span>]) &lt; <span class="hljs-number">2</span>:
+        <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">&quot;nothing to roll back or conflict&quot;</span>)
+    reg[<span class="hljs-string">&quot;history&quot;</span>].pop()
+    reg[<span class="hljs-string">&quot;current&quot;</span>] = reg[<span class="hljs-string">&quot;history&quot;</span>][-<span class="hljs-number">1</span>][<span class="hljs-string">&quot;version&quot;</span>]
+    write_registry(reg)
+
+
+<span class="hljs-keyword">if</span> REG.exists():
+    REG.unlink()
+promote(<span class="hljs-string">&quot;champion&quot;</span>, scores[<span class="hljs-string">&quot;champion&quot;</span>][<span class="hljs-number">0</span>], expected_current=<span class="hljs-literal">None</span>)
+<span class="hljs-keyword">if</span> promote_ok:
+    promote(<span class="hljs-string">&quot;challenger&quot;</span>, scores[<span class="hljs-string">&quot;challenger&quot;</span>][<span class="hljs-number">0</span>], expected_current=<span class="hljs-string">&quot;champion&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;registry current:&quot;</span>, read_registry()[<span class="hljs-string">&quot;current&quot;</span>])
+<span class="hljs-keyword">try</span>:
+    promote(<span class="hljs-string">&quot;challenger&quot;</span>, <span class="hljs-number">0.5</span>, expected_current=<span class="hljs-string">&quot;stale-version&quot;</span>)
+<span class="hljs-keyword">except</span> RuntimeError <span class="hljs-keyword">as</span> e:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;stale promote refused:&quot;</span>, e)
+<span class="hljs-comment"># Rollback drill (do it BEFORE you need it): force-promote the other model, then roll back.</span>
+before = read_registry()[<span class="hljs-string">&quot;current&quot;</span>]
+other = <span class="hljs-string">&quot;challenger&quot;</span> <span class="hljs-keyword">if</span> before == <span class="hljs-string">&quot;champion&quot;</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;champion&quot;</span>
+promote(other, scores[other][<span class="hljs-number">0</span>], expected_current=before)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;forced promote, current:&quot;</span>, read_registry()[<span class="hljs-string">&quot;current&quot;</span>])
+rollback(expected_current=other)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after rollback current:&quot;</span>, read_registry()[<span class="hljs-string">&quot;current&quot;</span>])
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">champion   threshold=0.219  TEST precision=0.942 recall=0.905
+challenger threshold=0.468  TEST precision=1.000 recall=0.825
+recall diff (challenger - champion): mean=-0.079  95% CI=[-0.129, -0.034]
+promote challenger? False
+registry current: champion
+stale promote refused: conflict: current is champion, expected stale-version
+forced promote, current: challenger
+after rollback current: champion
+</code></pre>
+<div dir="rtl">
+<h3 id="چطور-این-خروجی-را-بخوانیم">چطور این خروجی را بخوانیم</h3>
+<ul>
+<li>برای champion، آستانه را (threshold) روی val طوری گرفتیم که precision به <bdi>≥ 0.98</bdi> برسد، ولی روی test <strong>0.942</strong> شد. این همان نویز val است: val فقط حدود 116 اسپم دارد. درس: threshold‌ای که روی یک val کوچک انتخاب شده تضمین نیست و بعد از deploy هم باید precision را مانیتور کنی.</li>
+<li>challenger روی test دقیقاً precision = 1.000 ولی recall کمتر (0.825 در برابر 0.905) دارد. دو مدل روی <em>نقطه‌های کاری متفاوت</em> هستند، پس مقایسه‌ی recall به‌تنهایی کاملاً منصفانه نیست. ولی طبق قانونی که از قبل نوشتیم، بازه‌ی 95٪ تفاوت recall برابر <bdi>[-0.129, -0.034]</bdi> است؛ کل بازه منفی است و حد پایین آن از <bdi>-0.01</bdi> هم پایین‌تر است، پس کاهش recall واقعی است. <strong>تصمیم: promote نمی‌شود.</strong> این هم یک نتیجه‌ی کاملاً معتبر است: challenger ضعیف‌تر بود و champion می‌ماند.</li>
+<li>«promote با <code>expected_current</code> اشتباه» رد شد (conflict) و rollback کار کرد.</li>
+</ul>
+</div>
+<hr>
+<p><a id="shadow"></a></p>
+<div dir="rtl">
+<h2 id="4-shadow-deployment">4. Shadow deployment</h2>
+</div>
+<div dir="rtl">
+<p>گاهی تست آفلاین کافی نیست؛ می‌خواهی مدل جدید را روی <strong>ترافیک واقعی</strong> ببینی بدون اینکه روی کاربر اثر بگذارد. این همان <strong>shadow deployment</strong> است: champion جواب کاربر را می‌دهد، challenger هم روی همان ورودی اجرا می‌شود و فقط نتیجه‌اش <strong>لاگ</strong> می‌شود. بعداً که <a href="12-glossary.html#term-label" class="term">برچسب</a> واقعی رسید، فقط روی موردهایی که دو مدل اختلاف داشتند نگاه می‌کنی کدام درست بود.</p>
+<p>نکات طراحی که در کد رعایت شده:</p>
+<ul>
+<li>مسیر shadow داخل <code>try/except</code> است: خطای challenger هرگز نباید جواب اصلی را خراب کند. در production باید یک <strong>timeout</strong> هم داشته باشد و بعد از ارسال پاسخ به کاربر (یا به‌صورت async) اجرا شود.</li>
+<li>لاگ فقط append می‌شود.</li>
+<li>اینجا ترافیک = shard مربوط به val که پیام‌به‌پیام تکرار می‌شود. چون threshold‌ها هم روی همین val انتخاب شده‌اند، اعداد خوش‌بینانه‌اند؛ هدف نمایش مکانیک است.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 3: shadow deployment. The champion answers; the challenger only gets logged.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+models = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;models&quot;</span>
+reg = json.loads((models / <span class="hljs-string">&quot;registry.json&quot;</span>).read_text())
+champion = joblib.load(models / <span class="hljs-string">&quot;champion.joblib&quot;</span>)
+challenger = joblib.load(models / <span class="hljs-string">&quot;challenger.joblib&quot;</span>)
+thr = {h[<span class="hljs-string">&quot;version&quot;</span>]: h[<span class="hljs-string">&quot;threshold&quot;</span>] <span class="hljs-keyword">for</span> h <span class="hljs-keyword">in</span> reg[<span class="hljs-string">&quot;history&quot;</span>]}
+thr.setdefault(<span class="hljs-string">&quot;challenger&quot;</span>, <span class="hljs-number">0.468</span>)  <span class="hljs-comment"># the challenger was never promoted; use its val threshold</span>
+
+<span class="hljs-comment"># &quot;Live traffic&quot; = the validation shard, replayed message by message.</span>
+traffic = lib.load_split(folder, <span class="hljs-string">&quot;val&quot;</span>)
+log = []  <span class="hljs-comment"># in production: an append-only table, written AFTER the response is sent</span>
+<span class="hljs-keyword">for</span> text, label <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(traffic.text, traffic.label):
+    p_champ = champion.predict_proba([text])[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]
+    answer = p_champ &gt;= thr[<span class="hljs-string">&quot;champion&quot;</span>]          <span class="hljs-comment"># &lt;- the only thing the user ever sees</span>
+    <span class="hljs-keyword">try</span>:                                         <span class="hljs-comment"># shadow path must never break the main path</span>
+        p_chal = challenger.predict_proba([text])[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]
+        shadow = p_chal &gt;= thr[<span class="hljs-string">&quot;challenger&quot;</span>]
+    <span class="hljs-keyword">except</span> Exception:
+        shadow = <span class="hljs-literal">None</span>
+    log.append((<span class="hljs-built_in">bool</span>(answer), shadow, <span class="hljs-built_in">int</span>(label)))
+
+ans = np.array([r[<span class="hljs-number">0</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> log])
+sh = np.array([r[<span class="hljs-number">1</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> log])
+y = np.array([r[<span class="hljs-number">2</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> log])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;messages:&quot;</span>, <span class="hljs-built_in">len</span>(log))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;disagreement rate: %.3f&quot;</span> % (ans != sh).mean())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;champion-only spam flags:&quot;</span>, <span class="hljs-built_in">int</span>((ans &amp; ~sh).<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;| challenger-only flags:&quot;</span>, <span class="hljs-built_in">int</span>((~ans &amp; sh).<span class="hljs-built_in">sum</span>()))
+<span class="hljs-comment"># When the labels arrive later, look ONLY at the disagreements: who was right?</span>
+d = ans != sh
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;on disagreements -&gt; champion correct:&quot;</span>, <span class="hljs-built_in">int</span>((ans[d] == y[d]).<span class="hljs-built_in">sum</span>()),
+      <span class="hljs-string">&quot;| challenger correct:&quot;</span>, <span class="hljs-built_in">int</span>((sh[d] == y[d]).<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;| of&quot;</span>, <span class="hljs-built_in">int</span>(d.<span class="hljs-built_in">sum</span>()))
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">messages: 1000
+disagreement rate: 0.006
+champion-only spam flags: 5 | challenger-only flags: 1
+on disagreements -&gt; champion correct: 5 | challenger correct: 1 | of 6
+</code></pre>
+<div dir="rtl">
+<p>فقط 6 مورد اختلاف از 1000 پیام (0.6٪) داشتیم و champion در 5 تا از 6 تا درست بود. این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود.</p>
+</div>
+<hr>
+<p><a id="drift"></a></p>
+<div dir="rtl">
+<h2 id="5-مانیتورینگ-drift">5. مانیتورینگ drift</h2>
+</div>
+<div dir="rtl">
+<p><strong>Drift (رانش داده)</strong> یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، <a href="12-glossary.html#term-concept-drift" class="term">concept drift</a>. مدل خراب نمی‌شود؛ دنیا عوض می‌شود. چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و <strong>امتیاز (score)</strong> مدل.</p>
+<p>سه ابزار:</p>
+<p><strong><a href="12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index).</strong> مقدارهای مرجع (مثلاً امتیازهای مدل روی val) را به 10 بازه (<a href="12-glossary.html#term-bin" class="term">bin</a>) با تعداد برابر نمونه تقسیم می‌کنیم؛ یعنی مرز بازه‌ها <a href="12-glossary.html#term-percentile" class="term">quantile</a>‌ها هستند (<a href="01-stats-ml-fundamentals.html#quantile">مبانی، quantile</a>). اگر سهم هر bin در مرجع <code>r</code> و در داده‌ی جدید <code>c</code> باشد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">PSI = sum over bins of (c - r) * ln(c / r)
+</code></pre>
+<div dir="rtl">
+<p>مثال دستی: مرجع دو bin با سهم 0.5 و 0.5 و داده‌ی جدید 0.4 و 0.6. آنگاه <bdi>PSI = (0.4-0.5)·ln(0.4/0.5) + (0.6-0.5)·ln(0.6/0.5) = 0.0223 + 0.0182 = 0.0405</bdi>، یعنی تغییر ناچیز. قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک <em><a href="12-glossary.html#term-rule" class="term">rule</a> of thumb</em> است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).</p>
+<p><strong>آزمون KS</strong> (<code>scipy.stats.ks_2samp</code>). دو نمونه را مقایسه می‌کند: هر دو را مرتب می‌کند و بیشترین فاصله‌ی دو نمودار «سهم تجمعی» را می‌سنجد؛ اگر هر دو از یک توزیع آمده باشند، این فاصله کوچک است (عددی بین 0 و 1؛ 0 یعنی دو نمودار کاملاً یکی‌اند). نتیجه یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم دارد، یعنی احتمال دیدن چنین فاصله‌ای اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند؛ پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.</p>
+<p><strong><a href="12-glossary.html#term-adwin" class="term">ADWIN</a></strong> (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده (داده‌ای که یکی‌یکی می‌رسد) کار می‌کند، یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد و وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، <code>drift_detected</code> را روشن می‌کند. پارامتر <code>delta</code> حساسیت را تعیین می‌کند: <code>delta</code> بزرگ‌تر یعنی حساس‌تر (زودتر هشدار می‌دهد، ولی هشدار اشتباه هم بیشتر می‌شود)؛ تمرین 3 همین را نشان می‌دهد.</p>
+<p><strong>یادگیری آنلاین با river.</strong> در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. پیام‌ها را یکی‌یکی به مدل می‌دهیم (<code>learn_one</code>) و برای ارزیابی از روش <strong><a href="12-glossary.html#term-prequential" class="term">prequential</a></strong> استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هر پیام همیشه پیش از آنکه مدل آن را ببیند امتحان می‌شود، نه بعد از آن.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> river <span class="hljs-keyword">import</span> compose, drift, feature_extraction, linear_model, metrics
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> ks_2samp
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+rng = np.random.default_rng(common.SEED)
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+train, val, test = (lib.load_split(folder, s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+model = joblib.load(common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;models&quot;</span> / <span class="hljs-string">&quot;champion.joblib&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">report</span>(<span class="hljs-params">name, ref, cur</span>):
+    stat, p = ks_2samp(ref, cur)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:34s}</span> PSI=<span class="hljs-subst">{lib.psi(ref, cur):<span class="hljs-number">.3</span>f}</span>  KS=<span class="hljs-subst">{stat:<span class="hljs-number">.3</span>f}</span> (p=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>g}</span>)&quot;</span>)
+
+
+<span class="hljs-comment"># --- 1) monitor two cheap signals: message length and the model&#x27;s score ---</span>
+len_tr, len_va, len_te = (d.text.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>().to_numpy() <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (train, val, test))
+sc_tr, sc_va, sc_te = (model.predict_proba(d.text)[:, <span class="hljs-number">1</span>] <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (train, val, test))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;-- real splits (no big drift expected) --&quot;</span>)
+report(<span class="hljs-string">&quot;length  train vs val&quot;</span>, len_tr, len_va)
+report(<span class="hljs-string">&quot;length  train vs test&quot;</span>, len_tr, len_te)
+<span class="hljs-comment"># Reference scores come from VAL: the model has never seen it (train scores are over-confident).</span>
+report(<span class="hljs-string">&quot;score   val vs test&quot;</span>, sc_va, sc_te)
+
+<span class="hljs-comment"># --- 2) simulated incident: a spam campaign triples the spam share ---</span>
+spam, ham = test[test.label == <span class="hljs-number">1</span>], test[test.label == <span class="hljs-number">0</span>]
+campaign = np.concatenate([spam.text.sample(<span class="hljs-number">300</span>, replace=<span class="hljs-literal">True</span>, random_state=<span class="hljs-number">1</span>),
+                           ham.text.sample(<span class="hljs-number">700</span>, replace=<span class="hljs-literal">True</span>, random_state=<span class="hljs-number">1</span>)])
+sc_camp = model.predict_proba(campaign)[:, <span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;-- simulated campaign (30% spam instead of ~13%) --&quot;</span>)
+report(<span class="hljs-string">&quot;score   val vs campaign&quot;</span>, sc_va, sc_camp)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rule of thumb for PSI: &lt;0.1 stable, 0.1-0.25 watch, &gt;0.25 investigate&quot;</span>)
+
+<span class="hljs-comment"># --- 3) river ADWIN on a stream of &#x27;predicted spam&#x27; bits ---</span>
+stream = np.concatenate([(model.predict_proba(test.text.sample(<span class="hljs-number">2000</span>, replace=<span class="hljs-literal">True</span>, random_state=<span class="hljs-number">2</span>))[:, <span class="hljs-number">1</span>] &gt; <span class="hljs-number">0.5</span>),
+                         (sc_camp &gt; <span class="hljs-number">0.5</span>)]).astype(<span class="hljs-built_in">float</span>)
+adwin = drift.ADWIN(delta=<span class="hljs-number">0.002</span>)
+<span class="hljs-keyword">for</span> i, x <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(stream):
+    adwin.update(x)
+    <span class="hljs-keyword">if</span> adwin.drift_detected:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;ADWIN drift at message <span class="hljs-subst">{i}</span> (campaign starts at 2000)&quot;</span>)
+        <span class="hljs-keyword">break</span>
+<span class="hljs-keyword">else</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;ADWIN: no drift detected&quot;</span>)
+
+<span class="hljs-comment"># --- 4) river online learning: learn one message at a time (prequential evaluation) ---</span>
+online = compose.Pipeline(feature_extraction.BagOfWords(ngram_range=(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>)),
+                          linear_model.LogisticRegression())
+acc, rec = metrics.Accuracy(), metrics.Recall()
+<span class="hljs-keyword">for</span> text, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(train.text, train.label):  <span class="hljs-comment"># test-then-train: predict first, then learn</span>
+    p = online.predict_one(text)
+    <span class="hljs-keyword">if</span> p <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+        acc.update(<span class="hljs-built_in">bool</span>(y), <span class="hljs-built_in">bool</span>(p))
+        rec.update(<span class="hljs-built_in">bool</span>(y), <span class="hljs-built_in">bool</span>(p))
+    online.learn_one(text, <span class="hljs-built_in">bool</span>(y))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;river prequential on train stream:&quot;</span>, acc, rec)
+ok = [online.predict_one(t) == <span class="hljs-built_in">bool</span>(y) <span class="hljs-keyword">for</span> t, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(test.text, test.label)]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;river accuracy on frozen test: %.3f&quot;</span> % np.mean(ok))
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">-- real splits (no big drift expected) --
+length  train vs val               PSI=0.025  KS=0.054 (p=0.0376)
+length  train vs test              PSI=0.016  KS=0.040 (p=0.222)
+score   val vs test                PSI=0.008  KS=0.025 (p=0.914)
+-- simulated campaign (30% spam instead of ~13%) --
+score   val vs campaign            PSI=0.209  KS=0.178 (p=2.98e-14)
+rule of thumb for PSI: &lt;0.1 stable, 0.1-0.25 watch, &gt;0.25 investigate
+ADWIN drift at message 2015 (campaign starts at 2000)
+river prequential on train stream: Accuracy: 88.85% Recall: 22.30%
+river accuracy on frozen test: 0.936
+</code></pre>
+<div dir="rtl">
+<h3 id="تفسیر-و-محدودیتها">تفسیر و محدودیت‌ها</h3>
+<ul>
+<li>روی split‌های واقعی تفاوت کوچک است (PSI حدود 0.01 تا 0.03)؛ پس رانش بزرگی نداریم. توجه کن که امتیاز مرجع را از <strong>val</strong> گرفتیم نه train، چون مدل روی train آموزش دیده و امتیازهایش بیش‌ازحد مطمئن است.</li>
+<li>KS برای طول پیام train در برابر val، مقدار p برابر 0.0376 داد (زیر 0.05، یعنی «تفاوت معنادار») در حالی که PSI فقط 0.025 و خودِ آماره‌ی KS فقط 0.054 است: p-value با بزرگ‌شدن نمونه زودتر کوچک می‌شود، حتی وقتی تفاوت عملاً ناچیز است؛ برای همین کنار آن اندازه‌ی اثر را هم می‌خوانیم.</li>
+<li><strong>کمپین اسپم شبیه‌سازی است</strong>: 30٪ اسپم به‌جای حدود 13٪ (با نمونه‌گیری با جایگزینی از test). PSI به 0.209 رسید (زیر نظر) و KS معنادار شد.</li>
+<li>ADWIN تغییری را که از پیام 2000 شروع می‌شود، در پیام <strong>2015</strong> تشخیص داد. (این جریان هم ساختگی است: 2000 پیام عادی و بعد 1000 پیام کمپین پشت سر هم.)</li>
+<li>مدل آنلاین river در prequential روی train دقت 88.85٪ ولی recall فقط 22.30٪ داشت، یعنی با تنظیمات پیش‌فرض (و بدون آماده‌سازی ویژگی‌ها) ضعیف است. روی test منجمد دقت 0.936 داد، ولی فقط حدود 13٪ test اسپم است و دقت (<a href="12-glossary.html#term-accuracy" class="term">accuracy</a>) به‌تنهایی گمراه‌کننده است: یک مدل «همیشه ham» هم حدود 0.87 می‌گیرد. یادگیری آنلاین ابزار خوبی برای تطبیق مداوم است، ولی تنظیم و ارزیابی‌اش جدی‌تر از چیزی است که این demo نشان می‌دهد.</li>
+</ul>
+</div>
+<hr>
+<p><a id="privacy"></a></p>
+<div dir="rtl">
+<h2 id="6-حریم-خصوصی-masking-و-k-anonymity">6. حریم خصوصی: masking و k-anonymity</h2>
+</div>
+<div dir="rtl">
+<p>دو خطر وجود دارد: (1) اطلاعات شناسایی‌پذیر شخصی (<a href="12-glossary.html#term-pii" class="term">PII</a>؛ مثل شماره، ایمیل، لینک) در داده‌ی آموزش یا لاگ بماند؛ (2) مدل یا <strong>واژه‌نامه‌ای</strong> (<a href="12-glossary.html#term-lexicon" class="term">lexicon</a>؛ فهرست کلمه‌ها) که برای کلاینت می‌فرستیم، توکن‌های نادر و قابل‌ردیابی یک کاربر را لو بدهد. توکن همان تکه‌ی متن است، معمولاً یک کلمه.</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-masking" class="term">Masking</a></strong>: قبل از ذخیره یا آموزش، الگوهای PII را با برچسب عوض کن (<code>&lt;PHONE&gt;</code>, <code>&lt;EMAIL&gt;</code>, <code>&lt;URL&gt;</code>, <code>&lt;NUM&gt;</code>). <a href="12-glossary.html#term-regex" class="term">regex</a>‌ها کامل نیستند؛ یک لایه‌اند نه تضمین.</li>
+<li><strong><a href="12-glossary.html#term-k-anonymity" class="term">k-anonymity</a> برای واژه‌نامه</strong>: هر توکن را فقط وقتی ارسال کن که <strong>حداقل k کاربر متفاوت</strong> آن را به کار برده باشند. توکنی که فقط یک نفر نوشته (مثلاً اسم یا شماره‌ی ناقص) شناسه‌ی آن شخص است. مهم: شمردن <em>کاربر متفاوت</em> است، نه تعداد دفعات؛ یک کاربر پرحرف نباید آستانه را رد کند.</li>
+</ul>
+<p>یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 5: PII masking and a k-anonymity filter for shipped lexicons.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> defaultdict
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+<span class="hljs-comment"># ---- 1) mask obvious PII BEFORE anything is stored or used for training ----</span>
+PII = [
+    (re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[\w.+-]+@[\w-]+\.[\w.]+&quot;</span>), <span class="hljs-string">&quot;&lt;EMAIL&gt;&quot;</span>),
+    (re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;(?:https?://|www\.)\S+&quot;</span>, re.I), <span class="hljs-string">&quot;&lt;URL&gt;&quot;</span>),
+    (re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\+?\d[\d\s().-]{7,}\d&quot;</span>), <span class="hljs-string">&quot;&lt;PHONE&gt;&quot;</span>),   <span class="hljs-comment"># 9+ digits, with separators allowed</span>
+    (re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\b\d{4,}\b&quot;</span>), <span class="hljs-string">&quot;&lt;NUM&gt;&quot;</span>),                 <span class="hljs-comment"># other long numbers (ids, codes)</span>
+]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">mask</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">for</span> rx, token <span class="hljs-keyword">in</span> PII:
+        text = rx.sub(token, text)
+    <span class="hljs-keyword">return</span> text
+
+
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;Call me on 07123 456789 or mail bob@example.com&quot;</span>,
+          <span class="hljs-string">&quot;Visit www.win-prizes.co.uk now, code 884217&quot;</span>,
+          <span class="hljs-string">&quot;ok see you at 6&quot;</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(t), <span class="hljs-string">&quot;-&gt;&quot;</span>, <span class="hljs-built_in">repr</span>(mask(t)))
+
+<span class="hljs-comment"># ---- 2) k-anonymity for a shipped lexicon: keep a token only if &gt;= k DISTINCT users used it ----</span>
+df = lib.load_sms()
+df[<span class="hljs-string">&quot;text&quot;</span>] = df.text.<span class="hljs-built_in">map</span>(mask)
+rng = np.random.default_rng(common.SEED)
+df[<span class="hljs-string">&quot;user&quot;</span>] = rng.integers(<span class="hljs-number">0</span>, <span class="hljs-number">300</span>, <span class="hljs-built_in">len</span>(df))  <span class="hljs-comment"># SYNTHETIC user ids: the dataset has no sender field</span>
+
+token_rx = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[a-z0-9&lt;&gt;]+&quot;</span>)
+users_of = defaultdict(<span class="hljs-built_in">set</span>)
+<span class="hljs-keyword">for</span> text, user <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(df.text.<span class="hljs-built_in">str</span>.lower(), df.user):
+    <span class="hljs-keyword">for</span> tok <span class="hljs-keyword">in</span> <span class="hljs-built_in">set</span>(token_rx.findall(text)):
+        users_of[tok].add(user)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;distinct tokens:&quot;</span>, <span class="hljs-built_in">len</span>(users_of))
+<span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>):
+    kept = [t <span class="hljs-keyword">for</span> t, u <span class="hljs-keyword">in</span> users_of.items() <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(u) &gt;= k]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;k=<span class="hljs-subst">{k:2d}</span>: tokens kept=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(kept):5d}</span> (<span class="hljs-subst">{<span class="hljs-built_in">len</span>(kept) / <span class="hljs-built_in">len</span>(users_of):<span class="hljs-number">.1</span>%}</span>)&quot;</span>)
+
+dropped = <span class="hljs-built_in">sorted</span>(t <span class="hljs-keyword">for</span> t, u <span class="hljs-keyword">in</span> users_of.items() <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(u) == <span class="hljs-number">1</span>)[:<span class="hljs-number">8</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;examples of single-user tokens (would be dropped):&quot;</span>, dropped)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">&#x27;Call me on 07123 456789 or mail bob@example.com&#x27; -&gt; &#x27;Call me on &lt;PHONE&gt; or mail &lt;EMAIL&gt;&#x27;
+&#x27;Visit www.win-prizes.co.uk now, code 884217&#x27; -&gt; &#x27;Visit &lt;URL&gt; now, code &lt;NUM&gt;&#x27;
+&#x27;ok see you at 6&#x27; -&gt; &#x27;ok see you at 6&#x27;
+distinct tokens: 8240
+k= 1: tokens kept= 8240 (100.0%)
+k= 5: tokens kept= 1663 (20.2%)
+k=10: tokens kept=  952 (11.6%)
+k=20: tokens kept=  531 (6.4%)
+examples of single-user tokens (would be dropped): [&#x27;000pes&#x27;, &#x27;077xxx&#x27;, &#x27;078&#x27;, &#x27;0789xxxxxxx&#x27;, &#x27;0796xxxxxx&#x27;, &#x27;0a&#x27;, &#x27;0quit&#x27;, &#x27;1000call&#x27;]
+</code></pre>
+<div dir="rtl">
+<p>با k=10 فقط 11.6٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: <code>user</code> در این اسکریپت <strong>ساختگی</strong> است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.</p>
+</div>
+<hr>
+<p><a id="ts-serving"></a></p>
+<div dir="rtl">
+<h2 id="7-فرستادن-مدل-به-یک-سرویس-typescript">7. فرستادن مدل به یک سرویس TypeScript</h2>
+</div>
+<div dir="rtl">
+<p>دو راه داریم و هر دو را اجرا کردیم:</p>
+<p><strong>راه الف: وزن‌ها در JSON، امتیازدهی با TypeScript.</strong> برای مدل خطی (tf-idf + logistic regression) کل مدل چند <a href="12-glossary.html#term-array" class="term">آرایه</a> است: <a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a> (فهرست کلمه‌ها)، idf (وزن نادربودن هر کلمه)، ضرایب (وزن هر ویژگی) و intercept (عدد ثابت). در TS همان فرمول را می‌نویسیم (در فرمول، tf یعنی تعداد دفعاتی که آن کلمه در پیام آمده و ‖x‖₂ یعنی طول بردار؛ تقسیم بر آن، یعنی L2 <a href="12-glossary.html#term-normalization" class="term">normalization</a>، طول همه‌ی بردارها را 1 می‌کند تا پیام بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">tokens   = lowercase(text).match(/[a-z0-9]+/g)    (runs of Latin letters/digits)
+terms    = unigrams + bigrams (joined by a space)
+x[i]     = tf * idf[i]         (only terms found in vocab)
+x        = x / ||x||2          (L2 normalisation)
+z        = intercept + sum(x[i] * coef[i])
+p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
+</code></pre>
+<div dir="rtl">
+<p>مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 244 کیلوبایت. ریسک: هر جا <a href="12-glossary.html#term-token" class="term">tokenization</a> پایتون و TS فرق کند، جواب فرق می‌کند. راه‌حل: <strong><a href="12-glossary.html#term-golden-samples" class="term">golden samples</a></strong> — فایل ورودی‌ها به‌همراه احتمالی که پایتون داد؛ تست TS باید همان را بازتولید کند. در این نمونه‌ها رشته‌ی خالی، فاصله، ایموجی و حرف‌های غیر <a href="12-glossary.html#term-ascii" class="term">ASCII</a> هم گذاشته‌ایم.</p>
+<p><strong>راه ب: <a href="12-glossary.html#term-onnx" class="term">ONNX</a>.</strong> یک فرمت استاندارد برای ذخیره‌ی مدل است که مستقل از کتابخانه‌ی آموزش کار می‌کند. با <code>skl2onnx</code> مدل را به این فرمت تبدیل می‌کنیم و با <code>onnxruntime</code> (موتور اجرای فایل‌های ONNX؛ در پایتون یا به‌صورت <code>onnxruntime-node</code>) اجرا می‌کنیم. برای مدل‌های پیچیده‌تر (<a href="12-glossary.html#term-ensemble" class="term">ensemble</a>، یعنی ترکیب چند مدل، یا خط‌لوله‌ی چندمرحله‌ای) راحت‌تر است.</p>
+<h3 id="یک-کشف-مهم-و-چرا-golden-test-واجب-است">یک کشف مهم (و چرا golden test واجب است)</h3>
+<p>اول مدل را با <code>sublinear_tf=True</code> ساختیم (این گزینه شمارش هر کلمه را به <code>1 + log(شمارش)</code> تبدیل می‌کند). نتیجه: ONNX با sklearn تا <strong>0.0104</strong> اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با <code>sublinear_tf=False</code> اختلاف <strong><bdi>1.09e-07</bdi></strong> شد (فقط گرد شدن <a href="12-glossary.html#term-float32" class="term">float32</a>). نتیجه‌ی تجربی: در این نسخه‌ها، تبدیل‌گر تنظیم <code>sublinear_tf</code> را عملاً اعمال نکرد (علت داخلی را در کد کتابخانه بررسی نکردیم؛ فقط اختلاف را اندازه گرفتیم). درس: <strong>هر تبدیل را با نمونه‌های طلایی تست کن</strong>؛ در صفحه‌ی «supported» مستندات skl2onnx که ما خواندیم اشاره‌ای به این محدودیت ندیدیم. برای همین در اسکریپت <code>SUBLINEAR = False</code> گذاشته‌ایم (می‌توانی آن را <code>True</code> کنی و اختلاف را خودت ببینی). نسخه‌ی JSON/TS هر دو حالت را درست حساب می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX).&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> time
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">import</span> onnxruntime <span class="hljs-keyword">as</span> ort
+<span class="hljs-keyword">from</span> skl2onnx <span class="hljs-keyword">import</span> to_onnx
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> average_precision_score
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+SUBLINEAR = <span class="hljs-literal">False</span>  <span class="hljs-comment"># set True to see the ONNX mismatch discussed in the chapter</span>
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+train = lib.load_split(folder, <span class="hljs-string">&quot;train&quot;</span>)
+val = lib.load_split(folder, <span class="hljs-string">&quot;val&quot;</span>)
+test = lib.load_split(folder, <span class="hljs-string">&quot;test&quot;</span>)
+fit = pd.concat([train, val], ignore_index=<span class="hljs-literal">True</span>)
+
+<span class="hljs-comment"># A model that is easy to port: lowercase -&gt; tokens [a-z0-9]+ -&gt; word 1-2 grams -&gt; tf-idf -&gt; LR.</span>
+vec = TfidfVectorizer(token_pattern=<span class="hljs-string">r&quot;[a-z0-9]+&quot;</span>, ngram_range=(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>), min_df=<span class="hljs-number">3</span>, sublinear_tf=SUBLINEAR)
+clf = LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>)
+pipe = make_pipeline(vec, clf).fit(fit.text, fit.label)
+p_test = pipe.predict_proba(test.text)[:, <span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;vocabulary size:&quot;</span>, <span class="hljs-built_in">len</span>(vec.vocabulary_), <span class="hljs-string">&quot;| test average precision: %.3f&quot;</span> % average_precision_score(test.label, p_test))
+
+<span class="hljs-comment"># ---- 1) JSON export: everything the scorer needs, nothing else ----</span>
+artifact = {
+    <span class="hljs-string">&quot;version&quot;</span>: <span class="hljs-string">&quot;sms-tfidf-lr-1&quot;</span>,
+    <span class="hljs-string">&quot;tokenPattern&quot;</span>: <span class="hljs-string">&quot;[a-z0-9]+&quot;</span>,
+    <span class="hljs-string">&quot;ngramRange&quot;</span>: [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>],
+    <span class="hljs-string">&quot;sublinearTf&quot;</span>: SUBLINEAR,
+    <span class="hljs-string">&quot;vocab&quot;</span>: {term: <span class="hljs-built_in">int</span>(i) <span class="hljs-keyword">for</span> term, i <span class="hljs-keyword">in</span> vec.vocabulary_.items()},
+    <span class="hljs-string">&quot;idf&quot;</span>: [<span class="hljs-built_in">float</span>(x) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> vec.idf_],
+    <span class="hljs-string">&quot;coef&quot;</span>: [<span class="hljs-built_in">float</span>(x) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> clf.coef_[<span class="hljs-number">0</span>]],
+    <span class="hljs-string">&quot;intercept&quot;</span>: <span class="hljs-built_in">float</span>(clf.intercept_[<span class="hljs-number">0</span>]),
+    <span class="hljs-string">&quot;threshold&quot;</span>: <span class="hljs-number">0.5</span>,
+}
+out = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span>
+(out / <span class="hljs-string">&quot;sms_model.json&quot;</span>).write_text(json.dumps(artifact), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sms_model.json size: %.1f KB&quot;</span> % ((out / <span class="hljs-string">&quot;sms_model.json&quot;</span>).stat().st_size / <span class="hljs-number">1024</span>))
+
+<span class="hljs-comment"># Golden samples: inputs + the probability Python produced. The TS test must reproduce them.</span>
+edge = [<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;   &quot;</span>, <span class="hljs-string">&quot;FREE entry!!! Call 08001234567 NOW&quot;</span>, <span class="hljs-string">&quot;café İstanbul \U0001F600 win cash&quot;</span>, <span class="hljs-string">&quot;URGENT! you have won 1000&quot;</span>]
+texts = edge + <span class="hljs-built_in">list</span>(test.text.head(<span class="hljs-number">300</span>))
+golden = [{<span class="hljs-string">&quot;text&quot;</span>: t, <span class="hljs-string">&quot;p&quot;</span>: <span class="hljs-built_in">float</span>(p)} <span class="hljs-keyword">for</span> t, p <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(texts, pipe.predict_proba(texts)[:, <span class="hljs-number">1</span>])]
+(out / <span class="hljs-string">&quot;sms_golden.json&quot;</span>).write_text(json.dumps(golden), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;golden samples:&quot;</span>, <span class="hljs-built_in">len</span>(golden))
+
+<span class="hljs-comment"># ---- 2) ONNX export + check against scikit-learn ----</span>
+onx = to_onnx(pipe, np.array([<span class="hljs-string">&quot;hello world&quot;</span>]), options={<span class="hljs-built_in">id</span>(clf): {<span class="hljs-string">&quot;zipmap&quot;</span>: <span class="hljs-literal">False</span>}}, target_opset=<span class="hljs-number">17</span>)
+(out / <span class="hljs-string">&quot;sms_model.onnx&quot;</span>).write_bytes(onx.SerializeToString())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sms_model.onnx size: %.1f KB&quot;</span> % ((out / <span class="hljs-string">&quot;sms_model.onnx&quot;</span>).stat().st_size / <span class="hljs-number">1024</span>))
+sess = ort.InferenceSession(<span class="hljs-built_in">str</span>(out / <span class="hljs-string">&quot;sms_model.onnx&quot;</span>), providers=[<span class="hljs-string">&quot;CPUExecutionProvider&quot;</span>])
+inp = sess.get_inputs()[<span class="hljs-number">0</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;onnx input:&quot;</span>, inp.name, inp.shape, inp.<span class="hljs-built_in">type</span>, <span class="hljs-string">&quot;| outputs:&quot;</span>, [o.name <span class="hljs-keyword">for</span> o <span class="hljs-keyword">in</span> sess.get_outputs()])
+texts_arr = np.array(<span class="hljs-built_in">list</span>(test.text.head(<span class="hljs-number">300</span>)))
+labels, probs = sess.run(<span class="hljs-literal">None</span>, {inp.name: texts_arr})
+p_onnx = probs[:, <span class="hljs-number">1</span>]
+p_skl = pipe.predict_proba(<span class="hljs-built_in">list</span>(test.text.head(<span class="hljs-number">300</span>)))[:, <span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;max |onnx - sklearn| on 300 messages: %.2e&quot;</span> % np.<span class="hljs-built_in">abs</span>(p_onnx - p_skl).<span class="hljs-built_in">max</span>())
+
+<span class="hljs-comment"># ---- 3) how fast is one message? (single-message latency, the service use case) ----</span>
+t0 = time.perf_counter()
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> test.text.head(<span class="hljs-number">300</span>):
+    pipe.predict_proba([t])
+t1 = time.perf_counter()
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> test.text.head(<span class="hljs-number">300</span>):
+    sess.run(<span class="hljs-literal">None</span>, {inp.name: np.array([t])})
+t2 = time.perf_counter()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;per message: sklearn %.2f ms | onnxruntime %.2f ms&quot;</span> % ((t1 - t0) / <span class="hljs-number">300</span> * <span class="hljs-number">1e3</span>, (t2 - t1) / <span class="hljs-number">300</span> * <span class="hljs-number">1e3</span>))
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">vocabulary size: 4405 | test average precision: 0.967
+sms_model.json size: 244.4 KB
+golden samples: 305
+sms_model.onnx size: 135.0 KB
+onnx input: X [None] tensor(string) | outputs: [&#x27;label&#x27;, &#x27;probabilities&#x27;]
+max |onnx - sklearn| on 300 messages: 1.09e-07
+per message: sklearn 0.68 ms | onnxruntime 0.05 ms
+</code></pre>
+<div dir="rtl">
+<p>دو گزینه‌ی <code>to_onnx</code>: <code>options={id(clf): {&quot;zipmap&quot;: False}}</code> می‌گوید احتمال‌ها را به‌صورت آرایه‌ی ساده برگردان، نه فهرستی از دیکشنری‌ها؛ و <code>target_opset=17</code> نسخه‌ی مجموعه‌ی عملگرهای ONNX را ثابت می‌کند تا فایل با runtimeهای معمول بخوانده شود. خروجی <code>max |onnx - sklearn|</code> همان بررسی «golden» برای مسیر ONNX است.</p>
+<p>حالا اسکریپت TypeScript. چند نکته‌ی طراحی:</p>
+<ul>
+<li>Node نسخه‌ی 24 و بالاتر (ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم) فایل <code>.ts</code> را مستقیم اجرا می‌کند (<strong>type stripping</strong>: فقط تایپ‌ها پاک می‌شوند). پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: <code>enum</code>، parameter property (<code>constructor(private x)</code>) و namespace با کد اجرایی خطا می‌دهند؛ ما اول با parameter property نوشتیم و خطای <code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code> گرفتیم، سپس اصلاح کردیم.</li>
+<li>برای <code>import</code>/<code>export</code> به سبک ESM (سیستم ماژول استاندارد جاوااسکریپت) در فایل <code>.ts</code>، نزدیک‌ترین <code>package.json</code> باید <code>&quot;type&quot;: &quot;module&quot;</code> داشته باشد (فایل <code>code/package.json</code> همین را دارد).</li>
+<li><code>predict</code> تابعی خالص (pure) است؛ حالت قابل‌تغییر ندارد پس هم‌زمانی مشکلی ایجاد نمی‌کند.</li>
+<li><code>Map</code> به‌جای شیء ساده برای vocabulary، تا توکن‌هایی مثل <code>constructor</code> به prototype برخورد نکنند.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">ts</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Scores messages with the JSON artifact exported by ch09_06_export.py and checks parity</span>
+<span class="hljs-comment">// with the probabilities Python produced. Run: node code/ch09_score.ts   (Node &gt;= 24 strips types)</span>
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Artifact</span> = {
+  <span class="hljs-attr">version</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">tokenPattern</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">ngramRange</span>: [<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>];
+  <span class="hljs-attr">sublinearTf</span>: <span class="hljs-built_in">boolean</span>;
+  <span class="hljs-attr">vocab</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">number</span>&gt;;
+  <span class="hljs-attr">idf</span>: <span class="hljs-built_in">number</span>[];
+  <span class="hljs-attr">coef</span>: <span class="hljs-built_in">number</span>[];
+  <span class="hljs-attr">intercept</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">threshold</span>: <span class="hljs-built_in">number</span>;
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">LinearTextModel</span> {
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span>;
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-attr">vocab</span>: <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">number</span>&gt;;
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-attr">tokenRx</span>: <span class="hljs-title class_">RegExp</span>;
+
+  <span class="hljs-comment">// No &quot;parameter properties&quot;: Node&#x27;s type stripping only supports erasable TypeScript syntax.</span>
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span> = a;
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">vocab</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>(<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(a.<span class="hljs-property">vocab</span>)); <span class="hljs-comment">// Map: no prototype-key surprises (&quot;constructor&quot;)</span>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">tokenRx</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">RegExp</span>(a.<span class="hljs-property">tokenPattern</span>, <span class="hljs-string">&quot;g&quot;</span>);
+  }
+
+  <span class="hljs-comment">/** Probability of the positive class. Pure function: safe to call concurrently. */</span>
+  <span class="hljs-title function_">predict</span>(<span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">number</span> {
+    <span class="hljs-keyword">const</span> tokens = text.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">match</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">tokenRx</span>) ?? [];
+    <span class="hljs-keyword">const</span> counts = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>&gt;();
+    <span class="hljs-keyword">const</span> [lo, hi] = <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">ngramRange</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> n = lo; n &lt;= hi; n++) {
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i + n &lt;= tokens.<span class="hljs-property">length</span>; i++) {
+        <span class="hljs-keyword">const</span> idx = <span class="hljs-variable language_">this</span>.<span class="hljs-property">vocab</span>.<span class="hljs-title function_">get</span>(tokens.<span class="hljs-title function_">slice</span>(i, i + n).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot; &quot;</span>));
+        <span class="hljs-keyword">if</span> (idx !== <span class="hljs-literal">undefined</span>) counts.<span class="hljs-title function_">set</span>(idx, (counts.<span class="hljs-title function_">get</span>(idx) ?? <span class="hljs-number">0</span>) + <span class="hljs-number">1</span>);
+      }
+    }
+    <span class="hljs-comment">// tf-idf with L2 normalisation, exactly like TfidfVectorizer</span>
+    <span class="hljs-keyword">let</span> sumSq = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">weights</span>: [<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>][] = [];
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [idx, tf] <span class="hljs-keyword">of</span> counts) {
+      <span class="hljs-keyword">const</span> w = (<span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">sublinearTf</span> ? <span class="hljs-number">1</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">log</span>(tf) : tf) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">idf</span>[idx];
+      weights.<span class="hljs-title function_">push</span>([idx, w]);
+      sumSq += w * w;
+    }
+    <span class="hljs-keyword">const</span> norm = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(sumSq) || <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">let</span> z = <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">intercept</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [idx, w] <span class="hljs-keyword">of</span> weights) z += (w / norm) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">coef</span>[idx];
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">exp</span>(-z));
+  }
+}
+
+<span class="hljs-keyword">const</span> here = <span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>));
+<span class="hljs-keyword">const</span> dir = <span class="hljs-title function_">join</span>(here, <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;ch09&quot;</span>);
+<span class="hljs-keyword">const</span> model = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinearTextModel</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;sms_model.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>)));
+<span class="hljs-keyword">const</span> <span class="hljs-attr">golden</span>: { <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">p</span>: <span class="hljs-built_in">number</span> }[] = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;sms_golden.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>));
+
+<span class="hljs-keyword">let</span> maxDiff = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden) maxDiff = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(maxDiff, <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(model.<span class="hljs-title function_">predict</span>(g.<span class="hljs-property">text</span>) - g.<span class="hljs-property">p</span>));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`samples: <span class="hljs-subst">${golden.length}</span>, max |ts - python| = <span class="hljs-subst">${maxDiff.toExponential(<span class="hljs-number">2</span>)}</span>`</span>);
+
+<span class="hljs-keyword">const</span> t0 = performance.<span class="hljs-title function_">now</span>();
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> r = <span class="hljs-number">0</span>; r &lt; <span class="hljs-number">20</span>; r++) <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden) model.<span class="hljs-title function_">predict</span>(g.<span class="hljs-property">text</span>);
+<span class="hljs-keyword">const</span> per = (performance.<span class="hljs-title function_">now</span>() - t0) / (<span class="hljs-number">20</span> * golden.<span class="hljs-property">length</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`avg latency per message: <span class="hljs-subst">${(per * <span class="hljs-number">1000</span>).toFixed(<span class="hljs-number">1</span>)}</span> us`</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;spam?&quot;</span>, model.<span class="hljs-title function_">predict</span>(<span class="hljs-string">&quot;URGENT! you have won 1000 call now&quot;</span>) &gt; <span class="hljs-number">0.5</span>);
+
+<span class="hljs-keyword">if</span> (maxDiff &gt; <span class="hljs-number">1e-9</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&quot;PARITY FAILED&quot;</span>);
+  process.<span class="hljs-title function_">exit</span>(<span class="hljs-number">1</span>);
+}
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">samples: 305, max |ts - python| = 3.33e-16
+avg latency per message: 7.5 us
+spam? true
+</code></pre>
+<div dir="rtl">
+<p>روی 305 نمونه، بیشینه‌ی اختلاف TS و پایتون <bdi>3.33e-16</bdi> است (یعنی تا دقت ماشین یکی). سرعت: بسته به ماشین و اجرا، از چند میکروثانیه تا چند ده میکروثانیه برای هر پیام در Node (در دو اجرای ما 7.5 و 16.2 میکروثانیه). (اعداد <a href="12-glossary.html#term-latency" class="term">latency</a> ماشین‌به‌ماشین فرق می‌کنند؛ فقط رتبه‌ی بزرگی مهم است. در اجرای ما sklearn برای یک پیام حدود 0.7 تا 2 میلی‌ثانیه و onnxruntime-python حدود 0.05 تا 0.15 میلی‌ثانیه بود، چون هزینه‌ی sklearn بیشتر سربار فراخوانی پایتون است.)</p>
+<p><a id="onnx"></a></p>
+<h3 id="onnx-در-node">ONNX در Node</h3>
+<p>اسکریپت <code>code/ch09_score_onnx.mjs</code> را با <code>onnxruntime-node</code> اجرا کردیم. نسخه‌ی این بسته (<bdi>1.31.1</bdi>) در <code>code/package.json</code> ثابت شده و <code>code/package-lock.json</code> نسخه‌ی دقیق همه‌ی وابستگی‌هایش را نگه می‌دارد، پس <code>npm install</code> همان نسخه‌ای را نصب می‌کند که خروجی‌های این فصل با آن گرفته شده‌اند. این بسته حدود 300 مگابایت است و فقط همین اسکریپت به آن نیاز دارد؛ بقیه‌ی اسکریپت‌های Node بدون آن کار می‌کنند. نصب (یک بار):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-built_in">cd</span> code
+npm install
+node ch09_score_onnx.mjs
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">js</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// Scores messages with the ONNX file through onnxruntime-node and compares with Python.</span>
+<span class="hljs-comment">// Setup (once):  cd code &amp;&amp; npm install (onnxruntime-node 1.31.1, pinned in package.json)   Run: node code/ch09_score_onnx.mjs</span>
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+<span class="hljs-keyword">import</span> * <span class="hljs-keyword">as</span> ort <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;onnxruntime-node&quot;</span>;
+
+<span class="hljs-keyword">const</span> dir = <span class="hljs-title function_">join</span>(<span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>)), <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;ch09&quot;</span>);
+<span class="hljs-keyword">const</span> golden = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;sms_golden.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>));
+<span class="hljs-keyword">const</span> session = <span class="hljs-keyword">await</span> ort.<span class="hljs-property">InferenceSession</span>.<span class="hljs-title function_">create</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;sms_model.onnx&quot;</span>));
+
+<span class="hljs-keyword">let</span> maxDiff = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden.<span class="hljs-title function_">slice</span>(<span class="hljs-number">5</span>)) { <span class="hljs-comment">// skip the 5 hand-written edge cases (empty strings etc.)</span>
+  <span class="hljs-keyword">const</span> input = <span class="hljs-keyword">new</span> ort.<span class="hljs-title class_">Tensor</span>(<span class="hljs-string">&quot;string&quot;</span>, [g.<span class="hljs-property">text</span>], [<span class="hljs-number">1</span>]);
+  <span class="hljs-keyword">const</span> out = <span class="hljs-keyword">await</span> session.<span class="hljs-title function_">run</span>({ [session.<span class="hljs-property">inputNames</span>[<span class="hljs-number">0</span>]]: input });
+  <span class="hljs-keyword">const</span> probs = out.<span class="hljs-property">probabilities</span>.<span class="hljs-property">data</span>; <span class="hljs-comment">// [P(ham), P(spam)] as float32</span>
+  maxDiff = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(maxDiff, <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(<span class="hljs-title class_">Number</span>(probs[<span class="hljs-number">1</span>]) - g.<span class="hljs-property">p</span>));
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`inputs: <span class="hljs-subst">${session.inputNames}</span> outputs: <span class="hljs-subst">${session.outputNames}</span>`</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`samples: <span class="hljs-subst">${golden.length - <span class="hljs-number">5</span>}</span>, max |onnx-node - python| = <span class="hljs-subst">${maxDiff.toExponential(<span class="hljs-number">2</span>)}</span>`</span>);
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">inputs: X outputs: label,probabilities
+samples: 300, max |onnx-node - python| = 1.40e-7
+</code></pre>
+<div dir="rtl">
+<p>بیشینه‌ی اختلاف <bdi>1.40e-7</bdi> است (float32). نسخه‌ی npm که نصب می‌شود 1.31.1 است، در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد. (<code>npm</code> همراه Node نصب می‌شود. <code>npm install</code> فقط پوشه‌ی <code>code/node_modules</code> را می‌سازد (نسخه‌ی بسته از قبل در <code>code/package.json</code> و <code>code/package-lock.json</code> نوشته شده است)؛ اگر نخواستی، می‌توانی بعداً آن پوشه را پاک کنی. در نصب ممکن است npm هشدار <code>install-scripts</code> بدهد؛ اگر خروجی بالا را گرفتی، نصب درست بوده است.)</p>
+<p><strong>کدام را انتخاب کنم؟</strong> مدل خطی ساده → JSON + TS (کوچک، شفاف). چند مرحله‌ای یا غیرخطی (درخت، ensemble) → ONNX. در هر دو حالت golden test نگه دار. ضمناً برای فرستادن مدل به سرویس دیگر یا به کاربر از <code>pickle</code> و <code>joblib</code> استفاده نکن: فایل <a href="12-glossary.html#term-pickle" class="term">pickle</a> هنگام خواندن می‌تواند کد دلخواه اجرا کند (مستندات sklearn درباره‌ی persistence هم همین هشدار را می‌دهد).</p>
+</div>
+<hr>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="چکلیست-ارزیابی-درست">چک‌لیست ارزیابی درست</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>split زمانی، نه تصادفی (وقتی زمان وجود دارد).</li>
+<li>تکراری‌ها و نشت بین train/test را حذف کن (و بشمار).</li>
+<li>همه‌ی tuning‌ها با val؛ test فقط یک بار.</li>
+<li>مقایسه‌ی مدل‌ها با بازه‌ی اطمینان (bootstrap جفتی)، نه یک عدد.</li>
+<li>threshold را روی داده‌ی کافی انتخاب کن و بعد از deploy واقعیت را مانیتور کن.</li>
+<li>هر export (ONNX/JSON) را با golden samples تست کن.</li>
+</ul>
+</div>
+<p><a id="sec-10"></a></p>
+<div dir="rtl">
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+</div>
+<div dir="rtl">
+<ol>
+<li><strong>ویرایش یک shard قدیمی</strong> («فقط یک ردیف»): manifest را بی‌اعتبار می‌کند و بازتولیدپذیری را از بین می‌برد. هر تغییری باید در یک shard جدید بیاید.</li>
+<li><strong>استفاده از test برای tuning</strong> و بعد گزارش همان عدد.</li>
+<li><strong>promote بدون rollback آماده</strong>: اگر نمی‌توانی در یک دقیقه برگردی، آماده‌ی promote نیستی.</li>
+<li><strong>promote هم‌زمان بدون بررسی نسخه</strong> (دو نفر، دو مدل)؛ <code>expected_current</code> برای جلوگیری از همین است.</li>
+<li><strong>اعتماد به p-value در نمونه‌ی بزرگ</strong> برای تشخیص drift؛ اندازه‌ی اثر و PSI را هم ببین.</li>
+<li><strong>امتیاز مرجع از داده‌ی آموزش</strong>: بیش‌ازحد مطمئن است؛ از val بگیر.</li>
+<li><strong>فرض اینکه export درست است</strong>، بدون golden test (نمونه‌اش: اختلاف بی‌صدای 0.0104).</li>
+<li><strong>فرستادن همه‌ی توکن‌ها</strong> به کلاینت بدون فیلتر k-anonymity.</li>
+</ol>
+</div>
+<p><a id="sec-11"></a></p>
+<div dir="rtl">
+<h2 id="تمرینها">تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>حل‌ها در <code>code/ch09_exercises.py</code> هست و خروجی زیر از اجرای واقعی آن است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">E1 bins= 5 PSI=0.124
+E1 bins=10 PSI=0.209
+E1 bins=20 PSI=0.238
+E2 k= 5: tokens kept  1691, share of all token occurrences covered 87.1%
+E2 k=10: tokens kept   961, share of all token occurrences covered 81.1%
+E2 k=50: tokens kept   220, share of all token occurrences covered 60.9%
+E3 delta=0.1   : first detection at message 2079
+E3 delta=0.002 : first detection at message 2207
+E3 delta=1e-05 : first detection at message 2271
+</code></pre>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> PSI کمپین شبیه‌سازی‌شده را با 5، 10 و 20 bin حساب کن. چه می‌بینی و یعنی چه؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>با <code>lib.psi(s_val, s_camp, bins=bins)</code> (نام‌ها از <code>code/ch09_exercises.py</code>؛ همان امتیازهای val و کمپین بخش 5): نتیجه‌ها 0.124، 0.209 و 0.238 بود (خطوط E1 در خروجی). PSI به تعداد bin‌ها وابسته است و با bin بیشتر بزرگ‌تر می‌شود، پس آستانه‌ی «0.1 / 0.25» را برای هر سیستم با bin ثابت و مشخص اعمال کن، و در گزارش بنویس چند bin داشتی.</p>
+</details>
+<p><strong>تمرین 2.</strong> با k برابر 5، 10 و 50 حساب کن چند توکن می‌ماند و این توکن‌ها چند درصد از <em>کل رخدادهای توکن</em> در متن‌ها را پوشش می‌دهند.</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>برای هر توکن دو چیز نگه می‌داریم: مجموعه‌ی کاربرانش و تعداد کل رخدادش. نتیجه (خطوط E2): k=5 → 1691 توکن و 87.1٪ پوشش؛ k=10 → 961 توکن و 81.1٪؛ k=50 → 220 توکن و 60.9٪. یعنی با نگه‌داشتن کمتر از 12٪ توکن‌ها (k=10) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی <code>[a-z0-9]+</code> است و <code>&lt;PHONE&gt;</code> و امثالش را جدا نمی‌کند.)</p>
+</details>
+<p><strong>تمرین 3.</strong> پارامتر <code>delta</code> در ADWIN را روی 0.1، 0.002 و 1e-5 بگذار (جریان: 2000 پیام با نرخ اسپم 13٪ و بعد 1000 پیام با 30٪). اولین تشخیص کجاست؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>نتیجه (خطوط E3): delta=0.1 در پیام 2079، delta=0.002 در 2207، و delta=1e-05 در 2271. <code>delta</code> بزرگ‌تر یعنی حساس‌تر: زودتر هشدار می‌دهد ولی احتمال هشدار اشتباه بیشتر است. هر سه بعد از شروع تغییر (پیام 2000) هشدار دادند؛ هیچ‌کدام قبل از آن. (اعداد با پیام 2015 بخش 5 یکی نیست، چون آن جریان از خروجی واقعی مدل ساخته شده بود و این یکی از بیت‌های تصادفی با نرخ اسپم داده‌شده؛ فقط ترتیب «delta بزرگ‌تر، تشخیص زودتر» را مقایسه کن.)</p>
+</details>
+<p><strong>تمرین 4 (فکری).</strong> چرا در نسخه‌ی v2 ما shard تست را عوض نکردیم؟ اگر عوض می‌کردیم چه می‌شد؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>اگر test عوض شود، عدد مدل‌های v1 و v2 با دو خط‌کش مختلف اندازه گرفته می‌شود و مقایسه‌ی «v2 بهتر است» بی‌معناست. test را فقط وقتی عوض کن که آگاهانه یک <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> جدید بسازی و <em>همه‌ی مدل‌ها</em> (champion هم) را دوباره روی آن بسنجی.</p>
+</details>
+</div>
+<p><a id="sec-12"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">TfidfVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html" target="_blank" rel="noopener">precision_recall_curve</a>، <a href="https://scikit-learn.org/stable/modules/model_persistence.html" target="_blank" rel="noopener">Model persistence</a> (نسخه‌ی 1.9.1 در این پروژه)</li>
+<li>SciPy — <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>scipy.stats.ks_2samp</code></a> (نسخه‌ی 1.18.1)</li>
+<li>river — <a href="https://riverml.xyz/latest/api/drift/ADWIN/" target="_blank" rel="noopener">ADWIN</a>، <a href="https://riverml.xyz/latest/api/linear-model/LogisticRegression/" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://riverml.xyz/latest/api/feature-extraction/BagOfWords/" target="_blank" rel="noopener">BagOfWords</a> (نسخه‌ی 0.27.0)</li>
+<li>sklearn-onnx — <a href="https://onnx.ai/sklearn-onnx/" target="_blank" rel="noopener">مستندات</a> (نسخه‌ی 1.20.0)</li>
+<li>ONNX Runtime — <a href="https://onnxruntime.ai/docs/get-started/with-javascript/node.html" target="_blank" rel="noopener">Node.js</a></li>
+<li>Node.js — <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
+<li>Python — <a href="https://docs.python.org/3/library/hashlib.html" target="_blank" rel="noopener">hashlib</a></li>
+<li>k-anonymity — Sweeney، <a href="https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf" target="_blank" rel="noopener">مقاله‌ی اصلی</a> و <a href="https://en.wikipedia.org/wiki/K-anonymity" target="_blank" rel="noopener">توضیح ویکی‌پدیا</a></li>
+<li>ADWIN — Bifet &amp; Gavaldà (2007)، «Learning from time-changing data with adaptive windowing» (به نقل از مستندات river)</li>
+<li>داده: <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">SMS Spam Collection (UCI)</a> — مجوز CC BY 4.0 طبق صفحه‌ی UCI</li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="08-calibration.html"><span>قبلی</span>فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a><a class="pager-next" href="10-capstone.html"><span>بعدی</span>فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/09-model-lifecycle.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#نقشهی-فصل-و-ترتیب-اجرا">نقشه‌ی فصل و ترتیب اجرا</a></li><li class="l2"><a href="#1-نسخهبندی-داده-shardهای-immutable-manifest-و-checksum">1. نسخه‌بندی داده: shard‌های immutable، manifest و checksum</a></li><li class="l3"><a href="#شهود">شهود</a></li><li class="l3"><a href="#تکراریها-و-نشت-داده-leakage">تکراری‌ها و نشت داده (leakage)</a></li><li class="l3"><a href="#کد-توابع-مشترک">کد: توابع مشترک</a></li><li class="l3"><a href="#کد-اسکریپت-اول">کد: اسکریپت اول</a></li><li class="l2"><a href="#2-split-زمانی-و-benchmark-منجمد">2. split زمانی و benchmark منجمد</a></li><li class="l3"><a href="#چرا-split-تصادفی-گاهی-دروغ-میگوید">چرا split تصادفی گاهی دروغ می‌گوید؟</a></li><li class="l3"><a href="#benchmark-منجمد-frozen">benchmark منجمد (frozen)</a></li><li class="l2"><a href="#3-champion--challenger-چه-موقع-مدل-جدید-جای-قبلی-را-بگیرد">3. champion / challenger: چه موقع مدل جدید جای قبلی را بگیرد؟</a></li><li class="l3"><a href="#چطور-این-خروجی-را-بخوانیم">چطور این خروجی را بخوانیم</a></li><li class="l2"><a href="#4-shadow-deployment">4. Shadow deployment</a></li><li class="l2"><a href="#5-مانیتورینگ-drift">5. مانیتورینگ drift</a></li><li class="l3"><a href="#تفسیر-و-محدودیتها">تفسیر و محدودیت‌ها</a></li><li class="l2"><a href="#6-حریم-خصوصی-masking-و-k-anonymity">6. حریم خصوصی: masking و k-anonymity</a></li><li class="l2"><a href="#7-فرستادن-مدل-به-یک-سرویس-typescript">7. فرستادن مدل به یک سرویس TypeScript</a></li><li class="l3"><a href="#یک-کشف-مهم-و-چرا-golden-test-واجب-است">یک کشف مهم (و چرا golden test واجب است)</a></li><li class="l3"><a href="#onnx-در-node">ONNX در Node</a></li><li class="l2"><a href="#چکلیست-ارزیابی-درست">چک‌لیست ارزیابی درست</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

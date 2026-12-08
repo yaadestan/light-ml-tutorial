@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection) · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html" class="active" aria-current="page">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><p><a id="top"></a></p>
+<div dir="rtl">
+<h1 id="فصل-4-تشخیص-ناهنجاری-مقاوم-robust-anomaly-detection">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف این فصل:</strong> روی یک <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> واقعی از آلودگی هوای تهران (غلظت PM2.5 هر ساعت، یعنی ذرات معلق ریزتر از 2.5 میکرون؛ حدود 9 سال داده) یک <a href="12-glossary.html#term-detector" class="term">detector</a> کوچک و قابل‌توضیح بسازیم. detector (آشکارساز) برنامه‌ای است که برای هر نقطه‌ی داده می‌گوید «عادی است» یا «عجیب است». این detector باید بتواند بگوید «الان چیزی عجیب است» و دلیلش را هم بگوید: «انتظار داشتیم 19، دیدیم 88». <a href="12-glossary.html#term-label" class="term">برچسب</a> نداریم، پس یاد می‌گیریم <strong>بدون برچسب هم ارزیابی درست</strong> انجام بدهیم.</p>
+</blockquote>
+</div>
+<div dir="rtl">
+<p><a href="index.html">فهرست دوره</a> · فصل قبل: <a href="03-fuzzy-matching.html">3، تطبیق فازی نام‌ها</a> · فصل بعد: <a href="05-forecasting.html">5، پیش‌بینی سری زمانی</a></p>
+</div>
+<hr>
+<p><a id="sec-1"></a></p>
+<div dir="rtl">
+<h2 id="چیزی-که-تا-آخر-فصل-میسازی">چیزی که تا آخر فصل می‌سازی</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>یک «دید اولیه» به داده: کدام الگوی تکرارشونده (ساعت، روز هفته، ماه) واقعاً مهم است؟</li>
+<li>چهار detector ساده و یک <code>IsolationForest</code>، با یک قاعده‌ی عادلانه برای مقایسه‌شان</li>
+<li>ارزیابی با <strong><a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a> تزریق‌شده</strong> (حقیقت را خودمان می‌دانیم) و شمردن <a href="12-glossary.html#term-false-positive" class="term">false alert</a> (هشدار اشتباه) روی داده‌ی واقعی</li>
+<li>نگاه به ناهنجاری‌های واقعی، همراه با توضیحی که یک آدم بتواند بخواند، و یک فرضیه که با داده می‌شود امتحانش کرد</li>
+<li>یک <a href="12-glossary.html#term-baseline" class="term">baseline</a> برای هر ایستگاه (<a href="12-glossary.html#term-entity" class="term">entity</a>؛ یعنی هر چیزی که سطح عادی مخصوص خودش را دارد، مثل کاربر، دستگاه یا ایستگاه) و اینکه چه زمانی ارزشش را دارد</li>
+<li>یک مثال دوم با برچسب واقعی (<a href="12-glossary.html#term-nab" class="term">NAB</a>) برای اینکه ببینیم روش‌ها کجا شکست می‌خورند</li>
+</ul>
+</div>
+<p><a id="sec-2"></a></p>
+<div dir="rtl">
+<h2 id="شهود">شهود</h2>
+</div>
+<p><a id="anomaly-idea"></a></p>
+<div dir="rtl">
+<h3 id="عجیب-یعنی-عجیب-نسبت-به-معمول">«عجیب» یعنی «عجیب نسبت به معمول»</h3>
+</div>
+<div dir="rtl">
+<p>عدد 60 میکروگرم بر مترمکعب PM2.5 در آذر یک شب کاملاً معمولی است، ولی همان عدد در اردیبهشت غیرعادی است. پس اول باید بدانیم «معمولِ این ساعت از این فصل» چیست و بعد فاصله‌ی عدد فعلی را از آن بسنجیم. این سه گام همه‌ی detectorهای این فصل را می‌سازد:</p>
+<ol>
+<li>یک <strong>baseline</strong> (یعنی مقدار معمول و میزان پراکندگی معمول) از گذشته می‌سازیم.</li>
+<li>برای هر نقطه‌ی جدید یک <strong>score</strong> حساب می‌کنیم: «چند واحد پراکندگی از معمول دور است؟»</li>
+<li>اگر score از یک <strong><a href="12-glossary.html#term-threshold" class="term">آستانه</a></strong> (<code>threshold</code>) بالاتر رفت، <a href="12-glossary.html#term-alert" class="term">alert</a> می‌دهیم (یعنی هشدار می‌فرستیم).</li>
+</ol>
+</div>
+<p><a id="zscore"></a></p>
+<div dir="rtl">
+<h3 id="z-score-کلاسیک-و-مشکلش">z-score کلاسیک و مشکلش</h3>
+</div>
+<div dir="rtl">
+<p>ساده‌ترین score همان <a href="12-glossary.html#term-z-score" class="term">z-score</a> است: <code>z = (x - mean) / std</code>. یعنی عدد را از <a href="12-glossary.html#term-mean" class="term">میانگین</a> کم می‌کنیم و بر <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> (std) تقسیم می‌کنیم. اگر این مفاهیم برایت تازه‌اند، اول <a href="01-stats-ml-fundamentals.html#variance-std">میانگین، variance و std</a> را ببین.</p>
+<p>مشکل اینجاست که خود میانگین و std را همان ناهنجاری‌ها خراب می‌کنند. یک مثال کوچک با 8 عدد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">x = [10, 11, 9, 10, 12, 10, 11, 95]      # the last one is the odd one
+classic z of 95 = 2.47                   # the maximum possible for any 8 numbers: (8-1)/sqrt(8) = 2.47
+</code></pre>
+<div dir="rtl">
+<p>(std اینجا با تقسیم بر n-1 حساب شده، همان پیش‌فرض pandas.) یعنی با هشت نمونه، z-score کلاسیکِ هیچ نقطه‌ای از 2.47 بالاتر نمی‌رود، هر قدر هم که پرت باشد. چون پرت‌ترین نقطه خودش میانگین و std را به سمت خودش می‌کشد. راه‌حل، آمار <strong><a href="12-glossary.html#term-robust" class="term">robust</a></strong> است، یعنی آماری که با چند نقطه‌ی پرت خراب نمی‌شود (توضیح کامل‌تر: <a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust</a>):</p>
+<ul>
+<li>به‌جای میانگین، <strong><a href="12-glossary.html#term-median" class="term">median</a></strong> (عدد وسط وقتی مرتب می‌کنیم) را می‌گیریم. برای مثال بالا median برابر 10.5 است.</li>
+<li>به‌جای std، <strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> را می‌گیریم. MAD یعنی median قدرمطلق فاصله‌ها از median. ضریب <code>1.4826</code> آن را هم‌مقیاس std می‌کند: در داده‌ی نرمال، MAD تقریباً برابر 0.6745 برابر std است و <code>1.4826</code> همان <bdi><code>1 / 0.6745</code></bdi> است. با این ضریب، «MAD ضرب‌شده» با std قابل‌مقایسه می‌شود.</li>
+<li><strong><a href="12-glossary.html#term-robust-z" class="term">robust z-score</a></strong> می‌شود <code>(x - median) / (1.4826 * MAD)</code>.</li>
+</ul>
+<p>برای مثال بالا robust z نقطه‌ی 95 برابر 114.0 است. یعنی detector «خیلی بیشتر از همه» را واقعاً می‌بیند. (کد این مثال در بخش تمرین‌ها هست.)</p>
+</div>
+<p><a id="seasonal-baseline"></a></p>
+<div dir="rtl">
+<h3 id="baseline-فصلی-یک-مقدار-معمول-برای-هر-سطل">baseline فصلی: یک مقدار معمول برای هر «سطل»</h3>
+</div>
+<div dir="rtl">
+<p>داده‌ی ما رفتار تکرارشونده دارد (به این می‌گوییم <strong><a href="12-glossary.html#term-seasonality" class="term">seasonality</a></strong>، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>): شب‌ها آلوده‌تر از بعدازظهرهاست و زمستان آلوده‌تر از بهار. راه ساده برای احتساب آن، <strong><a href="12-glossary.html#term-bucket" class="term">سطل</a>‌بندی</strong> (bucket) است. نقاط گذشته را بر اساس «ساعت × ماه» (یا «ساعت × روز هفته») دسته می‌کنیم و برای هر سطل یک median و یک MAD می‌گیریم. مثلاً سطل «ژانویه ساعت 18» فقط از نقطه‌های ساعت 18 ماه ژانویه‌ی سال‌های گذشته ساخته می‌شود؛ به چنین سطلی که بر پایه‌ی زمان ساخته شده <a href="12-glossary.html#term-seasonal-bucket" class="term">seasonal bucket</a> می‌گوییم. وقتی نقطه‌ی جدید می‌رسد، سطل خودش را پیدا می‌کنیم و فاصله را با median و MAD <strong>همان سطل</strong> می‌سنجیم. اینکه کدام سطل‌بندی درست است را از داده می‌فهمیم، نه از حدس؛ این همان کاری است که در اولین اسکریپت می‌کنیم.</p>
+</div>
+<p><a id="isolation-forest"></a></p>
+<div dir="rtl">
+<h3 id="isolationforest-در-چند-جمله">IsolationForest در چند جمله</h3>
+</div>
+<div dir="rtl">
+<p><a href="12-glossary.html#term-isolation-forest" class="term"><code>IsolationForest</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> یک مدل «بدون برچسب» است. تعداد زیادی درخت تصادفی می‌سازد که هر کدام داده را با برش‌های تصادفی تکه می‌کنند. نقطه‌ی عجیب با چند برش تنها می‌شود، پس زود جدا می‌شود. نقطه‌ی معمولی میان بقیه گم است و دیرتر جدا می‌شود. میانگین عمق جدا شدن، score را می‌سازد. مدل از مفهوم «ساعت» و «فصل» خبر ندارد مگر خودمان آن‌ها را به‌عنوان <strong><a href="12-glossary.html#term-feature" class="term">ویژگی</a></strong> (<code>feature</code>، یعنی ستون ورودی مدل) بدهیم.</p>
+</div>
+<p><a id="alert-recall"></a></p>
+<div dir="rtl">
+<h3 id="alert-false-alert-و-recall">alert، false alert و recall</h3>
+</div>
+<div dir="rtl">
+<p>یک ناهنجاری واقعی معمولاً چند ساعت طول می‌کشد و چند ساعت پشت‌سرهم score بالا می‌دهد. اگر برای هر ساعت جداگانه alert بفرستیم، آدم‌ها را خسته می‌کنیم. پس ساعت‌های flag‌شده (یعنی ساعت‌هایی که score‌شان از آستانه بالاتر رفته) را که حداکثر 3 ساعت از هم فاصله دارند در <strong>یک alert</strong> ادغام می‌کنیم (3 ساعت یعنی یک وقفه‌ی کوتاه وسط یک رویداد را دو alert حساب نمی‌کنیم، ولی دو رویداد جدا را هم یکی نمی‌کنیم). با این تعریف دو عدد را اندازه می‌گیریم:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-recall" class="term">recall</a></strong> (بازیابی): از ناهنجاری‌های واقعی، چند درصد را گرفتیم؟</li>
+<li><strong>false alerts per week</strong>: در هفته چند alert دادیم که ناهنجاری واقعی نبود؟</li>
+</ul>
+<p>این دو، مثل <a href="12-glossary.html#term-precision" class="term">precision</a> و recall در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a>، با هم معامله دارند: آستانه‌ی پایین‌تر recall را بالا می‌برد و false alert را هم.</p>
+</div>
+<p><a id="sec-3"></a></p>
+<div dir="rtl">
+<h2 id="داده-آلودگی-ساعتی-هوای-تهران">داده: آلودگی ساعتی هوای تهران</h2>
+</div>
+<!-- data-box: tehran-pm25, nab -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>tehran-pm25</code></th>
+<th>Tehran hourly PM2.5 (Tehran-Airnow) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow/resolve/main/PM2.5_Tehran.xlsx</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated (card is empty) - <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>24.0 MB download, 24.0 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py tehran-pm25</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/tehran-pm25/PM2.5_Tehran.xlsx</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>nab</code></th>
+<th>Numenta Anomaly Benchmark (NAB) - realKnownCause + labels (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">https://github.com/numenta/NAB</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/nyc_taxi.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/nyc_taxi.csv</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/machine_temperature_system_failure.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/machine_temperature_system_failure.csv</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ec2_request_latency_system_failure.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ec2_request_latency_system_failure.csv</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ambient_temperature_system_failure.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ambient_temperature_system_failure.csv</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/cpu_utilization_asg_misconfiguration.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/cpu_utilization_asg_misconfiguration.csv</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/labels/combined_windows.json" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/labels/combined_windows.json</a><br><a href="https://raw.githubusercontent.com/numenta/NAB/master/labels/combined_labels.json" target="_blank" rel="noopener">https://raw.githubusercontent.com/numenta/NAB/master/labels/combined_labels.json</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>MIT (repository LICENSE.txt, Copyright 2014-2024 Numenta Inc.) - <a href="https://github.com/numenta/NAB/blob/master/LICENSE.txt" target="_blank" rel="noopener">https://github.com/numenta/NAB/blob/master/LICENSE.txt</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>1.9 MB download, 1.9 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py nab</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/nab/nyc_taxi.csv</code><br>save as <code>data/nab/machine_temperature_system_failure.csv</code><br>save as <code>data/nab/ec2_request_latency_system_failure.csv</code><br>save as <code>data/nab/ambient_temperature_system_failure.csv</code><br>save as <code>data/nab/cpu_utilization_asg_misconfiguration.csv</code><br>save as <code>data/nab/combined_windows.json</code><br>save as <code>data/nab/combined_labels.json</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/nab/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p>فایل <code>PM2.5_Tehran.xlsx</code> غلظت ساعتی PM2.5 (بر حسب میکروگرم بر مترمکعب) را از 35 ایستگاه شهر و یک ستون <code>Tehran</code> (میانگین شهر) نشان می‌دهد. ستون‌های تاریخ میلادی و شمسی هر دو هستند. چند نکته‌ی صادقانه:</p>
+<ul>
+<li><strong>منبع و مجوز:</strong> مجوز روی صفحه‌ی مجموعه‌داده نیامده و منبع اصلی داده هم مستند نشده. برای همین فقط برای آموزش از آن استفاده می‌کنیم و بازنشرش نمی‌کنیم.</li>
+<li>خواندن فایل xlsx حدود 40 ثانیه طول می‌کشد. اسکریپت زیر یک بار ستون‌های لازم را در یک فایل <a href="12-glossary.html#term-parquet" class="term">parquet</a> (قالب ستونی و فشرده) کنار داده cache می‌کند (با نوشتن اتمیک، تا اگر وسط کار قطع شد فایل نیمه‌کاره نماند).</li>
+<li>ما فقط از <strong>میانگین شهر</strong> (ستون <code>Tehran</code>) استفاده می‌کنیم و در بخش ایستگاه‌ها سراغ ستون تک‌تک ایستگاه‌ها می‌رویم.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared loader for the Tehran hourly PM2.5 series (used by chapters 04 and 05).
+
+The xlsx takes ~40 s to parse, so the columns we need are cached once as a parquet
+file next to the raw data (atomic write: a crash can never leave a half-written cache).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> os
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_dir, dataset_file
+
+CACHE_NAME = <span class="hljs-string">&quot;pm25_tehran_hourly.parquet&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_pm25_hourly</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Columns: timestamp (hourly, local clock), pm25 (city aggregate, ug/m3, NaN = missing),
+    jy / jm / jd (Jalali year, month, day).&quot;&quot;&quot;</span>
+    folder = dataset_dir(<span class="hljs-string">&quot;tehran-pm25&quot;</span>)
+    cache = folder / CACHE_NAME
+    <span class="hljs-keyword">if</span> cache.exists():
+        <span class="hljs-keyword">return</span> pd.read_parquet(cache)
+    raw = pd.read_excel(dataset_file(<span class="hljs-string">&quot;tehran-pm25&quot;</span>, <span class="hljs-string">&quot;PM2.5_Tehran.xlsx&quot;</span>))
+    df = pd.DataFrame(
+        {
+            <span class="hljs-string">&quot;timestamp&quot;</span>: pd.to_datetime(raw[[<span class="hljs-string">&quot;Year&quot;</span>, <span class="hljs-string">&quot;Month&quot;</span>, <span class="hljs-string">&quot;Day&quot;</span>, <span class="hljs-string">&quot;Hour&quot;</span>]].rename(columns=<span class="hljs-built_in">str</span>.lower)),
+            <span class="hljs-string">&quot;pm25&quot;</span>: raw[<span class="hljs-string">&quot;Tehran&quot;</span>].astype(<span class="hljs-built_in">float</span>),
+            <span class="hljs-string">&quot;jy&quot;</span>: raw[<span class="hljs-string">&quot;Year.1&quot;</span>].astype(<span class="hljs-built_in">int</span>),
+            <span class="hljs-string">&quot;jm&quot;</span>: raw[<span class="hljs-string">&quot;Month.1&quot;</span>].astype(<span class="hljs-built_in">int</span>),
+            <span class="hljs-string">&quot;jd&quot;</span>: raw[<span class="hljs-string">&quot;Day.1&quot;</span>].astype(<span class="hljs-built_in">int</span>),
+        }
+    )
+    tmp = cache.with_suffix(<span class="hljs-string">&quot;.tmp&quot;</span>)
+    df.to_parquet(tmp, index=<span class="hljs-literal">False</span>)
+    os.replace(tmp, cache)  <span class="hljs-comment"># atomic on the same filesystem</span>
+    <span class="hljs-keyword">return</span> df
+
+
+STATIONS_CACHE = <span class="hljs-string">&quot;pm25_tehran_stations.parquet&quot;</span>
+NON_STATION = {<span class="hljs-string">&quot;Year&quot;</span>, <span class="hljs-string">&quot;Month&quot;</span>, <span class="hljs-string">&quot;Day&quot;</span>, <span class="hljs-string">&quot;Hour&quot;</span>, <span class="hljs-string">&quot;Year.1&quot;</span>, <span class="hljs-string">&quot;Month.1&quot;</span>, <span class="hljs-string">&quot;Day.1&quot;</span>, <span class="hljs-string">&quot;Hour.1&quot;</span>, <span class="hljs-string">&quot;date&quot;</span>, <span class="hljs-string">&quot;Tehran&quot;</span>}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_pm25_stations</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;One column per monitoring station (hourly PM2.5, NaN = missing), indexed by timestamp.&quot;&quot;&quot;</span>
+    folder = dataset_dir(<span class="hljs-string">&quot;tehran-pm25&quot;</span>)
+    cache = folder / STATIONS_CACHE
+    <span class="hljs-keyword">if</span> cache.exists():
+        <span class="hljs-keyword">return</span> pd.read_parquet(cache)
+    raw = pd.read_excel(dataset_file(<span class="hljs-string">&quot;tehran-pm25&quot;</span>, <span class="hljs-string">&quot;PM2.5_Tehran.xlsx&quot;</span>))
+    ts = pd.to_datetime(raw[[<span class="hljs-string">&quot;Year&quot;</span>, <span class="hljs-string">&quot;Month&quot;</span>, <span class="hljs-string">&quot;Day&quot;</span>, <span class="hljs-string">&quot;Hour&quot;</span>]].rename(columns=<span class="hljs-built_in">str</span>.lower))
+    st = raw[[c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> raw.columns <span class="hljs-keyword">if</span> c <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> NON_STATION]].astype(<span class="hljs-built_in">float</span>)
+    st.index = ts
+    st.index.name = <span class="hljs-string">&quot;timestamp&quot;</span>
+    tmp = cache.with_suffix(<span class="hljs-string">&quot;.tmp&quot;</span>)
+    st.to_parquet(tmp)
+    os.replace(tmp, cache)
+    <span class="hljs-keyword">return</span> st
+</code></pre>
+<div dir="rtl">
+<h3 id="نگاه-اول-به-داده">نگاه اول به داده</h3>
+<p>اسکریپت زیر فقط <strong>دوره‌ی fit</strong> (1392 تا 1396) را نگاه می‌کند؛ fit یعنی همان بخشی از داده که baseline را از آن می‌سازیم (جدول تقسیم زمانی پایین‌تر کامل‌تر توضیح می‌دهد). قاعده‌ی کلی این است که سال‌های test را قبل از ساخت مدل نمی‌بینیم، حتی برای رسم نمودار.</p>
+<p>اجرا (از پوشه‌ی اصلی دوره؛ اگر فایل <code>ch04_pm25.py</code> بالا را جدا اجرا کنی چیزی چاپ نمی‌کند، چون فقط کتابخانه‌ی کوچکی است که اسکریپت‌های دیگر آن را import می‌کنند):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch04_a_look.py
+</code></pre>
+<div dir="rtl">
+<p>اولین اجرا حدود 40 ثانیه طول می‌کشد (خواندن xlsx، یعنی فایل اکسل)؛ اجراهای بعدی از cache می‌خوانند و سریع‌اند. کد:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - first look at the Tehran hourly PM2.5 series (fit period only: we never peek at the test years).&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> ch04_pm25 <span class="hljs-keyword">import</span> load_pm25_hourly
+
+FIT_START, FIT_END = pd.Timestamp(<span class="hljs-string">&quot;2013-03-21&quot;</span>), pd.Timestamp(<span class="hljs-string">&quot;2018-03-21&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    raw = load_pm25_hourly()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;raw file: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(raw)}</span> hourly rows, <span class="hljs-subst">{raw.timestamp.<span class="hljs-built_in">min</span>()}</span> .. <span class="hljs-subst">{raw.timestamp.<span class="hljs-built_in">max</span>()}</span>&quot;</span>)
+    miss = raw.pm25.isna().groupby(raw.timestamp.dt.year).mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;share of missing hours: 2011 = <span class="hljs-subst">{miss[<span class="hljs-number">2011</span>]:<span class="hljs-number">.3</span>f}</span>, 2012 = <span class="hljs-subst">{miss[<span class="hljs-number">2012</span>]:<span class="hljs-number">.3</span>f}</span>, 2013 and later = <span class="hljs-subst">{miss.loc[<span class="hljs-number">2013</span>:].<span class="hljs-built_in">max</span>():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+    fit = raw[(raw.timestamp &gt;= FIT_START) &amp; (raw.timestamp &lt; FIT_END)].dropna(subset=[<span class="hljs-string">&quot;pm25&quot;</span>])
+    s = fit.set_index(<span class="hljs-string">&quot;timestamp&quot;</span>).pm25
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nfit period: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(s)}</span> hours, median <span class="hljs-subst">{s.median():<span class="hljs-number">.1</span>f}</span>, min <span class="hljs-subst">{s.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>, max <span class="hljs-subst">{s.<span class="hljs-built_in">max</span>():<span class="hljs-number">.1</span>f}</span> ug/m3&quot;</span>)
+    by_hour = s.groupby(s.index.hour).median()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;median by hour of day:  quietest <span class="hljs-subst">{by_hour.idxmin():02d}</span>:00 = <span class="hljs-subst">{by_hour.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>,  dirtiest <span class="hljs-subst">{by_hour.idxmax():02d}</span>:00 = <span class="hljs-subst">{by_hour.<span class="hljs-built_in">max</span>():<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+    names = [<span class="hljs-string">&quot;Mon&quot;</span>, <span class="hljs-string">&quot;Tue&quot;</span>, <span class="hljs-string">&quot;Wed&quot;</span>, <span class="hljs-string">&quot;Thu&quot;</span>, <span class="hljs-string">&quot;Fri&quot;</span>, <span class="hljs-string">&quot;Sat&quot;</span>, <span class="hljs-string">&quot;Sun&quot;</span>]
+    by_dow = s.groupby(s.index.day_of_week).median()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;median by weekday:      &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{n}</span> <span class="hljs-subst">{v:<span class="hljs-number">.1</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> n, v <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(names, by_dow)))
+    by_month = s.groupby(s.index.month).median()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;median by month:        &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{m}</span> <span class="hljs-subst">{v:<span class="hljs-number">.1</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> m, v <span class="hljs-keyword">in</span> by_month.items()))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nspread of the three patterns (max - min of the medians): hour <span class="hljs-subst">{by_hour.<span class="hljs-built_in">max</span>() - by_hour.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>, &quot;</span>
+          <span class="hljs-string">f&quot;weekday <span class="hljs-subst">{by_dow.<span class="hljs-built_in">max</span>() - by_dow.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>, month <span class="hljs-subst">{by_month.<span class="hljs-built_in">max</span>() - by_month.<span class="hljs-built_in">min</span>():<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">raw file: 96432 hourly rows, 2011-03-21 00:00:00 .. 2022-03-20 23:00:00
+share of missing hours: 2011 = 0.099, 2012 = 0.095, 2013 and later = 0.000
+
+fit period: 43824 hours, median 32.1, min 4.3, max 404.3 ug/m3
+median by hour of day:  quietest 17:00 = 26.5,  dirtiest 00:00 = 37.3
+median by weekday:      Mon 31.9  Tue 33.5  Wed 33.5  Thu 32.9  Fri 29.9  Sat 31.7  Sun 31.7
+median by month:        1 39.6  2 33.8  3 23.6  4 23.9  5 26.1  6 34.6  7 34.0  8 33.0  9 33.6  10 33.4  11 36.7  12 43.8
+
+spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6, month 20.2
+</code></pre>
+<div dir="rtl">
+<p>این خروجی سه چیز می‌گوید:</p>
+<ul>
+<li><strong>ماه</strong> مهم‌ترین الگو است: اختلاف median ماه‌ها 20.2 میکروگرم است (ژانویه و دسامبر آلوده، مارس و آوریل تمیز؛ ماه‌ها میلادی‌اند).</li>
+<li><strong>ساعت</strong> الگوی متوسطی دارد: اختلاف 10.9 (نیمه‌شب بدترین ساعت است، ساعت 17 بهترین).</li>
+<li><strong>روز هفته</strong> تقریباً بی‌اثر است: اختلاف 3.6، و فقط جمعه کمی تمیزتر است.</li>
+<li>داده‌ی سال‌های میلادی 2011 و 2012 (تقریباً 1390 و 1391 شمسی) حدود 10 درصد ساعت‌های خالی دارد، ولی از 2013 (از 1392 شمسی) به بعد هیچ ساعت خالی‌ای در ستون <code>Tehran</code> نیست. به همین دلیل ما از 1392 شروع می‌کنیم.</li>
+</ul>
+<p>پس حدس ما این است که سطل‌بندی «ماه × ساعت» از «روز هفته × ساعت» بهتر است. حدس را اندازه می‌گیریم.</p>
+</div>
+<p><a id="anomaly-eval"></a></p>
+<div dir="rtl">
+<h2 id="طراحی-ارزیابی-قبل-از-کد">طراحی ارزیابی (قبل از کد)</h2>
+</div>
+<div dir="rtl">
+<p>برچسب نداریم. پس به‌جای «ناهنجاری واقعی»، دو منبع حقیقت می‌سازیم:</p>
+<ol>
+<li><strong>تزریق</strong> (injection): به بخش test چند ناهنجاری مصنوعی اضافه می‌کنیم. زمان، اندازه و شکل را خودمان می‌دانیم (مثلاً «یک ساعت، <bdi>+80</bdi> میکروگرم» یا «شش ساعت پشت‌سرهم، <bdi>+40</bdi>»). 40 تای هر نوع، در جاهای تصادفی ولی دست‌کم 72 ساعت (سه شبانه‌روز) از هم دور، تا اثر دو تزریق قاطی نشود. از آن recall را حساب می‌کنیم.</li>
+<li><strong>false alert روی داده‌ی واقعی:</strong> alertهایی که روی test دست‌نخورده می‌دهیم. تا وقتی ندانیم علتشان چیست، آن‌ها را «false» می‌شماریم. این‌ها در واقع سقف false alert هستند، چون بعضی ممکن است رویداد واقعی باشند.</li>
+</ol>
+<p>تقسیم زمانی (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a>):</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>بخش</th>
+<th>بازه</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fit</td>
+<td><bdi>2013-03-21</bdi> تا <bdi>2018-03-20</bdi> (5 سال)</td>
+<td>ساختن baseline (median و MAD هر سطل)؛ دوره‌ی «یادگیری» معمول (در این فصل مدلی آموزش نمی‌بینیم؛ فقط آمار هر سطل را از گذشته می‌گیریم)</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-calibration" class="term">calibration</a></td>
+<td><bdi>2018-03-21</bdi> تا <bdi>2019-03-20</bdi> (1 سال)</td>
+<td>فقط برای انتخاب آستانه نگه داشته می‌شود (به آن calibration می‌گوییم؛ این با calibration احتمال‌ها در <a href="08-calibration.html">فصل 8</a> فرق دارد)</td>
+</tr>
+<tr>
+<td>test</td>
+<td><bdi>2019-03-21</bdi> تا <bdi>2022-03-20</bdi> (3 سال)</td>
+<td>اندازه‌گیری نهایی</td>
+</tr>
+</tbody>
+</table></div><p>مقایسه‌ی عادلانه‌ی detectorها: scoreهای آن‌ها هم‌مقیاس نیستند (z یعنی چیز دیگری و score جنگل چیز دیگری)، پس یک آستانه‌ی ثابت برای همه عادلانه نیست. دو راه داریم و هر دو را نشان می‌دهیم:</p>
+<ul>
+<li><strong>بودجه‌ی یکسان:</strong> آستانه‌ی هر detector را طوری می‌گیریم که روی test واقعی دقیقاً 16 alert بدهد (0.1 در هفته). پیدا کردن این آستانه با جست‌وجوی دودویی (bisection) است: هر بار بازه‌ی ممکن برای آستانه را نصف می‌کنیم (اگر alert زیاد شد آستانه را بالاتر می‌بریم، اگر کم شد پایین‌تر) تا تعداد alertها به 16 برسد. حالا recallها را می‌شود با هم مقایسه کرد. این برای ارزیابی خوب است ولی در <a href="12-glossary.html#term-production" class="term">production</a> نمی‌توان انجامش داد، چون test را ندیده‌ایم.</li>
+<li><strong>قاعده‌ی قابل‌استقرار</strong> (یعنی در production هم می‌شود به‌کارش برد): آستانه = <a href="12-glossary.html#term-percentile" class="term">صدک</a> 99.9 (<a href="01-stats-ml-fundamentals.html#quantile">percentile</a>، یعنی عددی که 99.9 درصد scoreها از آن کوچک‌ترند) از scoreهای سال calibration. معنایش این است که در سال calibration فقط حدود 9 ساعت از 8760 ساعت flag می‌شد. هیچ داده‌ی test استفاده نمی‌شود. در این روش می‌بینیم false alert واقعاً چقدر درمی‌آید.</li>
+</ul>
+</div>
+<p><a id="sec-5"></a></p>
+<div dir="rtl">
+<h2 id="کد-اصلی">کد اصلی</h2>
+</div>
+<div dir="rtl">
+<p>پنج detector می‌سازیم. هر detector تابعی است که یک جدول داده می‌گیرد و برای هر ردیف یک score برمی‌گرداند (score بزرگ‌تر یعنی عجیب‌تر). در کد، این تابع‌ها را با <code>lambda</code> می‌نویسیم: <code>lambda d: d.x * 2</code> یعنی همان <code>def f(d): return d.x * 2</code> ولی کوتاه و بدون نام، تا بشود آن را در یک dict گذاشت و بعداً با نامش صدا زد.</p>
+<ul>
+<li><strong>A:</strong> z-score کلاسیک با یک میانگین و std برای کل دوره‌ی fit</li>
+<li><strong>B:</strong> robust z با یک median و MAD برای کل دوره</li>
+<li><strong>C:</strong> robust z با سطل «روز هفته × ساعت» (168 سطل)</li>
+<li><strong>D:</strong> robust z با سطل «ماه × ساعت» (288 سطل)</li>
+<li><strong>E:</strong> <code>IsolationForest</code> با featureهای خام (مقدار، ساعت، روز هفته، ماه)</li>
+</ul>
+<p>اجرا: <code>uv run python code/ch04_b_detectors.py</code>. چند خط کد که شاید برایت تازه باشد:</p>
+<ul>
+<li><code>median_abs_deviation(..., scale=&quot;normal&quot;)</code> همان «1.4826 × MAD» است که بالا گفتیم.</li>
+<li><code>.clip(lower=1.0)</code> کف MAD هر سطل را 1 میکروگرم می‌کند؛ اگر سطلی تصادفاً تقریباً بدون نوسان باشد، تقسیم بر عددی نزدیک صفر score را بی‌نهایت بزرگ نکند.</li>
+<li><code>-forest.score_samples(...)</code>: <code>IsolationForest</code> برای نقطه‌ی عادی عدد بزرگ‌تر می‌دهد، پس علامتش را برعکس می‌کنیم تا مثل بقیه «بزرگ‌تر = عجیب‌تر» باشد. <code>n_estimators=200</code> تعداد درخت‌هاست و <code>random_state=SEED</code> تصادف را تکرارپذیر می‌کند.</li>
+<li><code>lambda d, k=key, m=bmed, s=bmad: ...</code> در حلقه: <code>k=key</code> و بقیه مقدار همین دور حلقه را «قفل» می‌کنند. بدون آن، هر دو تابع C و D در آخر کار از سطل‌بندی دور آخر استفاده می‌کردند.</li>
+<li><code>inject(...)</code> به <code>length</code> ساعت پشت‌سرهم در <code>n</code> جای تصادفی (دست‌کم 72 ساعت از هم دور) <code>size</code> میکروگرم اضافه می‌کند و بازه‌های تزریق را برمی‌گرداند. <code>recall(...)</code> می‌شمارد کدام بازه‌ها دست‌کم با یک alert هم‌پوشانی دارند.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - robust anomaly detection on the real Tehran hourly PM2.5 series.
+
+The series has no labels, so we evaluate with INJECTED anomalies whose time, size and
+shape we choose (known truth), plus the false alarms on the untouched real test data.
+Temporal split:  fit 2013-03-21..2018-03-20  -&gt;  calibration 2018-03-21..2019-03-20  -&gt;  test 2019-03-21..
+Every detector gets the same label-free alarm budget: the threshold is the 99.9th
+percentile of its own scores on the calibration year (about 9 flagged hours per year).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+<span class="hljs-keyword">from</span> sklearn.ensemble <span class="hljs-keyword">import</span> IsolationForest
+
+<span class="hljs-keyword">from</span> ch04_pm25 <span class="hljs-keyword">import</span> load_pm25_hourly
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED
+
+FIT_START = pd.Timestamp(<span class="hljs-string">&quot;2013-03-21&quot;</span>)   <span class="hljs-comment"># 2011-2012 has ~10% missing hours, we start after it</span>
+FIT_END = pd.Timestamp(<span class="hljs-string">&quot;2018-03-21&quot;</span>)
+CALIB_END = pd.Timestamp(<span class="hljs-string">&quot;2019-03-21&quot;</span>)
+BUDGET = <span class="hljs-number">0.999</span>                            <span class="hljs-comment"># calibration quantile used as threshold</span>
+MERGE_GAP = pd.Timedelta(<span class="hljs-string">&quot;3h&quot;</span>)            <span class="hljs-comment"># flagged hours closer than 3 h form ONE alert</span>
+SPACING = <span class="hljs-number">72</span>                              <span class="hljs-comment"># injected events are at least 72 h apart</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load</span>() -&gt; pd.DataFrame:
+    df = load_pm25_hourly()
+    df = df[df.timestamp &gt;= FIT_START].dropna(subset=[<span class="hljs-string">&quot;pm25&quot;</span>]).reset_index(drop=<span class="hljs-literal">True</span>)
+    df[<span class="hljs-string">&quot;hour&quot;</span>] = df.timestamp.dt.hour
+    df[<span class="hljs-string">&quot;dow&quot;</span>] = df.timestamp.dt.day_of_week          <span class="hljs-comment"># 0 = Monday</span>
+    df[<span class="hljs-string">&quot;month&quot;</span>] = df.timestamp.dt.month
+    df[<span class="hljs-string">&quot;hw&quot;</span>] = df.dow * <span class="hljs-number">24</span> + df.hour                 <span class="hljs-comment"># bucket: weekday x hour = 168 buckets</span>
+    df[<span class="hljs-string">&quot;hm&quot;</span>] = (df.month - <span class="hljs-number">1</span>) * <span class="hljs-number">24</span> + df.hour         <span class="hljs-comment"># bucket: month x hour   = 288 buckets</span>
+    <span class="hljs-keyword">return</span> df
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">split</span>(<span class="hljs-params">df: pd.DataFrame</span>):
+    fit = df[df.timestamp &lt; FIT_END]
+    calib = df[(df.timestamp &gt;= FIT_END) &amp; (df.timestamp &lt; CALIB_END)]
+    test = df[df.timestamp &gt;= CALIB_END].reset_index(drop=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">return</span> fit, calib, test
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_detectors</span>(<span class="hljs-params">fit: pd.DataFrame</span>) -&gt; <span class="hljs-built_in">dict</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Each detector is a function: DataFrame -&gt; anomaly score (bigger = more anomalous).&quot;&quot;&quot;</span>
+    mu, sd = fit.pm25.mean(), fit.pm25.std()
+    med = fit.pm25.median()
+    mad = median_abs_deviation(fit.pm25, scale=<span class="hljs-string">&quot;normal&quot;</span>)  <span class="hljs-comment"># 1.4826 * MAD, comparable to a std</span>
+    dets = {
+        <span class="hljs-string">&quot;A global z (mean/std)&quot;</span>: <span class="hljs-keyword">lambda</span> d: ((d.pm25 - mu) / sd).<span class="hljs-built_in">abs</span>(),
+        <span class="hljs-string">&quot;B global robust z&quot;</span>: <span class="hljs-keyword">lambda</span> d: ((d.pm25 - med) / mad).<span class="hljs-built_in">abs</span>(),
+    }
+    <span class="hljs-keyword">for</span> key, label <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;hw&quot;</span>, <span class="hljs-string">&quot;C robust z, weekday x hour&quot;</span>), (<span class="hljs-string">&quot;hm&quot;</span>, <span class="hljs-string">&quot;D robust z, month x hour&quot;</span>)]:
+        g = fit.groupby(key).pm25
+        bmed = g.median()
+        bmad = g.apply(<span class="hljs-keyword">lambda</span> s: median_abs_deviation(s, scale=<span class="hljs-string">&quot;normal&quot;</span>)).clip(lower=<span class="hljs-number">1.0</span>)
+        dets[label] = <span class="hljs-keyword">lambda</span> d, k=key, m=bmed, s=bmad: ((d.pm25 - d[k].<span class="hljs-built_in">map</span>(m)) / d[k].<span class="hljs-built_in">map</span>(s)).<span class="hljs-built_in">abs</span>()
+    feats = <span class="hljs-keyword">lambda</span> d: d[[<span class="hljs-string">&quot;pm25&quot;</span>, <span class="hljs-string">&quot;hour&quot;</span>, <span class="hljs-string">&quot;dow&quot;</span>, <span class="hljs-string">&quot;month&quot;</span>]].to_numpy()
+    forest = IsolationForest(n_estimators=<span class="hljs-number">200</span>, random_state=SEED).fit(feats(fit))
+    dets[<span class="hljs-string">&quot;E IsolationForest (raw)&quot;</span>] = <span class="hljs-keyword">lambda</span> d: pd.Series(-forest.score_samples(feats(d)), index=d.index)
+    <span class="hljs-keyword">return</span> dets
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">merge_alerts</span>(<span class="hljs-params">times: pd.Series</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">tuple</span>[pd.Timestamp, pd.Timestamp]]:
+    out: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[pd.Timestamp]] = []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> times:
+        <span class="hljs-keyword">if</span> out <span class="hljs-keyword">and</span> t - out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] &lt;= MERGE_GAP:
+            out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] = t
+        <span class="hljs-keyword">else</span>:
+            out.append([t, t])
+    <span class="hljs-keyword">return</span> [(a, b) <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> out]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">inject</span>(<span class="hljs-params">test: pd.DataFrame, length: <span class="hljs-built_in">int</span>, size: <span class="hljs-built_in">float</span>, n: <span class="hljs-built_in">int</span>, seed: <span class="hljs-built_in">int</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Add `size` ug/m3 to `length` consecutive hours at n random places; return (copy, spans).&quot;&quot;&quot;</span>
+    rng = np.random.default_rng(seed)
+    starts: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">int</span>] = []
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> rng.permutation(<span class="hljs-built_in">len</span>(test) - length):
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">all</span>(<span class="hljs-built_in">abs</span>(i - s) &gt;= SPACING <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> starts):
+            starts.append(<span class="hljs-built_in">int</span>(i))
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(starts) == n:
+            <span class="hljs-keyword">break</span>
+    out = test.copy()
+    spans = []
+    <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(starts):
+        out.loc[s : s + length - <span class="hljs-number">1</span>, <span class="hljs-string">&quot;pm25&quot;</span>] += size
+        spans.append((test.timestamp[s], test.timestamp[s + length - <span class="hljs-number">1</span>]))
+    <span class="hljs-keyword">return</span> out, spans
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">recall</span>(<span class="hljs-params">alerts, spans</span>) -&gt; <span class="hljs-built_in">float</span>:
+    hit = <span class="hljs-built_in">sum</span>(<span class="hljs-built_in">any</span>(a &lt;= e <span class="hljs-keyword">and</span> b &gt;= s <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> alerts) <span class="hljs-keyword">for</span> s, e <span class="hljs-keyword">in</span> spans)
+    <span class="hljs-keyword">return</span> hit / <span class="hljs-built_in">len</span>(spans)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">threshold_for_budget</span>(<span class="hljs-params">scores: np.ndarray, times: pd.Series, max_alerts: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Smallest threshold whose number of merged alerts on the clean series is &lt;= max_alerts (bisection).&quot;&quot;&quot;</span>
+    lo, hi = <span class="hljs-built_in">float</span>(scores.<span class="hljs-built_in">min</span>()), <span class="hljs-built_in">float</span>(scores.<span class="hljs-built_in">max</span>())
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">50</span>):
+        mid = (lo + hi) / <span class="hljs-number">2</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(merge_alerts(times[scores &gt; mid])) &gt; max_alerts:
+            lo = mid
+        <span class="hljs-keyword">else</span>:
+            hi = mid
+    <span class="hljs-keyword">return</span> hi
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load()
+    fit, calib, test = split(df)
+    weeks = (test.timestamp.<span class="hljs-built_in">max</span>() - test.timestamp.<span class="hljs-built_in">min</span>()).days / <span class="hljs-number">7</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;fit rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(fit)}</span>  calibration rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(calib)}</span>  test rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span>  test weeks=<span class="hljs-subst">{weeks:<span class="hljs-number">.0</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;pm25 in fit period: median=<span class="hljs-subst">{fit.pm25.median():<span class="hljs-number">.1</span>f}</span>  scaled MAD=<span class="hljs-subst">{median_abs_deviation(fit.pm25, scale=<span class="hljs-string">&#x27;normal&#x27;</span>):<span class="hljs-number">.1</span>f}</span>  &quot;</span>
+          <span class="hljs-string">f&quot;mean=<span class="hljs-subst">{fit.pm25.mean():<span class="hljs-number">.1</span>f}</span>  std=<span class="hljs-subst">{fit.pm25.std():<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;median pm25 by period: fit <span class="hljs-subst">{fit.pm25.median():<span class="hljs-number">.1</span>f}</span>, calibration <span class="hljs-subst">{calib.pm25.median():<span class="hljs-number">.1</span>f}</span>, test <span class="hljs-subst">{test.pm25.median():<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+    dets = make_detectors(fit)
+    scenarios = [(<span class="hljs-string">&quot;spike 1h +40&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">40</span>), (<span class="hljs-string">&quot;spike 1h +80&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">80</span>), (<span class="hljs-string">&quot;spike 1h +160&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">160</span>),
+                 (<span class="hljs-string">&quot;burst 6h +20&quot;</span>, <span class="hljs-number">6</span>, <span class="hljs-number">20</span>), (<span class="hljs-string">&quot;burst 6h +40&quot;</span>, <span class="hljs-number">6</span>, <span class="hljs-number">40</span>)]
+    budget = <span class="hljs-built_in">round</span>(<span class="hljs-number">0.1</span> * weeks)  <span class="hljs-comment"># 0.1 false alerts per week = about one per 10 weeks</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n1) Same false-alert budget for everybody: <span class="hljs-subst">{budget}</span> alerts in <span class="hljs-subst">{weeks:<span class="hljs-number">.0</span>f}</span> weeks on the real test data&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;detector&#x27;</span>:30s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;thr&#x27;</span>:&gt;6s}</span> &quot;</span> + <span class="hljs-string">&quot; &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{n:&gt;14s}</span>&quot;</span> <span class="hljs-keyword">for</span> n, _, _ <span class="hljs-keyword">in</span> scenarios))
+    <span class="hljs-keyword">for</span> name, fn <span class="hljs-keyword">in</span> dets.items():
+        scores = fn(test).to_numpy()
+        thr = threshold_for_budget(scores, test.timestamp, budget)
+        row = <span class="hljs-string">f&quot;<span class="hljs-subst">{name:30s}</span> <span class="hljs-subst">{thr:<span class="hljs-number">6.2</span>f}</span> &quot;</span>
+        <span class="hljs-keyword">for</span> i, (_, length, size) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(scenarios):
+            injected, spans = inject(test, length, size, n=<span class="hljs-number">40</span>, seed=SEED + i)
+            alerts = merge_alerts(injected.timestamp[fn(injected) &gt; thr])
+            row += <span class="hljs-string">f&quot;<span class="hljs-subst">{recall(alerts, spans):<span class="hljs-number">14.2</span>f}</span> &quot;</span>
+        <span class="hljs-built_in">print</span>(row)
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n2) A deployable rule: threshold = 99.9th percentile of the calibration year (no test data used)&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;detector&#x27;</span>:30s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;thr&#x27;</span>:&gt;6s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;false alerts/week&#x27;</span>:&gt;18s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> name, fn <span class="hljs-keyword">in</span> dets.items():
+        thr = <span class="hljs-built_in">float</span>(np.quantile(fn(calib), BUDGET))
+        n_alerts = <span class="hljs-built_in">len</span>(merge_alerts(test.timestamp[fn(test) &gt; thr]))
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:30s}</span> <span class="hljs-subst">{thr:<span class="hljs-number">6.2</span>f}</span> <span class="hljs-subst">{n_alerts / weeks:<span class="hljs-number">18.2</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">fit rows=43824  calibration rows=8760  test rows=26304  test weeks=156
+pm25 in fit period: median=32.1  scaled MAD=13.6  mean=35.3  std=16.8
+median pm25 by period: fit 32.1, calibration 25.5, test 26.5
+
+1) Same false-alert budget for everybody: 16 alerts in 156 weeks on the real test data
+detector                          thr   spike 1h +40   spike 1h +80  spike 1h +160   burst 6h +20   burst 6h +40
+A global z (mean/std)            3.73           0.05           0.75           1.00           0.00           0.15 
+B global robust z                4.83           0.05           0.75           1.00           0.00           0.15 
+C robust z, weekday x hour       5.87           0.05           0.70           1.00           0.00           0.10 
+D robust z, month x hour         3.87           0.40           0.90           1.00           0.03           0.47 
+E IsolationForest (raw)          0.65           0.03           0.12           0.57           0.00           0.10 
+
+2) A deployable rule: threshold = 99.9th percentile of the calibration year (no test data used)
+detector                          thr  false alerts/week
+A global z (mean/std)            2.45               0.40
+B global robust z                3.25               0.40
+C robust z, weekday x hour       4.07               0.35
+D robust z, month x hour         4.88               0.06
+E IsolationForest (raw)          0.62               0.34
+</code></pre>
+<div dir="rtl">
+<h3 id="این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</h3>
+<p>اول راه خواندن جدول: ستون <code>thr</code> آستانه‌ی همان detector است (واحدش با بقیه فرق دارد، پس <code>thr</code> ردیف‌ها را با هم مقایسه نکن). هر عدد در ستون‌های «spike/burst» recall است: 40 رویداد تزریق کرده‌ایم، پس هر رویداد گرفته‌شده 1/40 = 0.025 به recall اضافه می‌کند (0.05 یعنی 2 رویداد از 40). جای 40 رویداد تصادفی است، پس با SEED دیگر recallها کمی جابه‌جا می‌شوند (ما با SEED دیگر امتحان کردیم: تا حدود 0.1 در A تا D و تا حدود 0.3 در E؛ جدول دوم تقریباً ثابت ماند)، ولی نتیجه‌ی کلی همان است: D بهترین است.</p>
+<ul>
+<li><strong>سطل مناسب مهم‌ترین تصمیم است.</strong> با بودجه‌ی یکسان، D (ماه × ساعت) روی ناهنجاری‌های متوسط از بقیه خیلی بهتر است: recall برای «یک ساعت <bdi>+40</bdi>» برابر 0.40 است، در حالی که A و B و C فقط 0.05 می‌گیرند. «شش ساعت <bdi>+40</bdi>» هم از 0.10 تا 0.15 به 0.47 می‌رسد. دلیلش این است که baseline D فصل را می‌شناسد و پراکندگی کوچک‌تر دارد، پس همان <bdi>+40</bdi> نسبت به آن بزرگ‌تر دیده می‌شود.</li>
+<li><strong>ناهنجاری خیلی بزرگ را همه می‌گیرند</strong> (<bdi>+160</bdi> برای همه‌ی روش‌های z یعنی 1.00) و <strong>ناهنجاری خیلی کوچک را هیچ‌کس</strong> («شش ساعت <bdi>+20</bdi>»، تقریباً 0). هیچ روشی جادو نیست؛ اندازه‌ی ناهنجاری نسبت به نوسان طبیعی تعیین می‌کند که قابل‌دیدن هست یا نه.</li>
+<li><strong>A و B و C نتیجه‌ی تقریباً یکسانی دارند.</strong> اینکه میانگین و std باشد یا median و MAD، با بودجه‌ی یکسان تقریباً هیچ فرقی نمی‌کند، چون scoreها عملاً فقط مقیاسشان فرق دارد و ترتیب نقاط تقریباً یکی است. C هم که سطل «روز هفته × ساعت» دارد چیز تازه‌ای اضافه نمی‌کند، چون روز هفته الگوی ضعیفی است. مزیت robust در جای دیگری است: وقتی baseline با داده‌ی خراب ساخته می‌شود و آستانه‌ی ثابت داریم (تمرین 2).</li>
+<li><strong><code>IsolationForest</code> روی featureهای خام</strong> (E) ضعیف‌تر است: «بالا بودن نسبت به این ساعت و این ماه» را باید خودش کشف کند. در بخش NAB می‌بینیم که وقتی به‌جای مقدار خام «<a href="12-glossary.html#term-residual" class="term">residual</a> فصلی» (فاصله از baseline) را به آن بدهیم بهتر می‌شود؛ یعنی کار اصلی را baseline می‌کند، نه مدل.</li>
+<li><strong>قاعده‌ی قابل‌استقرار</strong> (جدول دوم): D با آستانه‌ی 4.88 روی 156 هفته‌ی test حدود 0.06 false alert در هفته می‌دهد (9 alert)، ولی A و B و E حدود 0.34 تا 0.40 در هفته، یعنی 6 برابر بیشتر. باز هم دلیل، baseline فصلی است: بدون آن هر زمستان پر از «ناهنجاری» می‌شود که فقط زمستان است.</li>
+</ul>
+</div>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="ناهنجاریهای-واقعی-فقط-نگاه-میکنیم-حکم-صادر-نمیکنیم">ناهنجاری‌های واقعی: فقط نگاه می‌کنیم، حکم صادر نمی‌کنیم</h2>
+</div>
+<div dir="rtl">
+<p>حالا همان detector D را روی داده‌ی واقعی test می‌بینیم که چه چیزهایی را flag کرده. برای هر alert یک توضیح قابل‌خواندن چاپ می‌کنیم: چه زمانی، چند ساعت، چه دیدیم و چه انتظار داشتیم. این «توضیح‌پذیری رایگان» مزیت بزرگ این روش است: هر alert با یک جمله‌ی ساده قابل توضیح است. مدل سنگین اغلب این را ندارد. اجرا: <code>uv run python code/ch04_c_real_extremes.py</code>. ستون <code>z</code> در خروجی با علامت است (+ یعنی آلوده‌تر از انتظار) و <code>expected</code> همان median سطل است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - what does the best detector flag on the REAL test data? (no labels: we only look)
+
+Detector D (robust z per month x hour bucket) with the deployable calibration rule.
+For every alert we print the explanation a human needs: when, how long, what we saw, what we expected.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+
+<span class="hljs-keyword">from</span> ch04_b_detectors <span class="hljs-keyword">import</span> BUDGET, load, merge_alerts, split
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df = load()
+    fit, calib, test = split(df)
+    g = fit.groupby(<span class="hljs-string">&quot;hm&quot;</span>).pm25
+    bmed = g.median()
+    bmad = g.apply(<span class="hljs-keyword">lambda</span> s: median_abs_deviation(s, scale=<span class="hljs-string">&quot;normal&quot;</span>)).clip(lower=<span class="hljs-number">1.0</span>)
+    z = <span class="hljs-keyword">lambda</span> d: (d.pm25 - d.hm.<span class="hljs-built_in">map</span>(bmed)) / d.hm.<span class="hljs-built_in">map</span>(bmad)   <span class="hljs-comment"># signed: + means &quot;dirtier than expected&quot;</span>
+    thr = <span class="hljs-built_in">float</span>(np.quantile(z(calib).<span class="hljs-built_in">abs</span>(), BUDGET))
+    test = test.assign(expected=test.hm.<span class="hljs-built_in">map</span>(bmed), z=z(test))
+    alerts = merge_alerts(test.timestamp[test.z.<span class="hljs-built_in">abs</span>() &gt; thr])
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;threshold |z| &gt; <span class="hljs-subst">{thr:<span class="hljs-number">.2</span>f}</span>  -&gt;  <span class="hljs-subst">{<span class="hljs-built_in">len</span>(alerts)}</span> alerts in <span class="hljs-subst">{<span class="hljs-built_in">len</span>(test) / <span class="hljs-number">8766</span>:<span class="hljs-number">.1</span>f}</span> years&quot;</span>)
+
+    rows = []
+    <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> alerts:
+        part = test[(test.timestamp &gt;= a) &amp; (test.timestamp &lt;= b)]
+        peak = part.loc[part.z.<span class="hljs-built_in">abs</span>().idxmax()]
+        rows.append({<span class="hljs-string">&quot;start&quot;</span>: a, <span class="hljs-string">&quot;hours&quot;</span>: <span class="hljs-built_in">len</span>(part), <span class="hljs-string">&quot;jalali&quot;</span>: <span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">int</span>(peak.jy)}</span>/<span class="hljs-subst">{<span class="hljs-built_in">int</span>(peak.jm):02d}</span>/<span class="hljs-subst">{<span class="hljs-built_in">int</span>(peak.jd):02d}</span>&quot;</span>,
+                     <span class="hljs-string">&quot;peak_pm25&quot;</span>: <span class="hljs-built_in">round</span>(peak.pm25), <span class="hljs-string">&quot;expected&quot;</span>: <span class="hljs-built_in">round</span>(peak.expected), <span class="hljs-string">&quot;z&quot;</span>: <span class="hljs-built_in">round</span>(peak.z, <span class="hljs-number">1</span>)})
+    out = pd.DataFrame(rows)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nThe 8 strongest alerts&quot;</span>)
+    <span class="hljs-built_in">print</span>(out.reindex(out.z.<span class="hljs-built_in">abs</span>().sort_values(ascending=<span class="hljs-literal">False</span>).index).head(<span class="hljs-number">8</span>).to_string(index=<span class="hljs-literal">False</span>))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nAlerts by sign and by calendar month (all years together)&quot;</span>)
+    out[<span class="hljs-string">&quot;direction&quot;</span>] = np.where(out.z &gt; <span class="hljs-number">0</span>, <span class="hljs-string">&quot;too high&quot;</span>, <span class="hljs-string">&quot;too low&quot;</span>)
+    <span class="hljs-built_in">print</span>(out.groupby(<span class="hljs-string">&quot;direction&quot;</span>).size().to_string())
+    <span class="hljs-built_in">print</span>(out.groupby(out.start.dt.month).size().reindex(<span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">13</span>), fill_value=<span class="hljs-number">0</span>).to_string())
+
+    <span class="hljs-comment"># Hypothesis check: five of the nine alerts fall in the last days of Esfand (March). The evening of the</span>
+    <span class="hljs-comment"># Tuesday before the last Wednesday of Esfand is the eve of Chaharshanbe Suri (bonfires and fireworks).</span>
+    <span class="hljs-comment"># Look at that evening in EVERY year.</span>
+    full = pd.concat([fit, calib, test]).assign(z=<span class="hljs-keyword">lambda</span> d: (d.pm25 - d.hm.<span class="hljs-built_in">map</span>(bmed)) / d.hm.<span class="hljs-built_in">map</span>(bmad))
+    last_wed = full[(full.jm == <span class="hljs-number">12</span>) &amp; (full.dow == <span class="hljs-number">2</span>)].groupby(<span class="hljs-string">&quot;jy&quot;</span>).jd.<span class="hljs-built_in">max</span>()   <span class="hljs-comment"># dow 2 = Wednesday</span>
+    last_tue = last_wed - <span class="hljs-number">1</span>                                                        <span class="hljs-comment"># its eve, Tuesday evening</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nEvening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1396)&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;year&#x27;</span>:&gt;5s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;date&#x27;</span>:&gt;10s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;max pm25&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;max z&#x27;</span>:&gt;6s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> jy, jd <span class="hljs-keyword">in</span> last_tue.items():
+        ev = full[(full.jy == jy) &amp; (full.jm == <span class="hljs-number">12</span>) &amp; (full.jd == jd) &amp; (full.hour &gt;= <span class="hljs-number">18</span>)]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{jy:5d}</span> <span class="hljs-subst">{ev.timestamp.iloc[<span class="hljs-number">0</span>].date()!s:&gt;10s}</span> <span class="hljs-subst">{ev.pm25.<span class="hljs-built_in">max</span>():<span class="hljs-number">9.0</span>f}</span> <span class="hljs-subst">{ev.z.<span class="hljs-built_in">max</span>():<span class="hljs-number">6.1</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">threshold |z| &gt; 4.88  -&gt;  9 alerts in 3.0 years
+
+The 8 strongest alerts
+              start  hours     jalali  peak_pm25  expected   z
+2022-03-04 16:00:00      7 1400/12/13         88        19 8.5
+2021-03-15 14:00:00      8 1399/12/25         78        19 7.3
+2021-03-16 18:00:00      7 1399/12/26        101        24 7.1
+2021-09-26 16:00:00      4 1400/07/04         70        24 7.1
+2020-05-21 23:00:00      6 1399/03/02         73        28 6.3
+2022-03-15 22:00:00      6 1400/12/25        109        27 6.2
+2019-11-28 15:00:00      3 1398/09/07        115        32 5.6
+2021-01-12 18:00:00      1 1399/10/23        126        36 5.0
+
+Alerts by sign and by calendar month (all years together)
+direction
+too high    9
+start
+1     1
+2     0
+3     5
+4     0
+5     1
+6     0
+7     0
+8     0
+9     1
+10    0
+11    1
+12    0
+
+Evening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1396)
+ year       date  max pm25  max z
+ 1392 2014-03-18        76    5.1
+ 1393 2015-03-17       103    7.2
+ 1394 2016-03-15       134   10.1
+ 1395 2017-03-14        82    4.9
+ 1396 2018-03-13       144   10.3
+ 1397 2019-03-19        73    4.1
+ 1398 2020-03-17        44    1.7
+ 1399 2021-03-16       101    7.1
+ 1400 2022-03-15        93    5.9
+</code></pre>
+<div dir="rtl">
+<p>چند چیز دیده می‌شود:</p>
+<ul>
+<li>9 alert در 3 سال و <strong>همه به سمت بالا</strong> (آلوده‌تر از معمول). هیچ alert «پایین‌تر از معمول» نداریم.</li>
+<li><strong>5 تا از 9 alert در ماه مارس</strong> (اسفند) افتاده‌اند. چهار تا از آن‌ها را در جدول هشت alert قوی‌تر می‌بینی و همه در فاصله‌ی 13 تا 26 اسفند هستند.</li>
+<li>این الگو ما را به یک <strong>فرضیه</strong> می‌رساند: شبِ سه‌شنبه‌ی پیش از آخرین چهارشنبه‌ی سال، چهارشنبه‌سوری است (آتش و مواد محترقه). برای امتحان فرضیه، آن شب را در همه‌ی سال‌ها نگاه کردیم (جدول آخر). در 8 سال از 9 سال z از 4 بالاتر بوده. فقط یک سال استثنا است: 1398 (1.7).</li>
+</ul>
+<p>این شواهد با فرضیه <strong>سازگار است</strong> ولی اثباتش نمی‌کند. داده‌ی ما علت را نمی‌گوید. تاریخ‌ها فقط تطابق دارند. برای 1398 توضیحی نداریم و حدس هم نمی‌زنیم (اسفند 1398 با آغاز شیوع کرونا هم‌زمان بود، ولی ربطی نمی‌توانیم نشان بدهیم). برای 1392 تا 1396 هم baseline از همین سال‌ها ساخته شده، یعنی داده‌ای که اندازه‌گیری می‌کنیم همان داده‌ای است که baseline را ساخته (به این وضعیت in-sample می‌گویند)؛ پس عدد این پنج سال کمی خوش‌بینانه است. نتیجه‌ی کاربردی: اگر چنین رویدادی هر سال تکرار می‌شود، بهتر است آن را به‌عنوان <strong>رویداد شناخته‌شده</strong> جدا مدیریت کنی (در فصل 5 برای نوروز همین کار را می‌کنیم) تا هر سال یک alert خسته‌کننده نسازد.</p>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="یک-baseline-برای-هر-entity-ایستگاهها">یک baseline برای هر entity: ایستگاه‌ها</h2>
+</div>
+<div dir="rtl">
+<p>در عمل معمولاً فقط یک سری نداریم، بلکه یک سری <strong>برای هر کاربر، دستگاه یا ایستگاه</strong> داریم. به هر کدام می‌گوییم یک <strong>entity</strong>. سؤال این است: یک baseline مشترک بسازیم یا برای هر entity یکی؟ اینجا 13 ایستگاهی که حداقل 80 درصد ساعت‌هایشان پر است، entity ما هستند. هر ایستگاه 40 تزریق «یک ساعت <bdi>+120</bdi>» می‌گیرد. دو روش را مقایسه می‌کنیم: baseline مشترک (از ادغام همه‌ی ایستگاه‌ها) و baseline مجزا برای هر ایستگاه، با همان detector D. اجرا: <code>uv run python code/ch04_d_stations.py</code>. در جدول، «shared» یعنی baseline مشترک و «own» یعنی baseline مخصوص همان ایستگاه؛ <code>false/week</code> تعداد false alert در هفته و <code>recall</code> سهم تزریق‌هایی است که گرفته شد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - one baseline per entity: Tehran monitoring stations.
+
+An &quot;entity&quot; is whatever has its own normal level (a user, a device, a station).
+We compare ONE shared baseline (pooled over all stations) with one baseline PER station,
+with the same detector (robust z, month x hour bucket), the same threshold rule and
+injected spikes of +120 ug/m3 (40 per station, known truth).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+
+<span class="hljs-keyword">from</span> ch04_b_detectors <span class="hljs-keyword">import</span> BUDGET, CALIB_END, FIT_END, FIT_START, inject, merge_alerts, recall
+<span class="hljs-keyword">from</span> ch04_pm25 <span class="hljs-keyword">import</span> load_pm25_stations
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED
+
+MIN_COMPLETE = <span class="hljs-number">0.80</span>   <span class="hljs-comment"># keep stations with at least 80% of their hours observed since FIT_START</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">station_frame</span>(<span class="hljs-params">s: pd.Series</span>) -&gt; pd.DataFrame:
+    d = s.dropna().rename(<span class="hljs-string">&quot;pm25&quot;</span>).reset_index()
+    d[<span class="hljs-string">&quot;hm&quot;</span>] = (d.timestamp.dt.month - <span class="hljs-number">1</span>) * <span class="hljs-number">24</span> + d.timestamp.dt.hour
+    <span class="hljs-keyword">return</span> d
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fit_baseline</span>(<span class="hljs-params">fit: pd.DataFrame</span>) -&gt; <span class="hljs-built_in">tuple</span>[pd.Series, pd.Series]:
+    g = fit.groupby(<span class="hljs-string">&quot;hm&quot;</span>).pm25
+    <span class="hljs-keyword">return</span> g.median(), g.apply(<span class="hljs-keyword">lambda</span> x: median_abs_deviation(x, scale=<span class="hljs-string">&quot;normal&quot;</span>)).clip(lower=<span class="hljs-number">1.0</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    st = load_pm25_stations()
+    st = st[st.index &gt;= FIT_START]
+    st = st[st.notna().mean().loc[<span class="hljs-keyword">lambda</span> c: c &gt;= MIN_COMPLETE].index]
+    frames = {name: station_frame(st[name]) <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> st.columns}
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(frames)}</span> stations with &gt;= <span class="hljs-subst">{MIN_COMPLETE:<span class="hljs-number">.0</span>%}</span> complete hours&quot;</span>)
+
+    parts = {}
+    <span class="hljs-keyword">for</span> name, d <span class="hljs-keyword">in</span> frames.items():
+        parts[name] = (d[d.timestamp &lt; FIT_END], d[(d.timestamp &gt;= FIT_END) &amp; (d.timestamp &lt; CALIB_END)],
+                       d[d.timestamp &gt;= CALIB_END].reset_index(drop=<span class="hljs-literal">True</span>))
+    shared = fit_baseline(pd.concat([p[<span class="hljs-number">0</span>] <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> parts.values()]))   <span class="hljs-comment"># ONE baseline for everybody</span>
+    own = {n: fit_baseline(p[<span class="hljs-number">0</span>]) <span class="hljs-keyword">for</span> n, p <span class="hljs-keyword">in</span> parts.items()}            <span class="hljs-comment"># one baseline PER station</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">z</span>(<span class="hljs-params">d, base</span>):
+        <span class="hljs-keyword">return</span> ((d.pm25 - d.hm.<span class="hljs-built_in">map</span>(base[<span class="hljs-number">0</span>])) / d.hm.<span class="hljs-built_in">map</span>(base[<span class="hljs-number">1</span>])).<span class="hljs-built_in">abs</span>()
+
+    results = {}
+    <span class="hljs-keyword">for</span> label, get_base <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;shared&quot;</span>, <span class="hljs-keyword">lambda</span> n: shared), (<span class="hljs-string">&quot;per station&quot;</span>, <span class="hljs-keyword">lambda</span> n: own[n])]:
+        thr = <span class="hljs-built_in">float</span>(np.quantile(np.concatenate([z(p[<span class="hljs-number">1</span>], get_base(n)) <span class="hljs-keyword">for</span> n, p <span class="hljs-keyword">in</span> parts.items()]), BUDGET))
+        rows = []
+        <span class="hljs-keyword">for</span> i, (n, (fit, calib, test)) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(parts.items()):
+            weeks = (test.timestamp.<span class="hljs-built_in">max</span>() - test.timestamp.<span class="hljs-built_in">min</span>()).days / <span class="hljs-number">7</span>
+            fa = <span class="hljs-built_in">len</span>(merge_alerts(test.timestamp[z(test, get_base(n)) &gt; thr])) / weeks
+            inj, spans = inject(test, length=<span class="hljs-number">1</span>, size=<span class="hljs-number">120</span>, n=<span class="hljs-number">40</span>, seed=SEED + i)
+            rec = recall(merge_alerts(inj.timestamp[z(inj, get_base(n)) &gt; thr]), spans)
+            rows.append({<span class="hljs-string">&quot;station&quot;</span>: n, <span class="hljs-string">&quot;median&quot;</span>: fit.pm25.median(), <span class="hljs-string">&quot;false/week&quot;</span>: fa, <span class="hljs-string">&quot;recall&quot;</span>: rec})
+        results[label] = (thr, pd.DataFrame(rows).set_index(<span class="hljs-string">&quot;station&quot;</span>))
+
+    both = results[<span class="hljs-string">&quot;shared&quot;</span>][<span class="hljs-number">1</span>].join(results[<span class="hljs-string">&quot;per station&quot;</span>][<span class="hljs-number">1</span>], suffixes=(<span class="hljs-string">&quot; shared&quot;</span>, <span class="hljs-string">&quot; own&quot;</span>)).<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nthreshold shared = <span class="hljs-subst">{results[<span class="hljs-string">&#x27;shared&#x27;</span>][<span class="hljs-number">0</span>]:<span class="hljs-number">.2</span>f}</span>, per station = <span class="hljs-subst">{results[<span class="hljs-string">&#x27;per station&#x27;</span>][<span class="hljs-number">0</span>]:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(both.sort_values(<span class="hljs-string">&quot;median shared&quot;</span>).to_string())
+    <span class="hljs-keyword">for</span> label, (_, r) <span class="hljs-keyword">in</span> results.items():
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{label:12s}</span> mean recall = <span class="hljs-subst">{r.recall.mean():<span class="hljs-number">.2</span>f}</span>   mean false alerts/week = <span class="hljs-subst">{r[<span class="hljs-string">&#x27;false/week&#x27;</span>].mean():<span class="hljs-number">.2</span>f}</span>   &quot;</span>
+              <span class="hljs-string">f&quot;worst-station false alerts/week = <span class="hljs-subst">{r[<span class="hljs-string">&#x27;false/week&#x27;</span>].<span class="hljs-built_in">max</span>():<span class="hljs-number">.2</span>f}</span>   worst-station recall = <span class="hljs-subst">{r.recall.<span class="hljs-built_in">min</span>():<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">13 stations with &gt;= 80% complete hours
+
+threshold shared = 5.33, per station = 5.94
+                       median shared  false/week shared  recall shared  median own  false/week own  recall own
+station                                                                                                       
+Golbarg                        23.00               0.03           0.68       23.00            0.11        0.98
+Aghdasieyeh                    24.00               0.00           0.78       24.00            0.06        0.98
+Tarbiat Modares                28.00               0.10           0.80       28.00            0.17        0.78
+Ati Saz                        28.06               0.10           0.75       28.06            0.08        0.72
+Pasdaran                       28.59               0.04           0.82       28.59            0.08        0.70
+Elm-O-Sanaat                   30.72               0.09           0.92       30.72            0.20        0.85
+Shad abad                      31.00               0.15           0.78       31.00            0.22        0.78
+Setad-e-Bohran                 32.00               0.03           0.88       32.00            0.03        0.82
+Park-e-Shokoofeh               32.51               0.17           0.68       32.51            0.13        0.78
+Sharif                         33.00               0.25           0.85       33.00            0.26        0.80
+Zone 15                        33.31               0.13           0.80       33.31            0.10        0.45
+Park-e-Razi                    38.93               0.06           0.88       38.93            0.01        0.45
+Farmandari Shar-e-rey          42.40               0.14           0.78       42.40            0.03        0.10
+shared       mean recall = 0.80   mean false alerts/week = 0.10   worst-station false alerts/week = 0.25   worst-station recall = 0.68
+per station  mean recall = 0.71   mean false alerts/week = 0.11   worst-station false alerts/week = 0.26   worst-station recall = 0.10
+</code></pre>
+<div dir="rtl">
+<p>نتیجه ساده نیست و همین خوب است:</p>
+<ul>
+<li><strong>ایستگاه‌هایی که سطح پایین دارند</strong> (Golbarg و Aghdasieyeh، با median حدود 23 و 24) با baseline شخصی بسیار بهتر پیدا می‌شوند: recall از 0.68 و 0.78 به 0.98. baseline مشترک برایشان «بالا» است، پس ناهنجاری روی ایستگاه تمیز را کم‌اهمیت می‌بیند.</li>
+<li><strong>ایستگاه‌هایی که نوسان طبیعی زیاد دارند</strong> (مثل Farmandari Shar-e-rey) با baseline شخصی بدتر می‌شوند: recall از 0.78 به 0.10. این در واقع «درست» است. برای ایستگاهی که خودش همیشه پرنوسان است، <bdi>+120</bdi> کمتر عجیب است: MAD معمولی سطل‌های این ایستگاه حدود 22.6 است (در Golbarg حدود 10.4)، پس آستانه‌ی 5.94 در مقیاس خام حدود <bdi>5.94 × 22.6 ≈ 134</bdi> میکروگرم بالاتر از معمول می‌شود و یک جهش <bdi>+120</bdi> به آن نمی‌رسد. دو ایستگاه Zone 15 و Park-e-Razi هم با MAD بزرگ (حدود 20) به 0.45 افت می‌کنند. اگر گرفتن چنین ایستگاه‌هایی برایت مهم است، باید برای آن‌ها آستانه‌ی جدا انتخاب کنی.</li>
+<li><strong>در میانگین، baseline مشترک بهتر است</strong> (recall میانگین 0.80 در برابر 0.71)، چون baseline مشترک از داده‌ی 13 ایستگاه ساخته می‌شود و هر سطلش نمونه‌ی بسیار بیشتری برای تخمین median و MAD دارد؛ baseline مجزا با داده‌ی یک ایستگاه نوسان بیشتری دارد.</li>
+</ul>
+<p>قاعده‌ی عملی: <strong>اول مشترک، بعد جدا کن، فقط اگر اندازه‌گیری نشان داد entityها واقعاً سطح یا نوسان متفاوت دارند</strong> و برای هر entity داده‌ی کافی داری. یک راه میانی (که ما اجرا نکردیم) این است که baseline هر entity را به سمت baseline مشترک «جمع کنی» (shrinkage، یعنی وقتی داده‌ای که برای یک entity داریم کم است، baseline آن را به baseline مشترک نزدیک‌تر کنیم).</p>
+</div>
+<p><a id="nab"></a></p>
+<div dir="rtl">
+<h2 id="مثال-دوم-nab-با-برچسب-واقعی">مثال دوم: NAB، با برچسب واقعی</h2>
+</div>
+<div dir="rtl">
+<p>Numenta Anomaly <a href="12-glossary.html#term-benchmark" class="term">Benchmark</a> (NAB) مجموعه‌ای از سری‌های زمانی با پنجره‌های ناهنجاری برچسب‌خورده است. <strong>پنجره‌ی ناهنجاری</strong> (anomaly window) یعنی بازه‌ای از زمان که یک آدم گفته «اینجا یک رویداد واقعی رخ داده». ما از سری <code>nyc_taxi</code> استفاده می‌کنیم: تعداد مسافر تاکسی نیویورک، هر 30 دقیقه، با پنج پنجره‌ی برچسب‌دار (ماراتن، شکرگزاری، کریسمس، سال نو و یک طوفان برفی؛ علت‌ها از تطابق تاریخ‌هاست، نه از مستند NAB).</p>
+<p>سطل ما «روز هفته × نیم‌ساعت» است (336 سطل). داده را زمانی تقسیم می‌کنیم: fit از ژوئیه تا سپتامبر 2014، calibration از 29 سپتامبر تا 26 اکتبر، و test از 27 اکتبر به بعد. این بار آستانه‌ی هر detector بیشینه‌ی score خودش در بازه‌ی calibration است (بدون استفاده از برچسب). معیار: چند پنجره از 5 پنجره پیدا شد (alertی که با پنجره هم‌پوشانی داشته باشد یعنی پنجره «پیدا شده»)، چند alert بیرون هر پنجره داریم، و «تأخیر median» یعنی از شروع پنجره تا اولین alert چند ساعت گذشت (median روی پنجره‌های پیداشده). (امتیاز رسمی NAB را حساب نمی‌کنیم، پس اعداد با جدول رسمی NAB قابل مقایسه نیستند.) اجرا: <code>uv run python code/ch04_e_nab_nyc_taxi.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - robust anomaly detection on the NAB nyc_taxi series.
+
+We compare five detectors under ONE label-free rule:
+    alert  &lt;=&gt;  score is more extreme than anything seen in the calibration slice.
+Temporal split:  fit (Jul-Sep)  -&gt;  calibration (Sep 29-Oct 26)  -&gt;  test (from Oct 27).
+Labels (NAB windows) are only used afterwards, to measure.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> json
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+<span class="hljs-keyword">from</span> sklearn.ensemble <span class="hljs-keyword">import</span> IsolationForest
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED, dataset_file
+
+SERIES = <span class="hljs-string">&quot;realKnownCause/nyc_taxi.csv&quot;</span>   <span class="hljs-comment"># key inside combined_windows.json</span>
+FIT_END = pd.Timestamp(<span class="hljs-string">&quot;2014-09-29&quot;</span>)    <span class="hljs-comment"># baselines are learned on data before this</span>
+TRAIN_END = pd.Timestamp(<span class="hljs-string">&quot;2014-10-27&quot;</span>)  <span class="hljs-comment"># calibration slice ends here (first window: 2014-10-30)</span>
+MERGE_GAP = pd.Timedelta(<span class="hljs-string">&quot;3h&quot;</span>)           <span class="hljs-comment"># flags closer than 3h belong to one alert</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load</span>():
+    csv = dataset_file(<span class="hljs-string">&quot;nab&quot;</span>, <span class="hljs-string">&quot;nyc_taxi.csv&quot;</span>)
+    win = dataset_file(<span class="hljs-string">&quot;nab&quot;</span>, <span class="hljs-string">&quot;combined_windows.json&quot;</span>)
+    df = pd.read_csv(csv, parse_dates=[<span class="hljs-string">&quot;timestamp&quot;</span>])
+    <span class="hljs-comment"># Bucket = weekday x half-hour slot -&gt; 7 * 48 = 336 buckets.</span>
+    df[<span class="hljs-string">&quot;slot&quot;</span>] = df.timestamp.dt.day_of_week * <span class="hljs-number">48</span> + df.timestamp.dt.hour * <span class="hljs-number">2</span> + df.timestamp.dt.minute // <span class="hljs-number">30</span>
+    df[<span class="hljs-string">&quot;hour&quot;</span>] = df.timestamp.dt.hour + df.timestamp.dt.minute / <span class="hljs-number">60</span>
+    df[<span class="hljs-string">&quot;dow&quot;</span>] = df.timestamp.dt.day_of_week
+    windows = [(pd.Timestamp(a), pd.Timestamp(b)) <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> json.load(<span class="hljs-built_in">open</span>(win))[SERIES]]
+    <span class="hljs-keyword">return</span> df, windows
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">alerts_from_flags</span>(<span class="hljs-params">times: pd.Series</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">tuple</span>[pd.Timestamp, pd.Timestamp]]:
+    <span class="hljs-string">&quot;&quot;&quot;Merge flagged timestamps closer than MERGE_GAP into (start, end) alerts.&quot;&quot;&quot;</span>
+    out: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[pd.Timestamp]] = []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> times:
+        <span class="hljs-keyword">if</span> out <span class="hljs-keyword">and</span> t - out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] &lt;= MERGE_GAP:
+            out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] = t
+        <span class="hljs-keyword">else</span>:
+            out.append([t, t])
+    <span class="hljs-keyword">return</span> [(a, b) <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> out]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">alerts, windows</span>):
+    detected, delays = <span class="hljs-number">0</span>, []
+    <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> windows:
+        hits = [s <span class="hljs-keyword">for</span> s, e <span class="hljs-keyword">in</span> alerts <span class="hljs-keyword">if</span> s &lt;= b <span class="hljs-keyword">and</span> e &gt;= a]
+        <span class="hljs-keyword">if</span> hits:
+            detected += <span class="hljs-number">1</span>
+            delays.append((<span class="hljs-built_in">max</span>(<span class="hljs-built_in">min</span>(hits), a) - a).total_seconds() / <span class="hljs-number">3600</span>)
+    false_alarms = <span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span> <span class="hljs-keyword">for</span> s, e <span class="hljs-keyword">in</span> alerts <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">any</span>(s &lt;= b <span class="hljs-keyword">and</span> e &gt;= a <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> windows))
+    <span class="hljs-keyword">return</span> detected, false_alarms, (<span class="hljs-built_in">float</span>(np.median(delays)) <span class="hljs-keyword">if</span> delays <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    df, windows = load()
+    train = df[df.timestamp &lt; FIT_END]
+    calib = df[(df.timestamp &gt;= FIT_END) &amp; (df.timestamp &lt; TRAIN_END)]
+    test = df[df.timestamp &gt;= TRAIN_END].copy()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;fit rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(train)}</span>  calibration rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(calib)}</span>  test rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(test)}</span>  windows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(windows)}</span>&quot;</span>)
+
+    <span class="hljs-comment"># --- Detector A: classic z-score with GLOBAL mean/std</span>
+    mu, sd = train.value.mean(), train.value.std()
+    score_a = <span class="hljs-keyword">lambda</span> d: ((d.value - mu) / sd).<span class="hljs-built_in">abs</span>()
+
+    <span class="hljs-comment"># --- Detector B: robust z-score with GLOBAL median/MAD</span>
+    med = train.value.median()
+    mad = median_abs_deviation(train.value, scale=<span class="hljs-string">&quot;normal&quot;</span>)  <span class="hljs-comment"># 1.4826 * MAD</span>
+    score_b = <span class="hljs-keyword">lambda</span> d: ((d.value - med) / mad).<span class="hljs-built_in">abs</span>()
+
+    <span class="hljs-comment"># --- Detector C: robust z-score with per-bucket (weekday x half-hour) median/MAD</span>
+    g = train.groupby(<span class="hljs-string">&quot;slot&quot;</span>).value
+    slot_med = g.median()
+    slot_mad = g.apply(<span class="hljs-keyword">lambda</span> s: median_abs_deviation(s, scale=<span class="hljs-string">&quot;normal&quot;</span>)).clip(lower=<span class="hljs-number">1.0</span>)
+    score_c = <span class="hljs-keyword">lambda</span> d: ((d.value - d.slot.<span class="hljs-built_in">map</span>(slot_med)) / d.slot.<span class="hljs-built_in">map</span>(slot_mad)).<span class="hljs-built_in">abs</span>()
+
+    <span class="hljs-comment"># --- Detectors D/E: IsolationForest, raw features vs. seasonal-residual feature</span>
+    feats_d = <span class="hljs-keyword">lambda</span> d: d[[<span class="hljs-string">&quot;value&quot;</span>, <span class="hljs-string">&quot;hour&quot;</span>, <span class="hljs-string">&quot;dow&quot;</span>]].to_numpy()
+    feats_e = <span class="hljs-keyword">lambda</span> d: np.column_stack([(d.value - d.slot.<span class="hljs-built_in">map</span>(slot_med)) / d.slot.<span class="hljs-built_in">map</span>(slot_mad), d.hour, d.dow])
+    if_d = IsolationForest(n_estimators=<span class="hljs-number">200</span>, random_state=SEED).fit(feats_d(train))
+    if_e = IsolationForest(n_estimators=<span class="hljs-number">200</span>, random_state=SEED).fit(feats_e(train))
+    score_d = <span class="hljs-keyword">lambda</span> d: -if_d.score_samples(feats_d(d))  <span class="hljs-comment"># higher = more anomalous</span>
+    score_e = <span class="hljs-keyword">lambda</span> d: -if_e.score_samples(feats_e(d))
+
+    detectors = {
+        <span class="hljs-string">&quot;A global z (mean/std)&quot;</span>: score_a,
+        <span class="hljs-string">&quot;B global robust z&quot;</span>: score_b,
+        <span class="hljs-string">&quot;C seasonal robust z&quot;</span>: score_c,
+        <span class="hljs-string">&quot;D IsolationForest raw&quot;</span>: score_d,
+        <span class="hljs-string">&quot;E IsolationForest + seasonal residual&quot;</span>: score_e,
+    }
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n<span class="hljs-subst">{<span class="hljs-string">&#x27;detector&#x27;</span>:40s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;thr&#x27;</span>:&gt;7s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;windows&#x27;</span>:&gt;8s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;false alerts&#x27;</span>:&gt;13s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;median delay h&#x27;</span>:&gt;15s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> name, fn <span class="hljs-keyword">in</span> detectors.items():
+        thr = <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">max</span>(fn(calib)))       <span class="hljs-comment"># label-free rule: max score on the calibration slice</span>
+        flagged = test.loc[fn(test) &gt; thr, <span class="hljs-string">&quot;timestamp&quot;</span>]
+        alerts = alerts_from_flags(flagged)
+        det, fa, delay = evaluate(alerts, windows)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:40s}</span> <span class="hljs-subst">{thr:<span class="hljs-number">7.2</span>f}</span> <span class="hljs-subst">{det:&gt;5d}</span>/5 <span class="hljs-subst">{fa:&gt;13d}</span> <span class="hljs-subst">{delay:<span class="hljs-number">15.1</span>f}</span>&quot;</span>)
+
+    <span class="hljs-comment"># --- Sensitivity of the seasonal robust z to its threshold</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nSeasonal robust z: sweep of the threshold&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;thr&#x27;</span>:&gt;5s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;windows&#x27;</span>:&gt;8s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;false alerts&#x27;</span>:&gt;13s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;flagged points&#x27;</span>:&gt;15s}</span>&quot;</span>)
+    sc = score_c(test)
+    <span class="hljs-keyword">for</span> thr <span class="hljs-keyword">in</span> [<span class="hljs-number">3.5</span>, <span class="hljs-number">5</span>, <span class="hljs-number">8</span>, <span class="hljs-number">10</span>, <span class="hljs-number">15</span>, <span class="hljs-number">20</span>]:
+        alerts = alerts_from_flags(test.loc[sc &gt; thr, <span class="hljs-string">&quot;timestamp&quot;</span>])
+        det, fa, _ = evaluate(alerts, windows)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{thr:<span class="hljs-number">5.1</span>f}</span> <span class="hljs-subst">{det:&gt;5d}</span>/5 <span class="hljs-subst">{fa:&gt;13d}</span> <span class="hljs-subst">{<span class="hljs-built_in">int</span>((sc &gt; thr).<span class="hljs-built_in">sum</span>()):&gt;15d}</span>&quot;</span>)
+
+    <span class="hljs-comment"># --- Explainability: every alert of detector C can say WHY (&quot;expected X, saw Y&quot;)</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nThe 6 strongest alerts of detector C, with the explanation a human needs&quot;</span>)
+    top = test.assign(expected=test.slot.<span class="hljs-built_in">map</span>(slot_med), z=((test.value - test.slot.<span class="hljs-built_in">map</span>(slot_med)) / test.slot.<span class="hljs-built_in">map</span>(slot_mad)))
+    top = top.reindex(top.z.<span class="hljs-built_in">abs</span>().sort_values(ascending=<span class="hljs-literal">False</span>).index).head(<span class="hljs-number">6</span>)
+    <span class="hljs-built_in">print</span>(top[[<span class="hljs-string">&quot;timestamp&quot;</span>, <span class="hljs-string">&quot;value&quot;</span>, <span class="hljs-string">&quot;expected&quot;</span>, <span class="hljs-string">&quot;z&quot;</span>]].<span class="hljs-built_in">round</span>({<span class="hljs-string">&quot;expected&quot;</span>: <span class="hljs-number">0</span>, <span class="hljs-string">&quot;z&quot;</span>: <span class="hljs-number">1</span>}).to_string(index=<span class="hljs-literal">False</span>))
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">fit rows=4320  calibration rows=1344  test rows=4656  windows=5
+
+detector                                     thr  windows  false alerts  median delay h
+A global z (mean/std)                       2.03     4/5             2            54.2
+B global robust z                           2.68     3/5             6            57.5
+C seasonal robust z                         8.55     5/5             3            20.5
+D IsolationForest raw                       0.67     0/5             0             nan
+E IsolationForest + seasonal residual       0.67     4/5             4            58.8
+
+Seasonal robust z: sweep of the threshold
+  thr  windows  false alerts  flagged points
+  3.5     5/5            81             683
+  5.0     5/5            37             417
+  8.0     5/5             7             182
+ 10.0     5/5             1             114
+ 15.0     4/5             0              30
+ 20.0     4/5             0              17
+
+The 6 strongest alerts of detector C, with the explanation a human needs
+          timestamp  value  expected    z
+2015-01-01 04:30:00  12629    2590.0 59.9
+2015-01-01 01:30:00  28348    6973.0 56.3
+2015-01-01 02:30:00  25243    4382.0 55.2
+2015-01-01 04:00:00  18170    3009.0 52.2
+2015-01-01 01:00:00  30236    8719.0 50.9
+2015-01-01 03:00:00  23117    3440.0 50.5
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>baseline فصلی (C) هر 5 پنجره را پیدا می‌کند و فقط 3 false alert دارد. z کلاسیک سراسری 4 از 5 و median/MAD سراسری 3 از 5 را پیدا می‌کند.</li>
+<li><code>IsolationForest</code> با ویژگی‌های خام هیچ پنجره‌ای را نمی‌گیرد (0 از 5) و روی residual فصلی (فاصله‌ی مقدار از baseline فصلی) 4 از 5 را می‌گیرد؛ پس باز هم baseline فصلی کار اصلی را می‌کند.</li>
+<li>در ستون آخر، <code>nan</code> یعنی «عدد نیست»: وقتی هیچ پنجره‌ای پیدا نشود تأخیری هم برای میانه‌گرفتن نیست (D). تأخیر C حدود 20 ساعت است و بقیه بیشتر از 50 ساعت: بخشی از پنجره‌های NAB چند روز طول می‌کشند و روش‌های ضعیف‌تر دیرتر به آن‌ها می‌رسند.</li>
+<li>آستانه مهم است: با 3.5 هشتاد و یک false alert داریم. با 10 فقط یک false alert و هنوز 5 از 5. هیچ «آستانه‌ی استاندارد»ی نیست؛ باید با داده‌ی خودت تنظیمش کنی.</li>
+<li>هر alert توضیح دارد. قوی‌ترین alertها شب سال نو 2015 هستند: مثلاً «ساعت 1:30 انتظار 6973 داشتیم و 28348 دیدیم».</li>
+</ul>
+</div>
+<div dir="rtl">
+<h3 id="چند-entity-و-جایی-که-روش-شکست-میخورد">چند entity و جایی که روش شکست می‌خورد</h3>
+</div>
+<div dir="rtl">
+<p>حالا همان تابع را برای چند سری مختلف NAB اجرا می‌کنیم، هر کدام با baseline غلطان (rolling، یعنی همیشه از چند نقطه‌ی قبلی ساخته می‌شود) خودش (median و MAD روی 288 نقطه‌ی قبلی؛ نقطه‌ی فعلی هیچ‌وقت در baseline خودش نیست). این سری‌ها هر 5 دقیقه یک نقطه دارند، پس 288 نقطه یعنی یک شبانه‌روز. دو پارامتر تازه: <code>thr</code> همان آستانه‌ی z و <code>k</code> تعداد نقطه‌ی پشت‌سرهمی است که باید بالای آستانه باشند تا alert بدهیم (<code>k = 1</code> یعنی یک نقطه کافی است). اجرا: <code>uv run python code/ch04_f_nab_entities.py</code>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - per-entity rolling baselines on several NAB series, and where they fail.
+
+One function, applied per entity (here: per NAB series). Each entity gets its OWN
+median/MAD computed from its own PAST only (rolling window, shifted by one step so
+the current point never contributes to its own baseline).
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> json
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_file
+
+SERIES = [
+    <span class="hljs-string">&quot;ec2_request_latency_system_failure&quot;</span>,
+    <span class="hljs-string">&quot;machine_temperature_system_failure&quot;</span>,
+    <span class="hljs-string">&quot;ambient_temperature_system_failure&quot;</span>,
+    <span class="hljs-string">&quot;cpu_utilization_asg_misconfiguration&quot;</span>,
+]
+MERGE_GAP = pd.Timedelta(<span class="hljs-string">&quot;3h&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rolling_robust_z</span>(<span class="hljs-params">s: pd.Series, window: <span class="hljs-built_in">int</span></span>) -&gt; pd.Series:
+    med = s.rolling(window, min_periods=window // <span class="hljs-number">2</span>).median().shift(<span class="hljs-number">1</span>)
+    mad = s.rolling(window, min_periods=window // <span class="hljs-number">2</span>).apply(
+        <span class="hljs-keyword">lambda</span> x: median_abs_deviation(x, scale=<span class="hljs-string">&quot;normal&quot;</span>), raw=<span class="hljs-literal">True</span>
+    ).shift(<span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> ((s - med) / mad.clip(lower=<span class="hljs-number">1e-6</span>)).<span class="hljs-built_in">abs</span>()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">merge</span>(<span class="hljs-params">times, gap=MERGE_GAP</span>):
+    out = []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> times:
+        <span class="hljs-keyword">if</span> out <span class="hljs-keyword">and</span> t - out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] &lt;= gap:
+            out[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] = t
+        <span class="hljs-keyword">else</span>:
+            out.append([t, t])
+    <span class="hljs-keyword">return</span> out
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">run</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span>, windows_all: <span class="hljs-built_in">dict</span>, window: <span class="hljs-built_in">int</span>, thr: <span class="hljs-built_in">float</span>, k: <span class="hljs-built_in">int</span></span>):
+    csv = dataset_file(<span class="hljs-string">&quot;nab&quot;</span>, <span class="hljs-string">f&quot;<span class="hljs-subst">{name}</span>.csv&quot;</span>)
+    s = pd.read_csv(csv, parse_dates=[<span class="hljs-string">&quot;timestamp&quot;</span>]).set_index(<span class="hljs-string">&quot;timestamp&quot;</span>).value
+    wins = [(pd.Timestamp(a), pd.Timestamp(b)) <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> windows_all[<span class="hljs-string">f&quot;realKnownCause/<span class="hljs-subst">{name}</span>.csv&quot;</span>]]
+    z = rolling_robust_z(s, window)
+    flag = ((z &gt; thr).astype(<span class="hljs-built_in">int</span>).rolling(k).<span class="hljs-built_in">sum</span>() == k)  <span class="hljs-comment"># k consecutive points over the threshold</span>
+    alerts = merge(<span class="hljs-built_in">list</span>(s.index[flag.fillna(<span class="hljs-literal">False</span>)]))
+    detected = <span class="hljs-built_in">sum</span>(<span class="hljs-built_in">any</span>(a &lt;= b_ <span class="hljs-keyword">and</span> e &gt;= a_ <span class="hljs-keyword">for</span> a, e <span class="hljs-keyword">in</span> alerts) <span class="hljs-keyword">for</span> a_, b_ <span class="hljs-keyword">in</span> wins)
+    false_alerts = <span class="hljs-built_in">sum</span>(<span class="hljs-keyword">not</span> <span class="hljs-built_in">any</span>(a &lt;= b_ <span class="hljs-keyword">and</span> e &gt;= a_ <span class="hljs-keyword">for</span> a_, b_ <span class="hljs-keyword">in</span> wins) <span class="hljs-keyword">for</span> a, e <span class="hljs-keyword">in</span> alerts)
+    <span class="hljs-keyword">return</span> detected, <span class="hljs-built_in">len</span>(wins), false_alerts, <span class="hljs-built_in">len</span>(s)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    win_json = dataset_file(<span class="hljs-string">&quot;nab&quot;</span>, <span class="hljs-string">&quot;combined_windows.json&quot;</span>)
+    windows_all = json.load(<span class="hljs-built_in">open</span>(win_json))
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Same function, one baseline per entity (rolling window = 288 points, thr = 8, k = 1)&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;entity&#x27;</span>:40s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;points&#x27;</span>:&gt;7s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;windows&#x27;</span>:&gt;8s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;false alerts&#x27;</span>:&gt;13s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> SERIES:
+        det, n, fa, size = run(name, windows_all, window=<span class="hljs-number">288</span>, thr=<span class="hljs-number">8</span>, k=<span class="hljs-number">1</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:40s}</span> <span class="hljs-subst">{size:7d}</span> <span class="hljs-subst">{det:&gt;5d}</span>/<span class="hljs-subst">{n:&lt;2d}</span> <span class="hljs-subst">{fa:&gt;13d}</span>&quot;</span>)
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nHard case: machine_temperature (5-min data) - window length x threshold&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;window&#x27;</span>:&gt;7s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;thr&#x27;</span>:&gt;5s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;windows&#x27;</span>:&gt;8s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;false alerts&#x27;</span>:&gt;13s}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> window <span class="hljs-keyword">in</span> [<span class="hljs-number">288</span>, <span class="hljs-number">2016</span>]:
+        <span class="hljs-keyword">for</span> thr <span class="hljs-keyword">in</span> [<span class="hljs-number">6</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>]:
+            det, n, fa, _ = run(<span class="hljs-string">&quot;machine_temperature_system_failure&quot;</span>, windows_all, window, thr, k=<span class="hljs-number">1</span>)
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{window:7d}</span> <span class="hljs-subst">{thr:5d}</span> <span class="hljs-subst">{det:&gt;5d}</span>/<span class="hljs-subst">{n:&lt;2d}</span> <span class="hljs-subst">{fa:&gt;13d}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Same function, one baseline per entity (rolling window = 288 points, thr = 8, k = 1)
+entity                                    points  windows  false alerts
+ec2_request_latency_system_failure          4032     3/3              0
+machine_temperature_system_failure         22695     4/4              9
+ambient_temperature_system_failure          7267     0/2              0
+cpu_utilization_asg_misconfiguration       18050     1/1              6
+
+Hard case: machine_temperature (5-min data) - window length x threshold
+ window   thr  windows  false alerts
+    288     6     4/4             19
+    288    10     2/4              5
+    288    20     2/4              1
+   2016     6     2/4              4
+   2016    10     1/4              0
+   2016    20     0/4              0
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>برای <code>ec2_request_latency</code> همه‌ی سه پنجره بدون false alert پیدا می‌شود.</li>
+<li>برای <code>cpu_utilization</code> تنها پنجره پیدا می‌شود ولی 6 false alert هم داریم.</li>
+<li>برای <code>machine_temperature</code> همه‌ی 4 پنجره پیدا می‌شود ولی 9 false alert هم هست. وقتی به آن‌ها نگاه کردیم (نه در این اسکریپت)، چند تا از آن‌ها افت‌های کوتاه و ناگهانی دما (مثلاً از حدود 90 به حدود 50) بیرون پنجره‌های برچسب‌دار بودند؛ نمی‌دانیم رویداد واقعی‌ای بوده که برچسب نخورده یا نه، پس فقط «false» حسابشان کرده‌ایم. با پنجره‌ی 2016 نقطه‌ای (یک هفته) هم بهتر نمی‌شود (جدول دوم): تنظیمات بیشتر فقط recall را با false alert عوض می‌کند.</li>
+<li>برای <code>ambient_temperature</code> هیچ‌کدام از دو پنجره پیدا نمی‌شود: ناهنجاری‌ها آن‌قدر آرام‌اند که نسبت به نوسان معمول بزرگ نیستند.</li>
+</ul>
+<p>نتیجه: <strong>هیچ روشی همه‌جا کار نمی‌کند.</strong> این روش برای رویدادهای ناگهانی و بزرگ خوب است و برای تغییرات آهسته یا کوچک مناسب نیست.</p>
+</div>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="نکات-production">نکات production</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li><strong>ذخیره‌ی baseline</strong>: برای هر سطل فقط دو عدد (median و MAD) لازم است. برای 288 سطل یعنی 576 عدد؛ در <a href="12-glossary.html#term-json" class="term">JSON</a> چند کیلوبایت. خود scoring یک تفریق و یک تقسیم است و در هر زبانی (مثلاً داخل یک سرویس TypeScript) راحت اجرا می‌شود.</li>
+<li><strong>به‌روزرسانی دوره‌ای:</strong> baseline را هر چند ماه با داده‌ی تازه دوباره حساب کن. سطح آلودگی در طول سال‌ها تغییر می‌کند (median دوره‌ی fit برابر 32.1 بود، ولی در سال calibration برابر 25.5 و در دوره‌ی test برابر 26.5 شد). یک baseline کهنه یا همه‌چیز را «بالا» می‌بیند یا حساسیتش را از دست می‌دهد.</li>
+<li><strong>آستانه را هم دوباره بسنج</strong> و تعداد alert هفتگی را مانیتور کن. اگر ناگهان 10 برابر شد، قبل از اینکه ناهنجاری را مقصر بدانی، احتمالاً خود baseline مشکل دارد (مثلاً حسگر عوض شده).</li>
+<li><strong>رویدادهای شناخته‌شده</strong> (چهارشنبه‌سوری، نوروز، تعطیلات رسمی) را جدا مدیریت کن، به‌جای اینکه هر سال alert بدهند.</li>
+<li><strong>داده‌ی گمشده</strong> را اول بشمار و گزارش کن. با صفر پرکردنش score را خراب می‌کند (صفر یعنی هوای بی‌نهایت تمیز و هر ساعت بعدی «جهش» دیده می‌شود)، و بی‌صدا کنار گذاشتنش هم اگر خالی‌ها زیاد یا منظم باشند baseline را کج می‌کند. در این فصل مشکلی نبود: از 1392 به بعد هیچ ساعت خالی‌ای در ستون <code>Tehran</code> نیست و 1390 و 1391 را اصلاً استفاده نکردیم. در داده‌ی تو ممکن است این‌طور نباشد.</li>
+</ul>
+</div>
+<p><a id="sec-10"></a></p>
+<div dir="rtl">
+<h2 id="اشتباههای-رایج">اشتباه‌های رایج</h2>
+</div>
+<div dir="rtl">
+<ol>
+<li><strong>حدس زدن سطل‌بندی بدون نگاه به داده.</strong> اینجا «ماه × ساعت» 6 برابر false alert کمتر داد. ولی اگر روز هفته را هم به «ماه × ساعت» اضافه می‌کردیم (سطل «ماه × روز هفته × ساعت»، یعنی 2016 سطل)، هر سطل 7 برابر داده‌ی کمتر داشت و median و MAD آن نویزی‌تر می‌شد.</li>
+<li><strong>ساختن baseline از دوره‌ای که ناهنجاری دارد.</strong> میانگین و std را خراب می‌کند (تمرین 2).</li>
+<li><strong>انتخاب آستانه روی test.</strong> آستانه باید فقط از دوره‌ی calibration بیاید. ما برای مقایسه‌ی روش‌ها «بودجه‌ی یکسان» روی test را هم نشان دادیم ولی گفتیم که قابل‌استقرار نیست.</li>
+<li><strong>نگاه به یک عدد.</strong> recall بدون false alert و بالعکس بی‌معناست. هر دو را همزمان بنویس.</li>
+<li><strong>ادعای علت بدون شاهد.</strong> «به نظر می‌رسد» با «اثبات شد» فرق دارد؛ در این فصل چهارشنبه‌سوری را به‌عنوان فرضیه نوشتیم.</li>
+<li><strong>ارزیابی فقط با ناهنجاری مصنوعی.</strong> تزریق شکل ناهنجاری را ساده می‌کند. بخش داده‌ی واقعی را حتماً نگاه کن.</li>
+<li><strong>مقایسه‌ی عدد این فصل با جدول رسمی NAB.</strong> ما امتیاز رسمی NAB را حساب نکردیم.</li>
+</ol>
+</div>
+<p><a id="sec-11"></a></p>
+<div dir="rtl">
+<h2 id="تمرینها">تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>کد همه‌ی تمرین‌ها در یک فایل است. می‌توانی بعد از تلاش خودت اجرایش کنی: <code>uv run python code/ch04_exercises.py</code>. (توابع <code>load</code>، <code>split</code>، <code>inject</code> و <code>recall</code> از <code>ch04_b_detectors.py</code> می‌آیند؛ اگر خودت کد می‌نویسی همان‌ها را import کن.)</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - code behind the exercise solutions.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> median_abs_deviation
+
+<span class="hljs-keyword">from</span> ch04_b_detectors <span class="hljs-keyword">import</span> BUDGET, inject, load, merge_alerts, recall, split
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exercise_1</span>(<span class="hljs-params">last: <span class="hljs-built_in">float</span> = <span class="hljs-number">95.0</span></span>) -&gt; <span class="hljs-literal">None</span>:
+    x = np.array([<span class="hljs-number">10</span>, <span class="hljs-number">11</span>, <span class="hljs-number">9</span>, <span class="hljs-number">10</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>, <span class="hljs-number">11</span>, last])
+    z = (x - x.mean()) / x.std(ddof=<span class="hljs-number">1</span>)
+    med, mad = np.median(x), median_abs_deviation(x, scale=<span class="hljs-string">&quot;normal&quot;</span>)
+    rz = (x - med) / mad
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;last value = <span class="hljs-subst">{last:g}</span>:  classic z = <span class="hljs-subst">{z[-<span class="hljs-number">1</span>]:<span class="hljs-number">.2</span>f}</span>   robust z = <span class="hljs-subst">{rz[-<span class="hljs-number">1</span>]:<span class="hljs-number">.1</span>f}</span>   (median=<span class="hljs-subst">{med}</span>, scaled MAD=<span class="hljs-subst">{mad:<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">bucket: <span class="hljs-built_in">str</span>, robust: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span>, log: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">False</span>, corrupt: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">False</span>, fixed: <span class="hljs-built_in">float</span> | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Threshold = 99.9th percentile on the calibration year (or a fixed z), then +80 spikes and false alerts.&quot;&quot;&quot;</span>
+    df = load()
+    <span class="hljs-keyword">if</span> corrupt:   <span class="hljs-comment"># a stuck sensor: two winter weeks of 400 ug/m3 inside the FIT period</span>
+        bad = (df.timestamp &gt;= <span class="hljs-string">&quot;2015-01-05&quot;</span>) &amp; (df.timestamp &lt; <span class="hljs-string">&quot;2015-01-19&quot;</span>)
+        df.loc[bad, <span class="hljs-string">&quot;pm25&quot;</span>] = <span class="hljs-number">400.0</span>
+    fit, calib, test = split(df)
+    f = (<span class="hljs-keyword">lambda</span> v: np.log(v)) <span class="hljs-keyword">if</span> log <span class="hljs-keyword">else</span> (<span class="hljs-keyword">lambda</span> v: v)
+    g = fit.assign(v=f(fit.pm25)).groupby(bucket).v
+    <span class="hljs-keyword">if</span> robust:
+        center, scale = g.median(), g.apply(<span class="hljs-keyword">lambda</span> s: median_abs_deviation(s, scale=<span class="hljs-string">&quot;normal&quot;</span>))
+    <span class="hljs-keyword">else</span>:
+        center, scale = g.mean(), g.std()
+    scale = scale.clip(lower=<span class="hljs-number">0.05</span> <span class="hljs-keyword">if</span> log <span class="hljs-keyword">else</span> <span class="hljs-number">1.0</span>)
+    score = <span class="hljs-keyword">lambda</span> d: ((f(d.pm25) - d[bucket].<span class="hljs-built_in">map</span>(center)) / d[bucket].<span class="hljs-built_in">map</span>(scale)).<span class="hljs-built_in">abs</span>()
+    thr = fixed <span class="hljs-keyword">if</span> fixed <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(np.quantile(score(calib), BUDGET))
+    weeks = (test.timestamp.<span class="hljs-built_in">max</span>() - test.timestamp.<span class="hljs-built_in">min</span>()).days / <span class="hljs-number">7</span>
+    fa = <span class="hljs-built_in">len</span>(merge_alerts(test.timestamp[score(test) &gt; thr])) / weeks
+    inj, spans = inject(test, length=<span class="hljs-number">1</span>, size=<span class="hljs-number">80</span>, n=<span class="hljs-number">40</span>, seed=SEED)
+    rec = recall(merge_alerts(inj.timestamp[score(inj) &gt; thr]), spans)
+    kind = (<span class="hljs-string">&quot;median/MAD&quot;</span> <span class="hljs-keyword">if</span> robust <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;mean/std&quot;</span>) + (<span class="hljs-string">&quot; on log&quot;</span> <span class="hljs-keyword">if</span> log <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>)
+    tag = <span class="hljs-string">&quot;  (fit period contains a stuck sensor)&quot;</span> <span class="hljs-keyword">if</span> corrupt <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;bucket=<span class="hljs-subst">{bucket:3s}</span> <span class="hljs-subst">{kind:18s}</span> thr=<span class="hljs-subst">{thr:<span class="hljs-number">5.2</span>f}</span>  false alerts/week=<span class="hljs-subst">{fa:<span class="hljs-number">.2</span>f}</span>  recall of +80 spikes=<span class="hljs-subst">{rec:<span class="hljs-number">.2</span>f}</span><span class="hljs-subst">{tag}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Exercise 1&quot;</span>);  exercise_1()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Exercise 1, variant with 60&quot;</span>);  exercise_1(<span class="hljs-number">60.0</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 2: mean/std instead of median/MAD, clean fit period and corrupted one&quot;</span>)
+    evaluate(<span class="hljs-string">&quot;hm&quot;</span>);                           evaluate(<span class="hljs-string">&quot;hm&quot;</span>, robust=<span class="hljs-literal">False</span>)
+    evaluate(<span class="hljs-string">&quot;hm&quot;</span>, corrupt=<span class="hljs-literal">True</span>);             evaluate(<span class="hljs-string">&quot;hm&quot;</span>, robust=<span class="hljs-literal">False</span>, corrupt=<span class="hljs-literal">True</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 2b: the same four runs with a FIXED threshold z &gt; 4 (no calibration)&quot;</span>)
+    evaluate(<span class="hljs-string">&quot;hm&quot;</span>, fixed=<span class="hljs-number">4.0</span>);                evaluate(<span class="hljs-string">&quot;hm&quot;</span>, robust=<span class="hljs-literal">False</span>, fixed=<span class="hljs-number">4.0</span>)
+    evaluate(<span class="hljs-string">&quot;hm&quot;</span>, corrupt=<span class="hljs-literal">True</span>, fixed=<span class="hljs-number">4.0</span>);  evaluate(<span class="hljs-string">&quot;hm&quot;</span>, robust=<span class="hljs-literal">False</span>, corrupt=<span class="hljs-literal">True</span>, fixed=<span class="hljs-number">4.0</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 3: the weekday matters little, the month matters a lot&quot;</span>)
+    evaluate(<span class="hljs-string">&quot;hw&quot;</span>);  evaluate(<span class="hljs-string">&quot;hm&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 4: scoring on log(pm25)&quot;</span>)
+    evaluate(<span class="hljs-string">&quot;hm&quot;</span>, log=<span class="hljs-literal">True</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Exercise 1
+last value = 95:  classic z = 2.47   robust z = 114.0   (median=10.5, scaled MAD=0.741)
+Exercise 1, variant with 60
+last value = 60:  classic z = 2.47   robust z = 66.8   (median=10.5, scaled MAD=0.741)
+
+Exercise 2: mean/std instead of median/MAD, clean fit period and corrupted one
+bucket=hm  median/MAD         thr= 4.88  false alerts/week=0.06  recall of +80 spikes=0.80
+bucket=hm  mean/std           thr= 3.72  false alerts/week=0.08  recall of +80 spikes=0.88
+bucket=hm  median/MAD         thr= 4.88  false alerts/week=0.05  recall of +80 spikes=0.78  (fit period contains a stuck sensor)
+bucket=hm  mean/std           thr= 3.72  false alerts/week=0.05  recall of +80 spikes=0.82  (fit period contains a stuck sensor)
+
+Exercise 2b: the same four runs with a FIXED threshold z &gt; 4 (no calibration)
+bucket=hm  median/MAD         thr= 4.00  false alerts/week=0.08  recall of +80 spikes=0.90
+bucket=hm  mean/std           thr= 4.00  false alerts/week=0.07  recall of +80 spikes=0.82
+bucket=hm  median/MAD         thr= 4.00  false alerts/week=0.08  recall of +80 spikes=0.90  (fit period contains a stuck sensor)
+bucket=hm  mean/std           thr= 4.00  false alerts/week=0.04  recall of +80 spikes=0.80  (fit period contains a stuck sensor)
+
+Exercise 3: the weekday matters little, the month matters a lot
+bucket=hw  median/MAD         thr= 4.07  false alerts/week=0.35  recall of +80 spikes=0.95
+bucket=hm  median/MAD         thr= 4.88  false alerts/week=0.06  recall of +80 spikes=0.80
+
+Exercise 4: scoring on log(pm25)
+bucket=hm  median/MAD on log  thr= 4.24  false alerts/week=0.09  recall of +80 spikes=0.38
+</code></pre>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> در <code>x = [10, 11, 9, 10, 12, 10, 11, 95]</code> مقدار z-score کلاسیک و robust z آخرین عدد چقدر است؟ اگر 95 را 60 کنیم چه می‌شود؟ چرا z کلاسیک تغییر نمی‌کند؟</p>
+<details dir="rtl">
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>با 95: z کلاسیک 2.47 و robust z برابر 114.0 است. با 60: z کلاسیک باز هم 2.47 و robust z برابر 66.8. z کلاسیک ثابت می‌ماند چون وقتی یک عدد از بقیه به‌اندازه‌ی کافی دور باشد، z آن به سقف <code>(n-1)/sqrt(n)</code> که برای 8 نمونه 2.47 است می‌چسبد: هرچه پرت‌تر شود، میانگین و std هم همراهش بزرگ می‌شوند. median و MAD این‌طور رفتار نمی‌کنند.</p>
+</div>
+</details>
+<p><strong>تمرین 2.</strong> به‌جای median و MAD از میانگین و std (برای هر سطل) استفاده کن. یک بار با آستانه‌ی calibration (صدک 99.9) و یک بار با آستانه‌ی ثابت <code>z &gt; 4</code>. هر کدام را یک بار با دوره‌ی fit تمیز و یک بار با دوره‌ی fit خراب (دو هفته‌ی زمستان 1393 که حسگر روی 400 گیر کرده). تفاوت را توضیح بده.</p>
+<details dir="rtl">
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>با آستانه‌ی calibration تفاوت‌ها کوچک‌اند و در یک جهت ثابت نیستند: recall برای «<bdi>+80</bdi>» با دوره‌ی تمیز برای median/MAD برابر 0.80 و برای mean/std برابر 0.88 است، و با دوره‌ی خراب 0.78 و 0.82. دلیلش این است که آستانه خودش را با scoreهای همان روش تنظیم می‌کند و دو هفته‌ی خراب، در هر سطل، سهم کوچکی از نمونه‌هاست. وقتی <strong>آستانه‌ی ثابت <code>z &gt; 4</code></strong> می‌گذاریم، فرق دیده می‌شود: median/MAD با دوره‌ی تمیز و خراب هر دو recall 0.90 و 0.08 false alert در هفته دارد (بدون تغییر)؛ mean/std از recall 0.82 و 0.07 false alert به 0.80 و 0.04 می‌رسد، یعنی detector با داده‌ی خراب کم‌حساس‌تر می‌شود. نتیجه: اثر robust بودن اینجا کوچک است (چند درصد)، ولی جهتش همان است که انتظار داریم. مزیت اصلی وقتی دیده می‌شود که آستانه را بر حسب z ثابت انتخاب کنی و داده‌ی fit تمیز نباشد.</p>
+</div>
+</details>
+<p><strong>تمرین 3.</strong> سطل «روز هفته × ساعت» را با «ماه × ساعت» مقایسه کن (با قاعده‌ی calibration). چرا recall سطل اول بالاتر است ولی جواب بدتر؟</p>
+<details dir="rtl">
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>سطل روز هفته با آستانه‌ی 4.07: recall برای «<bdi>+80</bdi>» برابر 0.95 و 0.35 false alert در هفته؛ سطل ماه با آستانه‌ی 4.88: recall 0.80 و 0.06 false alert در هفته. recall بالاتر در سطل اول را با 6 برابر false alert خریده‌ایم (آستانه‌ی پایین‌تر). مقایسه با آستانه‌ی متفاوت منصفانه نیست؛ برای مقایسه‌ی منصفانه باید یا بودجه‌ی یکسان بدهیم (جدول اول در کد اصلی) یا هر دو ستون را با هم بخوانیم.</p>
+</div>
+</details>
+<p><strong>تمرین 4.</strong> score را روی <code>log(pm25)</code> بساز (به‌جای مقدار خام). چرا recall برای «<bdi>+80</bdi> میکروگرم» بدتر شد؟</p>
+<details dir="rtl">
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>با log: آستانه 4.24، 0.09 false alert در هفته و recall برابر 0.38 (در برابر 0.80 با مقدار خام). log فاصله‌ها را <strong>نسبی</strong> می‌کند: افزودن 80 میکروگرم به یک ساعت زمستانی که از قبل 60 است «2.3 برابر» می‌شود، ولی به یک ساعت پاییزی که 20 است «5 برابر». چون ما ناهنجاری را «افزودن مقدار ثابت» ساخته‌ایم، مقیاس خام با آن هم‌خوان‌تر است. اگر ناهنجاری‌های واقعی ضربی بودند (مثلاً «دو برابر»)، log بهتر عمل می‌کرد. مقیاس score را باید با نوع ناهنجاری‌ای که می‌خواهی بگیری هماهنگ کنی.</p>
+</div>
+</details>
+</div>
+<p><a id="sec-12"></a></p>
+<div dir="rtl">
+<h2 id="جمعبندی">جمع‌بندی</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>یک detector خوب اول از همه یک <strong>baseline</strong> خوب است؛ در این فصل «ماه × ساعت» نسبت به «روز هفته × ساعت» 6 برابر false alert کمتر داد.</li>
+<li><strong>median و MAD</strong> وقتی داده‌ی fit خراب است یا آستانه‌ی ثابت داری، مزیت دارند؛ وقتی آستانه را از calibration می‌گیری فرقشان کم است.</li>
+<li>بدون برچسب هم می‌شود ارزیابی کرد: <strong>تزریق</strong> برای recall، شمردن alert روی داده‌ی واقعی برای false alert، و <strong>توضیح‌پذیری</strong> برای قضاوت انسانی.</li>
+<li>هر alert باید بتواند بگوید «چه انتظار داشتیم و چه دیدیم».</li>
+<li>هیچ روشی همه‌جا کار نمی‌کند (<code>ambient_temperature</code>، <code>machine_temperature</code>).</li>
+<li>فصل بعد: همین سری را <strong>پیش‌بینی</strong> می‌کنیم؛ یعنی به‌جای «الان عجیب است؟» می‌پرسیم «هفته‌ی آینده چقدر است؟».</li>
+</ul>
+</div>
+<p><a id="sec-13"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>NAB (Numenta Anomaly Benchmark)، ریپو و برچسب‌ها: <a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">https://github.com/numenta/NAB</a></li>
+<li>Lavin و Ahmad، <em>Evaluating Real-time Anomaly Detection Algorithms - the Numenta Anomaly Benchmark</em> (2015): <a href="https://arxiv.org/abs/1510.03336" target="_blank" rel="noopener">https://arxiv.org/abs/1510.03336</a></li>
+<li>scipy، <code>median_abs_deviation</code> (مستندات v1.18): <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html</a></li>
+<li>NIST/SEMATECH e-Handbook، modified Z-score (Iglewicz و Hoaglin): <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm" target="_blank" rel="noopener">https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm</a></li>
+<li>scikit-learn، <code>IsolationForest</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html</a></li>
+<li>Liu، Ting و Zhou، <em>Isolation Forest</em> (ICDM 2008): مقاله‌ی اصلی الگوریتم (نشانی مستقیم در این دوره بررسی نشد).</li>
+<li>مجموعه‌داده‌ی Tehran-Airnow روی Hugging Face: <a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">https://huggingface.co/datasets/hsn79m/Tehran-Airnow</a></li>
+<li>چهارشنبه‌سوری (توضیح عمومی، فقط برای زمینه‌ی فرضیه): <a href="https://en.wikipedia.org/wiki/Chaharshanbe_Suri" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Chaharshanbe_Suri</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="03-fuzzy-matching.html"><span>قبلی</span>فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a><a class="pager-next" href="05-forecasting.html"><span>بعدی</span>فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/04-anomaly-detection.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#چیزی-که-تا-آخر-فصل-میسازی">چیزی که تا آخر فصل می‌سازی</a></li><li class="l2"><a href="#شهود">شهود</a></li><li class="l3"><a href="#عجیب-یعنی-عجیب-نسبت-به-معمول">«عجیب» یعنی «عجیب نسبت به معمول»</a></li><li class="l3"><a href="#z-score-کلاسیک-و-مشکلش">z-score کلاسیک و مشکلش</a></li><li class="l3"><a href="#baseline-فصلی-یک-مقدار-معمول-برای-هر-سطل">baseline فصلی: یک مقدار معمول برای هر «سطل»</a></li><li class="l3"><a href="#isolationforest-در-چند-جمله">IsolationForest در چند جمله</a></li><li class="l3"><a href="#alert-false-alert-و-recall">alert، false alert و recall</a></li><li class="l2"><a href="#داده-آلودگی-ساعتی-هوای-تهران">داده: آلودگی ساعتی هوای تهران</a></li><li class="l3"><a href="#نگاه-اول-به-داده">نگاه اول به داده</a></li><li class="l2"><a href="#طراحی-ارزیابی-قبل-از-کد">طراحی ارزیابی (قبل از کد)</a></li><li class="l2"><a href="#کد-اصلی">کد اصلی</a></li><li class="l3"><a href="#این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</a></li><li class="l2"><a href="#ناهنجاریهای-واقعی-فقط-نگاه-میکنیم-حکم-صادر-نمیکنیم">ناهنجاری‌های واقعی: فقط نگاه می‌کنیم، حکم صادر نمی‌کنیم</a></li><li class="l2"><a href="#یک-baseline-برای-هر-entity-ایستگاهها">یک baseline برای هر entity: ایستگاه‌ها</a></li><li class="l2"><a href="#مثال-دوم-nab-با-برچسب-واقعی">مثال دوم: NAB، با برچسب واقعی</a></li><li class="l3"><a href="#چند-entity-و-جایی-که-روش-شکست-میخورد">چند entity و جایی که روش شکست می‌خورد</a></li><li class="l2"><a href="#نکات-production">نکات production</a></li><li class="l2"><a href="#اشتباههای-رایج">اشتباه‌های رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#جمعبندی">جمع‌بندی</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

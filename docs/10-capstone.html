@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router) · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html" class="active" aria-current="page">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-10-پروژهی-پایانی-مسیریاب-نظرات-فارسی-review-router">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> همه‌ی تکه‌هایی که یاد گرفتی را در یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> (زنجیره‌ی مرحله‌ها از داده‌ی خام تا خروجی نهایی) کنار هم بگذاری: <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی، <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های <a href="12-glossary.html#term-hash" class="term">hashed</a>، مدل خطی، <a href="12-glossary.html#term-calibration" class="term">calibration</a> (راست‌گو کردن احتمال‌ها)، <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی «نمی‌دانم» (<a href="12-glossary.html#term-abstain" class="term">abstain</a>)، مقایسه‌ی <a href="12-glossary.html#term-rule" class="term">rule</a> (قاعده‌ی دست‌نویس) و مدل، کنترل نشت داده، بررسی <a href="12-glossary.html#term-data-drift" class="term">drift</a> (رانش داده) و در آخر export به <a href="12-glossary.html#term-json" class="term">JSON</a> و اجرای همان مدل در <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>. هر کدام را در همان بخش خودش دوباره توضیح می‌دهیم.</p>
+</blockquote>
+<p><a id="sec-1"></a></p>
+<h2 id="سناریو">سناریو</h2>
+<p>یک فروشگاه آنلاین نظرات کاربران (مثل دیجی‌کالا و اسنپ‌فود) را دریافت می‌کند و می‌خواهد خودکار مسیرشان بدهد: نظر <strong>منفی</strong> برود به صف پشتیبانی، <strong>مثبت</strong> و <strong>خنثی</strong> خودکار بسته شود، و هر نظری که مدل مطمئن نیست برود به <strong>بررسی انسانی</strong> (<code>human_review</code>). نیازهای محصول: مدل کوچک باشد (داخل سرویس Node اجرا شود)، قابل‌توضیح باشد، و عددی که می‌دهیم صادقانه باشد.</p>
+<p><strong>داده:</strong> <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Digikala/SnappFood comments sentiment</a> از <code>hezarai</code> روی Hugging Face؛ 28602 نظر <a href="12-glossary.html#term-train-val-test" class="term">train</a> و 2315 نظر test با سه <a href="12-glossary.html#term-label" class="term">برچسب</a>: negative، positive، neutral. مجوز در صفحه‌ی مجموعه‌داده <strong>ذکر نشده</strong>؛ بنابراین فقط برای آموزش و تمرین استفاده کن، بازتوزیع نکن (پوشه‌ی <code>data/</code> هم در <code>.gitignore</code> است). فایل‌ها در قالب parquet (یک قالب فشرده‌ی جدول که <code>pandas</code> مستقیم می‌خواند) هستند. دانلود وقتی کد به آن‌ها نیاز دارد خودکار انجام می‌شود (تابع <code>common.dataset_file</code> در کد) و فایل‌ها در <code>data/dksf-sentiment/</code> می‌مانند.</p>
+<p><a id="sec-2"></a></p>
+<h2 id="پیشنیازها">پیش‌نیازها</h2>
+<p>این فصل فرض می‌کند فصل‌های <a href="01-stats-ml-fundamentals.html">1 (مبانی)</a>، <a href="02-text-classification.html">2 (طبقه‌بندی متن، hashing و threshold)</a>، <a href="08-calibration.html">8 (calibration)</a> و <a href="09-model-lifecycle.html">9 (benchmark منجمد، drift)</a> را خوانده‌ای. هرچه اینجا استفاده می‌شود کوتاه یادآوری شده است.</p>
+<p><a id="sec-3"></a></p>
+<h2 id="فایلها">فایل‌ها</h2>
+</div>
+<!-- data-box: dksf-sentiment -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>dksf-sentiment</code></th>
+<th>Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet</a><br><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated on the dataset card - <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>3.7 MB download, 3.7 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py dksf-sentiment</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/dksf-sentiment/train.parquet</code><br>save as <code>data/dksf-sentiment/test.parquet</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>فایل</th>
+<th>نقش</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code/ch10_text.py</code></td>
+<td>normalize، analyzer، hasher، <a href="12-glossary.html#term-ece" class="term">ECE</a>، <a href="12-glossary.html#term-psi" class="term">PSI</a>، لود و <a href="12-glossary.html#term-split" class="term">split</a> داده</td>
+</tr>
+<tr>
+<td><code>code/ch10_pipeline.py</code></td>
+<td>کل pipeline، گزارش و export</td>
+</tr>
+<tr>
+<td><code>code/ch10_score.ts</code></td>
+<td>همتای TypeScript (normalize، hash، امتیاز، abstain)</td>
+</tr>
+<tr>
+<td><code>code/ch10_exercises.py</code></td>
+<td>حل تمرین‌ها</td>
+</tr>
+<tr>
+<td><code>code/ch10_normalize_demo.py</code></td>
+<td>نمایش normalize و analyzer</td>
+</tr>
+</tbody>
+</table></div></div>
+<div dir="rtl">
+<p>اول پایتون را اجرا کن (فایل‌های مدل را در <code>outputs/ch10/</code> می‌سازد)، بعد TypeScript را (Node.js نسخه‌ی 24 یا بالاتر؛ <a href="00-setup.html">راه‌اندازی</a>). اجرای کامل پایتون چند دقیقه طول می‌کشد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch10_pipeline.py
+node code/ch10_score.ts
+</code></pre>
+<hr>
+<p><a id="fa-normalization-capstone"></a></p>
+<div dir="rtl">
+<h2 id="1-نرمالسازی-فارسی">1. نرمال‌سازی فارسی</h2>
+</div>
+<div dir="rtl">
+<p>یک کلمه در متن فارسی اینترنتی چند شکل دارد. اگر مدل این شکل‌ها را «چند کلمه‌ی مختلف» ببیند، یادگیری سخت‌تر می‌شود، چون داده‌ی هر شکل کمتر است. پس قبل از هر چیز یک شکل استاندارد می‌سازیم:</p>
+<ul>
+<li><strong>ی و ک عربی در برابر فارسی:</strong> <code>ي</code> (U+064A) و <code>ى</code> به <code>ی</code> (U+06CC)، و <code>ك</code> (U+0643) به <code>ک</code> (U+06A9). روی صفحه‌کلیدهای عربی این حروف رایج‌اند ولی با کدهای متفاوت.</li>
+<li><strong><a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> (ZWNJ، U+200C):</strong> مردم «می‌خوام» (با نیم‌فاصله) و «می خوام» (با فاصله) را قاطی می‌نویسند. ما نیم‌فاصله را به فاصله تبدیل می‌کنیم تا هر دو یکی شوند (<a href="01-stats-ml-fundamentals.html#zwnj">مبانی، ZWNJ</a>).</li>
+<li><strong>ارقام:</strong> ارقام فارسی (<code>۱۲۳</code>) و عربی (<code>١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a>.</li>
+<li><strong>اعراب و کشیده (tatweel):</strong> حذف.</li>
+<li><strong>هر چیز دیگر</strong> (علائم، ایموجی): فاصله. حروف لاتین کوچک می‌شوند.</li>
+</ul>
+<p>مثال واقعی (خروجی <code>ch10_normalize_demo.py</code>):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">&#x27;كيفيت عالي بود!!!&#x27; -&gt; &#x27;کیفیت عالی بود&#x27;
+&#x27;می\u200cخوام  ۱۲۳ تا&#x27; -&gt; &#x27;می خوام 123 تا&#x27;
+&#x27;محصول؛ Great 👍&#x27; -&gt; &#x27;محصول great&#x27;
+[&#x27;c: ع&#x27;, &#x27;c:عا&#x27;, &#x27;c:ال&#x27;, &#x27;c:لی&#x27;, &#x27;c:ی &#x27;, &#x27;c: عا&#x27;, &#x27;c:عال&#x27;, &#x27;c:الی&#x27;, &#x27;c:لی &#x27;, &#x27;c: عال&#x27;, &#x27;c:عالی&#x27;, &#x27;c:الی &#x27;, &#x27;c: ب&#x27;, &#x27;c:بو&#x27;, &#x27;c:ود&#x27;, &#x27;c:د &#x27;, &#x27;c: بو&#x27;, &#x27;c:بود&#x27;, &#x27;c:ود &#x27;, &#x27;c: بود&#x27;, &#x27;c:بود &#x27;, &#x27;w:عالی&#x27;, &#x27;w:بود&#x27;, &#x27;w:عالی بود&#x27;]
+</code></pre>
+<div dir="rtl">
+<p>(در خط دوم، <code>\u200c</code> همان نیم‌فاصله‌ی ورودی است که در <code>repr</code> پایتون این‌طور نمایش داده می‌شود. خط چهارم فهرست ویژگی‌های همان نظر «عالی بود» است: <code>c:</code> یعنی تکه‌ی کاراکتری و <code>w:</code> یعنی کلمه یا جفت‌کلمه.)</p>
+<blockquote>
+<p><strong>تصمیم طراحی:</strong> کاراکترهای مجاز را با محدوده‌ی صریح کد یونیکد تعریف کردیم (و نه <code>\w</code>)، چون رفتار <code>\w</code> در پایتون و جاوااسکریپت ممکن است فرق کند. وقتی دو زبان باید <em>دقیقاً</em> یک نتیجه بدهند، قاعده را صریح بنویس. نرمال‌سازی NFKC (استاندارد یونیکد برای یکی‌کردن شکل‌های هم‌معنای نویسه‌ها) و املای دقیق‌تر (مثلاً «ة»، «أ») را عمداً ساده گرفته‌ایم؛ برای محصول واقعی بررسی‌شان کن.</p>
+</blockquote>
+</div>
+<p><a id="hashing-trick"></a></p>
+<div dir="rtl">
+<h2 id="2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</h2>
+</div>
+<div dir="rtl">
+<p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> (مدلی که برای هر ویژگی یک وزن دارد و امتیاز را با جمع وزن‌دار می‌سازد؛ <a href="02-text-classification.html">فصل 2</a>) به یک بردار عددی نیاز دارد، نه متن. پس هر نظر را به <strong><a href="12-glossary.html#term-ngram" class="term">n-gram</a></strong> تبدیل می‌کنیم؛ n-gram یعنی تکه‌ی پشت‌سرهم از متن (<a href="01-stats-ml-fundamentals.html#ngram">مبانی</a>):</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> با طول 2 تا 4 داخل مرز هر کلمه (با فاصله‌ی padding دو طرف)، مثلاً «عالی» → <code>&quot; ع&quot;</code>, <code>&quot;عا&quot;</code>, <code>&quot;ال&quot;</code>, <code>&quot;لی&quot;</code>, <code>&quot;ی &quot;</code>, ... این‌ها غلط املایی و ریشه‌ی کلمه (مثل «خوب‌تر» ≈ «خوب») را تحمل می‌کنند.</li>
+<li><strong>کلمه‌ی منفرد و جفت‌کلمه</strong> (word unigram و bigram) برای عبارت‌هایی مثل «اصلاً خوب نبود».</li>
+</ul>
+<p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash (تابعی که هر متن را به یک عدد ثابت تبدیل می‌کند) به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم؛ به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند. هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>) که با اندازه‌ی کافی سطل‌ها بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد). از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (±1) از مثبت یا منفی بودن همان عدد hash می‌آید تا collision‌ها به‌طور متوسط همدیگر را خنثی کنند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
+<p>پیاده‌سازی با <a href="12-glossary.html#term-hashingvectorizer" class="term"><code>HashingVectorizer</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> با یک <code>analyzer</code> سفارشی است. هر ویژگی پیشوند <code>c:</code> (char) یا <code>w:</code> (word) می‌گیرد تا هر دو نوع قاطی نشوند. (عبارت‌های منظم <code>re.compile(...)</code> در کد زیر فقط می‌گویند کدام نویسه‌ها بمانند و کدام به فاصله تبدیل شوند؛ لازم نیست جزئیاتشان را حفظ کنی. تابع <code>ece</code> همان خطای calibration فصل 8 است، این بار روی بزرگ‌ترین احتمال هر نظر (چندکلاسه)، و <code>psi</code> همان شاخص فصل 9 است؛ <code>load_splits</code> را در بخش 3 توضیح می‌دهیم.)</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 helpers: Persian normalization, hashed features, metrics, data loading and splitting.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> hashlib
+<span class="hljs-keyword">import</span> re
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> HashingVectorizer
+
+<span class="hljs-keyword">import</span> common
+
+N_FEATURES = <span class="hljs-number">2</span> ** <span class="hljs-number">16</span>
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+CHAR_MAP = {<span class="hljs-string">&quot;\U0000064a&quot;</span>: <span class="hljs-string">&quot;\U000006cc&quot;</span>, <span class="hljs-string">&quot;\U00000649&quot;</span>: <span class="hljs-string">&quot;\U000006cc&quot;</span>,   <span class="hljs-comment"># Arabic yeh / alef maqsura -&gt; Persian yeh</span>
+            <span class="hljs-string">&quot;\U00000643&quot;</span>: <span class="hljs-string">&quot;\U000006a9&quot;</span>,                         <span class="hljs-comment"># Arabic kaf -&gt; Persian keheh</span>
+            <span class="hljs-string">&quot;\U0000200c&quot;</span>: <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-string">&quot;\U0000200d&quot;</span>: <span class="hljs-string">&quot; &quot;</span>}               <span class="hljs-comment"># ZWNJ / ZWJ -&gt; space (people mix both)</span>
+DIGITS = {<span class="hljs-built_in">ord</span>(c): <span class="hljs-built_in">str</span>(i) <span class="hljs-keyword">for</span> i, c <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-string">&quot;۰۱۲۳۴۵۶۷۸۹&quot;</span>)}
+DIGITS.update({<span class="hljs-built_in">ord</span>(c): <span class="hljs-built_in">str</span>(i) <span class="hljs-keyword">for</span> i, c <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-string">&quot;٠١٢٣٤٥٦٧٨٩&quot;</span>)})
+JUNK = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">&quot;[\U0000064b-\U00000652\U00000640]&quot;</span>)             <span class="hljs-comment"># diacritics (harakat) and tatweel</span>
+<span class="hljs-comment"># allowed: Arabic-script letters, 0-9, a-z, space; everything else becomes a space</span>
+NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">&quot;[^\U00000621-\U0000063a\U00000641-\U0000064a\U0000067e\U00000686\U00000698\U000006a9\U000006af\U000006cc0-9a-z ]&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">normalize</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    text = text.translate(DIGITS).lower()
+    text = <span class="hljs-string">&quot;&quot;</span>.join(CHAR_MAP.get(ch, ch) <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> text)
+    text = JUNK.sub(<span class="hljs-string">&quot;&quot;</span>, text)
+    text = NOT_WORD.sub(<span class="hljs-string">&quot; &quot;</span>, text)       <span class="hljs-comment"># punctuation, emoji, anything unknown -&gt; space</span>
+    <span class="hljs-keyword">return</span> re.sub(<span class="hljs-string">r&quot; +&quot;</span>, <span class="hljs-string">&quot; &quot;</span>, text).strip()
+
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 2) Features: char_wb 2-4 grams + word 1-2 grams, hashed into 2**16 buckets</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">analyzer</span>(<span class="hljs-params">norm: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    words = norm.split(<span class="hljs-string">&quot; &quot;</span>) <span class="hljs-keyword">if</span> norm <span class="hljs-keyword">else</span> []
+    feats = []
+    <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> words:                       <span class="hljs-comment"># char n-grams inside word boundaries</span>
+        padded = <span class="hljs-string">f&quot; <span class="hljs-subst">{w}</span> &quot;</span>
+        <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>):
+            feats += [<span class="hljs-string">&quot;c:&quot;</span> + padded[i:i + n] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(padded) - n + <span class="hljs-number">1</span>)]
+    feats += [<span class="hljs-string">&quot;w:&quot;</span> + w <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> words]
+    feats += [<span class="hljs-string">&quot;w:&quot;</span> + a + <span class="hljs-string">&quot; &quot;</span> + b <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(words, words[<span class="hljs-number">1</span>:])]
+    <span class="hljs-keyword">return</span> feats
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_hasher</span>(<span class="hljs-params">n_features: <span class="hljs-built_in">int</span> = N_FEATURES</span>) -&gt; HashingVectorizer:
+    <span class="hljs-comment"># lowercase=False: normalize() already lowercased</span>
+    <span class="hljs-keyword">return</span> HashingVectorizer(analyzer=analyzer, n_features=n_features, alternate_sign=<span class="hljs-literal">True</span>,
+                             norm=<span class="hljs-string">&quot;l2&quot;</span>, lowercase=<span class="hljs-literal">False</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ece</span>(<span class="hljs-params">y, proba, bins=<span class="hljs-number">10</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Expected calibration error on the top-label confidence.&quot;&quot;&quot;</span>
+    conf, pred = proba.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), proba.argmax(axis=<span class="hljs-number">1</span>)
+    edges = np.linspace(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, bins + <span class="hljs-number">1</span>)
+    total = <span class="hljs-number">0.0</span>
+    <span class="hljs-keyword">for</span> lo, hi <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(edges[:-<span class="hljs-number">1</span>], edges[<span class="hljs-number">1</span>:]):
+        m = (conf &gt; lo) &amp; (conf &lt;= hi)
+        <span class="hljs-keyword">if</span> m.<span class="hljs-built_in">any</span>():
+            total += m.mean() * <span class="hljs-built_in">abs</span>((pred[m] == y[m]).mean() - conf[m].mean())
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(total)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">psi</span>(<span class="hljs-params">ref, cur, bins=<span class="hljs-number">10</span>, eps=<span class="hljs-number">1e-4</span></span>):
+    edges = np.quantile(ref, np.linspace(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, bins + <span class="hljs-number">1</span>))
+    edges[<span class="hljs-number">0</span>], edges[-<span class="hljs-number">1</span>] = -np.inf, np.inf
+    edges = np.unique(edges)
+    r = np.clip(np.histogram(ref, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(ref), eps, <span class="hljs-literal">None</span>)
+    c = np.clip(np.histogram(cur, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(cur), eps, <span class="hljs-literal">None</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">sum</span>((c - r) * np.log(c / r)))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_splits</span>():
+    <span class="hljs-string">&quot;&quot;&quot;Return (fit, val, test, info). Dedupes, drops test rows that also occur in train, splits by text hash.&quot;&quot;&quot;</span>
+    raw_tr = pd.read_parquet(common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;train.parquet&quot;</span>))
+    raw_te = pd.read_parquet(common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;test.parquet&quot;</span>))
+    <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (raw_tr, raw_te):
+        d[<span class="hljs-string">&quot;norm&quot;</span>] = d.text.<span class="hljs-built_in">map</span>(normalize)
+    raw_tr, raw_te = (d[d.norm != <span class="hljs-string">&quot;&quot;</span>] <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (raw_tr, raw_te))  <span class="hljs-comment"># nothing left after normalization</span>
+    n_dup = <span class="hljs-built_in">int</span>(raw_tr.norm.duplicated().<span class="hljs-built_in">sum</span>())
+    tr_all = raw_tr.drop_duplicates(<span class="hljs-string">&quot;norm&quot;</span>, keep=<span class="hljs-string">&quot;first&quot;</span>)
+    leak = raw_te.norm.isin(<span class="hljs-built_in">set</span>(tr_all.norm))
+    te = raw_te[~leak].drop_duplicates(<span class="hljs-string">&quot;norm&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)  <span class="hljs-comment"># the FROZEN benchmark</span>
+    <span class="hljs-comment"># No timestamps in this dataset -&gt; cannot split by time. A hash of the text gives a split that is</span>
+    <span class="hljs-comment"># stable across runs and cannot put the same text on both sides.</span>
+    bucket = tr_all.norm.<span class="hljs-built_in">map</span>(<span class="hljs-keyword">lambda</span> s: <span class="hljs-built_in">int</span>(hashlib.sha256(s.encode()).hexdigest()[:<span class="hljs-number">8</span>], <span class="hljs-number">16</span>) % <span class="hljs-number">5</span>)
+    fit, val = tr_all[bucket != <span class="hljs-number">0</span>].reset_index(drop=<span class="hljs-literal">True</span>), tr_all[bucket == <span class="hljs-number">0</span>].reset_index(drop=<span class="hljs-literal">True</span>)
+    info = {<span class="hljs-string">&quot;train_rows&quot;</span>: <span class="hljs-built_in">len</span>(raw_tr), <span class="hljs-string">&quot;dups&quot;</span>: n_dup, <span class="hljs-string">&quot;test_rows&quot;</span>: <span class="hljs-built_in">len</span>(raw_te), <span class="hljs-string">&quot;leak&quot;</span>: <span class="hljs-built_in">int</span>(leak.<span class="hljs-built_in">sum</span>()),
+            <span class="hljs-string">&quot;raw_test_neutral&quot;</span>: <span class="hljs-built_in">int</span>((raw_te.label == <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>()),
+            <span class="hljs-string">&quot;bench_sha&quot;</span>: hashlib.sha256(<span class="hljs-built_in">chr</span>(<span class="hljs-number">10</span>).join(te.norm).encode()).hexdigest()[:<span class="hljs-number">16</span>]}  <span class="hljs-comment"># chr(10) = newline</span>
+    <span class="hljs-keyword">return</span> fit, val, te, info
+</code></pre>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</h2>
+</div>
+<div dir="rtl">
+<p>قبل از مدل، «فاصله‌ی ما با واقعیت» را در داده صاف می‌کنیم:</p>
+<ol>
+<li><strong>نظرهای خالی:</strong> بعد از normalize بعضی نظرها چیزی نمی‌مانند (مثلاً فقط <code>....</code> یا <code>،</code> نوشته شده بود): 32 نظر از 28602 نظر train و 1 نظر از 2315 نظر test. این‌ها حذف می‌شوند و 28570 و 2314 نظر می‌مانند (اعداد خط اول خروجی بخش بعد).</li>
+<li><strong>تکراری‌ها:</strong> بعد از normalize، 393 نظر train تکراری دقیق بود (اولی می‌ماند).</li>
+<li><strong>نشت train ← test:</strong> 654 نظر از test (از 2314 نظر باقی‌مانده بعد از normalize) عیناً در train هم بود. اگر نگه می‌داشتیم، مدل کافی بود نظر را حفظ کند. این‌ها را از test حذف کردیم: <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a> <strong>1660</strong> نظر شد و hash آن ثبت می‌شود (<code>16a837644586e4d5</code>؛ اگر روزی این عدد فرق کرد، یعنی test عوض شده و مقایسه‌ها معتبر نیستند). در این مجموعه‌داده، چون زمان نداریم، <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> ممکن نیست. به‌جایش val را با hash متن می‌سازیم (یک پنجم train): پایدار است و یک متن هرگز در دو طرف نمی‌افتد.</li>
+<li><strong>یک کشف مهم:</strong> از 175 نظر neutral در فایل test خام، پس از حذف نشت فقط <strong>1</strong> نظر ماند. یعنی تقریباً کل کلاس neutral در test تکرار train بود. نتیجه: روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> تمیز نمی‌توانیم neutral را ارزیابی کنیم (و باید در گزارش بنویسیم). اگر نشت را کنترل نکرده بودی، <a href="12-glossary.html#term-recall" class="term">recall</a> روی neutral را «عالی» می‌دیدی، و آن عدد قطعاً گمراه‌کننده بود.</li>
+</ol>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>؛ یعنی چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم: نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>). <code>C</code> (سخت‌گیری مدل در برابر وزن‌های بزرگ، یعنی <a href="12-glossary.html#term-regularization" class="term">regularization</a>؛ C کوچک‌تر سخت‌گیرتر است) را از میان 1، 3، 10 و 30 با <strong><a href="12-glossary.html#term-log-loss" class="term">log-loss</a> روی val</strong> انتخاب می‌کنیم.</li>
+<li><strong>Calibration:</strong> احتمال مدل باید با فراوانی واقعی بخواند (<a href="08-calibration.html">فصل 8</a>). روش <code>temperature</code> در <code>CalibratedClassifierCV</code> (از scikit-learn 1.8) فقط یک عدد دارد: <code>softmax(beta * logits)</code>. (<code>logits</code> یعنی امتیازهای خام مدل پیش از تبدیل به احتمال؛ در scikit-learn خروجی <code>decision_function</code>. این همان <code>T</code> فصل 8 است با <code>beta = 1/T</code>: به‌جای تقسیم بر <code>T</code>، در <code>beta</code> ضرب می‌کنیم.) مدل را با <code>FrozenEstimator</code> منجمد می‌کنیم تا refit نشود، و <a href="12-glossary.html#term-calibrator" class="term">calibrator</a> را روی <strong>نیمه‌ی A</strong> از val می‌گذاریم. برای مسئله‌ی چندکلاسه مناسب است، چون <a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a> و <a href="12-glossary.html#term-isotonic" class="term">isotonic</a> در حالت چندکلاسه هر کلاس را در برابر بقیه (<a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a>) calibrated می‌کنند و بعد احتمال‌ها را دوباره نرمال می‌کنند. ضریب <code>beta</code> در <code>calibrators[0].beta_</code> است؛ این ویژگی در مستندات صفحه‌ی کلاس نیامده، ولی با آزمایش دیدیم <code>predict_proba</code> دقیقاً برابر <code>softmax(beta * decision_function)</code> است و همین را در کد با <code>assert</code> (دستوری که اگر شرطش درست نباشد برنامه را با خطا متوقف می‌کند) بررسی کرده‌ایم تا اگر در نسخه‌ای عوض شد، کد بشکند و متوجه شویم.</li>
+<li><strong>آستانه‌ی abstain (<code>tau</code>):</strong> روی <strong>نیمه‌ی B</strong> از val (که calibrator ندیده) کمترین confidence (بزرگ‌ترین احتمالی که مدل به یک کلاس می‌دهد) را می‌گیریم که دقت روی پیش‌بینی‌های پذیرفته‌شده ≥ 0.85 شود. عدد 0.85 هدف محصول است نه قانون طبیعت: هدف سخت‌گیرانه‌تر یعنی tau بالاتر و نظرهای بیشتر برای انسان. تقسیم val به دو نیمه برای این است که calibration و انتخاب آستانه از یک داده نباشند. زیر <code>tau</code> نظر به <code>human_review</code> می‌رود.</li>
+<li><strong>Rule در برابر مدل:</strong> قاعده‌ای ساده و دست‌نویس: «اگر یکی از کلمه‌های منفی (افتضاح، مزخرف، ...) در متن بود، نظر منفی است». تصمیم با <a href="12-glossary.html#term-precision" class="term">precision</a> اندازه‌گیری‌شده روی val گرفته می‌شود، نه با سلیقه: روی نظرهایی که rule و مدل با هم اختلاف دارند، هر کدام چند درصد درست می‌گویند؟</li>
+<li><strong>گزارش نهایی</strong> یک بار روی benchmark منجمد.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 capstone: a review router for Persian text (negative / positive / neutral).
+
+Pipeline: normalize -&gt; hashed char+word n-grams -&gt; multinomial logistic regression
+-&gt; temperature calibration -&gt; abstain below a threshold -&gt; rules vs model -&gt; drift check
+-&gt; prune + export to JSON for a TypeScript scorer.
+Run: uv run python code/ch10_pipeline.py        (then: node code/ch10_score.ts)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> sparse
+<span class="hljs-keyword">from</span> scipy.special <span class="hljs-keyword">import</span> softmax
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> ks_2samp
+<span class="hljs-keyword">from</span> sklearn.calibration <span class="hljs-keyword">import</span> CalibratedClassifierCV
+<span class="hljs-keyword">from</span> sklearn.frozen <span class="hljs-keyword">import</span> FrozenEstimator
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> accuracy_score, log_loss
+
+<span class="hljs-keyword">import</span> common
+<span class="hljs-keyword">from</span> ch10_text <span class="hljs-keyword">import</span> N_FEATURES, ece, load_splits, make_hasher, normalize, psi
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)  <span class="hljs-comment"># Persian output on Windows consoles</span>
+LABELS = [<span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-string">&quot;neutral&quot;</span>]
+hasher = make_hasher()
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 1) Data discipline: dedupe, leakage control, deterministic split, frozen benchmark</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+fit, val, te, info = load_splits()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train rows <span class="hljs-subst">{info[<span class="hljs-string">&#x27;train_rows&#x27;</span>]}</span> | exact duplicates dropped <span class="hljs-subst">{info[<span class="hljs-string">&#x27;dups&#x27;</span>]}</span> | test rows <span class="hljs-subst">{info[<span class="hljs-string">&#x27;test_rows&#x27;</span>]}</span> &quot;</span>
+      <span class="hljs-string">f&quot;| test rows also in train (leak, dropped) <span class="hljs-subst">{info[<span class="hljs-string">&#x27;leak&#x27;</span>]}</span> | frozen test <span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;benchmark sha256:&quot;</span>, info[<span class="hljs-string">&quot;bench_sha&quot;</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;fit <span class="hljs-subst">{<span class="hljs-built_in">len</span>(fit)}</span> | val <span class="hljs-subst">{<span class="hljs-built_in">len</span>(val)}</span> | test <span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> name, d <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;fit&quot;</span>, fit), (<span class="hljs-string">&quot;val&quot;</span>, val), (<span class="hljs-string">&quot;test&quot;</span>, te)):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;label share <span class="hljs-subst">{name:4s}</span> (neg/pos/neu):&quot;</span>, np.<span class="hljs-built_in">round</span>(d.label.value_counts(normalize=<span class="hljs-literal">True</span>).reindex([<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>], fill_value=<span class="hljs-number">0</span>).values, <span class="hljs-number">3</span>).tolist())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;neutral rows in the raw test file:&quot;</span>, info[<span class="hljs-string">&quot;raw_test_neutral&quot;</span>], <span class="hljs-string">&quot;-&gt; after leakage control:&quot;</span>, <span class="hljs-built_in">int</span>((te.label == <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>()))
+
+X_fit, X_val, X_te = (hasher.transform(d.norm) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (fit, val, te))
+y_fit, y_val, y_te = (d.label.to_numpy() <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (fit, val, te))
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 2) Model + calibration (temperature scaling fitted on VAL only, model frozen)</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+best = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> C <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">10</span>, <span class="hljs-number">30</span>):
+    m = LogisticRegression(C=C, max_iter=<span class="hljs-number">2000</span>).fit(X_fit, y_fit)
+    ll = log_loss(y_val, m.predict_proba(X_val))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;C=<span class="hljs-subst">{C:&lt;<span class="hljs-number">3</span>}</span> val log-loss=<span class="hljs-subst">{ll:<span class="hljs-number">.4</span>f}</span> val acc=<span class="hljs-subst">{accuracy_score(y_val, m.predict(X_val)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> best <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">or</span> ll &lt; best[<span class="hljs-number">0</span>]:
+        best = (ll, C, m)
+_, C, model = best
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;chosen C:&quot;</span>, C)
+
+<span class="hljs-comment"># Calibrate on half of val, choose the abstain threshold on the other half (never the same rows).</span>
+half = np.arange(<span class="hljs-built_in">len</span>(val)) % <span class="hljs-number">2</span> == <span class="hljs-number">0</span>
+cal = CalibratedClassifierCV(FrozenEstimator(model), method=<span class="hljs-string">&quot;temperature&quot;</span>).fit(X_val[half], y_val[half])
+beta = <span class="hljs-built_in">float</span>(cal.calibrated_classifiers_[<span class="hljs-number">0</span>].calibrators[<span class="hljs-number">0</span>].beta_)
+p_raw, p_cal = model.predict_proba(X_val[~half]), cal.predict_proba(X_val[~half])
+<span class="hljs-comment"># Temperature scaling is just softmax(beta * logits); we re-implement it in TypeScript, so verify it here.</span>
+<span class="hljs-keyword">assert</span> np.allclose(softmax(model.decision_function(X_val[~half]) * beta, axis=<span class="hljs-number">1</span>), p_cal)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;temperature beta=<span class="hljs-subst">{beta:<span class="hljs-number">.3</span>f}</span> | val(B) ECE raw=<span class="hljs-subst">{ece(y_val[~half], p_raw):<span class="hljs-number">.3</span>f}</span> -&gt; calibrated=&quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{ece(y_val[~half], p_cal):<span class="hljs-number">.3</span>f}</span> | log-loss <span class="hljs-subst">{log_loss(y_val[~half], p_raw):<span class="hljs-number">.3</span>f}</span> -&gt; <span class="hljs-subst">{log_loss(y_val[~half], p_cal):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 3) Abstain threshold: the lowest confidence whose ACCEPTED accuracy reaches the target</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+TARGET = <span class="hljs-number">0.85</span>
+conf_b, hit_b = p_cal.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), p_cal.argmax(axis=<span class="hljs-number">1</span>) == y_val[~half]
+tau = <span class="hljs-built_in">next</span>((t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> np.arange(<span class="hljs-number">0.40</span>, <span class="hljs-number">0.99</span>, <span class="hljs-number">0.01</span>) <span class="hljs-keyword">if</span> hit_b[conf_b &gt;= t].mean() &gt;= TARGET), <span class="hljs-number">0.99</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;abstain threshold tau=<span class="hljs-subst">{tau:<span class="hljs-number">.2</span>f}</span> (val-B coverage <span class="hljs-subst">{np.mean(conf_b &gt;= tau):<span class="hljs-number">.2</span>f}</span>, &quot;</span>
+      <span class="hljs-string">f&quot;accepted accuracy <span class="hljs-subst">{hit_b[conf_b &gt;= tau].mean():<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 4) Rules vs model, decided by measured precision on VAL (negative class only)</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+NEG_WORDS = [<span class="hljs-string">&quot;افتضاح&quot;</span>, <span class="hljs-string">&quot;مزخرف&quot;</span>, <span class="hljs-string">&quot;بدترین&quot;</span>, <span class="hljs-string">&quot;نخرید&quot;</span>, <span class="hljs-string">&quot;بی کیفیت&quot;</span>, <span class="hljs-string">&quot;پشیمون&quot;</span>, <span class="hljs-string">&quot;کلاهبردار&quot;</span>, <span class="hljs-string">&quot;تقلبی&quot;</span>]
+rule_neg = <span class="hljs-keyword">lambda</span> s: <span class="hljs-built_in">any</span>(w <span class="hljs-keyword">in</span> s <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> NEG_WORDS)
+pv = cal.predict_proba(X_val)
+pred_v, rule_v = pv.argmax(axis=<span class="hljs-number">1</span>), val.norm.<span class="hljs-built_in">map</span>(rule_neg).to_numpy()
+fires = rule_v &amp; (pred_v != <span class="hljs-number">0</span>)  <span class="hljs-comment"># disagreement: rule says negative, model says something else</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;val: rule fires <span class="hljs-subst">{<span class="hljs-built_in">int</span>(rule_v.<span class="hljs-built_in">sum</span>())}</span> times; disagreements <span class="hljs-subst">{<span class="hljs-built_in">int</span>(fires.<span class="hljs-built_in">sum</span>())}</span>; &quot;</span>
+      <span class="hljs-string">f&quot;rule precision there <span class="hljs-subst">{np.mean(y_val[fires] == <span class="hljs-number">0</span>):<span class="hljs-number">.3</span>f}</span> vs model precision there &quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{np.mean(y_val[fires] == pred_v[fires]):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+RULE_WINS = <span class="hljs-built_in">bool</span>(fires.<span class="hljs-built_in">sum</span>() &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> np.mean(y_val[fires] == <span class="hljs-number">0</span>) &gt; np.mean(y_val[fires] == pred_v[fires]))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;policy: rule overrides model on disagreement -&gt;&quot;</span>, RULE_WINS)
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 5) Final report on the frozen benchmark (touched once), + drift check</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+pt = cal.predict_proba(X_te)
+pred_t, conf_t = pt.argmax(axis=<span class="hljs-number">1</span>), pt.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+<span class="hljs-keyword">if</span> RULE_WINS:
+    pred_t = np.where(te.norm.<span class="hljs-built_in">map</span>(rule_neg).to_numpy() &amp; (pred_t != <span class="hljs-number">0</span>), <span class="hljs-number">0</span>, pred_t)
+accept = conf_t &gt;= tau
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n== FROZEN TEST ==&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;accuracy (all, no abstain): <span class="hljs-subst">{accuracy_score(y_te, pred_t):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;coverage at tau: <span class="hljs-subst">{accept.mean():<span class="hljs-number">.3</span>f}</span> | accuracy on accepted: <span class="hljs-subst">{accuracy_score(y_te[accept], pred_t[accept]):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;ECE <span class="hljs-subst">{ece(y_te, pt):<span class="hljs-number">.3</span>f}</span> | log-loss <span class="hljs-subst">{log_loss(y_te, pt, labels=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>]):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> k, name <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(LABELS):
+    m = y_te == k
+    <span class="hljs-keyword">if</span> m.<span class="hljs-built_in">sum</span>() &lt; <span class="hljs-number">30</span>:  <span class="hljs-comment"># too few rows to say anything: the cleaned benchmark has no real neutral class</span>
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:8s}</span>: only <span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>())}</span> row(s) in the benchmark -&gt; not evaluated &quot;</span>
+              <span class="hljs-string">f&quot;(but the model predicts it for <span class="hljs-subst">{np.mean(pred_t == k):<span class="hljs-number">.1</span>%}</span> of rows)&quot;</span>)
+        <span class="hljs-keyword">continue</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  recall <span class="hljs-subst">{name:8s}</span>: <span class="hljs-subst">{np.mean(pred_t[m] == k):<span class="hljs-number">.3</span>f}</span> (n=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>())}</span>) | &quot;</span>
+          <span class="hljs-string">f&quot;predicted share <span class="hljs-subst">{np.mean(pred_t == k):<span class="hljs-number">.3</span>f}</span> vs true share <span class="hljs-subst">{m.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n== DRIFT fit vs test ==&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;length PSI=<span class="hljs-subst">{psi(fit.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>(), te.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()):<span class="hljs-number">.3</span>f}</span> &quot;</span>
+      <span class="hljs-string">f&quot;KS p=<span class="hljs-subst">{ks_2samp(fit.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>(), te.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()).pvalue:<span class="hljs-number">.3</span>g}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;score  PSI(val vs test)=<span class="hljs-subst">{psi(pv.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), conf_t):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;label share fit vs test shifted a lot: that is the benchmark itself, not production drift&quot;</span>)
+
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+<span class="hljs-comment"># 6) Prune + export (the file a Node service loads) and a Python reference scorer</span>
+<span class="hljs-comment"># ----------------------------------------------------------------------------------</span>
+W = model.coef_.T                                  <span class="hljs-comment"># (n_features, 3)</span>
+intercept = np.<span class="hljs-built_in">round</span>(model.intercept_, <span class="hljs-number">6</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">pruned</span>(<span class="hljs-params">min_abs</span>):
+    keep = np.where(np.<span class="hljs-built_in">abs</span>(W).<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>) &gt;= min_abs)[<span class="hljs-number">0</span>]
+    Wp = np.zeros_like(W)
+    Wp[keep] = np.<span class="hljs-built_in">round</span>(W[keep], <span class="hljs-number">4</span>)
+    <span class="hljs-keyword">return</span> keep, Wp
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">exported_proba</span>(<span class="hljs-params">X, Wp</span>):
+    z = ((X @ sparse.csr_array(Wp)).toarray() + intercept) * beta
+    z -= z.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>, keepdims=<span class="hljs-literal">True</span>)
+    e = np.exp(z)
+    <span class="hljs-keyword">return</span> e / e.<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">1</span>, keepdims=<span class="hljs-literal">True</span>)
+
+
+<span class="hljs-comment"># Choose how hard to prune using VAL only: the biggest pruning that costs &lt;= 0.002 accuracy.</span>
+base_acc = accuracy_score(y_val, pv.argmax(axis=<span class="hljs-number">1</span>))
+chosen = <span class="hljs-number">0.0</span>
+<span class="hljs-keyword">for</span> min_abs <span class="hljs-keyword">in</span> (<span class="hljs-number">0.02</span>, <span class="hljs-number">0.05</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.3</span>):
+    keep, Wp = pruned(min_abs)
+    acc = accuracy_score(y_val, exported_proba(X_val, Wp).argmax(axis=<span class="hljs-number">1</span>))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;prune |w|&lt;<span class="hljs-subst">{min_abs:&lt;<span class="hljs-number">4</span>}</span>: features kept <span class="hljs-subst">{<span class="hljs-built_in">len</span>(keep):6d}</span>, val acc <span class="hljs-subst">{acc:<span class="hljs-number">.3</span>f}</span> (full <span class="hljs-subst">{base_acc:<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+    <span class="hljs-keyword">if</span> base_acc - acc &lt;= <span class="hljs-number">0.002</span>:
+        chosen = min_abs
+keep, Wp = pruned(chosen)
+art = {<span class="hljs-string">&quot;version&quot;</span>: <span class="hljs-string">&quot;dksf-hash-lr-1&quot;</span>, <span class="hljs-string">&quot;nFeatures&quot;</span>: N_FEATURES, <span class="hljs-string">&quot;labels&quot;</span>: LABELS, <span class="hljs-string">&quot;beta&quot;</span>: beta,
+       <span class="hljs-string">&quot;tau&quot;</span>: <span class="hljs-built_in">float</span>(tau), <span class="hljs-string">&quot;ruleWins&quot;</span>: RULE_WINS, <span class="hljs-string">&quot;negWords&quot;</span>: NEG_WORDS,
+       <span class="hljs-string">&quot;intercept&quot;</span>: intercept.tolist(), <span class="hljs-string">&quot;index&quot;</span>: keep.tolist(),
+       <span class="hljs-string">&quot;weights&quot;</span>: [[<span class="hljs-built_in">float</span>(x) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> Wp[i]] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> keep]}
+out = common.out_dir() / <span class="hljs-string">&quot;ch10&quot;</span>
+out.mkdir(exist_ok=<span class="hljs-literal">True</span>)
+(out / <span class="hljs-string">&quot;router_model.json&quot;</span>).write_text(json.dumps(art, ensure_ascii=<span class="hljs-literal">False</span>, separators=(<span class="hljs-string">&quot;,&quot;</span>, <span class="hljs-string">&quot;:&quot;</span>)), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nprune threshold <span class="hljs-subst">{chosen}</span>: exported <span class="hljs-subst">{<span class="hljs-built_in">len</span>(keep)}</span> of <span class="hljs-subst">{N_FEATURES}</span> features, file <span class="hljs-subst">{(out / <span class="hljs-string">&#x27;router_model.json&#x27;</span>).stat().st_size / <span class="hljs-number">1024</span>:<span class="hljs-number">.0</span>f}</span> KB&quot;</span>)
+
+pe = exported_proba(X_te, Wp)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;pruned model vs full: test accuracy <span class="hljs-subst">{accuracy_score(y_te, pe.argmax(axis=<span class="hljs-number">1</span>)):<span class="hljs-number">.3</span>f}</span> vs &quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{accuracy_score(y_te, pt.argmax(axis=<span class="hljs-number">1</span>)):<span class="hljs-number">.3</span>f}</span> | max prob diff <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(pe - pt).<span class="hljs-built_in">max</span>():<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+
+golden = [<span class="hljs-string">&quot;محصول عالی بود، ممنون!&quot;</span>, <span class="hljs-string">&quot;افتضاح بود؛ اصلاً نخرید&quot;</span>, <span class="hljs-string">&quot;كيفيت متوسط ۱۲۳&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;ok&quot;</span>] + <span class="hljs-built_in">list</span>(te.text.head(<span class="hljs-number">200</span>))
+gp = exported_proba(hasher.transform([normalize(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> golden]), Wp)
+(out / <span class="hljs-string">&quot;router_golden.json&quot;</span>).write_text(json.dumps(
+    [{<span class="hljs-string">&quot;text&quot;</span>: t, <span class="hljs-string">&quot;p&quot;</span>: [<span class="hljs-built_in">float</span>(x) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> p]} <span class="hljs-keyword">for</span> t, p <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(golden, gp)], ensure_ascii=<span class="hljs-literal">False</span>), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+joblib.dump({<span class="hljs-string">&quot;model&quot;</span>: model, <span class="hljs-string">&quot;cal&quot;</span>: cal}, out / <span class="hljs-string">&quot;router_sklearn.joblib&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;golden samples:&quot;</span>, <span class="hljs-built_in">len</span>(golden))
+</code></pre>
+<div dir="rtl">
+<p>چند ساختار پایتون این فایل که شاید برایت تازه باشد: <code>next((t for t in ... if شرط), 0.99)</code> اولین مقداری را برمی‌گرداند که شرط را برقرار کند و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت). <code>lambda s: ...</code> تابع بی‌نام است (مثل arrow function). <code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است، فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک). <code>X @ W</code> ضرب ماتریسی است و <code>sparse.csr_array</code> ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است). <code>.T</code> ماتریس را ترانهاده می‌کند: ردیف‌ها و ستون‌ها جا عوض می‌کنند.</p>
+<h3 id="خروجی-واقعی">خروجی واقعی</h3>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train rows 28570 | exact duplicates dropped 393 | test rows 2314 | test rows also in train (leak, dropped) 654 | frozen test 1660
+benchmark sha256: 16a837644586e4d5
+fit 22576 | val 5601 | test 1660
+label share fit  (neg/pos/neu): [0.358, 0.335, 0.307]
+label share val  (neg/pos/neu): [0.357, 0.339, 0.305]
+label share test (neg/pos/neu): [0.481, 0.518, 0.001]
+neutral rows in the raw test file: 175 -&gt; after leakage control: 1
+C=1   val log-loss=0.6277 val acc=0.734
+C=3   val log-loss=0.6130 val acc=0.738
+C=10  val log-loss=0.6223 val acc=0.737
+C=30  val log-loss=0.6680 val acc=0.731
+chosen C: 3
+temperature beta=1.025 | val(B) ECE raw=0.026 -&gt; calibrated=0.026 | log-loss 0.603 -&gt; 0.602
+abstain threshold tau=0.61 (val-B coverage 0.70, accepted accuracy 0.853)
+val: rule fires 319 times; disagreements 45; rule precision there 0.378 vs model precision there 0.444
+policy: rule overrides model on disagreement -&gt; False
+
+== FROZEN TEST ==
+accuracy (all, no abstain): 0.805
+coverage at tau: 0.773 | accuracy on accepted: 0.888
+ECE 0.029 | log-loss 0.499
+  recall negative: 0.841 (n=799) | predicted share 0.469 vs true share 0.481
+  recall positive: 0.772 (n=860) | predicted share 0.431 vs true share 0.518
+  neutral : only 1 row(s) in the benchmark -&gt; not evaluated (but the model predicts it for 10.0% of rows)
+
+== DRIFT fit vs test ==
+length PSI=0.030 KS p=0.00829
+score  PSI(val vs test)=0.061
+label share fit vs test shifted a lot: that is the benchmark itself, not production drift
+prune |w|&lt;0.02: features kept  63327, val acc 0.738 (full 0.738)
+prune |w|&lt;0.05: features kept  56576, val acc 0.738 (full 0.738)
+prune |w|&lt;0.1 : features kept  42638, val acc 0.738 (full 0.738)
+prune |w|&lt;0.2 : features kept  22667, val acc 0.739 (full 0.738)
+prune |w|&lt;0.3 : features kept  12937, val acc 0.738 (full 0.738)
+
+prune threshold 0.3: exported 12937 of 65536 features, file 379 KB
+pruned model vs full: test accuracy 0.810 vs 0.805 | max prob diff 0.0872
+golden samples: 205
+</code></pre>
+<div dir="rtl">
+<h3 id="تفسیر">تفسیر</h3>
+<ul>
+<li><strong>انتخاب <code>C</code>:</strong> 3 با log-loss برابر 0.6130 روی val. دقت سه‌کلاسه‌ی val حدود 0.738 است؛ neutral کلاس سخت و مبهمی است و سقف دقت را پایین می‌آورد.</li>
+<li><strong>Calibration:</strong> <code>beta = 1.025</code>، یعنی مدل از قبل تقریباً calibrated بود (<a href="12-glossary.html#term-ece" class="term">ECE</a> قبل و بعد از calibration هر دو 0.026 است و log-loss از 0.603 به 0.602 رسید). <a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a> با regularization معمولاً همین‌طور است؛ همه‌ی مدل‌ها این‌قدر خوش‌رفتار نیستند (فصل 8). سود این مرحله اینجا کوچک است و صادقانه همین را می‌گوییم.</li>
+<li><strong>Abstain:</strong> <code>tau = 0.61</code>؛ روی val B پوشش 0.70 با دقت پذیرفته‌شده‌ی 0.853. روی test: پوشش <strong>0.773</strong> و دقت روی پذیرفته‌شده‌ها <strong>0.888</strong>؛ دقت کل بدون abstain <strong>0.805</strong>. یعنی مدل با کنار گذاشتن حدود 23٪ مبهم‌ها، دقت را از 0.805 به 0.888 می‌رساند. این یک تصمیم محصولی است: چه سهمی از نظرها را انسان ببیند؟ دقت test در عمل فقط روی دو کلاس (منفی و مثبت) است، پس مستقیماً با دقت سه‌کلاسه‌ی val (0.738) قابل مقایسه نیست.</li>
+<li><strong>Rule شکست خورد:</strong> rule 319 بار روی val روشن شد؛ در 45 مورد اختلاف با مدل، precision قانون 0.378 و مدل 0.444 بود. پس <strong>مدل می‌ماند</strong> و rule فقط به‌عنوان نشانه (feature) یا هشدار قابل‌استفاده است. اگر معکوس بود، rule اجازه‌ی override پیدا می‌کرد (متغیر <code>RULE_WINS</code> در artifact).</li>
+<li><strong>recall:</strong> منفی 0.841 و مثبت 0.772. neutral ارزیابی نمی‌شود (1 نمونه)، ولی مدل برای 10٪ از ردیف‌های test پیش‌بینی neutral می‌دهد، در حالی که تقریباً هیچ نمونه‌ی neutral در benchmark نیست؛ این اشتباه‌ها در دقت کل حساب شده‌اند.</li>
+<li><strong><a href="12-glossary.html#term-drift" class="term">Drift</a> (رانش داده):</strong> برای طول متن <a href="12-glossary.html#term-psi" class="term">PSI</a> = 0.030 است (قاعده‌ی فصل 9: زیر 0.1 یعنی پایدار). آزمون <a href="12-glossary.html#term-ks-test" class="term">KS</a> <a href="12-glossary.html#term-p-value" class="term">p-value</a> برابر 0.00829 می‌دهد، یعنی از نظر آماری تفاوتی دیده می‌شود؛ ولی با نمونه‌های بزرگ، تفاوت‌های کوچک هم «معنادار» می‌شوند، پس عدد PSI (که اندازه‌ی تفاوت را می‌سنجد) مهم‌تر است. PSI امتیاز اطمینان val در برابر test هم 0.061 است؛ یعنی توزیع‌ها تقریباً پایدارند. تغییر بزرگ توزیع برچسب‌ها بین fit و test نتیجه‌ی ساختار benchmark (حذف نشت) است نه drift در تولید.</li>
+<li><strong><a href="12-glossary.html#term-pruning" class="term">Pruning</a> (هرس):</strong> هر ویژگی سه وزن دارد (یکی برای هر کلاس)؛ ویژگی‌ای که بزرگ‌ترین قدر مطلق وزنش از آستانه کمتر باشد حذف می‌شود، یعنی وزنش صفر می‌شود؛ شدت حذف را با val انتخاب کردیم (بیشترین pruning که دقت val را بیش از 0.002 کم نکند): آستانه‌ی 0.3 (بزرگ‌ترین مقدار از پنج مقدار آزمایش‌شده؛ شاید بیشتر هم می‌شد)، یعنی 12937 از 65536 ویژگی، فایل JSON فقط <strong>379 KB</strong>. روی test دقت 0.810 در برابر 0.805 کامل (تفاوت در حد نویز).</li>
+</ul>
+<blockquote>
+<p><strong>محدودیت شناخته‌شده:</strong> بیشینه‌ی تفاوت احتمال بین مدل کامل و مدل هرس‌شده روی test برابر <strong>0.0872</strong> بود. دقت تغییر نکرد، ولی <code>tau</code> روی احتمال‌های مدل <em>کامل</em> انتخاب شد و روی مدل pruned اعمال می‌شود. روش درست‌تر: اول prune کن، بعد calibrate و <code>tau</code> را روی همان مدل pruned انتخاب کن. (یک تمرین بزرگ‌تر برای تو.)</p>
+</blockquote>
+</div>
+<p><a id="ts-twin"></a></p>
+<div dir="rtl">
+<h2 id="5-همتای-typescript">5. همتای TypeScript</h2>
+</div>
+<div dir="rtl">
+<p>اجزایی که باید دقیقاً با پایتون یکی باشند: (1) normalize، (2) analyzer، (3) <strong><a href="12-glossary.html#term-murmurhash" class="term">MurmurHash3</a> 32 بیتی</strong> با <a href="12-glossary.html#term-seed" class="term">seed</a> صفر (همان تابع hash که scikit-learn استفاده می‌کند) روی بایت‌های UTF-8 هر ویژگی، (4) <code>abs(hash) % nFeatures</code> برای اندیس و علامت از مثبت/منفی بودن hash، (5) نرمال L2، (6) ضرب وزن‌ها، <code>beta</code> و softmax. (normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است.) MurmurHash3 را در حدود 30 خط TS نوشتیم (با <code>Math.imul</code> برای ضرب 32 بیتی) و درستی‌اش را <em>تجربی</em> سنجیدیم: 205 نمونه‌ی «طلایی» (golden؛ ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی و رشته‌ی خالی) در TypeScript هم اجرا و با پایتون مقایسه شد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">ts</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// TypeScript twin of ch10_pipeline.py: normalize -&gt; hashed n-grams -&gt; linear scores -&gt; softmax -&gt; abstain.</span>
+<span class="hljs-comment">// Run: node code/ch10_score.ts   (Node &gt;= 24; needs outputs/ch10/*.json from the Python script)</span>
+<span class="hljs-keyword">import</span> { readFileSync } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+<span class="hljs-keyword">import</span> { dirname, join } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:path&quot;</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Artifact</span> = {
+  <span class="hljs-attr">nFeatures</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">labels</span>: <span class="hljs-built_in">string</span>[]; <span class="hljs-attr">beta</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">tau</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">ruleWins</span>: <span class="hljs-built_in">boolean</span>;
+  <span class="hljs-attr">negWords</span>: <span class="hljs-built_in">string</span>[]; <span class="hljs-attr">intercept</span>: <span class="hljs-built_in">number</span>[]; <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>[]; <span class="hljs-attr">weights</span>: <span class="hljs-built_in">number</span>[][];
+};
+
+<span class="hljs-comment">// ---- 1) normalization (same rules, same order as Python) ----</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">CHAR_MAP</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt; = {
+  <span class="hljs-string">&quot;\u{064a}&quot;</span>: <span class="hljs-string">&quot;\u{06cc}&quot;</span>, <span class="hljs-string">&quot;\u{0649}&quot;</span>: <span class="hljs-string">&quot;\u{06cc}&quot;</span>, <span class="hljs-string">&quot;\u{0643}&quot;</span>: <span class="hljs-string">&quot;\u{06a9}&quot;</span>, <span class="hljs-string">&quot;\u{200c}&quot;</span>: <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-string">&quot;\u{200d}&quot;</span>: <span class="hljs-string">&quot; &quot;</span>,
+};
+<span class="hljs-keyword">const</span> toAsciiDigit = (<span class="hljs-attr">ch</span>: <span class="hljs-built_in">string</span>): <span class="hljs-function"><span class="hljs-params">string</span> =&gt;</span> {
+  <span class="hljs-keyword">const</span> p = <span class="hljs-string">&quot;۰۱۲۳۴۵۶۷۸۹&quot;</span>.<span class="hljs-title function_">indexOf</span>(ch);
+  <span class="hljs-keyword">if</span> (p &gt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">String</span>(p);
+  <span class="hljs-keyword">const</span> a = <span class="hljs-string">&quot;٠١٢٣٤٥٦٧٨٩&quot;</span>.<span class="hljs-title function_">indexOf</span>(ch);
+  <span class="hljs-keyword">return</span> a &gt;= <span class="hljs-number">0</span> ? <span class="hljs-title class_">String</span>(a) : ch;
+};
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">JUNK</span> = <span class="hljs-regexp">/[\u{064b}-\u{0652}\u{0640}]/gu</span>;
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">NOT_WORD</span> = <span class="hljs-regexp">/[^\u{0621}-\u{063a}\u{0641}-\u{064a}\u{067e}\u{0686}\u{0698}\u{06a9}\u{06af}\u{06cc}0-9a-z ]/gu</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">normalize</span>(<span class="hljs-params"><span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span> {
+  <span class="hljs-keyword">let</span> t = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(text).<span class="hljs-title function_">map</span>(toAsciiDigit).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>).<span class="hljs-title function_">toLowerCase</span>();
+  t = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(t).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">ch</span>) =&gt;</span> <span class="hljs-variable constant_">CHAR_MAP</span>[ch] ?? ch).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>);
+  t = t.<span class="hljs-title function_">replace</span>(<span class="hljs-variable constant_">JUNK</span>, <span class="hljs-string">&quot;&quot;</span>).<span class="hljs-title function_">replace</span>(<span class="hljs-variable constant_">NOT_WORD</span>, <span class="hljs-string">&quot; &quot;</span>).<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/ +/g</span>, <span class="hljs-string">&quot; &quot;</span>);
+  <span class="hljs-keyword">return</span> t.<span class="hljs-title function_">trim</span>();
+}
+
+<span class="hljs-comment">// ---- 2) features ----</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">analyzer</span>(<span class="hljs-params"><span class="hljs-attr">norm</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span>[] {
+  <span class="hljs-keyword">const</span> words = norm ? norm.<span class="hljs-title function_">split</span>(<span class="hljs-string">&quot; &quot;</span>) : [];
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">feats</span>: <span class="hljs-built_in">string</span>[] = [];
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> w <span class="hljs-keyword">of</span> words) {
+    <span class="hljs-keyword">const</span> padded = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">` <span class="hljs-subst">${w}</span> `</span>); <span class="hljs-comment">// code points, like Python str indexing</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> n <span class="hljs-keyword">of</span> [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]) {
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i + n &lt;= padded.<span class="hljs-property">length</span>; i++) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;c:&quot;</span> + padded.<span class="hljs-title function_">slice</span>(i, i + n).<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>));
+    }
+  }
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> w <span class="hljs-keyword">of</span> words) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;w:&quot;</span> + w);
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i + <span class="hljs-number">1</span> &lt; words.<span class="hljs-property">length</span>; i++) feats.<span class="hljs-title function_">push</span>(<span class="hljs-string">&quot;w:&quot;</span> + words[i] + <span class="hljs-string">&quot; &quot;</span> + words[i + <span class="hljs-number">1</span>]);
+  <span class="hljs-keyword">return</span> feats;
+}
+
+<span class="hljs-comment">// ---- 3) MurmurHash3 x86 32-bit, seed 0, returns a SIGNED int32 (what scikit-learn&#x27;s hasher uses) ----</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">murmur3</span>(<span class="hljs-params"><span class="hljs-attr">str</span>: <span class="hljs-built_in">string</span>, seed = <span class="hljs-number">0</span></span>): <span class="hljs-built_in">number</span> {
+  <span class="hljs-keyword">const</span> data = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextEncoder</span>().<span class="hljs-title function_">encode</span>(str);
+  <span class="hljs-keyword">let</span> h = seed &gt;&gt;&gt; <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> nblocks = data.<span class="hljs-property">length</span> &gt;&gt; <span class="hljs-number">2</span>;
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; nblocks; i++) {
+    <span class="hljs-keyword">let</span> k = data[<span class="hljs-number">4</span> * i] | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">8</span>) | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">16</span>) | (data[<span class="hljs-number">4</span> * i + <span class="hljs-number">3</span>] &lt;&lt; <span class="hljs-number">24</span>);
+    k = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k, <span class="hljs-number">0xcc9e2d51</span>);
+    k = (k &lt;&lt; <span class="hljs-number">15</span>) | (k &gt;&gt;&gt; <span class="hljs-number">17</span>);
+    k = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k, <span class="hljs-number">0x1b873593</span>);
+    h ^= k;
+    h = (h &lt;&lt; <span class="hljs-number">13</span>) | (h &gt;&gt;&gt; <span class="hljs-number">19</span>);
+    h = (<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">5</span>) + <span class="hljs-number">0xe6546b64</span>) | <span class="hljs-number">0</span>;
+  }
+  <span class="hljs-keyword">let</span> k1 = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">const</span> tail = nblocks * <span class="hljs-number">4</span>;
+  <span class="hljs-keyword">switch</span> (data.<span class="hljs-property">length</span> &amp; <span class="hljs-number">3</span>) {
+    <span class="hljs-keyword">case</span> <span class="hljs-number">3</span>: k1 ^= data[tail + <span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">16</span>; <span class="hljs-comment">// falls through</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-number">2</span>: k1 ^= data[tail + <span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">8</span>; <span class="hljs-comment">// falls through</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-number">1</span>:
+      k1 ^= data[tail];
+      k1 = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k1, <span class="hljs-number">0xcc9e2d51</span>);
+      k1 = (k1 &lt;&lt; <span class="hljs-number">15</span>) | (k1 &gt;&gt;&gt; <span class="hljs-number">17</span>);
+      k1 = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(k1, <span class="hljs-number">0x1b873593</span>);
+      h ^= k1;
+  }
+  h ^= data.<span class="hljs-property">length</span>;
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">16</span>;
+  h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">0x85ebca6b</span>);
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">13</span>;
+  h = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">imul</span>(h, <span class="hljs-number">0xc2b2ae35</span>);
+  h ^= h &gt;&gt;&gt; <span class="hljs-number">16</span>;
+  <span class="hljs-keyword">return</span> h | <span class="hljs-number">0</span>;
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Router</span> {
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span>;
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> rows = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>[]&gt;(); <span class="hljs-comment">// feature index -&gt; weights per class</span>
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">a</span>: <span class="hljs-title class_">Artifact</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span> = a;
+    a.<span class="hljs-property">index</span>.<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params">idx, r</span>) =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">rows</span>.<span class="hljs-title function_">set</span>(idx, a.<span class="hljs-property">weights</span>[r]));
+  }
+
+  <span class="hljs-title function_">proba</span>(<span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">number</span>[] {
+    <span class="hljs-keyword">const</span> norm = <span class="hljs-title function_">normalize</span>(text);
+    <span class="hljs-keyword">const</span> x = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-built_in">number</span>&gt;();
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> f <span class="hljs-keyword">of</span> <span class="hljs-title function_">analyzer</span>(norm)) {
+      <span class="hljs-keyword">const</span> h = <span class="hljs-title function_">murmur3</span>(f);
+      <span class="hljs-keyword">const</span> idx = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(h) % <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">nFeatures</span>;       <span class="hljs-comment">// abs() of the signed hash, like scikit-learn</span>
+      x.<span class="hljs-title function_">set</span>(idx, (x.<span class="hljs-title function_">get</span>(idx) ?? <span class="hljs-number">0</span>) + (h &gt;= <span class="hljs-number">0</span> ? <span class="hljs-number">1</span> : -<span class="hljs-number">1</span>)); <span class="hljs-comment">// alternate_sign</span>
+    }
+    <span class="hljs-keyword">let</span> sq = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> v <span class="hljs-keyword">of</span> x.<span class="hljs-title function_">values</span>()) sq += v * v;
+    <span class="hljs-keyword">const</span> norm2 = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(sq) || <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">const</span> z = <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">intercept</span>.<span class="hljs-title function_">slice</span>();
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [idx, v] <span class="hljs-keyword">of</span> x) {
+      <span class="hljs-keyword">const</span> w = <span class="hljs-variable language_">this</span>.<span class="hljs-property">rows</span>.<span class="hljs-title function_">get</span>(idx);
+      <span class="hljs-keyword">if</span> (w) <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> c = <span class="hljs-number">0</span>; c &lt; z.<span class="hljs-property">length</span>; c++) z[c] += (v / norm2) * w[c];
+    }
+    <span class="hljs-keyword">const</span> s = z.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">v</span>) =&gt;</span> v * <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">beta</span>);
+    <span class="hljs-keyword">const</span> m = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(...s);
+    <span class="hljs-keyword">const</span> e = s.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">v</span>) =&gt;</span> <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">exp</span>(v - m));
+    <span class="hljs-keyword">const</span> tot = e.<span class="hljs-title function_">reduce</span>(<span class="hljs-function">(<span class="hljs-params">p, q</span>) =&gt;</span> p + q, <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">return</span> e.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">v</span>) =&gt;</span> v / tot);
+  }
+
+  <span class="hljs-comment">/** Decision for the product: a label, or &quot;human_review&quot; when confidence is below tau. */</span>
+  <span class="hljs-title function_">route</span>(<span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>): { <span class="hljs-attr">label</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">confidence</span>: <span class="hljs-built_in">number</span> } {
+    <span class="hljs-keyword">const</span> p = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">proba</span>(text);
+    <span class="hljs-keyword">const</span> best = p.<span class="hljs-title function_">indexOf</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(...p));
+    <span class="hljs-keyword">return</span> p[best] &gt;= <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">tau</span>
+      ? { <span class="hljs-attr">label</span>: <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">labels</span>[best], <span class="hljs-attr">confidence</span>: p[best] }
+      : { <span class="hljs-attr">label</span>: <span class="hljs-string">&quot;human_review&quot;</span>, <span class="hljs-attr">confidence</span>: p[best] };
+  }
+}
+
+<span class="hljs-keyword">const</span> dir = <span class="hljs-title function_">join</span>(<span class="hljs-title function_">dirname</span>(<span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>)), <span class="hljs-string">&quot;..&quot;</span>, <span class="hljs-string">&quot;outputs&quot;</span>, <span class="hljs-string">&quot;ch10&quot;</span>);
+<span class="hljs-keyword">const</span> router = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Router</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;router_model.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>)));
+<span class="hljs-keyword">const</span> <span class="hljs-attr">golden</span>: { <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">p</span>: <span class="hljs-built_in">number</span>[] }[] = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-title function_">readFileSync</span>(<span class="hljs-title function_">join</span>(dir, <span class="hljs-string">&quot;router_golden.json&quot;</span>), <span class="hljs-string">&quot;utf8&quot;</span>));
+
+<span class="hljs-keyword">let</span> maxDiff = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden) {
+  <span class="hljs-keyword">const</span> p = router.<span class="hljs-title function_">proba</span>(g.<span class="hljs-property">text</span>);
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> c = <span class="hljs-number">0</span>; c &lt; p.<span class="hljs-property">length</span>; c++) maxDiff = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(maxDiff, <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">abs</span>(p[c] - g.<span class="hljs-property">p</span>[c]));
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`samples: <span class="hljs-subst">${golden.length}</span>, max |ts - python| = <span class="hljs-subst">${maxDiff.toExponential(<span class="hljs-number">2</span>)}</span>`</span>);
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> t <span class="hljs-keyword">of</span> [<span class="hljs-string">&quot;محصول عالی بود، ممنون!&quot;</span>, <span class="hljs-string">&quot;افتضاح بود؛ اصلاً نخرید&quot;</span>, <span class="hljs-string">&quot;ارسال شد&quot;</span>]) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(t, <span class="hljs-string">&quot;-&gt;&quot;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(router.<span class="hljs-title function_">route</span>(t)));
+}
+<span class="hljs-keyword">if</span> (maxDiff &gt; <span class="hljs-number">1e-9</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&quot;PARITY FAILED&quot;</span>);
+  process.<span class="hljs-title function_">exit</span>(<span class="hljs-number">1</span>);
+}
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">samples: 205, max |ts - python| = 8.88e-16
+محصول عالی بود، ممنون! -&gt; {&quot;label&quot;:&quot;positive&quot;,&quot;confidence&quot;:0.998622438612193}
+افتضاح بود؛ اصلاً نخرید -&gt; {&quot;label&quot;:&quot;negative&quot;,&quot;confidence&quot;:0.9997806838234432}
+ارسال شد -&gt; {&quot;label&quot;:&quot;negative&quot;,&quot;confidence&quot;:0.7496022794302589}
+</code></pre>
+<div dir="rtl">
+<p>بیشینه‌ی اختلاف TS و پایتون: <strong>8.88e-16</strong>، یعنی عملاً یکی. این سه خط نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد (endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد). توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه <strong>«ارسال شد»</strong>، با اطمینان 0.75 منفی خوانده شد؛ چون 0.75 بالاتر از <code>tau = 0.61</code> است، به human_review نرفت. این همان ضعف مدل ساده است؛ احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.</p>
+</div>
+<hr>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="چکلیست-انتشار-چیزهایی-که-این-پروژه-رعایت-کرد">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>normalize واحد در آموزش و سرویس، با تست golden.</li>
+<li>نشت و تکراری شمرده و حذف شد؛ benchmark با hash ثبت شد.</li>
+<li>همه‌ی انتخاب‌ها (C، tau، pruning، rule) با val؛ test فقط یک بار برای گزارش.</li>
+<li>احتمال‌ها calibrate شدند و بعد از آن تصمیم «نمی‌دانم» گرفته شد.</li>
+<li>rule و مدل با precision اندازه‌گیری‌شده مقایسه شدند.</li>
+<li>drift پایه (PSI/KS) اندازه گرفته شد تا بعداً مقایسه کنیم.</li>
+<li>مدل 379 کیلوبایتی با JSON و تست parity.</li>
+</ul>
+</div>
+<p><a id="sec-10"></a></p>
+<div dir="rtl">
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+</div>
+<div dir="rtl">
+<ol>
+<li>گزارش دقت روی test <strong>قبل</strong> از حذف نشت (عدد قشنگ ولی دروغ).</li>
+<li>انتخاب <code>tau</code> و calibration روی یک داده‌ی مشترک.</li>
+<li>بی‌توجهی به اینکه کلاسی (neutral) در benchmark عملاً وجود ندارد و ادعا درباره‌ی آن.</li>
+<li>نوشتن normalize دو بار با دو قاعده‌ی کمی متفاوت (پایتون در آموزش، TS در سرویس) و نداشتن تست parity.</li>
+<li>مقایسه‌ی دقت کل بین سه‌کلاسه‌ی val و تقریباً دوکلاسه‌ی test.</li>
+<li>فراموش‌کردن نسخه‌ی artifact (<code>version</code>) و حفظ نکردن hash داده و کد برای بازتولید.</li>
+</ol>
+</div>
+<p><a id="sec-11"></a></p>
+<div dir="rtl">
+<h2 id="تمرینها">تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>خروجی اجرای واقعی <code>code/ch10_exercises.py</code> (همه با val، نه test):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">baseline (chars+words, 2**16)      0.738
+E1 words only                      0.728
+E1 chars only                      0.733
+E2 n_features=2**10              0.693
+E2 n_features=2**12              0.725
+E2 n_features=2**16              0.738
+E3 no normalization                0.740
+</code></pre>
+<details>
+<summary dir="rtl">کد کامل حل تمرین‌ها (<bdi>code/ch10_exercises.py</bdi>)</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 exercise solutions: ablations measured on VAL (never on the frozen test).&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> sys
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> HashingVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> accuracy_score
+
+<span class="hljs-keyword">from</span> ch10_text <span class="hljs-keyword">import</span> analyzer, load_splits
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+fit, val, _, _ = load_splits()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">val_accuracy</span>(<span class="hljs-params">texts_fit, texts_val, n_features=<span class="hljs-number">2</span> ** <span class="hljs-number">16</span>, feature_filter=<span class="hljs-literal">None</span></span>):
+    f = analyzer <span class="hljs-keyword">if</span> feature_filter <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> (<span class="hljs-keyword">lambda</span> s: [x <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> analyzer(s) <span class="hljs-keyword">if</span> feature_filter(x)])
+    hv = HashingVectorizer(analyzer=f, n_features=n_features, alternate_sign=<span class="hljs-literal">True</span>, norm=<span class="hljs-string">&quot;l2&quot;</span>, lowercase=<span class="hljs-literal">False</span>)
+    m = LogisticRegression(C=<span class="hljs-number">3</span>, max_iter=<span class="hljs-number">2000</span>).fit(hv.transform(texts_fit), fit.label)
+    <span class="hljs-keyword">return</span> accuracy_score(val.label, m.predict(hv.transform(texts_val)))
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;baseline (chars+words, 2**16)      %.3f&quot;</span> % val_accuracy(fit.norm, val.norm))
+<span class="hljs-comment"># Exercise 1: which part of the feature set matters?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;E1 words only                      %.3f&quot;</span> % val_accuracy(fit.norm, val.norm, feature_filter=<span class="hljs-keyword">lambda</span> x: x[<span class="hljs-number">0</span>] == <span class="hljs-string">&quot;w&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;E1 chars only                      %.3f&quot;</span> % val_accuracy(fit.norm, val.norm, feature_filter=<span class="hljs-keyword">lambda</span> x: x[<span class="hljs-number">0</span>] == <span class="hljs-string">&quot;c&quot;</span>))
+<span class="hljs-comment"># Exercise 2: how many buckets can we afford?</span>
+<span class="hljs-keyword">for</span> nf <span class="hljs-keyword">in</span> (<span class="hljs-number">2</span> ** <span class="hljs-number">10</span>, <span class="hljs-number">2</span> ** <span class="hljs-number">12</span>, <span class="hljs-number">2</span> ** <span class="hljs-number">16</span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;E2 n_features=2**<span class="hljs-subst">{<span class="hljs-built_in">int</span>(np.log2(nf)):&lt;<span class="hljs-number">2</span>}</span>              %.3f&quot;</span> % val_accuracy(fit.norm, val.norm, n_features=nf))
+<span class="hljs-comment"># Exercise 3: is normalization worth it? (feed raw lowercase text to the same analyzer)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;E3 no normalization                %.3f&quot;</span> % val_accuracy(fit.text.<span class="hljs-built_in">str</span>.lower(), val.text.<span class="hljs-built_in">str</span>.lower()))
+</code></pre>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> فقط ویژگی‌های کلمه (<code>w:</code>) یا فقط char (<code>c:</code>) استفاده کن. کدام مهم‌تر است؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>با فیلتر کردن خروجی <code>analyzer</code> بر اساس پیشوند. نتیجه: فقط کلمه 0.728، فقط char 0.733، هر دو 0.738. هیچ‌کدام تنها فاصله‌ی چشمگیر ندارد و ترکیب کمی بهتر است. خطای استاندارد دقت روی val (5601 نمونه) حدود 0.6 درصد است، پس این تفاوت‌ها کوچک‌اند و نباید زیاد تفسیر شوند.</p>
+</details>
+<p><strong>تمرین 2.</strong> تعداد سطل‌ها را از <code>2**16</code> به <code>2**12</code> و <code>2**10</code> کم کن. چقدر دقت می‌دهیم؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>2<strong>10 → 0.693، 2</strong>12 → 0.725، 2<strong>16 → 0.738. سطل کمتر یعنی collision بیشتر و دقت کمتر. به همین دلیل 2</strong>16 را انتخاب کردیم؛ بیشتر از آن هزینه‌ی ذخیره و export بیشتر دارد.</p>
+</details>
+<p><strong>تمرین 3.</strong> اگر normalize را برداری (فقط حروف کوچک لاتین) چه می‌شود؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>دقت val برابر 0.740 شد، در برابر 0.738 با normalize؛ یعنی اینجا <strong>اثر قابل‌اندازه‌گیری نداشت</strong> (در حد نویز). صادقانه بگوییم: normalize در این داده‌ی خاص سودی ندارد. دلیل نگه‌داشتنش پایداری است: داده‌ی <a href="12-glossary.html#term-production" class="term">production</a> ممکن است املای عربی بیشتری داشته باشد، و بدون normalize این تغییر به یکی از خطاهای بی‌صدای drift تبدیل می‌شود. تصمیم را با اندازه‌گیری روی داده‌ی خودت بگیر و ادعای «حتماً کمک می‌کند» نکن.</p>
+</details>
+<p><strong>تمرین 4 (فکری).</strong> چرا 654 نظر test را حذف کردیم و چرا از 175 نظر neutral فقط 1 ماند؟ این به ما درباره‌ی مجموعه‌داده چه می‌گوید؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>آن نظرها بعد از normalize عیناً در train بودند. نگه‌داشتنشان یعنی امتحانِ حافظه‌ی مدل، نه یادگیری آن. تقریباً همه‌ی neutral‌های test تکرار train بودند، که نشان می‌دهد neutral در این مجموعه‌داده احتمالاً حاوی عبارت‌های کوتاه و پرتکرار است (و شاید فرایند ساخت مجموعه‌داده test را از همان توزیع نمونه‌گیری کرده). نتیجه‌ی عملی: در گزارش بنویس neutral ارزیابی‌نشده است و اگر برایت مهم است، داده‌ی neutral جدید و مستقل جمع کن.</p>
+</details>
+</div>
+<p><a id="sec-12"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html" target="_blank" rel="noopener">CalibratedClassifierCV</a> (گزینه‌ی <code>temperature</code>، افزوده‌شده در 1.8)، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html" target="_blank" rel="noopener">FrozenEstimator</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener">HashingVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html" target="_blank" rel="noopener">FeatureHasher</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html" target="_blank" rel="noopener">murmurhash3_32</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">Probability calibration</a> (نسخه‌ی 1.9.1)</li>
+<li>SciPy — <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>ks_2samp</code></a></li>
+<li>MurmurHash — <a href="https://en.wikipedia.org/wiki/MurmurHash" target="_blank" rel="noopener">توضیح الگوریتم</a></li>
+<li>Node.js — <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
+<li>داده: <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Digikala/SnappFood comments sentiment (hezarai)</a> — مجوز در صفحه ذکر نشده؛ فقط استفاده‌ی آموزشی</li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="09-model-lifecycle.html"><span>قبلی</span>فصل 9: چرخه‌ی عمر مدل در production</a><a class="pager-next" href="11-what-next.html"><span>بعدی</span>فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/10-capstone.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#سناریو">سناریو</a></li><li class="l2"><a href="#پیشنیازها">پیش‌نیازها</a></li><li class="l2"><a href="#فایلها">فایل‌ها</a></li><li class="l2"><a href="#1-نرمالسازی-فارسی">1. نرمال‌سازی فارسی</a></li><li class="l2"><a href="#2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</a></li><li class="l2"><a href="#3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</a></li><li class="l2"><a href="#4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</a></li><li class="l3"><a href="#خروجی-واقعی">خروجی واقعی</a></li><li class="l3"><a href="#تفسیر">تفسیر</a></li><li class="l2"><a href="#5-همتای-typescript">5. همتای TypeScript</a></li><li class="l2"><a href="#چکلیست-انتشار-چیزهایی-که-این-پروژه-رعایت-کرد">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

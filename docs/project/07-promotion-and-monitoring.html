@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html" class="active" aria-current="page">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-7--مدل-جدید-بیاید-یا-نه-promotion-rollback-و-مانیتورینگ">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> برای تصمیم «مدل جدید جای مدل فعلی را بگیرد یا نه» یک قاعده‌ی از پیش‌نوشته و قابل‌دفاع داشته باشیم، یک راه امن برای برگشت داشته باشیم، و مدل زنده را هفته‌به‌هفته مانیتور کنیم تا اگر دنیا عوض شد زود بفهمیم.</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="06-package-and-serve.html">چالش قبل: بسته‌بندی و سرویس</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p>یک سال گذشته و داده‌ی تازه‌ای داریم (2023). یک همکار مدل جدیدی با داده‌ی بیشتر آموزش داده و <a href="../12-glossary.html#term-f1" class="term">F1</a> آن روی <a href="../12-glossary.html#term-train-val-test" class="term">test</a> کمی بالاتر است (0.822 در برابر 0.817). آیا باید جایگزین شود؟ یک مهندس محتاط می‌پرسد: «این بهبود واقعی است یا نویز؟ اگر بدتر شد چطور برمی‌گردیم؟ و اصلاً از کجا بفهمیم دنیا عوض شده؟»</p>
+<p><a id="concepts"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong><a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> و challenger:</strong> champion مدلی است که الان در <a href="../12-glossary.html#term-production" class="term">production</a> کار می‌کند؛ challenger مدل نامزد.</li>
+<li><strong><a href="../12-glossary.html#term-shadow-mode" class="term">shadow deployment</a>:</strong> challenger هم روی همان ترافیک واقعی امتیاز می‌دهد، ولی تصمیمش به مشتری نمی‌رسد؛ فقط ثبت می‌شود تا با champion مقایسه شود. اینجا آن را با بازپخش test شبیه‌سازی می‌کنیم.</li>
+<li><strong>paired <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>:</strong> برای فهمیدن اینکه تفاوت دو مدل نویز است یا واقعی، هزار بار از همین ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید؛ هر بار برای هر دو مدل <strong>همان</strong> ردیف‌ها)، تفاوت را حساب می‌کنیم و بازه‌ی 95٪ می‌سازیم. مثال: اگر بازه‌ی تفاوت هزینه <code>[-3.07, +1.21]</code> باشد، چون صفر داخل آن است نمی‌توانیم بگوییم تفاوت واقعی است.</li>
+<li><strong>قاعده‌ی <a href="../12-glossary.html#term-promotion" class="term">promotion</a>:</strong> شرط‌هایی که <strong>قبل از دیدن نتیجه</strong> نوشته می‌شوند. مثلاً: «فقط وقتی جایگزین کن که تمام بازه‌ی تفاوت هزینه زیر صفر باشد و <a href="../12-glossary.html#term-recall" class="term">recall</a> بیش از 0.01 افت نکرده باشد».</li>
+<li><strong><a href="../12-glossary.html#term-registry" class="term">registry</a> و <a href="../12-glossary.html#term-compare-and-set" class="term">compare-and-set</a>:</strong> فایلی که می‌گوید کدام نسخه زنده است. هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام»؛ اگر در این فاصله کس دیگری تغییرش داده باشد، تغییر رد می‌شود. این جلوی <em>lost update</em> را می‌گیرد (دو نفر همزمان یک نسخه‌ی قدیمی را عوض کنند).</li>
+<li><strong>rollback:</strong> برگشت به نسخه‌ی قبلی، که آن هم یک تغییر ثبت‌شده با همان قاعده‌ی compare-and-set است.</li>
+<li><strong><a href="../12-glossary.html#term-label-delay" class="term">label delay</a>:</strong> <a href="../12-glossary.html#term-label" class="term">برچسب</a> واقعی (مثلاً امتیاز) بعداً می‌رسد، ولی ورودی‌ها و خروجی‌های مدل همان لحظه در دسترس‌اند. پس دو دسته مانیتور داریم: بدون برچسب (<a href="../12-glossary.html#term-psi" class="term">PSI</a> امتیازها، سهم <a href="../12-glossary.html#term-oov" class="term">OOV</a>، سهم ارسال به پشتیبانی) که فوری‌اند، و با برچسب (recall و F1) که دیر می‌رسند.</li>
+<li><strong>PSI و OOV:</strong> PSI عددی است که جابه‌جایی توزیع را می‌سنجد و OOV سهم کلمه‌های ندیده‌شده است؛ هر دو در <a href="05-errors-and-drift.html">چالش 5</a> توضیح داده شده‌اند.</li>
+<li><strong>قاعده‌ی هشدار:</strong> «هفته‌ی بد» هفته‌ای است که PSI امتیازهایش از 0.1 بالاتر برود یا سهم OOV از دو برابر سطح مرجع بیشتر شود. فقط وقتی هشدار می‌دهیم که دو هفته‌ی پشت‌سرهم بد باشند، تا یک هفته‌ی غیرعادی هشدار الکی ندهد.</li>
+</ul>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><a id="promotion-rule"></a></p>
+<h2 id="بخش-اول-champion-در-برابر-challenger">بخش اول: champion در برابر challenger</h2>
+<p>این بخش اسکریپت <code>p07_promotion.py</code> است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 7 (part 1): champion vs challenger. Shadow comparison, paired bootstrap, promotion rule, rollback.
+
+Run: uv run python code/project/p07_promotion.py     (needs p06_package.py first)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+sp = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>)
+tr, va, te = (sp[sp.split == k] <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+tr_new = pd.concat([tr, va[va.rating != <span class="hljs-number">6</span>]])          <span class="hljs-comment"># challenger = same recipe + one more year of data</span>
+te = te[te.rating != <span class="hljs-number">6</span>].reset_index(drop=<span class="hljs-literal">True</span>)
+tau = json.loads((plib.OUT / <span class="hljs-string">&quot;model.json&quot;</span>).read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))[<span class="hljs-string">&quot;threshold&quot;</span>]
+champion = joblib.load(plib.OUT / <span class="hljs-string">&quot;model_sklearn.joblib&quot;</span>)
+Xte = plib.featurize(te.norm)
+challenger = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(plib.featurize(tr_new.norm), tr_new.y)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;champion: trained on <span class="hljs-subst">{<span class="hljs-built_in">len</span>(tr)}</span> rows (2020-2022) | challenger: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(tr_new)}</span> rows (2020-2023) | same threshold <span class="hljs-subst">{tau:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+y = te.y.to_numpy()
+fc = (champion.predict_proba(Xte)[:, <span class="hljs-number">1</span>] &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+fh = (challenger.predict_proba(Xte)[:, <span class="hljs-number">1</span>] &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+C_FP, C_FN = <span class="hljs-number">1.0</span>, <span class="hljs-number">8.0</span>
+loss = <span class="hljs-keyword">lambda</span> flag: C_FP * ((flag == <span class="hljs-number">1</span>) &amp; (y == <span class="hljs-number">0</span>)) + C_FN * ((flag == <span class="hljs-number">0</span>) &amp; (y == <span class="hljs-number">1</span>))    <span class="hljs-comment"># cost of each row</span>
+
+<span class="hljs-comment"># ---- 1) shadow view: both models score the same stream, only the champion&#x27;s decision is used ------------------</span>
+dis = fc != fh
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[1] shadow: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span> comments, the two models disagree on <span class="hljs-subst">{dis.<span class="hljs-built_in">sum</span>()}</span> (<span class="hljs-subst">{dis.mean():<span class="hljs-number">.2</span>%}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    on the disagreements the champion is right <span class="hljs-subst">{np.mean(fc[dis] == y[dis]):<span class="hljs-number">.3</span>f}</span> of the time, the challenger <span class="hljs-subst">{np.mean(fh[dis] == y[dis]):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) paired bootstrap: resample the SAME rows for both models ---------------------------------------------------------</span>
+rng = np.random.default_rng(plib.SEED)
+d_cost = (loss(fh) - loss(fc))
+rec = <span class="hljs-keyword">lambda</span> flag, idx: ((flag[idx] == <span class="hljs-number">1</span>) &amp; (y[idx] == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>() / <span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>, (y[idx] == <span class="hljs-number">1</span>).<span class="hljs-built_in">sum</span>())
+diffs_cost, diffs_rec = [], []
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1000</span>):
+    idx = rng.integers(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(y), <span class="hljs-built_in">len</span>(y))
+    diffs_cost.append(d_cost[idx].mean() * <span class="hljs-number">1000</span>)
+    diffs_rec.append(rec(fh, idx) - rec(fc, idx))
+lo, hi = np.percentile(diffs_cost, [<span class="hljs-number">2.5</span>, <span class="hljs-number">97.5</span>])
+rlo, rhi = np.percentile(diffs_rec, [<span class="hljs-number">2.5</span>, <span class="hljs-number">97.5</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[2] cost per 1000 comments: champion <span class="hljs-subst">{loss(fc).mean() * <span class="hljs-number">1000</span>:<span class="hljs-number">.1</span>f}</span>, challenger <span class="hljs-subst">{loss(fh).mean() * <span class="hljs-number">1000</span>:<span class="hljs-number">.1</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    paired bootstrap of (challenger - champion): cost <span class="hljs-subst">{d_cost.mean() * <span class="hljs-number">1000</span>:+<span class="hljs-number">.2</span>f}</span>, 95% interval [<span class="hljs-subst">{lo:+<span class="hljs-number">.2</span>f}</span>, <span class="hljs-subst">{hi:+<span class="hljs-number">.2</span>f}</span>]&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    recall difference <span class="hljs-subst">{np.mean(diffs_rec):+<span class="hljs-number">.4</span>f}</span>, 95% interval [<span class="hljs-subst">{rlo:+<span class="hljs-number">.4</span>f}</span>, <span class="hljs-subst">{rhi:+<span class="hljs-number">.4</span>f}</span>]&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    champion F1 <span class="hljs-subst">{plib.prf(y, fc)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span> | challenger F1 <span class="hljs-subst">{plib.prf(y, fh)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) the promotion rule is written BEFORE looking at the result ---------------------------------------------------------</span>
+promote = hi &lt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> rlo &gt; -<span class="hljs-number">0.01</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[3] rule: promote only if the whole cost interval is below 0 and recall does not drop by more than 0.01&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    decision: <span class="hljs-subst">{<span class="hljs-string">&#x27;PROMOTE the challenger&#x27;</span> <span class="hljs-keyword">if</span> promote <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;KEEP the champion (no clear gain)&#x27;</span>}</span>&quot;</span>)
+
+
+<span class="hljs-comment"># ---- 4) a registry with compare-and-set and rollback ----------------------------------------------------------------------</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Registry</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Which model version is live. `promote` only succeeds if the caller saw the current state (no lost updates).&quot;&quot;&quot;</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, path: Path</span>):
+        <span class="hljs-variable language_">self</span>.path = path
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> path.exists():
+            <span class="hljs-variable language_">self</span>._write({<span class="hljs-string">&quot;revision&quot;</span>: <span class="hljs-number">0</span>, <span class="hljs-string">&quot;current&quot;</span>: <span class="hljs-literal">None</span>, <span class="hljs-string">&quot;history&quot;</span>: []})
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">read</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">dict</span>:
+        <span class="hljs-keyword">return</span> json.loads(<span class="hljs-variable language_">self</span>.path.read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_write</span>(<span class="hljs-params">self, state: <span class="hljs-built_in">dict</span></span>) -&gt; <span class="hljs-literal">None</span>:
+        tmp = <span class="hljs-variable language_">self</span>.path.with_suffix(<span class="hljs-string">&quot;.part&quot;</span>)
+        tmp.write_text(json.dumps(state), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+        os.replace(tmp, <span class="hljs-variable language_">self</span>.path)                               <span class="hljs-comment"># atomic: readers never see half a file</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">promote</span>(<span class="hljs-params">self, version: <span class="hljs-built_in">str</span>, expected_revision: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-literal">None</span>:
+        s = <span class="hljs-variable language_">self</span>.read()
+        <span class="hljs-keyword">if</span> s[<span class="hljs-string">&quot;revision&quot;</span>] != expected_revision:
+            <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">f&quot;conflict: registry is at revision <span class="hljs-subst">{s[<span class="hljs-string">&#x27;revision&#x27;</span>]}</span>, you saw <span class="hljs-subst">{expected_revision}</span>&quot;</span>)
+        <span class="hljs-variable language_">self</span>._write({<span class="hljs-string">&quot;revision&quot;</span>: s[<span class="hljs-string">&quot;revision&quot;</span>] + <span class="hljs-number">1</span>, <span class="hljs-string">&quot;current&quot;</span>: version,
+                     <span class="hljs-string">&quot;history&quot;</span>: s[<span class="hljs-string">&quot;history&quot;</span>] + ([s[<span class="hljs-string">&quot;current&quot;</span>]] <span class="hljs-keyword">if</span> s[<span class="hljs-string">&quot;current&quot;</span>] <span class="hljs-keyword">else</span> [])})
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">rollback</span>(<span class="hljs-params">self, expected_revision: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-literal">None</span>:
+        s = <span class="hljs-variable language_">self</span>.read()
+        <span class="hljs-keyword">if</span> s[<span class="hljs-string">&quot;revision&quot;</span>] != expected_revision <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> s[<span class="hljs-string">&quot;history&quot;</span>]:
+            <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">&quot;conflict or nothing to roll back to&quot;</span>)
+        <span class="hljs-variable language_">self</span>._write({<span class="hljs-string">&quot;revision&quot;</span>: s[<span class="hljs-string">&quot;revision&quot;</span>] + <span class="hljs-number">1</span>, <span class="hljs-string">&quot;current&quot;</span>: s[<span class="hljs-string">&quot;history&quot;</span>][-<span class="hljs-number">1</span>], <span class="hljs-string">&quot;history&quot;</span>: s[<span class="hljs-string">&quot;history&quot;</span>][:-<span class="hljs-number">1</span>]})
+
+
+(plib.OUT / <span class="hljs-string">&quot;registry.json&quot;</span>).unlink(missing_ok=<span class="hljs-literal">True</span>)   <span class="hljs-comment"># start the demo from an empty registry</span>
+reg = Registry(plib.OUT / <span class="hljs-string">&quot;registry.json&quot;</span>)
+reg.promote(<span class="hljs-string">&quot;1.0.0&quot;</span>, <span class="hljs-number">0</span>)
+seen = reg.read()[<span class="hljs-string">&quot;revision&quot;</span>]                         <span class="hljs-comment"># two operators both look at revision 1 ...</span>
+reg.promote(<span class="hljs-string">&quot;1.1.0&quot;</span>, seen)                              <span class="hljs-comment"># ... the first one wins</span>
+<span class="hljs-keyword">try</span>:
+    reg.promote(<span class="hljs-string">&quot;1.1.1&quot;</span>, seen)                          <span class="hljs-comment"># ... the second one is told to look again</span>
+<span class="hljs-keyword">except</span> RuntimeError <span class="hljs-keyword">as</span> e:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[4] second promote refused: <span class="hljs-subst">{e}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;    state after promote:&quot;</span>, reg.read())
+reg.rollback(reg.read()[<span class="hljs-string">&quot;revision&quot;</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;    state after rollback:&quot;</span>, reg.read())
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد. <code>loss(flag)</code> هزینه‌ی هر ردیف را برمی‌گرداند و میانگینش ضرب‌در 1000 همان «هزینه برای هر 1000 نظر» است. <code>rng.integers(0, len(y), len(y))</code> فهرستی از شماره‌ردیف‌ها می‌سازد که در آن هر شماره ممکن است چند بار بیاید یا اصلاً نیاید (نمونه‌گیری با جایگزینی)؛ <code>d_cost[idx]</code> و <code>rec(fh, idx)</code> برای هر دو مدل همین ردیف‌ها را برمی‌دارند، یعنی «paired» است. <code>np.percentile(..., [2.5, 97.5])</code> از هزار عدد، بازه‌ی 95٪ میانی را می‌دهد. <code>class Registry</code> یک کلاس پایتون است: بسته‌ای از داده (<code>self.path</code>) و تابع‌هایی که روی آن کار می‌کنند (<code>self</code> همان <code>this</code> در <a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> است). <code>raise RuntimeError(...)</code> مثل <code>throw</code> خطا پرتاب می‌کند و <code>try / except</code> مثل <code>try / catch</code> آن را می‌گیرد. <code>unlink(missing_ok=True)</code> فایل registry دفعه‌ی قبل را پاک می‌کند تا دمو هر بار از صفر شروع شود.</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-2023) | same threshold 0.14
+
+[1] shadow: 53074 comments, the two models disagree on 428 (0.81%)
+    on the disagreements the champion is right 0.308 of the time, the challenger 0.692
+
+[2] cost per 1000 comments: champion 116.9, challenger 115.9
+    paired bootstrap of (challenger - champion): cost -0.98, 95% interval [-3.07, +1.21]
+    recall difference -0.0015, 95% interval [-0.0028, -0.0004]
+    champion F1 0.817 | challenger F1 0.822
+
+[3] rule: promote only if the whole cost interval is below 0 and recall does not drop by more than 0.01
+    decision: KEEP the champion (no clear gain)
+
+[4] second promote refused: conflict: registry is at revision 2, you saw 1
+    state after promote: {&#x27;revision&#x27;: 2, &#x27;current&#x27;: &#x27;1.1.0&#x27;, &#x27;history&#x27;: [&#x27;1.0.0&#x27;]}
+    state after rollback: {&#x27;revision&#x27;: 3, &#x27;current&#x27;: &#x27;1.0.0&#x27;, &#x27;history&#x27;: []}
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
+<ul>
+<li><strong>shadow:</strong> روی 53074 نظر، دو مدل فقط در 428 مورد (0.81٪) تصمیم متفاوت دارند. در همین موارد challenger 69.2٪ درست می‌گوید و champion 30.8٪. این نشانه‌ی خوبی است.</li>
+<li><strong>هزینه:</strong> champion 116.9 و challenger 115.9 به ازای هر 1000 نظر. تفاوت <code>-0.98</code> است، ولی بازه‌ی 95٪ آن <code>[-3.07, +1.21]</code> صفر را شامل می‌شود؛ پس نمی‌توان گفت واقعی است.</li>
+<li><strong>recall:</strong> تفاوت <code>-0.0015</code> و بازه‌ی <code>[-0.0028, -0.0004]</code>: بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد؛ ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.</li>
+<li><strong>تصمیم طبق قاعده‌ی از پیش‌نوشته:</strong> <code>KEEP the champion</code>. F1 بالاتر (0.822 در برابر 0.817) در همان ابتدا وسوسه‌انگیز بود، ولی F1 در <a href="../12-glossary.html#term-threshold" class="term">threshold</a> 0.14 همه‌ی ماجرا نیست؛ هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.</li>
+</ul>
+<p>این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم: بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد. دو محدودیت صادقانه: threshold مدل challenger را روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> دوباره تنظیم نکردیم (همان 0.14 را گذاشتیم)، و این مقایسه فقط روی ردیف‌های با برچسب روشن است.</p>
+<h3 id="registry-و-rollback">registry و rollback</h3>
+<p>بخش چهارم اسکریپت یک registry کوچک می‌سازد. دو اپراتور هر دو revision شماره‌ی 1 را می‌بینند. اولی نسخه‌ی <code>1.1.0</code> را زنده می‌کند و revision به 2 می‌رسد. دومی با همان دیدِ قدیمی تلاش می‌کند و پیام <code>conflict</code> می‌گیرد: باید دوباره وضعیت را ببیند. بعد از یک rollback، <code>current</code> دوباره <code>1.0.0</code> است و revision به 3 رسیده است (ثبت می‌شود که یک برگشت اتفاق افتاده، نه اینکه تاریخچه پاک شود). نوشتن فایل با <code>os.replace</code> اتمیک است و خواننده هرگز نیمه‌فایل نمی‌بیند. (این registry فقط یک دمو است؛ در یک سیستم واقعی همین قرارداد را روی پایگاه داده با <code>UPDATE ... WHERE revision = ?</code> پیاده کن.)</p>
+<p><a id="sec-4"></a></p>
+<h2 id="بخش-دوم-مانیتورینگ-و-یک-drift-شبیهسازیشده">بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده</h2>
+<p>در <a href="05-errors-and-drift.html">چالش 5</a> دیدیم که در داده‌ی واقعی <a href="../12-glossary.html#term-data-drift" class="term">drift</a> مهمی وجود ندارد. ولی مانیتورینگی که هرگز نشان داده نشده که کار می‌کند، فقط امید است. پس یک تغییر <strong>ساختگی</strong> تزریق می‌کنیم: از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند («عالی» به «aali»، «خوب» به «khob»، «ممنون» به «mamnoon»، «خوشمزه» به «khoshmaze»). نظرها واقعی‌اند ولی این تغییر املا را خودمان وارد می‌کنیم؛ پس <strong>شبیه‌سازی</strong> است و نتیجه‌اش را نباید به‌عنوان یافته‌ی واقعی درباره‌ی مشتری‌ها خواند. چیزی که واقعی است، رفتار کد مانیتورینگ است. این بخش اسکریپت <code>p08_monitoring.py</code> است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 7 (part 2): monitor the live model week by week, catch a (simulated) vocabulary shift, decide on retraining.
+
+Real comments are replayed in time order. From week 30 of the stream we SIMULATE a shift: customers start
+writing four very common words in Latin letters (&quot;aali&quot; instead of &quot;عالی&quot;). The drift is artificial, but the
+monitoring code and the numbers it produces are real.
+Run: uv run python code/project/p08_monitoring.py      (needs p06_package.py first)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+sp = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>)
+tr, va, te = (sp[sp.split == k] <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+va, te = va[va.rating != <span class="hljs-number">6</span>], te[te.rating != <span class="hljs-number">6</span>].sort_values(<span class="hljs-string">&quot;ts&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+tau = json.loads((plib.OUT / <span class="hljs-string">&quot;model.json&quot;</span>).read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))[<span class="hljs-string">&quot;threshold&quot;</span>]
+champion = joblib.load(plib.OUT / <span class="hljs-string">&quot;model_sklearn.joblib&quot;</span>)
+
+SHIFT = {<span class="hljs-string">&quot;عالی&quot;</span>: <span class="hljs-string">&quot;aali&quot;</span>, <span class="hljs-string">&quot;خوب&quot;</span>: <span class="hljs-string">&quot;khob&quot;</span>, <span class="hljs-string">&quot;ممنون&quot;</span>: <span class="hljs-string">&quot;mamnoon&quot;</span>, <span class="hljs-string">&quot;خوشمزه&quot;</span>: <span class="hljs-string">&quot;khoshmaze&quot;</span>}
+pat = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">&quot;|&quot;</span>.join(SHIFT))
+shift = <span class="hljs-keyword">lambda</span> s: pat.sub(<span class="hljs-keyword">lambda</span> m: SHIFT[m.group(<span class="hljs-number">0</span>)], s)
+te[<span class="hljs-string">&quot;week&quot;</span>] = ((te.ts - te.ts.<span class="hljs-built_in">min</span>()).dt.days // <span class="hljs-number">7</span>).astype(<span class="hljs-built_in">int</span>)
+te[<span class="hljs-string">&quot;norm_live&quot;</span>] = [shift(s) <span class="hljs-keyword">if</span> w &gt;= <span class="hljs-number">30</span> <span class="hljs-keyword">else</span> s <span class="hljs-keyword">for</span> s, w <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(te.norm, te.week)]   <span class="hljs-comment"># what the service would see</span>
+
+<span class="hljs-comment"># ---- reference statistics, frozen at deployment time (computed on the validation year) ---------------------------------</span>
+ref_p = champion.predict_proba(plib.featurize(va.norm))[:, <span class="hljs-number">1</span>]
+vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> tr.norm <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> s.split()}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;reference: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(va)}</span> validation comments, vocabulary of <span class="hljs-subst">{<span class="hljs-built_in">len</span>(vocab)}</span> words, threshold <span class="hljs-subst">{tau:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+te[<span class="hljs-string">&quot;p&quot;</span>] = champion.predict_proba(plib.featurize(te.norm_live))[:, <span class="hljs-number">1</span>]
+rows = []
+<span class="hljs-keyword">for</span> w, g <span class="hljs-keyword">in</span> te.groupby(<span class="hljs-string">&quot;week&quot;</span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(g) &lt; <span class="hljs-number">200</span>:      <span class="hljs-comment"># the last weeks of the sample are too small to judge</span>
+        <span class="hljs-keyword">continue</span>
+    toks = [t <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> g.norm_live <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> s.split()]
+    flag = (g.p &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+    rows.append({<span class="hljs-string">&quot;week&quot;</span>: w, <span class="hljs-string">&quot;n&quot;</span>: <span class="hljs-built_in">len</span>(g), <span class="hljs-string">&quot;flagged&quot;</span>: flag.mean(), <span class="hljs-string">&quot;psi&quot;</span>: plib.psi(ref_p, g.p.to_numpy()),
+                 <span class="hljs-string">&quot;oov&quot;</span>: <span class="hljs-built_in">float</span>(np.mean([t <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> vocab <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> toks])), <span class="hljs-string">&quot;recall&quot;</span>: plib.prf(g.y, flag)[<span class="hljs-number">1</span>],
+                 <span class="hljs-string">&quot;f1&quot;</span>: plib.prf(g.y, flag)[<span class="hljs-number">2</span>]})
+mon = pd.DataFrame(rows)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[1] weekly monitor (inputs are available at once; recall/F1 need labels that arrive later)&quot;</span>)
+<span class="hljs-built_in">print</span>(mon.iloc[[<span class="hljs-number">0</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">28</span>, <span class="hljs-number">29</span>, <span class="hljs-number">30</span>, <span class="hljs-number">31</span>, <span class="hljs-number">32</span>, <span class="hljs-number">35</span>, <span class="hljs-number">40</span>]].<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string(index=<span class="hljs-literal">False</span>))
+
+<span class="hljs-comment"># ---- alert rule: PSI above 0.1 or OOV rate above twice the reference level, in two weeks in a row -----------------</span>
+base_oov = mon[mon.week &lt; <span class="hljs-number">30</span>].oov.mean()
+bad = (mon.psi &gt; <span class="hljs-number">0.1</span>) | (mon.oov &gt; <span class="hljs-number">2</span> * base_oov)
+alert = bad &amp; bad.shift(<span class="hljs-number">1</span>, fill_value=<span class="hljs-literal">False</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[2] reference OOV rate <span class="hljs-subst">{base_oov:<span class="hljs-number">.3</span>f}</span>; first alert at week <span class="hljs-subst">{<span class="hljs-built_in">int</span>(mon[alert].week.<span class="hljs-built_in">min</span>())}</span> (the shift starts at week 30)&quot;</span>)
+single = bad                                                                 <span class="hljs-comment"># variant: alert after ONE bad week</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    variant &#x27;one bad week is enough&#x27;: first alert at week <span class="hljs-subst">{<span class="hljs-built_in">int</span>(mon[single].week.<span class="hljs-built_in">min</span>())}</span>, &quot;</span>
+      <span class="hljs-string">f&quot;false alerts before week 30: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(single[mon.week &lt; <span class="hljs-number">30</span>].<span class="hljs-built_in">sum</span>())}</span>&quot;</span>)
+before, after = mon[mon.week &lt; <span class="hljs-number">30</span>], mon[mon.week &gt;= <span class="hljs-number">30</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    false alerts before week 30: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(alert[mon.week &lt; <span class="hljs-number">30</span>].<span class="hljs-built_in">sum</span>())}</span> | weeks flagged after: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(alert[mon.week &gt;= <span class="hljs-number">30</span>].<span class="hljs-built_in">sum</span>())}</span> of <span class="hljs-subst">{<span class="hljs-built_in">len</span>(after)}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    mean recall before <span class="hljs-subst">{before.recall.mean():<span class="hljs-number">.3</span>f}</span> -&gt; after <span class="hljs-subst">{after.recall.mean():<span class="hljs-number">.3</span>f}</span>; mean F1 <span class="hljs-subst">{before.f1.mean():<span class="hljs-number">.3</span>f}</span> -&gt; <span class="hljs-subst">{after.f1.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- the retraining decision: train again on data that includes the new spelling ----------------------------------</span>
+rng = np.random.default_rng(plib.SEED)
+aug = tr.copy()
+pick = rng.random(<span class="hljs-built_in">len</span>(aug)) &lt; <span class="hljs-number">0.3</span>                                       <span class="hljs-comment"># 30% of the old comments, rewritten the new way</span>
+aug.loc[pick, <span class="hljs-string">&quot;norm&quot;</span>] = [shift(s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> aug.norm[pick]]
+fix = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(plib.featurize(pd.concat([tr, aug[pick]]).norm), pd.concat([tr, aug[pick]]).y)
+late = te[te.week &gt;= <span class="hljs-number">30</span>]
+<span class="hljs-keyword">for</span> name, m <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;champion (not retrained)&quot;</span>, champion), (<span class="hljs-string">&quot;retrained with the new spelling&quot;</span>, fix)):
+    f = (m.predict_proba(plib.featurize(late.norm_live))[:, <span class="hljs-number">1</span>] &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+    P, R, F = plib.prf(late.y, f)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[3] <span class="hljs-subst">{name:34s}</span> on the shifted weeks: precision <span class="hljs-subst">{P:<span class="hljs-number">.3</span>f}</span> recall <span class="hljs-subst">{R:<span class="hljs-number">.3</span>f}</span> F1 <span class="hljs-subst">{F:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+early = te[te.week &lt; <span class="hljs-number">30</span>]
+<span class="hljs-keyword">for</span> name, m <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;champion&quot;</span>, champion), (<span class="hljs-string">&quot;retrained&quot;</span>, fix)):
+    f = (m.predict_proba(plib.featurize(early.norm))[:, <span class="hljs-number">1</span>] &gt;= tau).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{name:10s}</span> on the UNshifted weeks (retraining must not hurt them): F1 <span class="hljs-subst">{plib.prf(early.y, f)[<span class="hljs-number">2</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد. <code>re.compile(&quot;|&quot;.join(SHIFT))</code> یک <a href="../12-glossary.html#term-regex" class="term">regex</a> می‌سازد که هر چهار کلمه را پیدا می‌کند و <code>pat.sub(lambda m: SHIFT[m.group(0)], s)</code> هر کلمه‌ی پیداشده را با معادل لاتینش عوض می‌کند. <code>te[&quot;week&quot;]</code> شماره‌ی هفته از اولین نظر test است: <code>.dt.days</code> تعداد روزِ فاصله‌ی دو تاریخ را می‌دهد و <code>// 7</code> آن را بر 7 تقسیم می‌کند و فقط بخش صحیح را نگه می‌دارد. <code>te.groupby(&quot;week&quot;)</code> هر هفته را جدا پردازش می‌کند و هفته‌های کمتر از 200 نظر را کنار می‌گذارد. <code>bad.shift(1, fill_value=False)</code> همان ستون است با یک هفته تأخیر؛ پس <code>bad &amp; bad.shift(1)</code> یعنی «این هفته و هفته‌ی قبل هر دو بد بوده‌اند». <code>mon.iloc[[0, 10, ...]]</code> فقط چند ردیف نمونه را برای چاپ برمی‌دارد. در بخش <a href="../12-glossary.html#term-retrain" class="term">retrain</a>، <code>pick</code> سی درصد ردیف‌های train را به‌تصادف انتخاب می‌کند، همان تغییر املا را روی متن‌شان اعمال می‌کنیم، و این نسخه‌های بازنویسی‌شده را کنار نسخه‌های اصلی به آموزش می‌دهیم (<code>pd.concat</code>).</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reference: 43953 validation comments, vocabulary of 29738 words, threshold 0.14
+
+[1] weekly monitor (inputs are available at once; recall/F1 need labels that arrive later)
+ week    n  flagged   psi   oov  recall    f1
+    0  920    0.278 0.008 0.012   0.974 0.843
+   10  970    0.306 0.011 0.011   0.983 0.856
+   20  921    0.271 0.008 0.012   0.970 0.771
+   28  904    0.306 0.014 0.010   0.972 0.850
+   29 1064    0.304 0.005 0.011   0.983 0.842
+   30 1117    0.346 1.569 0.021   0.985 0.686
+   31 1050    0.347 1.733 0.022   0.987 0.764
+   32 1073    0.322 1.357 0.021   0.981 0.741
+   35  980    0.307 1.553 0.022   0.994 0.695
+   40 1116    0.303 1.982 0.021   0.971 0.740
+
+[2] reference OOV rate 0.010; first alert at week 31 (the shift starts at week 30)
+    variant &#x27;one bad week is enough&#x27;: first alert at week 30, false alerts before week 30: 0
+    false alerts before week 30: 0 | weeks flagged after: 23 of 24
+    mean recall before 0.980 -&gt; after 0.982; mean F1 0.824 -&gt; 0.715
+[3] champion (not retrained)           on the shifted weeks: precision 0.566 recall 0.981 F1 0.718
+[3] retrained with the new spelling    on the shifted weeks: precision 0.692 recall 0.974 F1 0.809
+    champion   on the UNshifted weeks (retraining must not hurt them): F1 0.825
+    retrained  on the UNshifted weeks (retraining must not hurt them): F1 0.830
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه-1">خواندن نتیجه</h3>
+<ul>
+<li><strong>قبل از هفته‌ی 30</strong> همه‌چیز آرام است: PSI حدود 0.005 تا 0.014، OOV حدود 0.01، و هیچ هشدار الکی‌ای نداریم. (F1 هفتگی حتی بدون drift نوسان دارد: هفته‌ی 20 فقط 0.771 است، چون سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10) و <a href="../12-glossary.html#term-precision" class="term">precision</a> به سهم کلاس‌ها حساس است؛ برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.)</li>
+<li><strong>از هفته‌ی 30</strong> PSI ناگهان به بازه‌ی 1.3 تا 2.0 می‌رسد (بسیار بالاتر از 0.25 که «تغییر بزرگ» حساب می‌شود)، و سهم OOV دو برابر می‌شود (0.021). اولین هشدار طبق قاعده‌ی «دو هفته‌ی پشت‌سرهم» در هفته‌ی 31 صادر می‌شود، یعنی با یک هفته تأخیر نسبت به شروع تغییر؛ این قیمت جلوگیری از هشدار الکی است. بعد از آن 23 هفته از 24 هفته هشدار فعال است.</li>
+<li><strong>اثر روی کیفیت</strong> (با برچسب‌هایی که دیرتر می‌رسند): recall تقریباً ثابت می‌ماند (0.980 و بعد 0.982)، ولی <a href="../12-glossary.html#term-precision" class="term">precision</a> سقوط می‌کند (0.566) و F1 <a href="../12-glossary.html#term-mean" class="term">میانگین</a> از 0.824 به 0.715 می‌رسد. علت محتمل (فرضیه، چون آن را جداگانه اندازه نگرفته‌ایم): «عالی» و «خوب» که قبلاً قوی‌ترین نشانه‌های مثبت بودند حالا برای مدل ناشناخته‌اند، پس نظرهای مثبت دیگر به‌اندازه‌ی قبل از threshold پایین نمی‌مانند و بیشتر آن‌ها بی‌دلیل به پشتیبانی می‌رسند. این همان خرابی ساکت است که بدون مانیتورینگ ماه‌ها پنهان می‌ماند: recall سالم است و فقط صف پشتیبانی پر از نظرهای بی‌مورد می‌شود.</li>
+<li><strong>تصمیم <a href="../12-glossary.html#term-retrain" class="term">retrain</a>:</strong> با اضافه‌کردن نسخه‌ی بازنویسی‌شده‌ی 30٪ از نظرهای قدیمی به داده‌ی آموزش، با املای جدید (به این کار <a href="../12-glossary.html#term-augmentation" class="term">augmentation</a> می‌گویند: ساختن مثال‌های تازه از مثال‌های موجود) و آموزش دوباره، F1 روی هفته‌های تغییریافته از 0.718 به 0.809 می‌رسد و روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.825). پس در این سناریو retrain می‌ارزد؛ ولی قبل از انتشار باید همان مسیر بخش اول (قاعده‌ی promotion و shadow) را طی کند.</li>
+</ul>
+<p><a id="sec-5"></a></p>
+<h2 id="جمعبندی-پروژه">جمع‌بندی پروژه</h2>
+<p>در هفت چالش دیدیم: داده‌ی خام را بازجویی کردیم (چالش 1)، نشت ستاره و تکراری‌ها را گرفتیم و <a href="../12-glossary.html#term-label-noise" class="term">برچسب‌های مبهم</a> را کنار گذاشتیم (2)، تقسیم و <a href="../12-glossary.html#term-baseline" class="term">baseline</a> را درست انتخاب کردیم و دیدیم Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a> ساده F1 برابر 0.826 می‌گیرد (3)، threshold را از هزینه ساختیم و <a href="../12-glossary.html#term-calibration" class="term">calibration</a> را سنجیدیم (4)، خطاها را خواندیم و فهمیدیم بخشی از «<a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a>»ها شکایت پنهان‌اند و در داده‌ی بعد از آموزش (2023 تا ژانویه‌ی 2025) <a href="../12-glossary.html#term-drift" class="term">drift</a> مهمی نیست (5)، مدل را به 81 کیلوبایت رساندیم و در <a href="../12-glossary.html#term-typescript" class="term">Node</a> بردیم (6)، و برای انتشار و مانیتورینگ قاعده نوشتیم (7). مهم‌تر از هر عدد، <strong>روش</strong> است: هر تصمیم با یک اندازه‌گیری و یک قاعده‌ی از پیش‌نوشته.</p>
+<p><a id="sec-6"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>نوشتن قاعده‌ی promotion بعد از دیدن نتیجه.</strong> هر قاعده‌ای که بعد از دیدن عدد نوشته شود، به‌طور ناخودآگاه به نفع مدل جدید خم می‌شود.</li>
+<li><strong>مقایسه‌ی دو مدل با ردیف‌های متفاوت.</strong> paired bootstrap فقط وقتی معنا دارد که هر دو مدل روی یک ردیف‌ها ارزیابی شوند.</li>
+<li><strong>انتظار برای برچسب.</strong> برچسب دیر می‌رسد؛ مانیتور بدون برچسب (PSI، OOV، میانگین امتیاز) را از روز اول بگذار.</li>
+<li><strong>هشدار روی یک هفته.</strong> یک هفته‌ی غیرعادی (تعطیلات) هشدار الکی می‌دهد؛ شرط «دو هفته‌ی پشت‌سرهم» یا میانگین متحرک بگذار.</li>
+<li><strong>retrain بی‌دلیل یا دیرهنگام.</strong> هر دو خطرناک‌اند. شواهد (PSI، OOV، کیفیت) تعیین‌کننده‌اند، نه تقویم.</li>
+</ul>
+<p><a id="sec-7"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> وقتی drift‌ای نداریم، PSI یک «هفته‌ی» 1000 نظری از دوره‌ی test چند بار از 0.1 رد می‌شود؟ (200 هفته‌ی تصادفی بساز.)</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># pv: model scores of the validation rows (the PSI reference), pt: scores of the test rows (as in p04)</span>
+rng = np.random.default_rng(<span class="hljs-number">42</span>)
+fals = <span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">200</span>):
+    cur = rng.choice(pt, <span class="hljs-number">1000</span>, replace=<span class="hljs-literal">False</span>)       <span class="hljs-comment"># a random &quot;week&quot; of 1000 test comments</span>
+    fals += plib.psi(pv, cur) &gt; <span class="hljs-number">0.1</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;weeks with PSI &gt; 0.1 out of 200 random 1000-comment weeks drawn from the test period: <span class="hljs-subst">{fals}</span>&quot;</span>)
+</code></pre>
+</div>
+<p>(نسخه‌ی کامل در <code>p09_exercises.py</code>.) خروجی:</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">weeks with PSI &gt; 0.1 out of 200 random 1000-comment weeks drawn from the test period: 0
+</code></pre>
+</div>
+<p>صفر بار از 200. یعنی آستانه‌ی 0.1 برای هفته‌های 1000 نظری در این مسئله هشدار الکی نمی‌دهد. اگر داده‌ی هفتگی تو کمتر است (مثلاً 100 نظر)، PSI نویز بیشتری دارد و باید آستانه را بالاتر ببری؛ همین آزمایش را با نمونه‌ی کوچک‌تر تکرار کن.</p>
+</details>
+<p><strong>تمرین 2.</strong> قاعده‌ی هشدار را از «دو هفته‌ی پشت‌سرهم» به «یک هفته» تغییر بده. اولین هشدار چه زمانی می‌آید و آیا هشدار الکی هم پیدا می‌شود؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>خود اسکریپت این حالت را هم چاپ می‌کند (خط <code>variant</code>): با قاعده‌ی «یک هفته‌ی بد کافی است» اولین هشدار در هفته‌ی 30 می‌آید (یک هفته زودتر از قاعده‌ی دو هفته‌ای که هفته‌ی 31 بود) و قبل از هفته‌ی 30 هیچ هشدار الکی‌ای هم ندارد (0 مورد). یعنی در این داده حساسیت بیشتر بدون هزینه بود. ولی در داده‌ی تو که هفته‌های پرنوسان (مثل تعطیلات) دارد ممکن است نباشد؛ هر دو را روی چند ماه گذشته امتحان کن و تعداد هشدار الکی را بشمار.</p>
+</details>
+<p><strong>تمرین 3 (فکری).</strong> اگر challenger به‌جای 193953 نظر روی همان 150000 نظر قبلی با یک هایپرپارامتر (<a href="../12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>؛ تنظیمی مثل <code>C</code> که پیش از آموزش تعیین می‌شود) دیگر آموزش دیده باشد، قاعده‌ی promotion را عوض می‌کنی؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>نه. قاعده به منشأ challenger کاری ندارد؛ فقط به شواهد روی داده‌ی نگه‌داشته‌شده نگاه می‌کند. اگر هم‌زمان چند challenger آزمودی، باید حواست به «تعدد مقایسه‌ها» باشد: هرچه تعداد نامزدها بیشتر باشد، شانس اینکه یکی فقط از روی اقبال خوب به نظر برسد بیشتر است؛ آستانه را سخت‌تر کن یا تأییدش را روی یک بخش تازه‌ی دیگر از زمان تکرار کن.</p>
+</details>
+</div>
+<p><a id="sec-8"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>NumPy — <a href="https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.integers.html" target="_blank" rel="noopener"><code>numpy.random.Generator.integers</code></a> (نمونه‌گیری bootstrap)</li>
+<li>Python — <a href="https://docs.python.org/3/library/os.html#os.replace" target="_blank" rel="noopener"><code>os.replace</code></a> (تعویض اتمیک فایل)</li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener"><code>LogisticRegression</code></a></li>
+<li>جزئیات champion/challenger، shadow و drift با مثال کوچک‌تر: <a href="../09-model-lifecycle.html">فصل 9</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="06-package-and-serve.html"><span>قبلی</span>چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a><a class="pager-next" href="../12-glossary.html"><span>بعدی</span>واژه‌نامه</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/07-promotion-and-monitoring.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#بخش-اول-champion-در-برابر-challenger">بخش اول: champion در برابر challenger</a></li><li class="l3"><a href="#خواندن-نتیجه">خواندن نتیجه</a></li><li class="l3"><a href="#registry-و-rollback">registry و rollback</a></li><li class="l2"><a href="#بخش-دوم-مانیتورینگ-و-یک-drift-شبیهسازیشده">بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده</a></li><li class="l3"><a href="#خواندن-نتیجه-1">خواندن نتیجه</a></li><li class="l2"><a href="#جمعبندی-پروژه">جمع‌بندی پروژه</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

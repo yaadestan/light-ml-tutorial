@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html" class="active" aria-current="page">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-0a-پایتون-برای-داده-مخصوص-برنامهنویس-typescript">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</h1>
+<blockquote>
+<p><strong>هدف:</strong> تا پایان این فصل بتوانی با پایتون یک فایل داده را بخوانی، فیلتر و گروه‌بندی کنی، با <a href="12-glossary.html#term-numpy" class="term">numpy</a> محاسبه‌ی برداری انجام بدهی و یک نمودار بکشی. فرض می‌کنیم برنامه‌نویسی را خوب بلدی ولی با ابزارهای داده در پایتون آشنا نیستی.</p>
+</blockquote>
+<p><a href="00-setup.html">فصل قبل: راه‌اندازی</a> · <a href="index.html">فهرست دوره</a> · فصل بعد: <a href="01-stats-ml-fundamentals.html">فصل 1، آمار و مبانی ML</a></p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="script-vs-notebook"></a></p>
+<h2 id="1-اسکریپت-یا-notebook">1. اسکریپت یا notebook؟</h2>
+<p>در این دوره <strong>همه‌چیز اسکریپت است</strong>: یک فایل <code>.py</code> که با <code>uv run python code/xxx.py</code> اجرا می‌شود و خروجی را چاپ می‌کند. دلیلش این است که اسکریپت تکرارپذیر است، در git تفاوت‌هایش (diff) تمیز دیده می‌شود و می‌توان آن را در CI (اجرای خودکار آزمون‌ها روی سرور) اجرا کرد؛ دقیقاً همان چیزهایی که از کد backend می‌خواهی.</p>
+<p><bdi><a href="12-glossary.html#term-notebook" class="term">Notebook</a></bdi> (مثل Jupyter) برای <strong>کاوش تعاملی</strong> خوب است: یک سلول را اجرا می‌کنی، نتیجه را می‌بینی و دوباره تغییرش می‌دهی. اگر دوست داشتی، بدون اضافه‌شدن چیزی به پروژه می‌توانی آن را اجرا کنی:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run --with jupyter jupyter lab     <span class="hljs-comment"># installs jupyter only for this run, nothing is added to pyproject.toml</span>
+</code></pre>
+<div dir="rtl">
+<p>ما فقط دستور <code>uv run --with jupyter jupyter --version</code> را آزمایش کردیم (نصب شد و نسخه‌ها چاپ شدند؛ <bdi>jupyterlab</bdi> نسخه‌ی <code>4.6.7</code>)؛ رابط مرورگر را باز نکرده‌ایم. قاعده‌ی خوب این است: کاوش در notebook، و هر چیزی که ارزش نگه‌داشتن دارد به یک اسکریپت منتقل شود.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="py-vs-ts"></a></p>
+<h2 id="2-پایتون-در-مقابل-typescript">2. پایتون در مقابل TypeScript</h2>
+<p>لازم نیست پایتون را «کامل» یاد بگیری. جدول زیر بخشی از پایتون را که در این دوره لازم است کنار معادل آشنایش در <a href="12-glossary.html#term-typescript" class="term">TypeScript</a> می‌گذارد. همه‌ی این‌ها در اسکریپت زیر اجرا شده‌اند. اگر TypeScript نمی‌شناسی، ستون چپ را نادیده بگیر؛ ستون Python و توضیح فارسی بعد از اسکریپت کافی است.</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>TypeScript</th>
+<th>Python</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const a = [1,2,3]</code></td>
+<td><code>a = [1, 2, 3]</code></td>
+<td>list; no <code>const</code>, rebinding is allowed</td>
+</tr>
+<tr>
+<td><code>{ tea: 80 }</code> / <code>Map</code></td>
+<td><code>{&quot;tea&quot;: 80}</code> (dict)</td>
+<td><code>d.get(&quot;k&quot;, default)</code> instead of <code>d?.k ?? default</code></td>
+</tr>
+<tr>
+<td><code>new Set([1,2])</code></td>
+<td><code>{1, 2}</code></td>
+<td>set literal</td>
+</tr>
+<tr>
+<td><code>arr.filter(f).map(g)</code></td>
+<td><code>[g(x) for x in arr if f(x)]</code></td>
+<td>list comprehension</td>
+</tr>
+<tr>
+<td><code>`n=${n}`</code></td>
+<td><code>f&quot;n={n}&quot;</code></td>
+<td>format spec: <code>f&quot;{x:.2f}&quot;</code>, <code>f&quot;{x:.1%}&quot;</code></td>
+</tr>
+<tr>
+<td><code>null</code> / <code>undefined</code></td>
+<td><code>None</code></td>
+<td>only one &quot;nothing&quot; value</td>
+</tr>
+<tr>
+<td><code>arr.slice(0,2)</code>, <code>arr.at(-1)</code>, <code>[...arr].reverse()</code></td>
+<td><code>a[:2]</code>, <code>a[-1]</code>, <code>a[::-1]</code></td>
+<td>negative indexes and slices are built in</td>
+</tr>
+<tr>
+<td><code>const [a, ...rest] = arr</code></td>
+<td><code>a, *rest = arr</code></td>
+<td>unpacking</td>
+</tr>
+<tr>
+<td><code>interface</code> / <code>type</code></td>
+<td><code>@dataclass</code> class</td>
+<td>types are hints only, not checked at runtime</td>
+</tr>
+<tr>
+<td><code>a === b</code></td>
+<td><code>a == b</code> (value), <code>a is b</code> (identity)</td>
+<td>no <code>===</code></td>
+</tr>
+<tr>
+<td><code>[]</code> is truthy</td>
+<td><code>[]</code> is <strong>falsy</strong></td>
+<td>empty list, dict, string, 0, None are falsy</td>
+</tr>
+<tr>
+<td><code>Number</code> (double)</td>
+<td><code>int</code> (unbounded) and <code>float</code></td>
+<td><code>2 ** 100</code> works; <code>//</code> is floor division</td>
+</tr>
+<tr>
+<td><code>async/await</code></td>
+<td>not needed in this course</td>
+<td>everything here is synchronous</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>دو تفاوت بیشتر از بقیه دردسر می‌سازند. اول، <code>[]</code> در شرط <strong>false</strong> حساب می‌شود (برخلاف JS). دوم، آرگومان پیش‌فرضی که تغییرپذیر (mutable) باشد، مثل <code>acc=[]</code>، بین فراخوانی‌ها <strong>مشترک</strong> می‌ماند؛ انتهای خروجی را ببین.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part A: the Python you need, shown next to what you know from TypeScript.
+Run:  uv run python code/ch00a_a_python_for_ts_devs.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass
+
+<span class="hljs-comment"># list / dict / set  &lt;-&gt;  Array / Object(Map) / Set</span>
+prices = [<span class="hljs-number">120</span>, <span class="hljs-number">80</span>, <span class="hljs-number">300</span>, <span class="hljs-number">45</span>]
+by_name = {<span class="hljs-string">&quot;tea&quot;</span>: <span class="hljs-number">80</span>, <span class="hljs-string">&quot;coffee&quot;</span>: <span class="hljs-number">120</span>}
+unique = {<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>}
+<span class="hljs-built_in">print</span>(prices, by_name, unique)
+
+<span class="hljs-comment"># comprehension  &lt;-&gt;  arr.filter(...).map(...)</span>
+cheap_doubled = [p * <span class="hljs-number">2</span> <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> prices <span class="hljs-keyword">if</span> p &lt; <span class="hljs-number">100</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;cheap_doubled:&quot;</span>, cheap_doubled)
+name_len = {k: <span class="hljs-built_in">len</span>(k) <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> by_name}  <span class="hljs-comment"># dict comprehension</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;name_len:&quot;</span>, name_len)
+
+<span class="hljs-comment"># f-string  &lt;-&gt;  template literal</span>
+n, ratio = <span class="hljs-number">3</span>, <span class="hljs-number">0.8765</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;n=<span class="hljs-subst">{n}</span> ratio=<span class="hljs-subst">{ratio:<span class="hljs-number">.2</span>f}</span> pct=<span class="hljs-subst">{ratio:<span class="hljs-number">.1</span>%}</span>&quot;</span>)
+
+<span class="hljs-comment"># None  &lt;-&gt;  null/undefined ; no `undefined`, and dict.get() instead of obj?.key</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;missing key -&gt;&quot;</span>, by_name.get(<span class="hljs-string">&quot;juice&quot;</span>), <span class="hljs-string">&quot;| with default -&gt;&quot;</span>, by_name.get(<span class="hljs-string">&quot;juice&quot;</span>, <span class="hljs-number">0</span>))
+
+<span class="hljs-comment"># slicing and negative index  &lt;-&gt;  arr.slice(), arr.at(-1)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;first two:&quot;</span>, prices[:<span class="hljs-number">2</span>], <span class="hljs-string">&quot;| last:&quot;</span>, prices[-<span class="hljs-number">1</span>], <span class="hljs-string">&quot;| reversed:&quot;</span>, prices[::-<span class="hljs-number">1</span>])
+
+<span class="hljs-comment"># unpacking / tuples  &lt;-&gt;  destructuring</span>
+lo, hi = <span class="hljs-built_in">min</span>(prices), <span class="hljs-built_in">max</span>(prices)
+(first, *rest) = prices
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;lo, hi:&quot;</span>, lo, hi, <span class="hljs-string">&quot;| first, rest:&quot;</span>, first, rest)
+
+<span class="hljs-comment"># typing is optional and NOT checked at runtime (like TS types, but only for tools)</span>
+<span class="hljs-meta">@dataclass</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Review</span>:  <span class="hljs-comment"># &lt;-&gt; interface/type with a constructor</span>
+    text: <span class="hljs-built_in">str</span>
+    label: <span class="hljs-built_in">int</span> | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span>  <span class="hljs-comment"># `int | None` &lt;-&gt; number | null</span>
+
+
+r = Review(<span class="hljs-string">&quot;عالی بود&quot;</span>, <span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(r, <span class="hljs-string">&quot;| equality is by value:&quot;</span>, r == Review(<span class="hljs-string">&quot;عالی بود&quot;</span>, <span class="hljs-number">1</span>))
+
+<span class="hljs-comment"># truthiness: empty list, 0, &quot;&quot;, None are falsy (like JS, but [] and {} ARE falsy here)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;bool([]) =&quot;</span>, <span class="hljs-built_in">bool</span>([]), <span class="hljs-string">&quot;| bool([0]) =&quot;</span>, <span class="hljs-built_in">bool</span>([<span class="hljs-number">0</span>]))
+
+<span class="hljs-comment"># == compares values; `is` compares identity; there is no === ; 0.1+0.2 trap is the same as JS</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;0.1+0.2 == 0.3 -&gt;&quot;</span>, <span class="hljs-number">0.1</span> + <span class="hljs-number">0.2</span> == <span class="hljs-number">0.3</span>)
+
+<span class="hljs-comment"># integers never overflow, // is floor division, ** is power</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;7 // 2 =&quot;</span>, <span class="hljs-number">7</span> // <span class="hljs-number">2</span>, <span class="hljs-string">&quot;| -7 // 2 =&quot;</span>, -<span class="hljs-number">7</span> // <span class="hljs-number">2</span>, <span class="hljs-string">&quot;| 2 ** 100 =&quot;</span>, <span class="hljs-number">2</span>**<span class="hljs-number">100</span>)
+
+<span class="hljs-comment"># mutable default argument trap</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">bad</span>(<span class="hljs-params">x, acc=[]</span>):  <span class="hljs-comment"># the same list is shared between calls!</span>
+    acc.append(x)
+    <span class="hljs-keyword">return</span> acc
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;bad(1):&quot;</span>, bad(<span class="hljs-number">1</span>), <span class="hljs-string">&quot;| bad(2):&quot;</span>, bad(<span class="hljs-number">2</span>))
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00a_a_python_for_ts_devs.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[120, 80, 300, 45] {&#x27;tea&#x27;: 80, &#x27;coffee&#x27;: 120} {1, 2, 3}
+cheap_doubled: [160, 90]
+name_len: {&#x27;tea&#x27;: 3, &#x27;coffee&#x27;: 6}
+n=3 ratio=0.88 pct=87.6%
+missing key -&gt; None | with default -&gt; 0
+first two: [120, 80] | last: 45 | reversed: [45, 300, 80, 120]
+lo, hi: 45 300 | first, rest: 120 [80, 300, 45]
+Review(text=&#x27;عالی بود&#x27;, label=1) | equality is by value: True
+bool([]) = False | bool([0]) = True
+0.1+0.2 == 0.3 -&gt; False
+7 // 2 = 3 | -7 // 2 = -4 | 2 ** 100 = 1267650600228229401496703205376
+bad(1): [1, 2] | bad(2): [1, 2]
+</code></pre>
+<div dir="rtl">
+<p>دقت کن که <bdi><code>-7 // 2</code></bdi> برابر <bdi><code>-4</code></bdi> شد (تقسیم صحیح به سمت منفی بی‌نهایت گرد می‌کند)، و <code>bad(2)</code> عنصر قبلی را هم برگرداند، چون هر دو فراخوانی از همان لیست مشترک استفاده کردند. علتش این است که مقدار پیش‌فرض <code>[]</code> فقط یک‌بار، هنگام تعریف تابع، ساخته می‌شود. راه درست: <code>def good(x, acc=None):</code> و داخل تابع <code>if acc is None: acc = []</code>.</p>
+<p>اصطلاح‌های اسکریپت، کوتاه:</p>
+<ul>
+<li><strong>list comprehension</strong> (<code>[p * 2 for p in prices if p &lt; 100]</code>): ساختن یک لیست جدید در یک خط: «برای هر <code>p</code> در <code>prices</code> که کمتر از 100 است، <code>p * 2</code> را بگذار». <code>{k: len(k) for k in by_name}</code> همین کار را برای dict می‌کند.</li>
+<li><strong>f-string</strong> (<code>f&quot;{ratio:.2f}&quot;</code>): رشته‌ای که با <code>f</code> شروع می‌شود و مقدار متغیرها را داخل <code>{}</code> می‌گیرد. <code>:.2f</code> یعنی «دو رقم اعشار» و <bdi><code>:.1%</code></bdi> یعنی «درصد با یک رقم اعشار» (0.8765 می‌شود 87.6%).</li>
+<li><strong><code>(first, *rest) = prices</code></strong> (unpacking): عنصر اول در <code>first</code> و بقیه در لیست <code>rest</code> می‌روند.</li>
+<li><strong><code>@dataclass</code></strong>: کلاسی که فقط داده نگه می‌دارد؛ <code>__init__</code> و مقایسه‌ی <code>==</code> را خودش می‌سازد. <code>int | None</code> یعنی «عدد صحیح یا هیچ». <code>label</code> همان برچسب نظر است که در بخش 4 می‌بینی.</li>
+<li><strong>falsy:</strong> مقداری که در <code>if</code> مثل <code>False</code> رفتار می‌کند: <code>[]</code>، <code>{}</code>، <code>&quot;&quot;</code>، <code>0</code> و <code>None</code>. لیست <code>[0]</code> خالی نیست، پس <code>True</code> است.</li>
+<li><strong><bdi><code>0.1 + 0.2 == 0.3</code></bdi> نادرست است</strong> چون رایانه اعداد اعشاری را دودویی و با تقریب ذخیره می‌کند؛ هیچ‌وقت اعشاری‌ها را با <code>==</code> مقایسه نکن (در numpy از <code>np.isclose</code> استفاده می‌شود).</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="numpy"></a></p>
+<h2 id="3-numpy-آرایهها-و-محاسبهی-برداری">3. numpy: آرایه‌ها و محاسبه‌ی برداری</h2>
+<p><bdi>numpy</bdi> پایه‌ی همه‌ی کتابخانه‌های داده در پایتون است. ایده‌ی اصلی‌اش <strong><a href="12-glossary.html#term-vectorization" class="term">vectorization</a></strong> (محاسبه‌ی برداری) است: به‌جای نوشتن حلقه روی تک‌تک عنصرها، یک عملیات را روی کل <a href="12-glossary.html#term-array" class="term">آرایه</a> می‌نویسی و حلقه‌ی واقعی در کد C اجرا می‌شود. نتیجه هم کوتاه‌تر است و هم صدها برابر سریع‌تر.</p>
+<p>مفاهیم این بخش:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-dtype" class="term">dtype</a> و shape:</strong> هر آرایه یک نوع واحد دارد (<code>int64</code>، <code>float64</code>) و یک شکل. <bdi><code>(8,)</code></bdi> یعنی 8 عنصر و <bdi><code>(1000, 3)</code></bdi> یعنی 1000 ردیف و 3 ستون.</li>
+<li><strong>boolean mask:</strong> <code>temps &gt; 20</code> یک آرایه‌ی <code>True/False</code> می‌دهد و <code>temps[mask]</code> فقط عنصرهای <code>True</code> را برمی‌گرداند؛ معادل <code>filter</code> است، ولی برداری.</li>
+<li><strong><a href="12-glossary.html#term-broadcasting" class="term">broadcasting</a>:</strong> قاعده‌ای که اجازه می‌دهد آرایه‌هایی با شکل‌های متفاوت با هم ترکیب شوند. شکل‌ها از آخر مقایسه می‌شوند و بُعدی که اندازه‌اش <code>1</code> است به اندازه‌ی بُعد دیگر کش می‌آید: <bdi><code>(3,1) + (1,4)</code></bdi> می‌شود <bdi><code>(3,4)</code></bdi>.</li>
+<li><strong>axis:</strong> <code>axis=0</code> یعنی ردیف‌ها را روی هم جمع کن (یک نتیجه برای هر ستون) و <code>axis=1</code> یعنی ستون‌ها را جمع کن (یک نتیجه برای هر ردیف).</li>
+<li><strong><a href="12-glossary.html#term-nan" class="term">NaN</a></strong> (مخفف «Not a Number»، یعنی مقدار گمشده یا نامعتبر) مسری است: <a href="12-glossary.html#term-mean" class="term">میانگین</a> آرایه‌ای که یک <code>nan</code> دارد خودش <code>nan</code> می‌شود؛ به‌جایش <code>np.nanmean</code> را به کار ببر.</li>
+<li><strong><a href="12-glossary.html#term-seed" class="term">seed</a>:</strong> <code>np.random.default_rng(42)</code> یک مولد عدد تصادفی با seed ثابت می‌سازد، تا نتیجه‌ها در هر اجرا یکی باشند. (روش جدید و پیشنهادی numpy همین است.)</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part B: numpy arrays, vectorization, broadcasting, boolean masks.
+Run:  uv run python code/ch00a_b_numpy.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> time
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+rng = np.random.default_rng(<span class="hljs-number">42</span>)  <span class="hljs-comment"># modern seeded generator (use this, not np.random.seed)</span>
+
+<span class="hljs-comment"># 1) array basics</span>
+a = np.array([<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>, <span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">6</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;a:&quot;</span>, a, <span class="hljs-string">&quot;| dtype:&quot;</span>, a.dtype, <span class="hljs-string">&quot;| shape:&quot;</span>, a.shape)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mean/median/std:&quot;</span>, a.mean(), np.median(a), <span class="hljs-built_in">round</span>(a.std(), <span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;a * 2:&quot;</span>, a * <span class="hljs-number">2</span>, <span class="hljs-string">&quot;(applies to every element, no loop)&quot;</span>)
+
+<span class="hljs-comment"># 2) vectorization vs python loop</span>
+x = rng.normal(size=<span class="hljs-number">1_000_000</span>)
+t0 = time.perf_counter()
+s_loop = <span class="hljs-number">0.0</span>
+<span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> x:
+    s_loop += v * v
+t_loop = time.perf_counter() - t0
+t0 = time.perf_counter()
+s_vec = <span class="hljs-built_in">float</span>(np.dot(x, x))
+t_vec = time.perf_counter() - t0
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;sum of squares equal: <span class="hljs-subst">{np.isclose(s_loop, s_vec)}</span> | loop is ~<span class="hljs-subst">{t_loop / t_vec:<span class="hljs-number">.0</span>f}</span>x slower (varies by machine)&quot;</span>)
+
+<span class="hljs-comment"># 3) boolean masks (like arr.filter, but vectorized)</span>
+temps = np.array([<span class="hljs-number">12.5</span>, <span class="hljs-number">31.0</span>, <span class="hljs-number">18.2</span>, <span class="hljs-number">40.1</span>, <span class="hljs-number">25.0</span>])
+mask = temps &gt; <span class="hljs-number">20</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mask:&quot;</span>, mask, <span class="hljs-string">&quot;| selected:&quot;</span>, temps[mask], <span class="hljs-string">&quot;| count:&quot;</span>, mask.<span class="hljs-built_in">sum</span>())
+temps_fixed = np.where(temps &gt; <span class="hljs-number">35</span>, <span class="hljs-number">35.0</span>, temps)  <span class="hljs-comment"># clip outliers</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;clipped at 35:&quot;</span>, temps_fixed)
+
+<span class="hljs-comment"># 4) broadcasting: shapes (3,1) and (1,4) combine into (3,4)</span>
+rows = np.array([[<span class="hljs-number">1</span>], [<span class="hljs-number">2</span>], [<span class="hljs-number">3</span>]])
+cols = np.array([[<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>, <span class="hljs-number">40</span>]])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;broadcast (3,1)+(1,4):\n&quot;</span>, rows + cols)
+
+<span class="hljs-comment"># 5) a real use: standardize every column of a matrix with one expression</span>
+m = rng.normal(loc=[<span class="hljs-number">0</span>, <span class="hljs-number">100</span>, <span class="hljs-number">5</span>], scale=[<span class="hljs-number">1</span>, <span class="hljs-number">20</span>, <span class="hljs-number">0.5</span>], size=(<span class="hljs-number">1000</span>, <span class="hljs-number">3</span>))
+z = (m - m.mean(axis=<span class="hljs-number">0</span>)) / m.std(axis=<span class="hljs-number">0</span>)  <span class="hljs-comment"># (1000,3) - (3,) broadcasts over rows</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;column means after:&quot;</span>, z.mean(axis=<span class="hljs-number">0</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">6</span>), <span class="hljs-string">&quot;| stds:&quot;</span>, z.std(axis=<span class="hljs-number">0</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">6</span>))
+
+<span class="hljs-comment"># 6) axis: axis=0 collapses rows (per column), axis=1 collapses columns (per row)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;axis=0 sums:&quot;</span>, np.array([[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>], [<span class="hljs-number">3</span>, <span class="hljs-number">4</span>]]).<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">0</span>), <span class="hljs-string">&quot;| axis=1 sums:&quot;</span>, np.array([[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>], [<span class="hljs-number">3</span>, <span class="hljs-number">4</span>]]).<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">1</span>))
+
+<span class="hljs-comment"># 7) NaN is contagious; use nan-aware functions</span>
+w = np.array([<span class="hljs-number">1.0</span>, np.nan, <span class="hljs-number">3.0</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mean:&quot;</span>, w.mean(), <span class="hljs-string">&quot;| nanmean:&quot;</span>, np.nanmean(w))
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00a_b_numpy.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">a: [3 1 4 1 5 9 2 6] | dtype: int64 | shape: (8,)
+mean/median/std: 3.875 3.5 2.571
+a * 2: [ 6  2  8  2 10 18  4 12] (applies to every element, no loop)
+sum of squares equal: True | loop is ~399x slower (varies by machine)
+mask: [False  True False  True  True] | selected: [31.  40.1 25. ] | count: 3
+clipped at 35: [12.5 31.  18.2 35.  25. ]
+broadcast (3,1)+(1,4):
+ [[11 21 31 41]
+ [12 22 32 42]
+ [13 23 33 43]]
+column means after: [ 0. -0. -0.] | stds: [1. 1. 1.]
+axis=0 sums: [4 6] | axis=1 sums: [3 7]
+mean: nan | nanmean: 2.0
+</code></pre>
+<div dir="rtl">
+<p>حلقه‌ی پایتون در این اجرا حدود چند صد برابر کندتر بود (عدد دقیق به ماشین و اجرا بستگی دارد؛ اگر عدد تو مثلاً 150 یا 600 شد اشکالی ندارد؛ آنچه ثابت است مرتبه‌ی بزرگی است). <bdi><code>-0.</code></bdi> در سطر «column means» فقط یک صفر منفی بسیار کوچک است که از خطای اعشاری می‌آید و مشکلی نیست.</p>
+<p>توضیح چند خط اسکریپت:</p>
+<ul>
+<li><code>a.mean()</code> میانگین، <code>np.median(a)</code> مقدار وسط و <code>a.std()</code> <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> (معیار پراکندگی داده‌ها دور میانگین) است؛ در فصل 1 دقیق‌تر یاد می‌گیریم.</li>
+<li><code>rng.normal(size=1_000_000)</code> یک میلیون عدد تصادفی از توزیع نرمال (زنگوله‌ای، با میانگین 0 و انحراف معیار 1) می‌سازد؛ <code>_</code> در <code>1_000_000</code> فقط برای خوانایی است. <code>np.dot(x, x)</code> مجموع مربع‌های عنصرها را می‌دهد، و <code>np.isclose</code> دو عدد اعشاری را با تقریب کوچک مقایسه می‌کند.</li>
+<li><code>np.where(شرط, الف, ب)</code> برای هر عنصر، اگر شرط درست بود <code>الف</code> و وگرنه <code>ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</li>
+<li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>): از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <bdi><code>[0 0 0]</code></bdi> و <bdi><code>[1 1 1]</code></bdi>). <code>m.mean(axis=0)</code> شکل <bdi><code>(3,)</code></bdi> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
+<li>در <code>axis</code>، آرایه‌ی <bdi><code>[[1, 2], [3, 4]]</code></bdi> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<bdi><code>1+3</code></bdi> و <bdi><code>2+4</code></bdi> می‌شود <bdi><code>[4 6]</code></bdi>) و با <code>axis=1</code> ردیف‌ها را (<bdi><code>[3 7]</code></bdi>).</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="dataframe"></a></p>
+<h2 id="4-dataframe-pandas-و-polars-کنار-هم">4. DataFrame: pandas و polars کنار هم</h2>
+<p><bdi><a href="12-glossary.html#term-dataframe" class="term">DataFrame</a></bdi> یک جدول است: ستون‌هایی با نام و نوع مشخص، مثل یک آرایه از آبجکت‌هایی که همه فیلدهای یکسان دارند. دو کتابخانه‌ی اصلی برایش وجود دارد:</p>
+<ul>
+<li><bdi><a href="12-glossary.html#term-pandas" class="term">pandas</a></bdi>: قدیمی‌تر است، همه‌جا هست و بیشتر کتابخانه‌های ML (مثل <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> و statsmodels، کتابخانه‌ای برای مدل‌های آماری) با آن کار می‌کنند. در این دوره بیشتر کدها با pandas هستند.</li>
+<li><bdi><a href="12-glossary.html#term-polars" class="term">polars</a></bdi>: جدیدتر و سریع است. سینتکسش شبیه یک زنجیره‌ی پشت‌سرهم از متدهاست (مثل <code>map/filter</code> در JS) و حالت <bdi><a href="12-glossary.html#term-lazy" class="term">lazy</a></bdi> هم دارد: اول فقط «برنامه‌ی» کوئری ساخته می‌شود و بعد یک‌بار بهینه‌شده اجرا می‌شود. برای داده‌های بزرگ یا <a href="12-glossary.html#term-pipeline" class="term">pipeline</a>های تمیز (زنجیره‌ی چندمرحله‌ای پردازش داده) عالی است.</li>
+</ul>
+<p>قاعده‌ی عملی: برای کار با sklearn و statsmodels از pandas استفاده کن؛ برای پردازش‌های سنگین و تمیز، polars را امتحان کن. تبدیل بینشان ساده است (<code>pl.from_pandas(df)</code> و <code>df.to_pandas()</code>).</p>
+<p>دو نکته درباره‌ی نسخه‌ی فعلی pandas (<code>3.1.2</code>): ستون‌های متنی به‌طور پیش‌فرض نوع <code>StringDtype</code> دارند (در خروجی می‌بینی)، و رفتار <bdi>Copy-on-Write</bdi> فعال است؛ یعنی تغییر دادن یک زیرمجموعه هرگز DataFrame اصلی را ناخواسته عوض نمی‌کند. همچنین pandas نام‌های قدیمی را با هشدار <a href="12-glossary.html#term-deprecation" class="term">deprecation</a> (یعنی «این نام بعداً حذف می‌شود») علامت می‌زند؛ مثلاً نام قدیمی <code>dayofweek</code> هشدار می‌دهد و باید <code>day_of_week</code> را به کار ببری. در pandas مقدار <code>0</code> یعنی <strong>دوشنبه</strong>. (اگر نسخه‌ی نصب‌شده‌ی تو فرق داشت، همین مفاهیم برقرارند ولی ممکن است جزئیات خروجی کمی فرق کند.)</p>
+<p>در اسکریپت زیر هر عملیات را هم با pandas و هم با polars انجام می‌دهیم و نتیجه‌ها را مقایسه می‌کنیم:</p>
+<ol>
+<li>خواندن <a href="12-glossary.html#term-parquet" class="term">parquet</a> و دیدن <a href="12-glossary.html#term-schema" class="term">schema</a> (فهرست ستون‌ها و نوعشان)</li>
+<li>ساختن ستون جدید و فیلتر کردن</li>
+<li><code>groupby</code> و aggregate (گروه‌بندی و خلاصه‌کردن هر گروه با یک عدد، مثل تعداد یا <a href="12-glossary.html#term-median" class="term">میانه</a>)</li>
+<li><a href="12-glossary.html#term-join" class="term">join</a> (چسباندن دو جدول با یک ستون مشترک)</li>
+<li>مقدارهای گمشده و مرتب‌سازی</li>
+<li>ایندکس زمانی روی داده‌ی Bike Sharing (کرایه‌ی روزانه‌ی دوچرخه در سال‌های 2011 و 2012): <code>resample</code> (جمع یا میانگین‌گیری در بازه‌های ماهانه)، <code>rolling</code> (میانگین پنجره‌ی متحرک) و گروه‌بندی بر اساس روز هفته</li>
+<li>polars lazy</li>
+</ol>
+<p><strong>مجموعه‌داده‌ها:</strong> هر نظرِ فارسی یک <a href="12-glossary.html#term-label" class="term">برچسب</a> (label) دارد: منفی (0)، مثبت (1) یا خنثی (2). داده‌ها از دو منبع‌اند: نظرهای دیجی‌کالا و اسنپ‌فود (مجوز اعلام‌نشده، فقط برای آموزش) و <bdi>UCI Bike Sharing</bdi> (مجوز CC BY 4.0). هر دو در اولین اجرا خودکار دانلود می‌شوند.</p>
+</div>
+<!-- data-box: dksf-sentiment,bike-sharing -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>dksf-sentiment</code></th>
+<th>Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet</a><br><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated on the dataset card - <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>3.7 MB download, 3.7 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py dksf-sentiment</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/dksf-sentiment/train.parquet</code><br>save as <code>data/dksf-sentiment/test.parquet</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>bike-sharing</code></th>
+<th>Bike Sharing (Capital Bikeshare, Washington DC) (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>280.0 KB download, 1.2 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py bike-sharing</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/bike-sharing/bike+sharing+dataset.zip</code>; then unzip it inside <code>data/bike-sharing/</code> and delete the zip, so that these files exist: <code>Readme.txt</code>, <code>day.csv</code>, <code>hour.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/bike-sharing/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part C: pandas and polars side by side (Persian reviews + bike sharing).
+Run:  uv run python code/ch00a_c_dataframes.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> sys
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">import</span> polars <span class="hljs-keyword">as</span> pl
+
+<span class="hljs-keyword">import</span> common
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+pd.set_option(<span class="hljs-string">&quot;display.width&quot;</span>, <span class="hljs-number">140</span>)
+pd.set_option(<span class="hljs-string">&quot;display.max_colwidth&quot;</span>, <span class="hljs-number">50</span>)
+
+train_path = common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;train.parquet&quot;</span>)
+test_path = common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;test.parquet&quot;</span>)
+LABELS = {<span class="hljs-number">0</span>: <span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-number">1</span>: <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-number">2</span>: <span class="hljs-string">&quot;neutral&quot;</span>}
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=== 1. load + inspect ===&quot;</span>)
+pdf = pd.read_parquet(train_path)
+pldf = pl.read_parquet(train_path)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;pandas  shape:&quot;</span>, pdf.shape, <span class="hljs-string">&quot;| polars shape:&quot;</span>, pldf.shape)
+<span class="hljs-built_in">print</span>(pdf.dtypes.to_dict())
+<span class="hljs-built_in">print</span>(pldf.schema)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 2. add a column, select, filter ===&quot;</span>)
+pdf[<span class="hljs-string">&quot;n_chars&quot;</span>] = pdf[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()
+pdf[<span class="hljs-string">&quot;label_name&quot;</span>] = pdf[<span class="hljs-string">&quot;label&quot;</span>].<span class="hljs-built_in">map</span>(LABELS)
+long_neg_pd = pdf[(pdf[<span class="hljs-string">&quot;label&quot;</span>] == <span class="hljs-number">0</span>) &amp; (pdf[<span class="hljs-string">&quot;n_chars&quot;</span>] &gt; <span class="hljs-number">300</span>)]
+pldf = pldf.with_columns(
+    pl.col(<span class="hljs-string">&quot;text&quot;</span>).<span class="hljs-built_in">str</span>.len_chars().alias(<span class="hljs-string">&quot;n_chars&quot;</span>),
+    pl.col(<span class="hljs-string">&quot;label&quot;</span>).replace_strict(LABELS, return_dtype=pl.String).alias(<span class="hljs-string">&quot;label_name&quot;</span>),
+)
+long_neg_pl = pldf.<span class="hljs-built_in">filter</span>((pl.col(<span class="hljs-string">&quot;label&quot;</span>) == <span class="hljs-number">0</span>) &amp; (pl.col(<span class="hljs-string">&quot;n_chars&quot;</span>) &gt; <span class="hljs-number">300</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;long negative reviews: pandas&quot;</span>, <span class="hljs-built_in">len</span>(long_neg_pd), <span class="hljs-string">&quot;| polars&quot;</span>, long_neg_pl.height)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 3. groupby / aggregate ===&quot;</span>)
+g_pd = pdf.groupby(<span class="hljs-string">&quot;label_name&quot;</span>).agg(n=(<span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-string">&quot;size&quot;</span>), median_chars=(<span class="hljs-string">&quot;n_chars&quot;</span>, <span class="hljs-string">&quot;median&quot;</span>)).sort_index()
+<span class="hljs-built_in">print</span>(g_pd)
+g_pl = (pldf.group_by(<span class="hljs-string">&quot;label_name&quot;</span>)
+        .agg(pl.<span class="hljs-built_in">len</span>().alias(<span class="hljs-string">&quot;n&quot;</span>), pl.col(<span class="hljs-string">&quot;n_chars&quot;</span>).median().alias(<span class="hljs-string">&quot;median_chars&quot;</span>))
+        .sort(<span class="hljs-string">&quot;label_name&quot;</span>))
+<span class="hljs-built_in">print</span>(g_pl)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 4. join / merge: attach a per-label weight table ===&quot;</span>)
+weights = pd.DataFrame({<span class="hljs-string">&quot;label_name&quot;</span>: [<span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-string">&quot;neutral&quot;</span>], <span class="hljs-string">&quot;weight&quot;</span>: [<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">2.0</span>]})
+joined_pd = pdf.merge(weights, on=<span class="hljs-string">&quot;label_name&quot;</span>, how=<span class="hljs-string">&quot;left&quot;</span>)
+joined_pl = pldf.join(pl.from_pandas(weights), on=<span class="hljs-string">&quot;label_name&quot;</span>, how=<span class="hljs-string">&quot;left&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;pandas weight sum:&quot;</span>, joined_pd[<span class="hljs-string">&quot;weight&quot;</span>].<span class="hljs-built_in">sum</span>(), <span class="hljs-string">&quot;| polars weight sum:&quot;</span>, joined_pl[<span class="hljs-string">&quot;weight&quot;</span>].<span class="hljs-built_in">sum</span>())
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 5. missing values + sorting ===&quot;</span>)
+tmp = pd.DataFrame({<span class="hljs-string">&quot;x&quot;</span>: [<span class="hljs-number">3.0</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">1.0</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">5.0</span>]})
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;isna count:&quot;</span>, <span class="hljs-built_in">int</span>(tmp[<span class="hljs-string">&quot;x&quot;</span>].isna().<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;| fillna(median):&quot;</span>, tmp[<span class="hljs-string">&quot;x&quot;</span>].fillna(tmp[<span class="hljs-string">&quot;x&quot;</span>].median()).tolist())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sorted desc:&quot;</span>, tmp.sort_values(<span class="hljs-string">&quot;x&quot;</span>, ascending=<span class="hljs-literal">False</span>)[<span class="hljs-string">&quot;x&quot;</span>].tolist(), <span class="hljs-string">&quot;(NaN goes last)&quot;</span>)
+tl = pl.DataFrame({<span class="hljs-string">&quot;x&quot;</span>: [<span class="hljs-number">3.0</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">1.0</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">5.0</span>]})
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;polars null_count:&quot;</span>, tl[<span class="hljs-string">&quot;x&quot;</span>].null_count(), <span class="hljs-string">&quot;| fill_null(median):&quot;</span>, tl[<span class="hljs-string">&quot;x&quot;</span>].fill_null(tl[<span class="hljs-string">&quot;x&quot;</span>].median()).to_list())
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 6. time index (bike sharing, daily) ===&quot;</span>)
+day = common.dataset_file(<span class="hljs-string">&quot;bike-sharing&quot;</span>, <span class="hljs-string">&quot;day.csv&quot;</span>)
+bike = pd.read_csv(day, parse_dates=[<span class="hljs-string">&quot;dteday&quot;</span>]).set_index(<span class="hljs-string">&quot;dteday&quot;</span>)[<span class="hljs-string">&quot;cnt&quot;</span>]
+<span class="hljs-built_in">print</span>(bike.head(<span class="hljs-number">3</span>).to_dict())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;date range:&quot;</span>, bike.index.<span class="hljs-built_in">min</span>().date(), <span class="hljs-string">&quot;-&gt;&quot;</span>, bike.index.<span class="hljs-built_in">max</span>().date(), <span class="hljs-string">&quot;| rows:&quot;</span>, <span class="hljs-built_in">len</span>(bike))
+monthly = bike.resample(<span class="hljs-string">&quot;MS&quot;</span>).<span class="hljs-built_in">sum</span>()  <span class="hljs-comment"># MS = month start</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;monthly sums, first 3:&quot;</span>, monthly.head(<span class="hljs-number">3</span>).to_dict())
+roll7 = bike.rolling(<span class="hljs-number">7</span>).mean()  <span class="hljs-comment"># first 6 values are NaN: window not full yet</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rolling-7 NaNs:&quot;</span>, <span class="hljs-built_in">int</span>(roll7.isna().<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;| value on 2011-01-08:&quot;</span>, <span class="hljs-built_in">round</span>(roll7.loc[<span class="hljs-string">&quot;2011-01-08&quot;</span>], <span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;by weekday (0=Monday) median:&quot;</span>, bike.groupby(bike.index.day_of_week).median().to_dict())
+
+bl = pl.read_csv(day, try_parse_dates=<span class="hljs-literal">True</span>).select(<span class="hljs-string">&quot;dteday&quot;</span>, <span class="hljs-string">&quot;cnt&quot;</span>).sort(<span class="hljs-string">&quot;dteday&quot;</span>)
+monthly_pl = bl.group_by_dynamic(<span class="hljs-string">&quot;dteday&quot;</span>, every=<span class="hljs-string">&quot;1mo&quot;</span>).agg(pl.col(<span class="hljs-string">&quot;cnt&quot;</span>).<span class="hljs-built_in">sum</span>())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;polars monthly sums, first 3:&quot;</span>, monthly_pl.head(<span class="hljs-number">3</span>)[<span class="hljs-string">&quot;cnt&quot;</span>].to_list())
+roll_pl = bl.with_columns(pl.col(<span class="hljs-string">&quot;cnt&quot;</span>).rolling_mean(window_size=<span class="hljs-number">7</span>).alias(<span class="hljs-string">&quot;roll7&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;polars rolling-7 nulls:&quot;</span>, roll_pl[<span class="hljs-string">&quot;roll7&quot;</span>].null_count())
+<span class="hljs-keyword">assert</span> monthly.head(<span class="hljs-number">3</span>).tolist() == monthly_pl.head(<span class="hljs-number">3</span>)[<span class="hljs-string">&quot;cnt&quot;</span>].to_list()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;pandas and polars agree on monthly sums: True&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 7. lazy polars (query plan, runs once) ===&quot;</span>)
+<span class="hljs-keyword">lazy</span> = (pl.scan_parquet(train_path)
+        .<span class="hljs-built_in">filter</span>(pl.col(<span class="hljs-string">&quot;label&quot;</span>) != <span class="hljs-number">2</span>)
+        .group_by(<span class="hljs-string">&quot;label&quot;</span>).agg(pl.<span class="hljs-built_in">len</span>().alias(<span class="hljs-string">&quot;n&quot;</span>))
+        .sort(<span class="hljs-string">&quot;label&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-keyword">lazy</span>.collect())
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00a_c_dataframes.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">=== 1. load + inspect ===
+pandas  shape: (28602, 2) | polars shape: (28602, 2)
+{&#x27;text&#x27;: &lt;StringDtype(na_value=nan)&gt;, &#x27;label&#x27;: dtype(&#x27;int64&#x27;)}
+Schema({&#x27;text&#x27;: String, &#x27;label&#x27;: Int64})
+
+=== 2. add a column, select, filter ===
+long negative reviews: pandas 594 | polars 594
+
+=== 3. groupby / aggregate ===
+                n  median_chars
+label_name                     
+negative    10206          96.0
+neutral      8809          83.0
+positive     9587          71.0
+shape: (3, 3)
+┌────────────┬───────┬──────────────┐
+│ label_name ┆ n     ┆ median_chars │
+│ ---        ┆ ---   ┆ ---          │
+│ str        ┆ u32   ┆ f64          │
+╞════════════╪═══════╪══════════════╡
+│ negative   ┆ 10206 ┆ 96.0         │
+│ neutral    ┆ 8809  ┆ 83.0         │
+│ positive   ┆ 9587  ┆ 71.0         │
+└────────────┴───────┴──────────────┘
+
+=== 4. join / merge: attach a per-label weight table ===
+pandas weight sum: 37411.0 | polars weight sum: 37411.0
+
+=== 5. missing values + sorting ===
+isna count: 2 | fillna(median): [3.0, 3.0, 1.0, 3.0, 5.0]
+sorted desc: [5.0, 3.0, 1.0, nan, nan] (NaN goes last)
+polars null_count: 2 | fill_null(median): [3.0, 3.0, 1.0, 3.0, 5.0]
+
+=== 6. time index (bike sharing, daily) ===
+{Timestamp(&#x27;2011-01-01 00:00:00&#x27;): 985, Timestamp(&#x27;2011-01-02 00:00:00&#x27;): 801, Timestamp(&#x27;2011-01-03 00:00:00&#x27;): 1349}
+date range: 2011-01-01 -&gt; 2012-12-31 | rows: 731
+monthly sums, first 3: {Timestamp(&#x27;2011-01-01 00:00:00&#x27;): 38189, Timestamp(&#x27;2011-02-01 00:00:00&#x27;): 48215, Timestamp(&#x27;2011-03-01 00:00:00&#x27;): 64045}
+rolling-7 NaNs: 6 | value on 2011-01-08: 1341.0
+by weekday (0=Monday) median: {0: 4359.0, 1: 4576.5, 2: 4642.5, 3: 4721.0, 4: 4601.5, 5: 4521.0, 6: 4334.0}
+polars monthly sums, first 3: [38189, 48215, 64045]
+polars rolling-7 nulls: 6
+pandas and polars agree on monthly sums: True
+
+=== 7. lazy polars (query plan, runs once) ===
+shape: (2, 2)
+┌───────┬───────┐
+│ label ┆ n     │
+│ ---   ┆ ---   │
+│ i64   ┆ u32   │
+╞═══════╪═══════╡
+│ 0     ┆ 10206 │
+│ 1     ┆ 9587  │
+└───────┴───────┘
+</code></pre>
+<div dir="rtl">
+<p>چیزهایی که باید از خروجی بگیری:</p>
+<ul>
+<li>هر دو کتابخانه از میان 28602 نظر، 594 نظر منفی بلندتر از 300 کاراکتر پیدا کردند. نتیجه یکی است و فقط سینتکس فرق دارد: pandas با <code>df[mask]</code> و ستون‌هایی که با کروشه انتخاب می‌شوند، polars با <code>pl.col(&quot;x&quot;)</code> و متدهای زنجیره‌ای.</li>
+<li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم، و در فصل‌های بعد با آن کار می‌کنیم.</li>
+<li><code>import common</code> ماژول کمکی <code>code/common.py</code> است: فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند (<code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است). تابع <code>common.out_dir()</code> پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.</li>
+<li>ستون <code>label_name</code> با <code>map(LABELS)</code> از روی عدد برچسب ساخته شد. <code>agg(n=(&quot;text&quot;, &quot;size&quot;), ...)</code> یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام <code>n</code> بده». در polars <code>pl.len()</code> همان شمارش است و نوع <code>u32</code> یعنی عدد صحیح بدون علامت.</li>
+<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها <bdi><code>10206 + 9587 + 2 × 8809 = 37411</code></bdi> است، چون فقط برچسب خنثی وزن 2 دارد. در بخش گمشده‌ها، میانه‌ی <code>3، 1، 5</code> برابر 3 است، برای همین هر دو جای خالی با 3 پر شدند.</li>
+<li><code>rolling(7)</code> در 6 سطر اول <code>NaN</code> دارد، چون پنجره هنوز پر نشده است.</li>
+<li><code>resample(&quot;MS&quot;)</code> در pandas و <code>group_by_dynamic(every=&quot;1mo&quot;)</code> در polars هر دو جمع ماهانه‌ی یکسان تولید کردند (assert در کد این را بررسی می‌کند).</li>
+<li>در polars، <code>scan_parquet</code> فقط «برنامه» می‌سازد و <code>.collect()</code> آن را اجرا می‌کند؛ برای فایل‌های بزرگ فقط ستون‌ها و ردیف‌هایی خوانده می‌شوند که لازم‌اند.</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="matplotlib"></a></p>
+<h2 id="5-matplotlib-یک-نمودار">5. matplotlib: یک نمودار</h2>
+<p><bdi>matplotlib</bdi> کتابخانه‌ی استاندارد نمودار در پایتون است. دو سبک کار دارد: <code>plt.plot(...)</code> که سریع است، و <code>fig, ax = plt.subplots()</code> که شیءگراست و برای کد جدی‌تر مناسب‌تر. ما همیشه نمودار را در فایل ذخیره می‌کنیم و با <code>matplotlib.use(&quot;Agg&quot;)</code> به پنجره‌ی گرافیکی نیاز نداریم، پس روی سرور هم کار می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00a, part D: matplotlib. Saves PNGs to outputs/ (headless, no window).
+Run:  uv run python code/ch00a_d_plot.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> matplotlib
+
+matplotlib.use(<span class="hljs-string">&quot;Agg&quot;</span>)  <span class="hljs-comment"># file backend: works on servers/CI with no display</span>
+<span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">import</span> common
+
+bike = pd.read_csv(common.dataset_file(<span class="hljs-string">&quot;bike-sharing&quot;</span>, <span class="hljs-string">&quot;day.csv&quot;</span>), parse_dates=[<span class="hljs-string">&quot;dteday&quot;</span>]).set_index(<span class="hljs-string">&quot;dteday&quot;</span>)[<span class="hljs-string">&quot;cnt&quot;</span>]
+
+fig, axes = plt.subplots(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, figsize=(<span class="hljs-number">11</span>, <span class="hljs-number">3.6</span>))
+axes[<span class="hljs-number">0</span>].plot(bike.index, bike.values, lw=<span class="hljs-number">0.6</span>, label=<span class="hljs-string">&quot;daily&quot;</span>)
+axes[<span class="hljs-number">0</span>].plot(bike.index, bike.rolling(<span class="hljs-number">28</span>).mean(), lw=<span class="hljs-number">2</span>, label=<span class="hljs-string">&quot;28-day mean&quot;</span>)
+axes[<span class="hljs-number">0</span>].set_title(<span class="hljs-string">&quot;Daily bike rentals&quot;</span>)
+axes[<span class="hljs-number">0</span>].legend()
+bike.groupby(bike.index.day_of_week).median().plot.bar(ax=axes[<span class="hljs-number">1</span>])
+axes[<span class="hljs-number">1</span>].set_title(<span class="hljs-string">&quot;Median by weekday (0=Monday)&quot;</span>)
+fig.tight_layout()
+path = common.out_dir() / <span class="hljs-string">&quot;ch00a_bike.png&quot;</span>
+fig.savefig(path, dpi=<span class="hljs-number">110</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;saved:&quot;</span>, path.name, <span class="hljs-string">&quot;| bytes &gt; 10000:&quot;</span>, path.stat().st_size &gt; <span class="hljs-number">10_000</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00a_d_plot.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">saved: ch00a_bike.png | bytes &gt; 10000: True
+</code></pre>
+<div dir="rtl">
+<p>در کد: <code>plt.subplots(1, 2, figsize=(11, 3.6))</code> یک تصویر با یک ردیف و دو نمودار (<code>axes[0]</code> و <code>axes[1]</code>) به اندازه‌ی 11×3.6 اینچ می‌سازد؛ <code>lw</code> ضخامت خط، <code>rolling(28).mean()</code> میانگین متحرک 28 روزه و <code>dpi</code> وضوح تصویر است. اسکریپت فایل <code>outputs/ch00a_bike.png</code> را می‌سازد. چون پوشه‌ی <code>outputs/</code> در git نیست، این تصویر فقط پس از اجرای اسکریپت روی سیستم خودت دیده می‌شود (اگر در صفحه‌ی آنلاین نمایش داده نشد، طبیعی است):</p>
+</div>
+<p><img src="https://github.com/yaadestan/light-ml-tutorial/blob/main/outputs/ch00a_bike.png" alt="bike plot" loading="lazy"></p>
+<div dir="rtl">
+<p>توجه کن که نمودار «میانه به تفکیک روز هفته» تقریباً صاف است (میانه‌ها بین 4334 و 4721 هستند)؛ یعنی در این داده‌ی روزانه، که مجموع کرایه‌های کاربران ثبت‌نام‌شده و ثبت‌نام‌نشده است، الگوی هفتگی از رشد سالانه ضعیف‌تر است. این را در <a href="05-forecasting.html">فصل 5</a> دقیق‌تر می‌بینی.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-6"></a></p>
+<h2 id="6-اشتباههای-رایج">6. اشتباه‌های رایج</h2>
+<ul>
+<li><strong>حلقه روی ردیف‌های DataFrame</strong> (<code>for i, row in df.iterrows()</code>) برای کارهایی که می‌شود برداری انجامشان داد، کند و بی‌دلیل است. تقریباً همیشه راه برداری وجود دارد و صدها برابر سریع‌تر است.</li>
+<li><strong>فراموش کردن <code>parse_dates</code></strong> هنگام خواندن <a href="12-glossary.html#term-csv" class="term">CSV</a>. در این حالت ستون تاریخ فقط رشته است و <code>resample</code> کار نمی‌کند.</li>
+<li><strong>بی‌توجهی به NaN.</strong> <code>NaN</code> با هیچ مقداری، حتی با خودش، برابر نیست (<code>NaN != NaN</code>)، میانگین را <code>NaN</code> می‌کند و در مرتب‌سازی به انتهای فهرست می‌رود. پیش از محاسبه همیشه <code>isna().sum()</code> را نگاه کن.</li>
+<li><strong>تغییر ناخواسته‌ی داده‌ی اصلی.</strong> در pandas <code>3.x</code> با Copy-on-Write این خطر کمتر شده است، اما <code>df[&quot;x&quot;] = ...</code> خود همان <code>df</code> را تغییر می‌دهد (این عمدی است) و هر جای دیگری از برنامه که از همان <code>df</code> استفاده کند، ستون جدید را می‌بیند. اگر نسخه‌ی دست‌نخورده لازم داری، پیش از تغییر <code>.copy()</code> بگیر.</li>
+<li><strong>اشتباه گرفتن شماره‌ی روز هفته.</strong> در pandas مقدار <code>0</code> یعنی دوشنبه، ولی در polars متد <code>weekday()</code> از <code>1</code> شروع می‌شود (دوشنبه). هر بار مستندات را بررسی کن.</li>
+<li><strong>عدد تصادفی بدون seed.</strong> نتیجه‌ی هر اجرا فرق می‌کند و نمی‌توانی باگ را دوباره بازتولید کنی.</li>
+<li><strong>encoding در ویندوز.</strong> برای نمایش درست متن فارسی در کنسول، <code>PYTHONUTF8=1</code> را تنظیم کن یا از <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> استفاده کن (<a href="00-setup.html">فصل 0</a>).</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-7"></a></p>
+<h2 id="7-تمرینها">7. تمرین‌ها</h2>
+<p>اول خودت سعی کن، بعد راه‌حل را باز کن. کد جواب‌ها در <code>code/ch00a_e_exercises.py</code> است و همه اجرا شده‌اند (<code>uv run python code/ch00a_e_exercises.py</code>).</p>
+</div>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> در داده‌ی Bike Sharing، در چند روز مقدار <code>cnt</code> (تعداد کرایه‌ی آن روز) از <a href="12-glossary.html#term-percentile" class="term">صدک</a> نود (percentile نود: مقداری که 90٪ داده‌ها از آن کوچک‌ترند) بیشتر است؟ با numpy، pandas و polars حساب کن و ببین جواب‌ها یکی‌اند.</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>هر سه روش <code>np.quantile(x, 0.9)</code> و <code>Series.quantile(0.9)</code> و <code>pl.col(&quot;cnt&quot;).quantile(0.9)</code> <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی <code>7290.0</code> را می‌دهند و تعداد روزهای بالاتر از آن در هر سه <code>73</code> است (از 731 روز؛ چون <bdi>731 × 0.1 ≈ 73</bdi>).</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 2.</strong> نظرها (فقط مثبت و منفی) را بر اساس طول به چهار گروه هم‌اندازه تقسیم کن (به هر گروه یک <a href="12-glossary.html#term-quartile" class="term">quartile</a> می‌گویند؛ تابعش <code>pd.qcut</code> است). سهم نظرهای مثبت در هر گروه چقدر است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>سهم مثبت‌ها در کوتاه‌ترین گروه <code>0.585</code>، در گروه دوم <code>0.511</code>، در گروه سوم <code>0.421</code> و در بلندترین گروه <code>0.418</code> است. یعنی هرچه نظر بلندتر باشد، احتمال منفی‌بودنش بیشتر است (از گروه سوم به چهارم تقریباً ثابت می‌ماند)؛ این همان مشاهده‌ی بالا درباره‌ی میانه‌ی طول را تأیید می‌کند.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 3.</strong> با polars حساب کن چند درصد نظرها در هر برچسب شامل <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> هستند (نیم‌فاصله یا ZWNJ نویسه‌ای نامرئی با کد <code>U+200C</code> است؛ مثل میان «می» و «شود» در «می‌شود»). چرا این برای متن فارسی مهم است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>سهم نظرهای دارای نیم‌فاصله (0.12 یعنی 12٪) در برچسب منفی <code>0.12</code>، در مثبت <code>0.107</code> و در خنثی <code>0.059</code> است. نیم‌فاصله در حدود ده درصد نظرها دیده می‌شود. اگر متن را یکدست (نرمال) نکنی، «می‌شود» و «می شود» (با فاصله) دو کلمه‌ی متفاوت حساب می‌شوند. به همین دلیل در <a href="02-text-classification.html">فصل 2</a> <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی داریم.</p>
+</div>
+</details>
+<hr>
+<div dir="rtl">
+<p><a id="sec-8"></a></p>
+<h2 id="منابع">منابع</h2>
+<ul>
+<li>uv، اسکریپت‌ها و پروژه‌ها: <a href="https://docs.astral.sh/uv/guides/scripts/" target="_blank" rel="noopener">https://docs.astral.sh/uv/guides/scripts/</a>، <a href="https://docs.astral.sh/uv/guides/projects/" target="_blank" rel="noopener">https://docs.astral.sh/uv/guides/projects/</a></li>
+<li>مستندات پایتون، ساختار داده‌ها: <a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener">https://docs.python.org/3/tutorial/datastructures.html</a></li>
+<li>مستندات پایتون، <code>dataclasses</code>: <a href="https://docs.python.org/3/library/dataclasses.html" target="_blank" rel="noopener">https://docs.python.org/3/library/dataclasses.html</a></li>
+<li>numpy، broadcasting: <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html" target="_blank" rel="noopener">https://numpy.org/doc/stable/user/basics.broadcasting.html</a></li>
+<li>numpy، <code>Generator</code> (تولید تصادفی با seed): <a href="https://numpy.org/doc/stable/reference/random/generator.html" target="_blank" rel="noopener">https://numpy.org/doc/stable/reference/random/generator.html</a></li>
+<li>pandas، راهنمای 10 دقیقه‌ای: <a href="https://pandas.pydata.org/docs/user_guide/10min.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/user_guide/10min.html</a></li>
+<li>pandas، groupby: <a href="https://pandas.pydata.org/docs/user_guide/groupby.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/user_guide/groupby.html</a></li>
+<li>pandas، سری زمانی: <a href="https://pandas.pydata.org/docs/user_guide/timeseries.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/user_guide/timeseries.html</a></li>
+<li>pandas، Copy-on-Write: <a href="https://pandas.pydata.org/docs/user_guide/copy_on_write.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/user_guide/copy_on_write.html</a></li>
+<li>polars، شروع: <a href="https://docs.pola.rs/user-guide/getting-started/" target="_blank" rel="noopener">https://docs.pola.rs/user-guide/getting-started/</a></li>
+<li>polars، <code>group_by_dynamic</code>: <a href="https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.group_by_dynamic.html" target="_blank" rel="noopener">https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.group_by_dynamic.html</a></li>
+<li>matplotlib، quick start: <a href="https://matplotlib.org/stable/users/explain/quick_start.html" target="_blank" rel="noopener">https://matplotlib.org/stable/users/explain/quick_start.html</a></li>
+<li>matplotlib، backends (<code>Agg</code>): <a href="https://matplotlib.org/stable/users/explain/figure/backends.html" target="_blank" rel="noopener">https://matplotlib.org/stable/users/explain/figure/backends.html</a></li>
+<li>UCI Bike Sharing: <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a></li>
+<li>نظرهای دیجی‌کالا/اسنپ‌فود: <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="00-setup.html"><span>قبلی</span>فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a><a class="pager-next" href="01-stats-ml-fundamentals.html"><span>بعدی</span>فصل 1: آمار و مبانی ML از صفر</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/00a-python-for-data.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-اسکریپت-یا-notebook">1. اسکریپت یا notebook؟</a></li><li class="l2"><a href="#2-پایتون-در-مقابل-typescript">2. پایتون در مقابل TypeScript</a></li><li class="l2"><a href="#3-numpy-آرایهها-و-محاسبهی-برداری">3. numpy: آرایه‌ها و محاسبه‌ی برداری</a></li><li class="l2"><a href="#4-dataframe-pandas-و-polars-کنار-هم">4. DataFrame: pandas و polars کنار هم</a></li><li class="l2"><a href="#5-matplotlib-یک-نمودار">5. matplotlib: یک نمودار</a></li><li class="l2"><a href="#6-اشتباههای-رایج">6. اشتباه‌های رایج</a></li><li class="l2"><a href="#7-تمرینها">7. تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 6: تشخیص رفتار تکرارشونده با تلورانس · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html" class="active" aria-current="page">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-6-تشخیص-رفتار-تکرارشونده-با-تلورانس">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</h1>
+<blockquote>
+<p><strong>هدف این فصل:</strong> از فهرست تاریخ‌های یک رویداد (خرید، نظر، تیکت، پرداخت) تشخیص بدهیم «این رویداد منظم تکرار می‌شود یا نه»، دوره‌اش چند روز است و نوبت بعدی کِی می‌رسد. مهم‌تر از آن، یاد می‌گیریم اعتماد به این تشخیص را <strong>اندازه بگیریم</strong>، نه اینکه فقط آن را باور کنیم.</p>
+</blockquote>
+<p>این فصل مدل آموزش‌دیده ندارد؛ فقط آمار ساده است: <a href="12-glossary.html#term-median" class="term">median</a>، <a href="12-glossary.html#term-mad" class="term">MAD</a> و یک <a href="12-glossary.html#term-tolerance" class="term">تلورانس</a> (tolerance، یعنی چند روز انحراف را هنوز «سر وقت» بدانیم). نتیجه یک «مدل سبک» کاملاً قابل‌توضیح است، بدون مرحله‌ی آموزش (<a href="12-glossary.html#term-train-val-test" class="term">train</a>) و بدون فایل وزن‌ها.</p>
+<p><strong>پیش‌نیاز:</strong> اگر <code>median</code> و <code>MAD</code> را فراموش کرده‌ای، یک نگاه به <a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust در فصل 1</a> بینداز. برای سنجش روی «آینده» هم <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> را ببین.</p>
+</div>
+<!-- data-box: snappfood-comments,online-retail-ii -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-checksum" class="term">checksum</a> (<a href="12-glossary.html#term-sha-256" class="term">SHA-256</a>) با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>online-retail-ii</code></th>
+<th>Online Retail II (UK gift-ware retailer) (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/502/online+retail+ii</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>45.6 MB download, 45.6 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py online-retail-ii</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/online-retail-ii/online+retail+ii.zip</code>; then unzip it inside <code>data/online-retail-ii/</code> and delete the zip, so that these files exist: <code>online_retail_II.xlsx</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><a id="cadence-intuition"></a></p>
+<h2 id="شهود-چرا-نمیشود-فقط-گفت-هر-7-روز">شهود: چرا نمی‌شود فقط گفت «هر 7 روز»؟</h2>
+<p>فرض کن مشتری‌ای هر ماه، حوالی اول ماه، از یک رستوران سفارش می‌دهد. فاصله‌ی بین سفارش‌ها می‌شود 31، 28، 31، 30 روز؛ ثابت نیست. «هفتگی» هم وقتی تعطیلی یا آخر هفته وسط بیاید، می‌شود 6 تا 9 روز. پس آشکارساز (<a href="12-glossary.html#term-detector" class="term">detector</a>) خوب باید با این لرزش‌ها کنار بیاید. برای ساختنش به چند اصطلاح نیاز داریم:</p>
+<ul>
+<li><strong>الگوی تکرار</strong> (<a href="12-glossary.html#term-cadence" class="term">cadence</a>): ریتم منظم یک رویداد، مثلاً «هفتگی» یا «ماهانه». هدف این فصل تشخیص cadence از روی تاریخ‌هاست.</li>
+<li><strong>فاصله</strong> (gap): تعداد روزهای بین دو رویداد پشت‌سرهم. اگر رویدادها در روزهای 1، 8 و 16 ماه باشند، فاصله‌ها <code>[7, 8]</code> هستند.</li>
+<li><strong>دوره</strong> (period): یک عدد که فاصله‌ی «معمول» را نشان می‌دهد. ما <code>median</code> فاصله‌ها را برمی‌داریم، چون یک فاصله‌ی غیرعادی (مثلاً سه ماه غیبت) آن را خراب نمی‌کند.</li>
+<li><strong>تلورانس</strong> (tolerance): چند روز انحراف را هنوز «سر وقت» حساب کنیم. آن را از پراکندگی خودِ داده می‌گیریم، نه از حدس.</li>
+<li><strong>سهم سر وقت</strong> (<code>share_on_time</code>): چند درصد فاصله‌های گذشته داخل <code>period ± tolerance</code> بوده‌اند.</li>
+<li><strong>امتیاز اطمینان</strong> (confidence): همین سهم، کمی کوچک‌شده برای نمونه‌ی کم: <code>share * n / (n + 2)</code> (در اینجا <code>n</code> تعداد <strong>فاصله‌ها</strong> است، نه رویدادها؛ چون هرچه فاصله‌ی بیشتری دیده باشیم بیشتر می‌شود به سهم اعتماد کرد). با 4 فاصله ضریب 0.67 می‌شود و با 30 فاصله 0.94. این یک امتیاز تقریبی (<a href="12-glossary.html#term-heuristic" class="term">heuristic</a>، یعنی قاعده‌ی سرانگشتی) است، نه احتمال واقعی. برای تبدیل آن به احتمال باید <a href="12-glossary.html#term-calibration" class="term">calibrate</a> شود، یعنی با داده‌ی واقعی بسنجیم وقتی امتیاز 0.8 می‌دهد چند درصد مواقع واقعاً درست است (در <a href="08-calibration.html">فصل 8</a> می‌بینیم).</li>
+<li><strong>دروازه</strong> (gate): قاعده‌ای که تصمیم می‌گیرد کدام پیش‌بینی‌ها را قابل اعتماد بدانیم. اینجا: «<code>share_on_time</code> از یک <a href="12-glossary.html#term-threshold" class="term">آستانه</a> کمتر نباشد». پیش‌بینی‌هایی که از دروازه عبور نمی‌کنند، به کاربر نشان داده نمی‌شوند.</li>
+<li><strong>«نه» گفتن</strong> (<a href="12-glossary.html#term-abstain" class="term">abstain</a>): اگر رویداد کم است (کمتر از 5)، یا دوره کوتاه است (کمتر از 5 روز)، یا سهم سر وقت از 0.6 کمتر است، آشکارساز می‌گوید «الگویی نمی‌بینم». داشتن این جواب سوم، یعنی «نمی‌دانم»، بسیار ارزشمندتر از پیش‌بینی همیشگی است. اعداد 5 و 5 و 0.6 انتخاب خود ما هستند: با 3 رویداد فقط 2 فاصله داریم و «هر دو یکسان بودند» به‌راحتی شانسی پیش می‌آید، و اثر آستانه‌ی 0.6 را در تمرین 2 می‌سنجیم.</li>
+</ul>
+<p><a id="mad-tolerance"></a></p>
+<h3 id="پیشنیاز-کوتاه-mad-و-تلورانس">پیش‌نیاز کوتاه: MAD و تلورانس</h3>
+<p><strong>MAD</strong> (Median Absolute Deviation) یعنی <code>median(|x - median(x)|)</code>: فاصله‌ی هر عدد از median را حساب می‌کنیم (<code>|...|</code> یعنی قدرمطلق، همان فاصله بدون علامت منفی) و از آن‌ها دوباره median می‌گیریم. اگر آن را در <code>1.4826</code> ضرب کنیم، برآوردی از <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> به دست می‌آید که با <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> خراب نمی‌شود (در کتابخانه‌ی <code>scipy</code> با <code>scale=&quot;normal&quot;</code>؛ عدد 1.4826 همان ضریبی است که روی داده‌ی نرمال MAD را با انحراف معیار هم‌اندازه می‌کند). ما این برآورد را <code>sigma</code> می‌نامیم. مثال: فاصله‌های <code>[7, 7, 7, 8, 6, 7, 20]</code> میانه‌ی 7 دارند؛ انحراف‌ها از میانه <code>[0, 0, 0, 1, 1, 0, 13]</code> است و median آن‌ها صفر است. پس MAD برابر صفر می‌شود و عدد 20 آن را خراب نمی‌کند.</p>
+<p>تلورانس ما <code>2 × sigma</code> است (در داده‌ی نرمال حدود 95٪ مقدارها در دو sigma از مرکز می‌افتند)، با دو قید: کف 2 روز، چون در واقعیت همیشه چند روز لرزش هست؛ و سقف 25 درصد دوره، تا یک سری ماهانه با تلورانس 15 روزه «همه‌چیز را قبول» نکند.</p>
+<p><a id="sec-2"></a></p>
+<h2 id="کد-1-خودِ-آشکارساز-و-چهار-مثال-دستساز">کد 1: خودِ آشکارساز (و چهار مثال دست‌ساز)</h2>
+<p>چهار سری ساختگی داریم: هفتگی با لرزش، ماهانه (اول هر ماه)، فصلی، و یک سری تصادفی که باید رد شود. فایل را با <code>uv run python code/ch06_cadence.py</code> اجرا کن.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - detect a recurring cadence from a list of event dates.
+
+The detector is plain statistics (median gap + MAD tolerance), no training needed.
+
+Run the toy demo from the project root:  uv run python code/ch06_cadence.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass
+<span class="hljs-keyword">from</span> datetime <span class="hljs-keyword">import</span> date, timedelta
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+MIN_EVENTS = <span class="hljs-number">5</span>          <span class="hljs-comment"># fewer dates than this: we refuse to guess</span>
+MIN_PERIOD_DAYS = <span class="hljs-number">5</span>     <span class="hljs-comment"># &quot;every 1-4 days&quot; is not a cadence we want to announce</span>
+MIN_TOLERANCE_DAYS = <span class="hljs-number">2</span>  <span class="hljs-comment"># real life jitters by a couple of days (weekends, holidays)</span>
+CADENCES = {<span class="hljs-string">&quot;weekly&quot;</span>: <span class="hljs-number">7.0</span>, <span class="hljs-string">&quot;biweekly&quot;</span>: <span class="hljs-number">14.0</span>, <span class="hljs-string">&quot;monthly&quot;</span>: <span class="hljs-number">30.4</span>, <span class="hljs-string">&quot;quarterly&quot;</span>: <span class="hljs-number">91.3</span>}
+
+
+<span class="hljs-meta">@dataclass(<span class="hljs-params">frozen=<span class="hljs-literal">True</span></span>)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Cadence</span>:
+    period_days: <span class="hljs-built_in">float</span>      <span class="hljs-comment"># median gap</span>
+    tolerance_days: <span class="hljs-built_in">float</span>   <span class="hljs-comment"># how far a gap may stray and still count as &quot;on time&quot;</span>
+    share_on_time: <span class="hljs-built_in">float</span>    <span class="hljs-comment"># fraction of past gaps inside the tolerance</span>
+    confidence: <span class="hljs-built_in">float</span>       <span class="hljs-comment"># share_on_time shrunk for small samples, in [0, 1]</span>
+    label: <span class="hljs-built_in">str</span>              <span class="hljs-comment"># weekly / biweekly / monthly / quarterly / every N days</span>
+    n_events: <span class="hljs-built_in">int</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">next_date</span>(<span class="hljs-params">self, last: date</span>) -&gt; date:
+        <span class="hljs-keyword">return</span> last + timedelta(days=<span class="hljs-built_in">round</span>(<span class="hljs-variable language_">self</span>.period_days))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">label_period</span>(<span class="hljs-params">period: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Snap to a human cadence if within 15%, else say &#x27;every N days&#x27;.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">for</span> name, days <span class="hljs-keyword">in</span> CADENCES.items():
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">abs</span>(period - days) &lt;= <span class="hljs-number">0.15</span> * days:
+            <span class="hljs-keyword">return</span> name
+    <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;every <span class="hljs-subst">{<span class="hljs-built_in">round</span>(period)}</span> days&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cadence_stats</span>(<span class="hljs-params">dates: <span class="hljs-built_in">list</span>[date]</span>) -&gt; Cadence | <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Gap statistics for any series with enough events (no acceptance decision yet).&quot;&quot;&quot;</span>
+    d = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))  <span class="hljs-comment"># one event per day</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(d) &lt; MIN_EVENTS:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    gaps = np.diff([x.toordinal() <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> d]).astype(<span class="hljs-built_in">float</span>)
+    period = <span class="hljs-built_in">float</span>(np.median(gaps))
+    <span class="hljs-keyword">if</span> period &lt; MIN_PERIOD_DAYS:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    sigma = <span class="hljs-built_in">float</span>(stats.median_abs_deviation(gaps, scale=<span class="hljs-string">&quot;normal&quot;</span>))  <span class="hljs-comment"># robust std of the gaps</span>
+    tol = <span class="hljs-built_in">min</span>(<span class="hljs-built_in">max</span>(MIN_TOLERANCE_DAYS, <span class="hljs-number">2</span> * sigma), <span class="hljs-built_in">max</span>(MIN_TOLERANCE_DAYS, <span class="hljs-number">0.25</span> * period))
+    share = <span class="hljs-built_in">float</span>(np.mean(np.<span class="hljs-built_in">abs</span>(gaps - period) &lt;= tol))
+    n = <span class="hljs-built_in">len</span>(gaps)
+    confidence = share * n / (n + <span class="hljs-number">2</span>)  <span class="hljs-comment"># 4 gaps -&gt; x0.67, 10 gaps -&gt; x0.83, 30 gaps -&gt; x0.94</span>
+    <span class="hljs-keyword">return</span> Cadence(period, tol, share, confidence, label_period(period), <span class="hljs-built_in">len</span>(d))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">detect_cadence</span>(<span class="hljs-params">dates: <span class="hljs-built_in">list</span>[date], min_share: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.6</span></span>) -&gt; Cadence | <span class="hljs-literal">None</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Return a Cadence if the dates look regular, else None.&quot;&quot;&quot;</span>
+    c = cadence_stats(dates)
+    <span class="hljs-keyword">return</span> c <span class="hljs-keyword">if</span> c <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> c.share_on_time &gt;= min_share <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    start = date(<span class="hljs-number">2025</span>, <span class="hljs-number">1</span>, <span class="hljs-number">6</span>)
+    rng = np.random.default_rng(<span class="hljs-number">42</span>)
+
+    <span class="hljs-comment"># 1) weekly with +-1 day jitter</span>
+    weekly = [start + timedelta(days=<span class="hljs-number">7</span> * i + <span class="hljs-built_in">int</span>(rng.integers(-<span class="hljs-number">1</span>, <span class="hljs-number">2</span>))) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">12</span>)]
+    <span class="hljs-comment"># 2) monthly &quot;on the 1st&quot;: the gaps are 28, 30, 31... not constant!</span>
+    monthly = [date(<span class="hljs-number">2025</span>, m, <span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">11</span>)]
+    <span class="hljs-comment"># 3) quarterly</span>
+    quarterly = [date(<span class="hljs-number">2023</span>, <span class="hljs-number">1</span>, <span class="hljs-number">15</span>), date(<span class="hljs-number">2023</span>, <span class="hljs-number">4</span>, <span class="hljs-number">14</span>), date(<span class="hljs-number">2023</span>, <span class="hljs-number">7</span>, <span class="hljs-number">17</span>), date(<span class="hljs-number">2023</span>, <span class="hljs-number">10</span>, <span class="hljs-number">16</span>), date(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">15</span>), date(<span class="hljs-number">2024</span>, <span class="hljs-number">4</span>, <span class="hljs-number">15</span>)]
+    <span class="hljs-comment"># 4) random purchases: should be rejected</span>
+    noise = [start + timedelta(days=<span class="hljs-built_in">int</span>(x)) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> np.sort(rng.choice(<span class="hljs-number">365</span>, <span class="hljs-number">10</span>, replace=<span class="hljs-literal">False</span>))]
+
+    <span class="hljs-keyword">for</span> name, ds <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;weekly&quot;</span>, weekly), (<span class="hljs-string">&quot;monthly&quot;</span>, monthly), (<span class="hljs-string">&quot;quarterly&quot;</span>, quarterly), (<span class="hljs-string">&quot;noise&quot;</span>, noise)]:
+        gaps = np.diff([x.toordinal() <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(ds)]).tolist()
+        c = detect_cadence(ds)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:&lt;<span class="hljs-number">10</span>}</span> gaps=<span class="hljs-subst">{[<span class="hljs-built_in">int</span>(g) <span class="hljs-keyword">for</span> g <span class="hljs-keyword">in</span> gaps]}</span>&quot;</span>)
+        <span class="hljs-keyword">if</span> c <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;           -&gt; no cadence (refused)&quot;</span>)
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-built_in">print</span>(
+                <span class="hljs-string">f&quot;           -&gt; <span class="hljs-subst">{c.label}</span>: period=<span class="hljs-subst">{c.period_days:<span class="hljs-number">.0</span>f}</span>d tol=+-<span class="hljs-subst">{c.tolerance_days:<span class="hljs-number">.1</span>f}</span>d &quot;</span>
+                <span class="hljs-string">f&quot;on_time=<span class="hljs-subst">{c.share_on_time:<span class="hljs-number">.2</span>f}</span> confidence=<span class="hljs-subst">{c.confidence:<span class="hljs-number">.2</span>f}</span> next=<span class="hljs-subst">{c.next_date(<span class="hljs-built_in">sorted</span>(ds)[-<span class="hljs-number">1</span>])}</span>&quot;</span>
+            )
+</code></pre>
+<div dir="rtl">
+<p>اول کد را بخوان:</p>
+<ul>
+<li><code>@dataclass(frozen=True)</code> یک کلاس ساده برای نگه‌داشتن چند مقدار کنار هم می‌سازد (<code>Cadence</code> شش فیلد دارد و بعد از ساخته‌شدن تغییر نمی‌کند). <code>Cadence | None</code> در امضای تابع یعنی «یا یک <code>Cadence</code> برمی‌گردد یا هیچ (<code>None</code>)».</li>
+<li><code>sorted(set(dates))</code> تاریخ‌های تکراری را حذف و مرتب می‌کند. <code>toordinal()</code> هر تاریخ را به یک عدد صحیح (شماره‌ی روز) تبدیل می‌کند و <code>np.diff</code> تفاوت هر عدد با عدد قبلی را می‌دهد؛ همان فاصله‌ها (gap) به روز.</li>
+<li><code>np.abs(gaps - period) &lt;= tol</code> برای هر فاصله <code>True</code> یا <code>False</code> می‌دهد و <code>np.mean</code> روی آن‌ها سهمِ <code>True</code>ها را حساب می‌کند.</li>
+<li><code>CADENCES</code> اسم‌های آشنا را به روز برمی‌گرداند: 30.4 میانگین طول یک ماه (365.25 ÷ 12) و 91.3 میانگین طول یک فصل (365.25 ÷ 4) است، چون ماه‌ها طول ثابتی ندارند.</li>
+<li><code>label_period</code> دوره را به نزدیک‌ترین اسم آشنا می‌چسباند، اگر فرقشان بیشتر از 15٪ نباشد (مثلاً 31 روز فقط 0.6 روز با 30.4 فرق دارد، پس «monthly» می‌شود؛ 50 روز به هیچ اسمی نمی‌چسبد و می‌شود «every 50 days»).</li>
+<li><code>detect_cadence</code> همان <code>cadence_stats</code> است به‌اضافه‌ی دروازه: اگر <code>share_on_time</code> از 0.6 کمتر باشد <code>None</code> («نه») برمی‌گرداند.</li>
+</ul>
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">weekly     gaps=[9, 6, 7, 7, 8, 5, 9, 5, 7, 8, 8]
+           -&gt; weekly: period=7d tol=+-2.0d on_time=1.00 confidence=0.85 next=2025-04-01
+monthly    gaps=[31, 28, 31, 30, 31, 30, 31, 31, 30]
+           -&gt; monthly: period=31d tol=+-2.0d on_time=0.89 confidence=0.73 next=2025-11-01
+quarterly  gaps=[89, 94, 91, 91, 91]
+           -&gt; quarterly: period=91d tol=+-2.0d on_time=0.80 confidence=0.57 next=2024-07-15
+noise      gaps=[89, 28, 19, 2, 72, 5, 10, 11, 21]
+           -&gt; no cadence (refused)
+</code></pre>
+<div dir="rtl">
+<p>سری ماهانه با فاصله‌های 31، 28، 31 و 30 به‌درستی «ماهانه» شد، با دوره‌ی 31 روز و تلورانس 2 روز؛ فقط فاصله‌ی 28 از بازه‌ی <code>31 ± 2</code> بیرون است و <code>on_time</code> همین را نشان می‌دهد (0.89، یعنی 8 از 9 فاصله). سری فصلی با <code>on_time=0.80</code> و <code>confidence=0.57</code> پذیرفته شد: فقط 5 فاصله دارد و امتیاز را همان کوچک‌کردنِ نمونه‌ی کم پایین آورده است. سری تصادفی هم با فاصله‌های <code>[89, 28, 19, 2, ...]</code> رد شد. <code>next=</code> تاریخ بعدی را نشان می‌دهد: آخرین تاریخ به‌اضافه‌ی دوره.</p>
+<p><a id="sec-3"></a></p>
+<h2 id="کد-2-آزمودن-روی-دادهای-که-جوابش-را-میدانیم">کد 2: آزمودن روی داده‌ای که جوابش را می‌دانیم</h2>
+<p>آشکارسازی که روی جواب معلوم امتحان نشده باشد، فقط یک حدس است. پس سری‌های ساختگی با <strong>حقیقت معلوم</strong> می‌سازیم: بعضی منظم‌اند (دوره‌ی 7، 14، 30 یا 91 روز، با لرزش و گاهی رویدادِ جاافتاده) و بعضی تصادفی. سه چیز را می‌شماریم:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-recall" class="term">recall</a>:</strong> از سری‌های واقعاً منظم، چند درصد را پذیرفت؟</li>
+<li><strong>false accept</strong> (همان <a href="12-glossary.html#term-false-positive" class="term">false positive</a>): از سری‌های تصادفی، چند درصد را به‌اشتباه منظم نامید؟</li>
+<li><strong>hit:</strong> وقتی پذیرفت، تاریخ بعدی را درست گفت یا نه؟ (در شبیه‌سازی «درست» یعنی خطا حداکثر <code>max(tolerance, 3)</code> روز باشد، یعنی هر کدام از «تلورانس» و «3 روز» که بزرگ‌تر است.)</li>
+</ul>
+<p>(<a href="01-stats-ml-fundamentals.html#precision-recall">توضیح recall و precision</a>.)</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - test the detector on data where we KNOW the truth.
+
+A detector you never tested on known answers is a guess. We generate:
+  * regular series: a true period (7, 14, 30 or 91 days), jitter on every date, and some
+    events that are simply skipped (the customer forgot / skipped a week);
+  * random series: events at random times with the same average rate.
+Then we measure: how often is each kind accepted, and how often is the next date right?
+
+Run from the project root:  uv run python code/ch06_simulation.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">from</span> datetime <span class="hljs-keyword">import</span> date, timedelta
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">from</span> ch06_cadence <span class="hljs-keyword">import</span> detect_cadence
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED
+
+rng = np.random.default_rng(SEED)
+START = date(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>)
+N_SERIES = <span class="hljs-number">1000</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">regular_series</span>(<span class="hljs-params">period: <span class="hljs-built_in">int</span>, jitter: <span class="hljs-built_in">float</span>, skip: <span class="hljs-built_in">float</span>, n_events: <span class="hljs-built_in">int</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Return (past_dates, true_next_date). Each date = k*period + noise; some k are skipped.&quot;&quot;&quot;</span>
+    ks, k = [], <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> <span class="hljs-built_in">len</span>(ks) &lt; n_events + <span class="hljs-number">1</span>:
+        k += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">if</span> rng.random() &gt;= skip:
+            ks.append(k)
+    dates = [START + timedelta(days=<span class="hljs-built_in">int</span>(k * period + <span class="hljs-built_in">round</span>(rng.normal(<span class="hljs-number">0</span>, jitter)))) <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> ks]
+    dates = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))
+    <span class="hljs-keyword">return</span> dates[:-<span class="hljs-number">1</span>], dates[-<span class="hljs-number">1</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">random_series</span>(<span class="hljs-params">mean_gap: <span class="hljs-built_in">float</span>, n_events: <span class="hljs-built_in">int</span></span>):
+    gaps = rng.exponential(mean_gap, n_events + <span class="hljs-number">1</span>)
+    t = np.cumsum(gaps)
+    dates = [START + timedelta(days=<span class="hljs-built_in">int</span>(x)) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> t]
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))[:-<span class="hljs-number">1</span>], <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))[-<span class="hljs-number">1</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    <span class="hljs-keyword">for</span> jitter, skip <span class="hljs-keyword">in</span> [(<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>), (<span class="hljs-number">2.0</span>, <span class="hljs-number">0.1</span>), (<span class="hljs-number">4.0</span>, <span class="hljs-number">0.2</span>)]:
+        acc_reg = acc_rnd = hit_reg = n_reg = <span class="hljs-number">0</span>
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(N_SERIES):
+            period = <span class="hljs-built_in">int</span>(rng.choice([<span class="hljs-number">7</span>, <span class="hljs-number">14</span>, <span class="hljs-number">30</span>, <span class="hljs-number">91</span>]))
+            n_ev = <span class="hljs-built_in">int</span>(rng.integers(<span class="hljs-number">6</span>, <span class="hljs-number">13</span>))
+            past, truth = regular_series(period, jitter, skip, n_ev)
+            c = detect_cadence(past)
+            n_reg += <span class="hljs-number">1</span>
+            <span class="hljs-keyword">if</span> c <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+                acc_reg += <span class="hljs-number">1</span>
+                hit_reg += <span class="hljs-built_in">abs</span>((c.next_date(past[-<span class="hljs-number">1</span>]) - truth).days) &lt;= <span class="hljs-built_in">max</span>(c.tolerance_days, <span class="hljs-number">3</span>)
+            past_r, _ = random_series(period, n_ev)
+            acc_rnd += detect_cadence(past_r) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>
+        <span class="hljs-built_in">print</span>(
+            <span class="hljs-string">f&quot;jitter sd=<span class="hljs-subst">{jitter:<span class="hljs-number">.0</span>f}</span>d skip=<span class="hljs-subst">{skip:<span class="hljs-number">.0</span>%}</span>:  accepted regular=<span class="hljs-subst">{acc_reg / n_reg:<span class="hljs-number">.1</span>%}</span>  &quot;</span>
+            <span class="hljs-string">f&quot;accepted random=<span class="hljs-subst">{acc_rnd / N_SERIES:<span class="hljs-number">.1</span>%}</span>  next-date hit among accepted regular=&quot;</span>
+            <span class="hljs-string">f&quot;<span class="hljs-subst">{hit_reg / <span class="hljs-built_in">max</span>(acc_reg, <span class="hljs-number">1</span>):<span class="hljs-number">.1</span>%}</span>&quot;</span>
+        )
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<div dir="rtl">
+<p>نکته‌های کد: <code>regular_series</code> هر تاریخ را <code>k × period</code> به‌اضافه‌ی یک عدد تصادفی نرمال (لرزش، با انحراف معیار <code>jitter</code>) می‌گیرد و هر <code>k</code> را با احتمال <code>skip</code> کنار می‌گذارد (رویداد جاافتاده)؛ آخرین تاریخ را «حقیقت» نگه می‌داریم و بقیه را به آشکارساز می‌دهیم. <code>random_series</code> فاصله‌ها را از توزیع نمایی با میانگین همان <code>period</code> می‌سازد (<code>rng.exponential</code>؛ فاصله‌های تصادفی مثبت که بیشترشان کوتاه‌اند و گاهی یکی خیلی بلند است) و <code>np.cumsum</code> آن‌ها را جمع می‌زند تا به تاریخ تبدیل شوند؛ یعنی سری تصادفی به‌طور میانگین به همان تندی سری منظم رویداد دارد و فقط الگو ندارد. <code>SEED</code> از <code>code/common.py</code> می‌آید تا هر بار همین اعداد دیده شود. هر خط خروجی یک تنظیم از لرزش (<code>jitter sd</code>) و رویداد جاافتاده (<code>skip</code>) است.</p>
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">jitter sd=1d skip=0%:  accepted regular=99.4%  accepted random=5.8%  next-date hit among accepted regular=97.4%
+jitter sd=2d skip=10%:  accepted regular=80.4%  accepted random=5.9%  next-date hit among accepted regular=73.8%
+jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date hit among accepted regular=64.2%
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>وقتی لرزش کم است (sd برابر 1 روز و بدون رویداد جاافتاده)، 99.4٪ سری‌های منظم پذیرفته شدند و تاریخ بعدی در 97.4٪ موارد درست بود.</li>
+<li>با لرزش بیشتر و رویداد جاافتاده، recall به 80.4٪ و بعد 48.1٪ می‌رسد و دقت تاریخ بعدی هم 73.8٪ و 64.2٪ می‌شود. اما false accept در هر سه حالت حدود 5 تا 6٪ می‌ماند؛ چون سری‌های تصادفی در هر سه حالت یکسان ساخته می‌شوند. آنچه تغییر می‌کند recall است: هرچه سری منظم نامنظم‌تر شود، آشکارساز محتاط‌تر می‌شود و کمتر می‌پذیرد.</li>
+<li>نتیجه: <strong>این ابزار روی داده‌ای که واقعاً منظم است کار می‌کند.</strong> حالا می‌شود سراغ داده‌ی واقعی رفت. اما یک هشدار: همین 5٪ false accept بعداً روی داده‌ی واقعی دردسر درست می‌کند.</li>
+</ul>
+<p><a id="sec-4"></a></p>
+<h2 id="دادهی-واقعی-1-فارسی-نظرهای-تکراری-مشتریها-در-اسنپفود">داده‌ی واقعی 1 (فارسی): نظرهای تکراری مشتری‌ها در اسنپ‌فود</h2>
+<h3 id="داده-و-یک-تقریب-مهم">داده و یک تقریب مهم</h3>
+<p>مجموعه‌داده‌ی <code>snappfood-comments</code> حدود 1.29 میلیون نظر مشتری‌ها درباره‌ی رستوران‌ها را دارد (از 2015 تا ژانویه‌ی 2025). هر نظر یک رویداد است: «چه کسی، درباره‌ی کدام رستوران، کِی». ما هر نظر را <strong>جایگزین (<a href="12-glossary.html#term-proxy" class="term">proxy</a>) یک سفارش</strong> می‌گیریم. این یک تقریب است و باید صادقانه بگوییم: فقط مشتری‌هایی که نظر نوشته‌اند در داده هستند و سفارش‌هایی که نظری نگرفتند دیده نمی‌شوند. پس «فاصله‌ی دو نظر» همان «فاصله‌ی دو سفارش» نیست. اگر هدفت پیش‌بینی سفارش بعدی است، باید جدول سفارش‌ها را داشته باشی؛ اینجا برای یادگرفتن روش، همین تقریب کافی است.</p>
+<p><a id="hash-privacy"></a></p>
+<h3 id="حریم-خصوصی-اول-هش-کن-بعد-کار-کن">حریم خصوصی: اول هش کن، بعد کار کن</h3>
+<p>ستون <code>customerId</code> شناسه‌ی واقعی آدم‌هاست و ستون <code>sender</code> نام کوچک آن‌هاست. <strong>این دو را هرگز در گزارش، لاگ یا خروجی چاپی نشان نمی‌دهیم.</strong> تابع <code>load_reviews</code> در <code>code/snapp_common.py</code> ستون <code>sender</code> را اصلاً نمی‌خواند و <code>customerId</code> را بلافاصله بعد از خواندن با یک هش کلیددار (یعنی هشی که علاوه بر مقدار، یک کلید متنی ثابت هم در محاسبه‌اش دخیل است؛ <code>pandas.util.hash_array</code> با <code>hash_key</code>؛ کلید در <code>snapp_common.py</code> نوشته شده و در پروژه‌ی واقعی باید جای امنی بماند، نه داخل کد) به یک عدد 64 بیتی تبدیل می‌کند. <strong>هش</strong> (<a href="12-glossary.html#term-hash" class="term">hash</a>) تابعی است که هر مقدار را به یک عدد با طول ثابت تبدیل می‌کند؛ از روی آن عدد نمی‌شود مقدار اصلی را خواند و دو مقدار برابر همیشه عدد برابر می‌دهند. برای گروه‌بندی فقط به «یکی بودن» دو شناسه نیاز داریم، نه به مقدارشان. (این روش <strong><a href="12-glossary.html#term-pseudonymization" class="term">pseudonymization</a></strong> است و ناشناس‌سازی کامل نیست: اگر کسی هم کلید و هم داده‌ی اصلی را داشته باشد، می‌تواند شناسه‌ها را بازسازی کند. در <a href="09-model-lifecycle.html">فصل 9</a> درباره‌ی حریم خصوصی بیشتر می‌گوییم.) خروجی <code>load_reviews</code> یک جدول با این ستون‌هاست: <code>created</code> (زمان ثبت نظر)، <code>cust</code> (شناسه‌ی هش‌شده‌ی مشتری؛ 0 یعنی شناسه نداشت)، <code>vendor</code> (کد رستوران)، <code>rating</code> (ستاره) و <code>feeling</code> (برچسب احساس)؛ با <code>with_text=True</code> ستون <code>text</code> (متن نظر) هم اضافه می‌شود (<a href="08-calibration.html">فصل 8</a>).</p>
+<p><a id="eval-question"></a></p>
+<h3 id="سؤال-و-روش-ارزیابی">سؤال و روش ارزیابی</h3>
+<p>برای هر زوج «مشتری و رستوران» که چند بار نظر داده، می‌پرسیم: <strong>از روی فاصله‌های قبلی، فاصله تا نظر بعدی چقدر خواهد بود؟</strong> برای ارزیابی از روش <strong><a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a></strong> استفاده می‌کنیم: هر فاصله را فقط از روی فاصله‌های قبل از خودش پیش‌بینی می‌کنیم، انگار هنوز آینده نیامده است. بعد نتیجه را بر اساس <strong>زمانِ هدف</strong> به سه بخش تقسیم می‌کنیم (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a>):</p>
+<ul>
+<li><code>history</code>: پیش‌بینی‌هایی که هدفشان قبل از آوریل 2023 است (فقط برای حساب‌کردن <a href="12-glossary.html#term-baseline" class="term">baseline</a>).</li>
+<li><code>dev</code>: هدف بین آوریل 2023 و مارس 2024 است. آستانه‌ی (threshold) gate را اینجا انتخاب می‌کنیم.</li>
+<li><code>test</code>: هدف از آوریل 2024 به بعد است. فقط یک بار به آن نگاه می‌کنیم.</li>
+</ul>
+<p>دو معیار داریم: <strong>میانه‌ی خطای مطلق</strong> (median absolute error، برحسب روز) و <strong><a href="12-glossary.html#term-hit-rate" class="term">hit rate</a></strong>، یعنی سهم پیش‌بینی‌هایی که حداکثر 7 روز با واقعیت فاصله داشتند. برای مقایسه‌ی منصفانه، دو <strong>baseline</strong> هم داریم (<a href="01-stats-ml-fundamentals.html#baseline">چرا baseline؟</a>): فاصله‌ی قبلی خودِ همان زوج (<code>previous gap</code>) و یک عدد ثابت سراسری (median فاصله‌ها در گذشته‌ی همه‌ی زوج‌ها).</p>
+<blockquote>
+<p><strong>محدودیت مهم این طرح:</strong> فقط فاصله‌هایی را امتحان می‌کنیم که <strong>اتفاق افتاده‌اند</strong>. یعنی می‌پرسیم «اگر نظر بعدی بیاید، کِی می‌آید؟»، نه «آیا اصلاً می‌آید؟». مشتری‌ای که دیگر هرگز نظر نمی‌دهد در این آزمون دیده نمی‌شود. در بخش بعدی (داده‌ی انگلیسی) سؤال را برعکس می‌کنیم و می‌بینیم نتیجه چقدر به شکل سؤال بستگی دارد.</p>
+</blockquote>
+<blockquote>
+<p>یک نکته‌ی طراحی: چون هر زوج چند پیش‌بینی دارد، ردیف‌های ارزیابی کاملاً مستقل نیستند. بنابراین اگر برای این نتایج «بازه‌ی اطمینان» ساده حساب کنیم (بازه‌ای که نشان می‌دهد عدد اندازه‌گیری‌شده با نمونه‌ی دیگر چقدر ممکن است جابه‌جا شود)، کمی خوش‌بینانه می‌شود. اینجا فقط تفاوت‌های بزرگ را جدی می‌گیریم.</p>
+</blockquote>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - walk-forward cadence predictions for any grouping of an event log.
+
+For every group (for example one customer + one vendor) we look at its sorted event days and
+predict each gap from the gaps before it. Nothing from the future is ever used.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">predict_gap</span>(<span class="hljs-params">past_gaps: np.ndarray</span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Return (typical gap = median, share of past gaps within the tolerance).&quot;&quot;&quot;</span>
+    period = <span class="hljs-built_in">float</span>(np.median(past_gaps))
+    sigma = <span class="hljs-built_in">float</span>(stats.median_abs_deviation(past_gaps, scale=<span class="hljs-string">&quot;normal&quot;</span>))
+    tol = <span class="hljs-built_in">min</span>(<span class="hljs-built_in">max</span>(<span class="hljs-number">2.0</span>, <span class="hljs-number">2</span> * sigma), <span class="hljs-built_in">max</span>(<span class="hljs-number">2.0</span>, <span class="hljs-number">0.25</span> * period))
+    share = <span class="hljs-built_in">float</span>(np.mean(np.<span class="hljs-built_in">abs</span>(past_gaps - period) &lt;= tol))
+    <span class="hljs-keyword">return</span> period, share
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">walk_forward</span>(<span class="hljs-params">events: pd.DataFrame, keys: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>], min_past_gaps: <span class="hljs-built_in">int</span> = <span class="hljs-number">3</span></span>) -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;One row per predicted gap: target_day, gap, pair_median, prev_gap, share.
+
+    `events` has one row per (group, day) and a datetime column `day`.
+    &quot;&quot;&quot;</span>
+    <span class="hljs-comment"># Drop the (many) groups that are too short BEFORE looping: iterating 900k tiny groups is slow.</span>
+    long_enough = events.groupby(keys)[<span class="hljs-string">&quot;day&quot;</span>].transform(<span class="hljs-string">&quot;size&quot;</span>) &gt;= min_past_gaps + <span class="hljs-number">2</span>
+    rows = []
+    <span class="hljs-keyword">for</span> _, g <span class="hljs-keyword">in</span> events[long_enough].groupby(keys):
+        days = g[<span class="hljs-string">&quot;day&quot;</span>].to_numpy().astype(<span class="hljs-string">&quot;datetime64[D]&quot;</span>)
+        gaps = np.diff(days).astype(<span class="hljs-built_in">float</span>)
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(min_past_gaps, <span class="hljs-built_in">len</span>(gaps)):  <span class="hljs-comment"># gap i is the target, gaps[:i] is the history</span>
+            period, share = predict_gap(gaps[:i])
+            rows.append((days[i + <span class="hljs-number">1</span>], gaps[i], period, gaps[i - <span class="hljs-number">1</span>], share))
+    out = pd.DataFrame(rows, columns=[<span class="hljs-string">&quot;target_day&quot;</span>, <span class="hljs-string">&quot;gap&quot;</span>, <span class="hljs-string">&quot;pair_median&quot;</span>, <span class="hljs-string">&quot;prev_gap&quot;</span>, <span class="hljs-string">&quot;share&quot;</span>])
+    out[<span class="hljs-string">&quot;target_day&quot;</span>] = pd.to_datetime(out[<span class="hljs-string">&quot;target_day&quot;</span>])
+    <span class="hljs-keyword">return</span> out
+</code></pre>
+<div dir="rtl">
+<p>مثال کوچک از حلقه‌ی <code>walk_forward</code>: زوجی که در روزهای 1، 8، 16، 23، 30 و 37 نظر داده فاصله‌های <code>[7, 8, 7, 7, 7]</code> دارد. اولین پیش‌بینی (<code>i = 3</code>) فقط از <code>gaps[:3] = [7, 8, 7]</code> استفاده می‌کند و فاصله‌ی چهارم (<code>gaps[3] = 7</code>) را می‌سنجد؛ پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از <code>min_past_gaps + 2</code> = 5 «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود؛ همین شرط را <code>groupby(keys)[&quot;day&quot;].transform(&quot;size&quot;)</code> اعمال می‌کند: <code>transform</code> نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. <code>predict_gap</code> همان منطق تلورانس را دارد که در <code>cadence_stats</code> دیدی.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - repeat reviews of the same customer on the same vendor (SnappFood), walk-forward.
+
+A review is a proxy for an order: only customers who wrote a review appear. For every pair
+(customer, vendor) with enough history we predict &quot;how many days until the next review&quot; from
+the gaps seen so far, and score it when the next review really arrives.
+
+Run from the project root:  uv run python code/ch06_snapp_cadence.py
+Dataset: SnappFood comments (Apache-2.0 per the dataset card), see the data box in the chapter.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> snapp_common  <span class="hljs-comment"># noqa: E402</span>
+<span class="hljs-keyword">from</span> ch06_walkforward <span class="hljs-keyword">import</span> walk_forward  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+TOL_DAYS = <span class="hljs-number">7</span>              <span class="hljs-comment"># one yardstick for all methods: |predicted gap - real gap| &lt;= 7 days</span>
+MIN_PAST_GAPS = <span class="hljs-number">3</span>         <span class="hljs-comment"># we refuse to guess with fewer past gaps (4 review days)</span>
+DEV_START = pd.Timestamp(<span class="hljs-string">&quot;2023-04-01&quot;</span>)   <span class="hljs-comment"># targets in [DEV_START, TEST_START) pick the gate threshold</span>
+TEST_START = pd.Timestamp(<span class="hljs-string">&quot;2024-04-01&quot;</span>)  <span class="hljs-comment"># targets from here on are the final exam</span>
+
+<span class="hljs-comment"># ---- 1. load, clean, privacy ------------------------------------------------------------</span>
+raw = snapp_common.load_reviews()  <span class="hljs-comment"># customer id is already a keyed hash here</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;reviews: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(raw):,}</span>   range: <span class="hljs-subst">{raw.created.<span class="hljs-built_in">min</span>().date()}</span> .. <span class="hljs-subst">{raw.created.<span class="hljs-built_in">max</span>().date()}</span>&quot;</span>)
+bad_time = raw.created.isna().<span class="hljs-built_in">sum</span>()
+no_customer = (raw.cust == <span class="hljs-number">0</span>).<span class="hljs-built_in">sum</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;rows without a valid timestamp: <span class="hljs-subst">{bad_time}</span>   rows without a customer id: <span class="hljs-subst">{no_customer}</span>&quot;</span>)
+df = raw[raw.created.notna() &amp; (raw.cust != <span class="hljs-number">0</span>)].copy()
+df[<span class="hljs-string">&quot;day&quot;</span>] = df.created.dt.normalize()
+
+<span class="hljs-comment"># two reviews of the same pair on the same day are one &quot;event day&quot; (a zero gap breaks the median)</span>
+before = <span class="hljs-built_in">len</span>(df)
+events = df.drop_duplicates([<span class="hljs-string">&quot;cust&quot;</span>, <span class="hljs-string">&quot;vendor&quot;</span>, <span class="hljs-string">&quot;day&quot;</span>])[[<span class="hljs-string">&quot;cust&quot;</span>, <span class="hljs-string">&quot;vendor&quot;</span>, <span class="hljs-string">&quot;day&quot;</span>]].sort_values(<span class="hljs-string">&quot;day&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;same-day duplicates collapsed: <span class="hljs-subst">{before - <span class="hljs-built_in">len</span>(events):,}</span>&quot;</span>)
+per_pair = events.groupby([<span class="hljs-string">&quot;cust&quot;</span>, <span class="hljs-string">&quot;vendor&quot;</span>]).size()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;review days per (customer, vendor) pair:&quot;</span>)
+<span class="hljs-built_in">print</span>(per_pair.clip(upper=<span class="hljs-number">6</span>).value_counts().sort_index().rename({<span class="hljs-number">6</span>: <span class="hljs-string">&quot;6+&quot;</span>}).to_string())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;pairs with &gt;= <span class="hljs-subst">{MIN_PAST_GAPS + <span class="hljs-number">2</span>}</span> review days (usable): <span class="hljs-subst">{(per_pair &gt;= MIN_PAST_GAPS + <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>():,}</span>&quot;</span>)
+
+
+<span class="hljs-comment"># ---- 2. walk-forward: predict every gap from the gaps before it (see ch06_walkforward.py) ----</span>
+wf = walk_forward(events, [<span class="hljs-string">&quot;cust&quot;</span>, <span class="hljs-string">&quot;vendor&quot;</span>], MIN_PAST_GAPS)
+dev = wf[(wf.target_day &gt;= DEV_START) &amp; (wf.target_day &lt; TEST_START)]
+test = wf[wf.target_day &gt;= TEST_START]
+history = wf[wf.target_day &lt; DEV_START]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nwalk-forward predictions: history=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(history):,}</span>  dev=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(dev):,}</span>  test=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(test):,}</span>&quot;</span>)
+
+<span class="hljs-comment"># baseline that needs no per-pair history: the global median gap of the past</span>
+global_gap = <span class="hljs-built_in">float</span>(history.gap.median())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;global median gap in the past: <span class="hljs-subst">{global_gap:<span class="hljs-number">.0</span>f}</span> days&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">frame: pd.DataFrame, pred</span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>]:
+    err = (frame.gap - pred).<span class="hljs-built_in">abs</span>()
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(err.median()), <span class="hljs-built_in">float</span>((err &lt;= TOL_DAYS).mean())
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nTEST period (median absolute error in days, hit rate within +-7 days):&quot;</span>)
+<span class="hljs-keyword">for</span> name, pred <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;global median gap&quot;</span>, global_gap), (<span class="hljs-string">&quot;previous gap&quot;</span>, test.prev_gap),
+                   (<span class="hljs-string">&quot;pair median gap&quot;</span>, test.pair_median)]:
+    mae, hit = score(test, pred)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:&lt;<span class="hljs-number">18</span>}</span> median |error| = <span class="hljs-subst">{mae:<span class="hljs-number">5.1</span>f}</span>   hit rate = <span class="hljs-subst">{hit:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 3. does the regularity score (the gate) carry real signal? ---------------------------</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nTEST: pair-median method, by share of on-time past gaps:&quot;</span>)
+bins = pd.cut(test.share, [-<span class="hljs-number">0.01</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">0.6</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">1.0</span>])
+<span class="hljs-keyword">for</span> interval, sub <span class="hljs-keyword">in</span> test.groupby(bins, observed=<span class="hljs-literal">True</span>):
+    mae, hit = score(sub, sub.pair_median)
+    hit_global = score(sub, global_gap)[<span class="hljs-number">1</span>]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  share <span class="hljs-subst">{<span class="hljs-built_in">str</span>(interval):&lt;<span class="hljs-number">12</span>}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(sub):&gt;<span class="hljs-number">5</span>}</span>  median |error| = <span class="hljs-subst">{mae:<span class="hljs-number">5.1</span>f}</span>  hit rate = <span class="hljs-subst">{hit:<span class="hljs-number">.3</span>f}</span>&quot;</span>
+          <span class="hljs-string">f&quot;   (global gap: <span class="hljs-subst">{hit_global:<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+
+<span class="hljs-comment"># ---- 4. choose the gate threshold on DEV only, then look at TEST once -----------------------</span>
+target_hit = <span class="hljs-number">0.5</span>
+chosen = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> thr <span class="hljs-keyword">in</span> np.arange(<span class="hljs-number">0.3</span>, <span class="hljs-number">1.001</span>, <span class="hljs-number">0.05</span>):
+    sub = dev[dev.share &gt;= thr]
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(sub) &gt;= <span class="hljs-number">200</span> <span class="hljs-keyword">and</span> score(sub, sub.pair_median)[<span class="hljs-number">1</span>] &gt;= target_hit:
+        chosen = <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(thr), <span class="hljs-number">2</span>)
+        <span class="hljs-keyword">break</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nthreshold chosen on dev (first share with hit rate &gt;= <span class="hljs-subst">{target_hit}</span> and n &gt;= 200): <span class="hljs-subst">{chosen}</span>&quot;</span>)
+<span class="hljs-keyword">if</span> chosen <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+    d_sub = dev[dev.share &gt;= chosen]
+    t_sub = test[test.share &gt;= chosen]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  dev : accepted <span class="hljs-subst">{<span class="hljs-built_in">len</span>(d_sub) / <span class="hljs-built_in">len</span>(dev):<span class="hljs-number">.1</span>%}</span>  hit rate <span class="hljs-subst">{score(d_sub, d_sub.pair_median)[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  test: accepted <span class="hljs-subst">{<span class="hljs-built_in">len</span>(t_sub) / <span class="hljs-built_in">len</span>(test):<span class="hljs-number">.1</span>%}</span>  hit rate <span class="hljs-subst">{score(t_sub, t_sub.pair_median)[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>
+          <span class="hljs-string">f&quot;   median |error| <span class="hljs-subst">{score(t_sub, t_sub.pair_median)[<span class="hljs-number">0</span>]:<span class="hljs-number">.1</span>f}</span> days&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  test, rejected: hit rate <span class="hljs-subst">{score(test[test.share &lt; chosen], test[test.share &lt; chosen].pair_median)[<span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>دو نکته‌ی کد: خط <code>sys.path.insert(...)</code> فقط به پایتون می‌گوید فایل‌های کنار همین اسکریپت (مثل <code>snapp_common.py</code> و <code>ch06_walkforward.py</code>) را هم import کند؛ و <code>pd.cut(test.share, [...])</code> مقدارهای پیوسته‌ی <code>share</code> را در بازه‌هایی مثل <code>(0.2, 0.4]</code> می‌ریزد تا بتوانیم برای هر بازه جدا hit rate بگیریم (همان کاری که در فصل 5 دیدی). اجرای اول چند دقیقه طول می‌کشد، چون فایل 476 مگابایتی تکه‌تکه خوانده می‌شود و یک نسخه‌ی کوچک (parquet) کنارش ذخیره می‌شود؛ اجراهای بعدی از همان نسخه می‌خوانند و سریع‌اند.</p>
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reviews: 1,290,549   range: 2015-10-17 .. 2025-01-08
+rows without a valid timestamp: 2   rows without a customer id: 2
+same-day duplicates collapsed: 3,978
+review days per (customer, vendor) pair:
+1     775528
+2      96624
+3      30657
+4      13457
+5       7011
+6+     13909
+pairs with &gt;= 5 review days (usable): 20,920
+
+walk-forward predictions: history=32,782  dev=24,768  test=30,763
+global median gap in the past: 19 days
+
+TEST period (median absolute error in days, hit rate within +-7 days):
+  global median gap  median |error| =  16.0   hit rate = 0.190
+  previous gap       median |error| =  22.0   hit rate = 0.296
+  pair median gap    median |error| =  18.0   hit rate = 0.313
+
+TEST: pair-median method, by share of on-time past gaps:
+  share (-0.01, 0.2] n= 8661  median |error| =  24.0  hit rate = 0.217   (global gap: 0.200)
+  share (0.2, 0.4]   n=12417  median |error| =  20.5  hit rate = 0.278   (global gap: 0.198)
+  share (0.4, 0.6]   n= 4444  median |error| =  14.0  hit rate = 0.372   (global gap: 0.204)
+  share (0.6, 0.8]   n= 4171  median |error| =  11.0  hit rate = 0.437   (global gap: 0.160)
+  share (0.8, 1.0]   n= 1070  median |error| =   2.0  hit rate = 0.766   (global gap: 0.093)
+
+threshold chosen on dev (first share with hit rate &gt;= 0.5 and n &gt;= 200): 0.7
+  dev : accepted 7.2%  hit rate 0.619
+  test: accepted 8.0%  hit rate 0.675   median |error| 3.0 days
+  test, rejected: hit rate 0.281
+</code></pre>
+<div dir="rtl">
+<h3 id="این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</h3>
+<ol>
+<li><strong>داده تمیز نیست، ولی خرابی‌ها کوچک‌اند.</strong> دو ردیف زمان نامعتبر و دو ردیف بدون مشتری حذف شدند. 3,978 نظرِ تکراریِ همان روز برای همان زوج به یک «روز رویداد» تبدیل شد؛ بدون این کار فاصله‌ی صفر پیدا می‌شود و median را خراب می‌کند. اکثر زوج‌ها (775,528 زوج) فقط یک نظر دارند و برای ما بی‌فایده‌اند. فقط 20,920 زوج دست‌کم 5 روز نظر دارند.</li>
+<li><strong>baseline سراسری و فاصله‌ی قبلی:</strong> عدد ثابتِ 19 روز فقط 19٪ پیش‌بینی‌ها را در ±7 روز درست می‌گوید. «فاصله‌ی قبلی» 29.6٪ و median فاصله‌های خودِ زوج 31.3٪ را درست می‌گوید.</li>
+<li><strong>یک تناقض ظاهری و درس آن:</strong> median خطای مطلق «عدد ثابت» (16 روز) از «median خود زوج» (18 روز) کمتر است، ولی hit rate برعکس است (median خطا وضع «نفر وسط» را می‌گوید، hit rate فقط می‌شمارد چند پیش‌بینی نزدیکِ ±7 روز بودند؛ این دو می‌توانند هم‌جهت نباشند). توضیح محتمل (فرضیه): برای زوج‌های نامنظم، median خود زوج اطلاعات چندانی ندارد و عدد سراسری کم‌خطرتر است؛ ولی برای زوج‌های منظم، median خود زوج دقیق‌تر است. هیچ‌کدام از دو معیار به‌تنهایی کافی نیست؛ به همین دلیل به gate نیاز داریم.</li>
+<li><strong>امتیاز منظم‌بودن واقعاً سیگنال دارد.</strong> هرچه <code>share</code> بالاتر باشد، hit rate هم بالاتر است: از 0.22 (سهم تا 0.2) تا 0.77 (سهم بالای 0.8). برای همان بالاترین سطل، baseline سراسری فقط 0.09 بود. یعنی روی داده‌ی واقعی، آشکارساز چیزی می‌داند که baseline نمی‌داند. (<a href="12-glossary.html#term-bucket" class="term">سطل</a>، یعنی یک بازه‌ی <code>share</code>، آخر 1,070 پیش‌بینی دارد؛ به‌اندازه‌ی کافی بزرگ است. نماد <code>(0.8, 1.0]</code> یعنی «بیشتر از 0.8 و حداکثر 1».)</li>
+<li><strong>آستانه را روی <a href="12-glossary.html#term-dev" class="term">dev</a> انتخاب کردیم، نه روی test.</strong> اولین آستانه‌ای که روی dev به hit rate ‏0.5 می‌رسد (با دست‌کم 200 پیش‌بینی، تا سطل کوچک نویز نباشد)، 0.7 بود. خودِ 0.5 و 200 انتخاب ماست؛ در محصول، هدف کسب‌وکار (چقدر دقت لازم است) آن‌ها را تعیین می‌کند. روی dev، 7.2٪ پیش‌بینی‌ها پذیرفته شدند، با hit rate ‏0.62. روی test، 8.0٪ پذیرفته شدند و hit rate ‏0.675 شد، با median خطای 3 روز. پیش‌بینی‌های ردشده فقط hit rate ‏0.28 داشتند. یعنی gate کار کرد و روی داده‌ی نادیده هم تعمیم پیدا کرد.</li>
+</ol>
+<blockquote>
+<p><strong>جمع‌بندی صادقانه:</strong> فقط حدود 8٪ پیش‌بینی‌ها «قابل اعتماد» هستند. برای 92٪ بقیه بهتر است به کاربر نگوییم «نوبت بعدی‌ات فلان روز است»؛ فقط یک حدس کلی نشان بدهیم یا چیزی نشان ندهیم.</p>
+</blockquote>
+</div>
+<div dir="rtl">
+<p><a id="sec-5"></a></p>
+<h2 id="دادهی-دوم-انگلیسی-خریدهای-تکراری-در-online-retail-ii">داده‌ی دوم (انگلیسی): خریدهای تکراری در Online Retail II</h2>
+<h3 id="سؤال-را-برعکس-میکنیم">سؤال را برعکس می‌کنیم</h3>
+<p>در بخش قبل پرسیدیم «اگر نظر بعدی بیاید، کِی می‌آید؟». حالا سؤال دیگری می‌پرسیم که در محصول هم رایج است: <strong>«در 60 روز آینده، آیا این مشتری این کالا را دوباره می‌خرد؟ و اگر بله، در تاریخ پیش‌بینی‌شده؟»</strong> این بار از <strong><a href="12-glossary.html#term-cutoff" class="term">cutoff</a></strong> استفاده می‌کنیم: یک تاریخ ثابت را «امروز» فرض می‌کنیم، فقط داده‌ی قبل از آن را می‌بینیم و بعد آینده را با واقعیت مقایسه می‌کنیم.</p>
+<p>مجموعه‌داده‌ی <strong>UCI Online Retail II</strong> تراکنش‌های یک فروشگاه آنلاین هدایای بریتانیایی است (از 1 دسامبر 2009 تا 9 دسامبر 2011، حدود 1.067 میلیون ردیف). طبق توضیح خود UCI، بسیاری از مشتری‌ها عمده‌فروش‌اند. مجوز آن <strong>CC BY 4.0</strong> است.</p>
+<p>فایل یک Excel حدود 45 مگابایتی است. <strong>اجرای اول حدود 2 تا 3 دقیقه</strong> برای خواندن Excel با <code>openpyxl</code> طول می‌کشد؛ بعد یک <a href="12-glossary.html#term-csv" class="term">CSV</a> تمیز کنار داده ذخیره می‌شود و اجراهای بعدی چند ثانیه‌ای می‌شوند.</p>
+<p>پاک‌سازی: ردیف‌های بدون <code>Customer ID</code> حذف می‌شوند؛ فاکتورهای شروع‌شده با <code>C</code> (برگشتی یا لغو) هم حذف می‌شوند؛ فقط <code>Quantity &gt; 0</code> و <code>Price &gt; 0</code> می‌ماند؛ و فقط کالاهای واقعی نگه داشته می‌شوند (کد کالا با 5 رقم شروع شود، چون کدهایی مثل <code>POST</code> هزینه‌ی ارسال‌اند). بعد هر زوج (مشتری، محصول) را در سطح <strong>روز</strong> جمع می‌کنیم.</p>
+<p><strong>ارزیابی:</strong> برای زوج‌هایی که تا <code>2011-06-30</code> دست‌کم 5 روز خرید داشته‌اند، تاریخ بعدی را برابر <code>آخرین خرید + median فاصله‌ها</code> می‌گیریم. فقط زوج‌هایی را می‌شماریم که تاریخ پیش‌بینی‌شده‌شان در 60 روز بعد از cutoff می‌افتد. «Hit» یعنی اولین خرید واقعی بعد از cutoff حداکثر 7 روز با تاریخ پیش‌بینی‌شده فاصله دارد. برای انصاف، همه‌ی روش‌ها با همین یک معیار سنجیده می‌شوند و <strong>تاریخ پیش‌بینی برای همه یکسان است</strong>؛ تفاوت فقط در این است که آشکارساز بعضی زوج‌ها را «قابل اعتماد» اعلام می‌کند.</p>
+<blockquote>
+<p>مقایسه‌ی <a href="12-glossary.html#term-pandas" class="term">pandas</a> و <a href="12-glossary.html#term-polars" class="term">polars</a>: برای محاسبه‌ی «فاصله‌ی بین دو خرید متوالی هر زوج»، در pandas از <code>groupby(...)[&quot;day&quot;].diff()</code> و در polars از <code>pl.col(&quot;day&quot;).diff().over([...])</code> استفاده می‌کنیم (<code>over</code> یک <strong>window function</strong> است: محاسبه را برای هر گروه انجام می‌دهد ولی نتیجه را به همان ردیف‌ها برمی‌گرداند). کد زیر هر دو را اجرا می‌کند و مجموع فاصله‌ها را مقایسه می‌کند تا معلوم شود معادل‌اند.</p>
+</blockquote>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - recurring purchases in UCI Online Retail II, evaluated on a held-out period.
+
+Run from the project root:  uv run python code/ch06_retail_cadence.py
+The first run parses a 45 MB Excel file (about 2-3 minutes) and caches a CSV next to it.
+Dataset: UCI &quot;Online Retail II&quot; (CC BY 4.0), a UK online gift-ware wholesaler, 2009-2011.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">from</span> datetime <span class="hljs-keyword">import</span> date, timedelta
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">import</span> polars <span class="hljs-keyword">as</span> pl
+
+<span class="hljs-keyword">from</span> ch06_cadence <span class="hljs-keyword">import</span> cadence_stats
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_dir
+
+FOLDER = dataset_dir(<span class="hljs-string">&quot;online-retail-ii&quot;</span>)  <span class="hljs-comment"># data/online-retail-ii/ (downloaded + SHA-256 checked)</span>
+CACHE = FOLDER / <span class="hljs-string">&quot;events_clean.csv&quot;</span>
+CUTOFF = pd.Timestamp(<span class="hljs-string">&quot;2011-06-30&quot;</span>)  <span class="hljs-comment"># we &quot;stand&quot; here and look only at the past</span>
+HORIZON_DAYS = <span class="hljs-number">60</span>                    <span class="hljs-comment"># predictions whose date falls in the next 60 days are scored</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_events</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;One row per (customer, product, day) with the total quantity bought that day.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> CACHE.exists():
+        <span class="hljs-keyword">return</span> pd.read_csv(CACHE, parse_dates=[<span class="hljs-string">&quot;day&quot;</span>])
+    xlsx = FOLDER / <span class="hljs-string">&quot;online_retail_II.xlsx&quot;</span>
+    sheets = pd.read_excel(xlsx, sheet_name=<span class="hljs-literal">None</span>, engine=<span class="hljs-string">&quot;openpyxl&quot;</span>, dtype={<span class="hljs-string">&quot;Invoice&quot;</span>: <span class="hljs-built_in">str</span>, <span class="hljs-string">&quot;StockCode&quot;</span>: <span class="hljs-built_in">str</span>})
+    df = pd.concat(sheets.values(), ignore_index=<span class="hljs-literal">True</span>)
+    df = df.dropna(subset=[<span class="hljs-string">&quot;Customer ID&quot;</span>])
+    df = df[~df[<span class="hljs-string">&quot;Invoice&quot;</span>].<span class="hljs-built_in">str</span>.startswith(<span class="hljs-string">&quot;C&quot;</span>)]               <span class="hljs-comment"># cancellations / returns</span>
+    df = df[(df[<span class="hljs-string">&quot;Quantity&quot;</span>] &gt; <span class="hljs-number">0</span>) &amp; (df[<span class="hljs-string">&quot;Price&quot;</span>] &gt; <span class="hljs-number">0</span>)]
+    df = df[df[<span class="hljs-string">&quot;StockCode&quot;</span>].<span class="hljs-built_in">str</span>.<span class="hljs-keyword">match</span>(<span class="hljs-string">r&quot;^\d{5}&quot;</span>)]             <span class="hljs-comment"># real products (drop POST, M, DOT...)</span>
+    df[<span class="hljs-string">&quot;customer&quot;</span>] = df[<span class="hljs-string">&quot;Customer ID&quot;</span>].astype(<span class="hljs-built_in">int</span>)
+    df[<span class="hljs-string">&quot;day&quot;</span>] = df[<span class="hljs-string">&quot;InvoiceDate&quot;</span>].dt.normalize()
+    ev = (
+        df.groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;StockCode&quot;</span>, <span class="hljs-string">&quot;day&quot;</span>], as_index=<span class="hljs-literal">False</span>)[<span class="hljs-string">&quot;Quantity&quot;</span>].<span class="hljs-built_in">sum</span>()
+        .rename(columns={<span class="hljs-string">&quot;StockCode&quot;</span>: <span class="hljs-string">&quot;product&quot;</span>, <span class="hljs-string">&quot;Quantity&quot;</span>: <span class="hljs-string">&quot;qty&quot;</span>})
+    )
+    ev.to_csv(CACHE, index=<span class="hljs-literal">False</span>)
+    <span class="hljs-keyword">return</span> ev
+
+
+events = load_events()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;events (customer x product x day): <span class="hljs-subst">{<span class="hljs-built_in">len</span>(events):,}</span>   &quot;</span>
+      <span class="hljs-string">f&quot;customers: <span class="hljs-subst">{events.customer.nunique():,}</span>   products: <span class="hljs-subst">{events[<span class="hljs-string">&#x27;product&#x27;</span>].nunique():,}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;date range: <span class="hljs-subst">{events.day.<span class="hljs-built_in">min</span>().date()}</span> .. <span class="hljs-subst">{events.day.<span class="hljs-built_in">max</span>().date()}</span>&quot;</span>)
+
+<span class="hljs-comment"># Optional detour: the same &#x27;gap between purchases&#x27; computation in polars, to show both give</span>
+<span class="hljs-comment"># the same numbers (polars 2.x: group_by + diff over a sorted column).</span>
+pl_gaps = (
+    pl.from_pandas(events)
+    .sort([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>, <span class="hljs-string">&quot;day&quot;</span>])
+    .with_columns((pl.col(<span class="hljs-string">&quot;day&quot;</span>).diff().over([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>]).dt.total_days()).alias(<span class="hljs-string">&quot;gap&quot;</span>))
+    .drop_nulls(<span class="hljs-string">&quot;gap&quot;</span>)[<span class="hljs-string">&quot;gap&quot;</span>]
+    .<span class="hljs-built_in">sum</span>()
+)
+pd_ev = events.sort_values([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>, <span class="hljs-string">&quot;day&quot;</span>])
+pd_gaps = pd_ev.groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>])[<span class="hljs-string">&quot;day&quot;</span>].diff().dt.days.dropna().<span class="hljs-built_in">sum</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;sum of all gaps: polars=<span class="hljs-subst">{pl_gaps:<span class="hljs-number">.0</span>f}</span> pandas=<span class="hljs-subst">{pd_gaps:<span class="hljs-number">.0</span>f}</span> equal=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(pl_gaps) == <span class="hljs-built_in">int</span>(pd_gaps)}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- Detect on the past only ------------------------------------------------------</span>
+past = events[events.day &lt;= CUTOFF]
+future = events[events.day &gt; CUTOFF]
+first_after = future.groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>])[<span class="hljs-string">&quot;day&quot;</span>].<span class="hljs-built_in">min</span>()
+qty_after = future.sort_values(<span class="hljs-string">&quot;day&quot;</span>).groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>])[<span class="hljs-string">&quot;qty&quot;</span>].first()
+
+EVAL_TOL = <span class="hljs-number">7</span>  <span class="hljs-comment"># days: one fixed yardstick for every method, so comparisons are fair</span>
+
+rows = []
+<span class="hljs-keyword">for</span> (cust, prod), g <span class="hljs-keyword">in</span> past.groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;product&quot;</span>]):
+    days = [d.date() <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> g[<span class="hljs-string">&quot;day&quot;</span>]]
+    c = cadence_stats(days)  <span class="hljs-comment"># None if &lt; 5 events or median gap &lt; 5 days</span>
+    <span class="hljs-keyword">if</span> c <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-keyword">continue</span>
+    last = <span class="hljs-built_in">max</span>(days)
+    rows.append(
+        {
+            <span class="hljs-string">&quot;customer&quot;</span>: cust, <span class="hljs-string">&quot;product&quot;</span>: prod, <span class="hljs-string">&quot;n_events&quot;</span>: c.n_events,
+            <span class="hljs-string">&quot;has_cadence&quot;</span>: c.share_on_time &gt;= <span class="hljs-number">0.6</span>,
+            <span class="hljs-string">&quot;label&quot;</span>: c.label, <span class="hljs-string">&quot;period&quot;</span>: c.period_days, <span class="hljs-string">&quot;share&quot;</span>: c.share_on_time,
+            <span class="hljs-string">&quot;confidence&quot;</span>: c.confidence,
+            <span class="hljs-comment"># the date prediction is identical for gated and ungated pairs:</span>
+            <span class="hljs-string">&quot;pred_date&quot;</span>: pd.Timestamp(c.next_date(last)),
+            <span class="hljs-string">&quot;typ_qty&quot;</span>: <span class="hljs-built_in">float</span>(g[<span class="hljs-string">&quot;qty&quot;</span>].median()),
+            <span class="hljs-string">&quot;last_qty&quot;</span>: <span class="hljs-built_in">float</span>(g.sort_values(<span class="hljs-string">&quot;day&quot;</span>)[<span class="hljs-string">&quot;qty&quot;</span>].iloc[-<span class="hljs-number">1</span>]),
+        }
+    )
+pairs = pd.DataFrame(rows)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\npairs with &gt;= 5 purchase days and median gap &gt;= 5d before the cutoff: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(pairs):,}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  accepted as recurring (share on time &gt;= 0.6): <span class="hljs-subst">{pairs.has_cadence.<span class="hljs-built_in">sum</span>():,}</span> (<span class="hljs-subst">{pairs.has_cadence.mean():<span class="hljs-number">.1</span>%}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  labels:&quot;</span>, pairs[pairs.has_cadence].label.value_counts().head(<span class="hljs-number">6</span>).to_dict())
+
+<span class="hljs-comment"># ---- Score: only pairs whose predicted date falls inside the evaluation horizon ----</span>
+end = CUTOFF + timedelta(days=HORIZON_DAYS)
+scored = pairs[pairs.pred_date.between(CUTOFF + timedelta(days=<span class="hljs-number">1</span>), end)].copy()
+key = <span class="hljs-built_in">list</span>(<span class="hljs-built_in">zip</span>(scored[<span class="hljs-string">&quot;customer&quot;</span>], scored[<span class="hljs-string">&quot;product&quot;</span>]))
+scored[<span class="hljs-string">&quot;actual_date&quot;</span>] = [first_after.get(k, pd.NaT) <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> key]
+scored[<span class="hljs-string">&quot;actual_qty&quot;</span>] = [qty_after.get(k, np.nan) <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> key]
+scored[<span class="hljs-string">&quot;err_days&quot;</span>] = (scored.actual_date - scored.pred_date).dt.days
+scored[<span class="hljs-string">&quot;hit&quot;</span>] = scored.err_days.<span class="hljs-built_in">abs</span>() &lt;= EVAL_TOL  <span class="hljs-comment"># NaN (no purchase yet) compares False</span>
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nscored pairs (predicted date in the next <span class="hljs-subst">{HORIZON_DAYS}</span> days): <span class="hljs-subst">{<span class="hljs-built_in">len</span>(scored):,}</span>&quot;</span>)
+groups = [
+    (<span class="hljs-string">&quot;ungated: every pair&quot;</span>, scored),
+    (<span class="hljs-string">&quot;gated: detector said &#x27;recurring&#x27;&quot;</span>, scored[scored.has_cadence]),
+    (<span class="hljs-string">&quot;rejected by the detector&quot;</span>, scored[~scored.has_cadence]),
+]
+<span class="hljs-keyword">for</span> name, sub <span class="hljs-keyword">in</span> groups:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:&lt;<span class="hljs-number">36</span>}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(sub):&gt;<span class="hljs-number">5</span>}</span>  hit rate (+-<span class="hljs-subst">{EVAL_TOL}</span>d)=<span class="hljs-subst">{sub.hit.mean():<span class="hljs-number">.3</span>f}</span>  &quot;</span>
+          <span class="hljs-string">f&quot;bought at all=<span class="hljs-subst">{sub.actual_date.notna().mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nhit rate by share of on-time gaps (the detector&#x27;s evidence):&quot;</span>)
+<span class="hljs-built_in">print</span>(scored.groupby(pd.cut(scored.share, [-<span class="hljs-number">0.01</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">0.6</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">1.0</span>]), observed=<span class="hljs-literal">True</span>)
+      .agg(n=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;size&quot;</span>), hit_rate=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>)).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;hit rate by number of past purchase days:&quot;</span>)
+<span class="hljs-built_in">print</span>(scored.groupby(pd.cut(scored.n_events, [<span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>, <span class="hljs-number">8</span>, <span class="hljs-number">12</span>, <span class="hljs-number">1000</span>]), observed=<span class="hljs-literal">True</span>)
+      .agg(n=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;size&quot;</span>), hit_rate=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>)).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;hit rate by median gap (days):&quot;</span>)
+<span class="hljs-built_in">print</span>(scored.groupby(pd.cut(scored.period, [<span class="hljs-number">0</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">40</span>, <span class="hljs-number">80</span>, <span class="hljs-number">1000</span>]), observed=<span class="hljs-literal">True</span>)
+      .agg(n=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;size&quot;</span>), hit_rate=(<span class="hljs-string">&quot;hit&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>)).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># Quantity, scored on pairs that did buy in the window: is the typical quantity within 25%?</span>
+q = scored[scored.actual_qty.notna()]
+within = <span class="hljs-keyword">lambda</span> pred: <span class="hljs-built_in">float</span>(((q.actual_qty - pred).<span class="hljs-built_in">abs</span>() &lt;= <span class="hljs-number">0.25</span> * q.actual_qty).mean())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nquantity (n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(q)}</span> pairs that bought): within 25% of actual -&gt; &quot;</span>
+      <span class="hljs-string">f&quot;median-of-history <span class="hljs-subst">{within(q.typ_qty):<span class="hljs-number">.3</span>f}</span>  last-value <span class="hljs-subst">{within(q.last_qty):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">events (customer x product x day): 759,501   customers: 5,852   products: 4,619
+date range: 2009-12-01 .. 2011-12-09
+sum of all gaps: polars=27895135 pandas=27895135 equal=True
+
+pairs with &gt;= 5 purchase days and median gap &gt;= 5d before the cutoff: 11,999
+  accepted as recurring (share on time &gt;= 0.6): 1,806 (15.1%)
+  labels: {&#x27;quarterly&#x27;: 316, &#x27;monthly&#x27;: 150, &#x27;weekly&#x27;: 66, &#x27;every 56 days&#x27;: 46, &#x27;biweekly&#x27;: 43, &#x27;every 42 days&#x27;: 41}
+
+scored pairs (predicted date in the next 60 days): 3,773
+  ungated: every pair                  n= 3773  hit rate (+-7d)=0.153  bought at all=0.752
+  gated: detector said &#x27;recurring&#x27;     n=  522  hit rate (+-7d)=0.113  bought at all=0.747
+  rejected by the detector             n= 3251  hit rate (+-7d)=0.159  bought at all=0.753
+
+hit rate by share of on-time gaps (the detector&#x27;s evidence):
+                 n  hit_rate
+share                       
+(-0.01, 0.2]  1067     0.121
+(0.2, 0.4]    1207     0.181
+(0.4, 0.6]    1156     0.169
+(0.6, 0.8]     306     0.105
+(0.8, 1.0]      37     0.054
+hit rate by number of past purchase days:
+               n  hit_rate
+n_events                  
+(4, 5]      1062     0.100
+(5, 6]       737     0.111
+(6, 8]       871     0.147
+(8, 12]      699     0.203
+(12, 1000]   404     0.295
+hit rate by median gap (days):
+               n  hit_rate
+period                    
+(0, 10]       54     0.556
+(10, 20]     221     0.308
+(20, 40]     912     0.207
+(40, 80]    1868     0.130
+(80, 1000]   718     0.065
+
+quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-history 0.561  last-value 0.555
+</code></pre>
+<div dir="rtl">
+<h3 id="نتیجهی-این-بخش-یک-نتیجهی-منفی-و-چرا-ارزشمند-است">نتیجه‌ی این بخش: یک نتیجه‌ی منفی (و چرا ارزشمند است)</h3>
+<ol>
+<li><strong>gate کمکی نکرد.</strong> از 11,999 زوج، 1,806 زوج (15.1٪) «منظم» تشخیص داده شدند. در بین 3,773 زوجی که ارزیابی شدند، hit rate همه‌ی زوج‌ها 0.153 بود؛ برای زوج‌های <strong>تأییدشده</strong> 0.113 (522 زوج) و برای <strong>ردشده‌ها</strong> 0.159. یعنی <a href="12-glossary.html#term-label" class="term">برچسب</a> «منظم» حتی کمی بدتر از «نامنظم» بود.</li>
+<li><strong>امتیاز منظم‌بودن (<code>share</code>) سیگنال نداشت:</strong> hit rate با آن به‌طور یکنواخت بالا نمی‌رود (از 0.121 به 0.181 می‌رسد، بعد پایین می‌آید) و در بالاترین سطل (0.8 تا 1) به 0.054 می‌رسد (فقط 37 زوج). اما با <strong>تعداد روزهای خرید قبلی</strong> به‌شدت بالا می‌رود (0.100 با 5 روز تا 0.295 با بیش از 12 روز) و با <strong>کوتاه بودن دوره</strong> هم (0.556 برای دوره‌های حداکثر 10 روز، تا 0.065 برای بیش از 80 روز).</li>
+<li>فرضیه‌ی ما (اثبات‌نشده): با 5 یا 6 رویداد، <code>share</code> بالا اغلب اتفاقی است (در شبیه‌سازی هم حدود 5٪ سری‌های تصادفی پذیرفته می‌شدند) و رفتار عمده‌فروش‌ها واقعاً «سفارش دوره‌ای دقیق» نیست، بلکه سفارش‌های موردی است. برای آزمودن این فرضیه به داده‌ی بیشتر یا بازه‌ی دیگری نیاز داریم.</li>
+<li><strong>مقدار (quantity):</strong> پیش‌بینی «median مقدارهای قبلی» و «آخرین مقدار» تقریباً مثل هم‌اند (0.561 در برابر 0.555 از زوج‌هایی که خریدند، در محدوده‌ی ±25٪ خطا).</li>
+<li>75٪ زوج‌ها تا 9 دسامبر 2011 دوباره خریدند (<code>bought at all</code>)؛ پس مشکل در <strong>زمان‌بندی</strong> است، نه در اینکه بخرند یا نه.</li>
+</ol>
+<p><a id="sec-6"></a></p>
+<h2 id="چرا-دو-داده-دو-نتیجه">چرا دو داده، دو نتیجه؟</h2>
+<p>روی اسنپ‌فود gate کار کرد و روی Online Retail نکرد. این تناقض نیست؛ دو آزمایش سه تفاوت دارند که دست‌کم بخشی از ماجرا را توضیح می‌دهند (اثر هر کدام را جداگانه آزمایش نکرده‌ایم، پس این‌ها فرضیه‌اند):</p>
+<ul>
+<li><strong>شکل سؤال فرق داشت.</strong> در اسنپ‌فود فقط فاصله‌هایی را امتحان کردیم که اتفاق افتادند؛ در Online Retail هر زوجی را که «باید» می‌خرید امتحان کردیم، حتی اگر هرگز نخرد (25٪ نخریدند).</li>
+<li><strong>انتخاب آستانه فرق داشت.</strong> در اسنپ‌فود آستانه را روی بخش <code>dev</code> جدا انتخاب کردیم و روی <code>test</code> نادیده سنجیدیم. در Online Retail همان آستانه‌ی 0.6 بخش شهود را بدون هیچ تنظیمی به کار بردیم.</li>
+<li><strong>ماهیت داده فرق داشت.</strong> مشتری‌های یک رستوران احتمالاً عادت‌های منظم‌تری دارند؛ مشتری‌های عمده‌فروش بیشتر سفارش موردی می‌دهند.</li>
+</ul>
+<p><strong>درس‌ها:</strong> (الف) آشکارسازی که روی داده‌ی شبیه‌سازی‌شده عالی کار می‌کند ممکن است روی داده‌ی واقعی بی‌ارزش باشد؛ فقط ارزیابی روی آینده‌ی واقعی تصمیم می‌گیرد. (ب) قبل از فرستادن یک gate به محصول، باید نشان بدهی که نسبت به baseline بهبود واقعی (lift، یعنی چقدر بهتر از baseline) دارد؛ اینجا نداشت. (ج) نتیجه‌ی یک مجموعه‌داده را به مجموعه‌داده‌ی دیگر تعمیم نده و همیشه روی داده‌های خودت بسنج.</p>
+<p><a id="sec-7"></a></p>
+<h2 id="چطور-درست-ارزیابی-کنیم">چطور درست ارزیابی کنیم</h2>
+<ul>
+<li><strong>cutoff زمانی یا <a href="12-glossary.html#term-walk-forward" class="term">walk-forward</a>:</strong> تشخیص با داده‌ی تا یک تاریخ، ارزیابی با رویدادهای بعد از آن. تقسیم تصادفی نشت اطلاعات از آینده است.</li>
+<li><strong>یک معیار برای همه‌ی روش‌ها</strong> و <strong>baseline</strong> (اینجا: عدد ثابت سراسری و فاصله‌ی قبلی).</li>
+<li><strong>سطل‌بندی hit rate بر اساس امتیاز</strong> (مثل جدول <code>share</code>) تا ببینی امتیاز اصلاً سیگنال دارد یا نه. اگر امتیاز بالاتر hit بیشتری نمی‌دهد، آن را به کاربر نشان نده.</li>
+<li><strong>انتخاب آستانه روی بخش جدا (dev)</strong> و سنجش یک‌باره روی test.</li>
+<li><strong>حجم نمونه:</strong> سطل‌های کوچک (مثل 37 زوج) پر از نویزند.</li>
+<li><strong>شبیه‌سازی</strong> برای آزمودن درستیِ منطق، <strong>داده‌ی واقعی</strong> برای آزمودن ارزش.</li>
+</ul>
+<p><a id="sec-8"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li>یکی نکردن رویدادهای هم‌روز (دو نظر در یک روز یعنی فاصله‌ی صفر که median را خراب می‌کند). ما هم‌روزها را یکی می‌کنیم.</li>
+<li>استفاده از دوره‌ی ثابت <code>30</code> برای «ماهانه» (فاصله‌ی واقعی 28 تا 31 روز است؛ برای ماهانه‌ی تقویمی باید «همان روز ماه» مدل شود).</li>
+<li>نگرفتن تلورانس از خودِ داده.</li>
+<li>پذیرفتن سری با 3 رویداد («هر دو فاصله یکسان بودند!» شانس است).</li>
+<li>ادعای «دقت 90٪» بدون اینکه بدانی baseline چند بود.</li>
+<li>فراموش کردن اینکه رویداد بعدی ممکن است اصلاً رخ ندهد (مثلاً مشتری رفته است). کنار تاریخ باید «احتمال رخ‌دادن» هم داشته باشیم.</li>
+<li>چاپ یا ذخیره‌ی شناسه‌ی واقعی مشتری. اول هش کن، بعد کار کن.</li>
+</ul>
+<p><a id="sec-9"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> آشکارساز را طوری تغییر بده که فاصله‌ی نزدیک به <code>2 × period</code> را هم «سر وقت» بداند (یک رویداد جاافتاده). روی سری‌های منظم با 25٪ رویداد جاافتاده، recall و false accept را با نسخه‌ی اصلی مقایسه کن.</p>
+<details>
+<summary>راه‌حل</summary>
+<p>در <code>code/ch06_exercises.py</code> (اجرا: <code>uv run python code/ch06_exercises.py</code>؛ کد این فایل را در متن نیاورده‌ایم) تابع <code>detect_with_skips</code> شرط «سر وقت» را به <code>|gap - period| &lt;= tol</code> یا <code>|gap - 2*period| &lt;= tol</code> تغییر می‌دهد. نتیجه (از خروجی انتهای فصل): recall از 60.2٪ به 81.0٪ می‌رسد، <strong>ولی false accept هم از 2.6٪ به 9.8٪ می‌رسد.</strong> هر تغییری که آشکارساز را «بخشنده‌تر» کند، دقت را قربانی می‌کند؛ این مصالحه را باید با هزینه‌ی هر نوع خطا سنجید.</p>
+</details>
+<p><strong>تمرین 2.</strong> آستانه‌ی <code>min_share</code> را بین 0.5 و 0.9 تغییر بده (دوره‌ی 30 روز، لرزش 2 روز، 10٪ رویداد جاافتاده، 8 رویداد) و recall و false accept را گزارش کن. کدام مقدار را انتخاب می‌کنی؟</p>
+<details>
+<summary>راه‌حل</summary>
+<p>نتیجه (به‌صورت recall و false accept): با 0.5: 99.4٪ و 12.6٪؛ با 0.6: 85.2٪ و 2.6٪؛ با 0.7: 85.4٪ و 1.6٪؛ با 0.8: 57.2٪ و 0.2٪؛ با 0.9: 22.8٪ و 0.0٪. بین 0.6 و 0.7 تقریباً recall عوض نمی‌شود ولی false accept کمتر می‌شود؛ پس 0.7 در این تنظیم مصالحه‌ی خوبی به نظر می‌رسد. اما این نتیجه روی شبیه‌سازی است؛ آستانه‌ی نهایی را باید روی یک مجموعه‌ی جدا از داده‌ی واقعی خودت انتخاب کنی، همان‌طور که در اسنپ‌فود کردیم.</p>
+</details>
+<p><strong>تمرین 3 (مفهومی).</strong> چرا در این فصل تقسیم تصادفی train/test به‌کار نبردیم؟</p>
+<details>
+<summary>راه‌حل</summary>
+<p>چون پیش‌بینی ما رو به آینده است. در تقسیم تصادفی، رویدادهای «بعدیِ» یک زوج می‌توانند در مجموعه‌ی آموزش (و تشخیص دوره) باشند و عملاً آینده را دیده‌ایم (نشت زمانی). cutoff زمانی و walk-forward شرایط واقعی را شبیه‌سازی می‌کنند: در تاریخ T فقط چیزی در دست است که تا T رخ داده باشد.</p>
+</details>
+<p><strong>تمرین 4 (داده‌ی فارسی).</strong> در اسنپ‌فود، حداقل تعداد فاصله‌های گذشته (<code>MIN_PAST_GAPS</code>) را 2، 3 و 5 بگذار. تعداد پیش‌بینی‌ها، hit rate کلی و عملکرد gate چه می‌شود؟</p>
+<details>
+<summary>راه‌حل</summary>
+<p>اسکریپت <code>code/ch06_exercise_min_history.py</code> همین را اجرا می‌کند (خروجی انتهای فصل). با 2 فاصله، 40,823 پیش‌بینی داریم و hit rate کلی 0.275 است. با 3 فاصله 30,763 پیش‌بینی و 0.313. با 5 فاصله فقط 19,919 پیش‌بینی، ولی hit rate ‏0.363. gate با آستانه‌ی 0.7 هم در هر سه حالت کار می‌کند: به‌ترتیب 12.7٪ پیش‌بینی‌ها را با hit rate ‏0.465 می‌پذیرد، بعد 8.0٪ را با 0.675 و در آخر 7.8٪ را با 0.781. مصالحه‌ی کلاسیک: هرچه تاریخچه‌ی بیشتری بخواهی، دقت بالاتر می‌رود ولی تعداد زوج‌هایی که پیش‌بینی می‌گیرند کمتر می‌شود.</p>
+</details>
+</div>
+<div dir="rtl">
+<p>خروجی تمرین‌های 1 و 2 (از <code>code/ch06_exercises.py</code>):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">
+--- exercise 1 ---
+regular series with 25% skipped events: plain accepts 60.2%, skip-aware accepts 81.0%
+random series: plain false-accepts 2.6%, skip-aware 9.8%
+
+--- exercise 2 ---
+min_share=0.5: recall=99.4% false-accept=12.6%
+min_share=0.6: recall=85.2% false-accept=2.6%
+min_share=0.7: recall=85.4% false-accept=1.6%
+min_share=0.8: recall=57.2% false-accept=0.2%
+min_share=0.9: recall=22.8% false-accept=0.0%
+</code></pre>
+<div dir="rtl">
+<p>خروجی تمرین 4 (از <code>code/ch06_exercise_min_history.py</code>):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">min past gaps=2: test predictions= 40823  hit rate=0.275  gate (share &gt;= 0.7) accepts 12.7%, hit rate 0.465
+min past gaps=3: test predictions= 30763  hit rate=0.313  gate (share &gt;= 0.7) accepts 8.0%, hit rate 0.675
+min past gaps=5: test predictions= 19919  hit rate=0.363  gate (share &gt;= 0.7) accepts 7.8%, hit rate 0.781
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-10"></a></p>
+<h2 id="منابع">منابع</h2>
+<ul>
+<li>scipy، <code>median_abs_deviation</code> (پارامتر <code>scale=&quot;normal&quot;</code>): <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html</a></li>
+<li>polars، <code>Expr.over</code>: <a href="https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.over.html" target="_blank" rel="noopener">https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.over.html</a></li>
+<li>polars، <code>Expr.diff</code>: <a href="https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.diff.html" target="_blank" rel="noopener">https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.diff.html</a></li>
+<li>pandas، <code>Series.diff</code>: <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.diff.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.Series.diff.html</a></li>
+<li>pandas، <code>DataFrame.groupby</code>: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html</a></li>
+<li>pandas، <code>util.hash_array</code> (هش کلیددار برای pseudonymization): <a href="https://pandas.pydata.org/docs/reference/api/pandas.util.hash_array.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.util.hash_array.html</a></li>
+<li>pandas، <code>read_csv</code> (پارامتر <code>usecols</code> و <code>chunksize</code>): <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html" target="_blank" rel="noopener">https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html</a></li>
+<li>داده‌ی اسنپ‌فود (Apache-2.0 طبق کارت مجموعه): <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></li>
+<li>داده‌ی Online Retail II: Chen, D. (2019). UCI (CC BY 4.0): <a href="https://doi.org/10.24432/C5CG6D" target="_blank" rel="noopener">https://doi.org/10.24432/C5CG6D</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="05-forecasting.html"><span>قبلی</span>فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a><a class="pager-next" href="07-quantile-suggestions.html"><span>بعدی</span>فصل 7: پیشنهاد سقف و آستانه با quantile</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/06-recurring-events.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#شهود-چرا-نمیشود-فقط-گفت-هر-7-روز">شهود: چرا نمی‌شود فقط گفت «هر 7 روز»؟</a></li><li class="l3"><a href="#پیشنیاز-کوتاه-mad-و-تلورانس">پیش‌نیاز کوتاه: MAD و تلورانس</a></li><li class="l2"><a href="#کد-1-خودِ-آشکارساز-و-چهار-مثال-دستساز">کد 1: خودِ آشکارساز (و چهار مثال دست‌ساز)</a></li><li class="l2"><a href="#کد-2-آزمودن-روی-دادهای-که-جوابش-را-میدانیم">کد 2: آزمودن روی داده‌ای که جوابش را می‌دانیم</a></li><li class="l2"><a href="#دادهی-واقعی-1-فارسی-نظرهای-تکراری-مشتریها-در-اسنپفود">داده‌ی واقعی 1 (فارسی): نظرهای تکراری مشتری‌ها در اسنپ‌فود</a></li><li class="l3"><a href="#داده-و-یک-تقریب-مهم">داده و یک تقریب مهم</a></li><li class="l3"><a href="#حریم-خصوصی-اول-هش-کن-بعد-کار-کن">حریم خصوصی: اول هش کن، بعد کار کن</a></li><li class="l3"><a href="#سؤال-و-روش-ارزیابی">سؤال و روش ارزیابی</a></li><li class="l3"><a href="#این-اعداد-چه-میگویند">این اعداد چه می‌گویند؟</a></li><li class="l2"><a href="#دادهی-دوم-انگلیسی-خریدهای-تکراری-در-online-retail-ii">داده‌ی دوم (انگلیسی): خریدهای تکراری در Online Retail II</a></li><li class="l3"><a href="#سؤال-را-برعکس-میکنیم">سؤال را برعکس می‌کنیم</a></li><li class="l3"><a href="#نتیجهی-این-بخش-یک-نتیجهی-منفی-و-چرا-ارزشمند-است">نتیجه‌ی این بخش: یک نتیجه‌ی منفی (و چرا ارزشمند است)</a></li><li class="l2"><a href="#چرا-دو-داده-دو-نتیجه">چرا دو داده، دو نتیجه؟</a></li><li class="l2"><a href="#چطور-درست-ارزیابی-کنیم">چطور درست ارزیابی کنیم</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

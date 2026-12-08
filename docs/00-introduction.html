@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html" class="active" aria-current="page">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-0-مقدمه-این-دوره-چیست-و-چطور-از-آن-بیشترین-استفاده-را-ببری">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف این فصل:</strong> قبل از نصب هر چیزی بدانی کجا می‌روی، چرا این مسیر را انتخاب کرده‌ایم و آخرش چه چیزی می‌توانی بسازی. خواندنش حدود نیم ساعت است و کدی ندارد.</p>
+</blockquote>
+</div>
+<div dir="rtl">
+<p><a href="index.html">فهرست دوره</a> · فصل بعد: <a href="00-setup.html">راه‌اندازی و ذهنیت مدل سبک</a></p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-1"></a></p>
+<h2 id="1-این-دوره-چیست">1. این دوره چیست؟</h2>
+<p>اگر برنامه‌نویس بک‌اند هستی (مثلاً با <a href="12-glossary.html#term-typescript" class="term">TypeScript</a>) و تا حالا شنیده‌ای «یادگیری ماشین» یعنی <a href="12-glossary.html#term-gpu" class="term">GPU</a>، میلیون‌ها عدد (وزن) برای یادگیری و یک تیم تحقیقاتی، این دوره برای توست. ایده‌ی اصلی ساده است: <strong>بخش بزرگی از هوشی که در محصول‌های واقعی می‌بینی با ابزارهای خیلی کوچک ساخته می‌شود</strong> و تو می‌توانی همین ابزارها را قدم‌به‌قدم، با داده‌ی واقعی و کد اجراشدنی، یاد بگیری.</p>
+<p>مخاطب این دوره یک توسعه‌دهنده‌ی TypeScript/JavaScript است: در فصل 0a پایتون را کنار TypeScript می‌بینی و در فصل‌های 9 و 10 و پروژه مدل را در یک سرویس Node می‌نشانی؛ اگر TypeScript نمی‌شناسی، ستون TS را نادیده بگیر و فقط ستون Python را بخوان.</p>
+<p>قواعد دوره:</p>
+<ul>
+<li><strong>از صفر شروع می‌کنیم.</strong> فرض ما فقط این است که برنامه‌نویسی بلدی. پایتون برای داده، آمار و مفاهیم یادگیری ماشین را خودمان در فصل‌های اول یاد می‌دهیم.</li>
+<li><strong>هر مفهوم قبل از استفاده توضیح داده می‌شود</strong>، با یک مثال کوچک. اگر جایی با واژه‌ای روبه‌رو شدی که توضیح داده نشده، آن را مشکل متن بدان و گزارش کن (بخش 8).</li>
+<li><strong>هر فصل کد اجراشدنی دارد</strong> و عددهایی که در متن می‌بینی خروجی همان کد هستند (با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت 42؛ seed عددی است که تصادفی‌بودن را قابل‌تکرار می‌کند).</li>
+<li><strong>داده‌ها تا جای ممکن فارسی‌اند:</strong> نظر مشتریان فروشگاه و سرویس غذا، عنوان خبر، آلودگی هوای تهران، نام سازمان‌ها. مجموعه‌داده‌ی انگلیسی را فقط وقتی می‌آوریم که چیز اضافه‌ای یاد بدهد.</li>
+<li><strong>هیچ داده‌ی بانکی، اعتباری یا مربوط به تقلب مالی</strong> در دوره نیست.</li>
+</ul>
+<p><a id="sec-2"></a></p>
+<h2 id="2-مدل-سبک-یعنی-چه-و-چرا-مهم-است">2. «مدل سبک» یعنی چه و چرا مهم است؟</h2>
+<p><strong>مدل</strong> (model) برنامه‌ای است که به‌جای قاعده‌های دستی، رفتارش را از روی نمونه‌های داده یاد می‌گیرد. <strong>مدل سبک</strong> (light model) مدلی است که به‌اندازه‌ی کافی کوچک و ساده است تا بتوانی آن را بفهمی، بسنجی و در همان سرویس خودت اجرا کنی. چند نمونه از چیزهایی که در این دوره می‌سازی:</p>
+<ul>
+<li>یک <strong><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a></strong> که هر <a href="12-glossary.html#term-feature" class="term">ویژگی</a> ورودی را یک وزن می‌دهد و نمره‌ی نهایی را با جمع وزن‌دار می‌سازد؛ مثلاً برای دسته‌بندی عنوان خبر. (توضیح کامل در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>.)</li>
+<li>یک <strong>آمار مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> statistic؛ آماری که یک <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> آن را خراب نمی‌کند) مثل <a href="12-glossary.html#term-median" class="term">میانه</a> (median؛ عدد وسطِ داده‌های مرتب‌شده) و <a href="12-glossary.html#term-mad" class="term">MAD</a> (میانه‌ی فاصله‌ی مطلق داده‌ها از میانه) برای تشخیص رفتار غیرعادی؛ بدون هیچ «آموزش» به معنای رایج.</li>
+<li>یک <strong>پیش‌بینی ساده‌ی <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a></strong> که با یک <a href="12-glossary.html#term-baseline" class="term">baseline</a> (ساده‌ترین روش ممکن) مقایسه می‌شود و فقط وقتی نمایش داده می‌شود که واقعاً از آن بهتر باشد.</li>
+</ul>
+<p>چرا این‌ها در محصول واقعی مهم‌اند؟</p>
+<ol>
+<li><strong>ارزان‌اند.</strong> آموزش روی لپ‌تاپ و در چند ثانیه تا چند دقیقه انجام می‌شود؛ سرویس‌دهی هم بدون GPU.</li>
+<li><strong>داخل پروسه اجرا می‌شوند (in-process).</strong> یعنی وزن‌ها یک فایل کوچک (مثلاً <a href="12-glossary.html#term-json" class="term">JSON</a>) هستند که سرویس Node خودت (Node.js: اجرای جاوااسکریپت و TypeScript روی سرور) بارگذاری می‌کند؛ بدون سرویس جدا، بدون شبکه، بدون وابستگی به پایتون در تولید. در <a href="09-model-lifecycle.html">فصل 9</a> دقیقاً همین را می‌سازیم: امتیاز مدل در TypeScript با پایتون در حد <bdi>3.33e-16</bdi> یکی بود (نماد علمی: <code>3.33e-16</code> یعنی 3.33 × 10⁻¹⁶، یعنی عددی بسیار نزدیک به صفر؛ پس عملاً تفاوتی وجود نداشت).</li>
+<li><strong>قابل‌توضیح‌اند (explainable).</strong> برای مدل خطی می‌توانی بگویی کدام تکه‌ی متن نمره را بالا برد؛ برای آمار، فرمولش را می‌توانی روی کاغذ بنویسی.</li>
+<li><strong>آزمون‌پذیرند.</strong> رفتارشان قطعی است؛ می‌شود برایشان test نوشت، نسخه داد و در صورت مشکل به نسخه‌ی قبل برگشت (<a href="12-glossary.html#term-promotion" class="term">rollback</a>).</li>
+<li><strong>حریم خصوصی را راحت‌تر نگه می‌دارند.</strong> چون مدل داخل سرویس خودت اجرا می‌شود، متن کاربر برای تحلیل به سرویس بیرونی فرستاده نمی‌شود.</li>
+<li><strong>در بسیاری از مسئله‌ها کافی‌اند.</strong> و وقتی کافی نیستند، همین‌ها بهترین baseline برای سنجیدن مدل بزرگ‌تر هستند.</li>
+</ol>
+<p>این به معنای «مدل بزرگ بد است» نیست. معنایش این است: <strong>از ساده شروع کن، اندازه بگیر، و فقط وقتی بالاتر برو که اندازه‌گیری بگوید لازم است.</strong> در <a href="11-what-next.html">فصل 11</a> می‌بینی دقیقاً چه وقت.</p>
+<p><a id="sec-3"></a></p>
+<h2 id="3-تا-آخر-دوره-چه-میتوانی-بسازی">3. تا آخر دوره چه می‌توانی بسازی؟</h2>
+<ul>
+<li>یک <strong><a href="12-glossary.html#term-classifier" class="term">طبقه‌بند</a> متن فارسی</strong> با <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی هش‌شده، که می‌تواند «نمی‌دانم» بگوید (<a href="12-glossary.html#term-abstain" class="term">abstain</a>). n-gram یعنی تکه‌های n حرفیِ پشت‌سرهم متن؛ مثلاً برای «کتاب» تکه‌های سه‌حرفی «کتا» و «تاب». هش‌شده یعنی هر تکه با یک تابع هش به یک خانه‌ی ثابت از یک <a href="12-glossary.html#term-array" class="term">آرایه</a> نگاشت می‌شود و لازم نیست فهرست <a href="12-glossary.html#term-vocabulary" class="term">واژگان</a> نگه داریم. <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی تصمیم (عددی که احتمال را به جواب «بله یا نه» تبدیل می‌کند) هم با هزینه‌ی خطا انتخاب می‌شود.</li>
+<li>یک <strong>تطبیق‌دهنده‌ی نام</strong> که «شرکت ملی نفت ایران» را با نوشته‌های ناهمگون آن (ي عربی به‌جای ی فارسی، <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a>‌ی جاافتاده، ارقام عربی و فارسی) یکی می‌کند.</li>
+<li>یک <strong>آشکارساز <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a></strong> (anomaly <a href="12-glossary.html#term-detector" class="term">detector</a>؛ یعنی چیزی که می‌گوید «این مقدار غیرعادی است») برای آلودگی هوای تهران که فصلی‌بودن ساعت و ماه را در نظر می‌گیرد.</li>
+<li>یک <strong>پیش‌بینی‌کننده‌ی سری زمانی</strong> با <a href="12-glossary.html#term-backtest" class="term">backtest</a> درست (یعنی تمرین پیش‌بینی روی گذشته، با برش‌های زمانی پشت‌سرهم، تا بدانی روش چقدر درست کار می‌کرد)، «دروازه‌ی پیش‌بینی» (فقط وقتی پیش‌بینی را نشان بده که از baseline بهتر باشد) و بازه‌ی پیش‌بینی که پوشش واقعی‌اش را اندازه گرفته‌ای.</li>
+<li>یک <strong>آشکارساز رفتار تکرارشونده</strong> (مثلاً مشتری‌ای که هر دو هفته یک بار سفارش می‌دهد) و پیش‌بینی تاریخ بعدی.</li>
+<li>یک <strong>پیشنهاددهنده‌ی سقف و آستانه</strong> با <a href="12-glossary.html#term-percentile" class="term">quantile</a> (مثلاً «صدک 80» یعنی مقداری که 80 درصد داده از آن کمترند) و رُند کردن به عددهای دوست‌داشتنی.</li>
+<li>یک <strong>مدل احتمالی <a href="12-glossary.html#term-calibration" class="term">calibrated</a></strong>: وقتی می‌گوید «80 درصد مطمئنم»، واقعاً در حدود 80 درصد موارد درست باشد.</li>
+<li>یک <strong>چرخه‌ی عمر مدل</strong>: نسخه‌بندی داده، <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a>، <a href="12-glossary.html#term-champion-challenger" class="term">champion/challenger</a> (مدل فعلی در برابر مدل نامزد)، پایش <a href="12-glossary.html#term-data-drift" class="term">drift</a> (تغییر تدریجی دنیا که مدل را بدتر می‌کند) و rollback.</li>
+<li>و در پایان یک <strong>سرویس واقعی TypeScript</strong> که مدل را بدون پایتون اجرا می‌کند و تست دارد؛ نتیجه‌ی <a href="project/index.html">پروژه‌ی واقعی</a>.</li>
+</ul>
+<p><a id="sec-4"></a></p>
+<h2 id="4-فصل-به-فصل-و-چرا-به-این-ترتیب">4. فصل به فصل، و چرا به این ترتیب</h2>
+<p>ترتیب را طوری چیده‌ایم که هر فصل فقط روی چیزهایی تکیه کند که قبلاً یاد گرفته‌ای.</p>
+</div>
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Chapter</th>
+<th>Topic</th>
+<th>Main data (Persian first)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="00-introduction.html">مقدمه</a></td>
+<td>This page</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="00-setup.html">0</a></td>
+<td>Setup, the &quot;light model&quot; mindset</td>
+<td>Digikala/SnappFood reviews</td>
+</tr>
+<tr>
+<td><a href="00a-python-for-data.html">0a</a></td>
+<td>Python for data (<a href="12-glossary.html#term-numpy" class="term">numpy</a>, <a href="12-glossary.html#term-pandas" class="term">pandas</a>, <a href="12-glossary.html#term-polars" class="term">polars</a>, matplotlib)</td>
+<td>reviews; Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="01-stats-ml-fundamentals.html">1</a></td>
+<td>Statistics and ML fundamentals</td>
+<td>reviews; SMS Spam; Telco; Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="02-text-classification.html">2</a></td>
+<td>Text classification (<a href="12-glossary.html#term-hash" class="term">hashed</a> n-grams)</td>
+<td>PnSummary news titles; reviews; SMS Spam</td>
+</tr>
+<tr>
+<td><a href="03-fuzzy-matching.html">3</a></td>
+<td><a href="12-glossary.html#term-fuzzy-matching" class="term">Fuzzy matching</a>, <a href="12-glossary.html#term-entity-resolution" class="term">entity resolution</a></td>
+<td>ArmanPersoNER names; Abt-Buy</td>
+</tr>
+<tr>
+<td><a href="04-anomaly-detection.html">4</a></td>
+<td>Robust anomaly detection</td>
+<td>Tehran PM2.5; <a href="12-glossary.html#term-nab" class="term">NAB</a></td>
+</tr>
+<tr>
+<td><a href="05-forecasting.html">5</a></td>
+<td>Time-series forecasting</td>
+<td>Tehran PM2.5; Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="06-recurring-events.html">6</a></td>
+<td>Recurring-event detection</td>
+<td>SnappFood comments; Online Retail II</td>
+</tr>
+<tr>
+<td><a href="07-quantile-suggestions.html">7</a></td>
+<td>Quantile-based suggestions</td>
+<td>Tehran PM2.5; Household Power</td>
+</tr>
+<tr>
+<td><a href="08-calibration.html">8</a></td>
+<td>Probabilities and calibration</td>
+<td>SnappFood comments; Telco</td>
+</tr>
+<tr>
+<td><a href="09-model-lifecycle.html">9</a></td>
+<td>Model lifecycle, shipping to TypeScript</td>
+<td>SMS Spam</td>
+</tr>
+<tr>
+<td><a href="10-capstone.html">10</a></td>
+<td>Capstone: review router</td>
+<td>Digikala/SnappFood reviews</td>
+</tr>
+<tr>
+<td><a href="project/index.html">پروژه</a></td>
+<td>A real project, challenge by challenge</td>
+<td>SnappFood comments</td>
+</tr>
+<tr>
+<td><a href="11-what-next.html">11</a></td>
+<td>What next, when light is not enough</td>
+<td>PnSummary; Telco</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html">12</a></td>
+<td>Glossary</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div></div>
+<div dir="rtl">
+<h3 id="منطق-ترتیب">منطق ترتیب</h3>
+<ol>
+<li><strong>فصل 0 و 0a (راه‌اندازی و پایتون):</strong> تا محیطت اجرا نشود و پایتون داده را نشناسی، هیچ فصل دیگری معنا ندارد. فصل 0 همان‌جا یک آزمایش کوچک دارد: یک <a href="12-glossary.html#term-rule" class="term">rule</a> دستی، یک آمار ساده و یک مدل کوچک روی نظرهای فارسی. نتیجه‌ی اندازه‌گیری ما: به ترتیب <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> (درصد پاسخ‌های درست) برابر 0.732، 0.818 و 0.870 شد؛ baseline «همیشه کلاس پرتکرار» 0.482 داشت.</li>
+<li><strong>فصل 1 (آمار و مبانی ML):</strong> میانه، quantile، احتمال، تقسیم داده به <a href="12-glossary.html#term-train-val-test" class="term">train</a> و test، <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> و metricها. همه‌ی فصل‌های بعد به اینجا ارجاع می‌دهند، پس زودتر از همه می‌آید.</li>
+<li><strong>فصل 2 (متن):</strong> اولین مدل واقعی. متن آسان‌ترین راه برای دیدن کل چرخه است: داده، ویژگی، مدل، آستانه، ارزیابی. روی عنوان‌های خبری، <a href="12-glossary.html#term-f1" class="term">macro-F1</a> (<a href="12-glossary.html#term-mean" class="term">میانگین</a> F1 همه‌ی کلاس‌ها؛ <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a>) روی داده‌ی <a href="12-glossary.html#term-dev" class="term">dev</a>، یعنی بخشی از داده که برای انتخاب تنظیمات کنار می‌گذاریم، برابر 0.690 شد.</li>
+<li><strong>فصل 3 (تطبیق نام):</strong> همان n-gramها، این بار برای سنجیدن شباهت دو رشته. <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی (یکی‌کردن ي عربی و ی فارسی، و برخورد درست با نیم‌فاصله) اینجا هم دیده می‌شود. بهترین روش، <code>token_sort_ratio</code> روی نام‌های نرمال‌شده، به F1 برابر 0.954 رسید.</li>
+<li><strong>فصل 4 و 5 (ناهنجاری و پیش‌بینی):</strong> از متن به عدد در زمان. اول «چه چیزی غیرعادی است» (با آمار مقاوم)، بعد «فردا چه می‌شود» (با backtest و baseline). در فصل 4 آشکارساز فصلی روی <a href="12-glossary.html#term-nab" class="term">NAB</a> هر 5 پنجره‌ی ناهنجاری <a href="12-glossary.html#term-label" class="term">برچسب</a>‌خورده را پیدا کرد (با 3 هشدار اشتباه)، و در فصل 5 مدل سبک <a href="12-glossary.html#term-ridge" class="term">ridge</a> (مدل خطی که وزن‌های بزرگ را جریمه می‌کند) روی PM2.5 تهران <a href="12-glossary.html#term-mase" class="term">WAPE</a> برابر 0.267 داشت. WAPE مجموع خطاهای مطلق تقسیم بر مجموع مقدار واقعی است و کمتر بهتر است.</li>
+<li><strong>فصل 6 و 7 (رفتار تکرارشونده و quantile):</strong> دو ابزار کوچک ولی بسیار کاربردی که با همان آمار فصل 1 ساخته می‌شوند. در فصل 6 پیش‌بینی‌هایی که از دروازه‌ی «نظم رفتار» گذشتند (حدود 8 درصد موارد) <a href="12-glossary.html#term-hit-rate" class="term">hit rate</a> برابر 0.675 داشتند؛ hit rate یعنی درصد پیش‌بینی‌هایی که تاریخشان با خطای حداکثر 7 روز درست بود.</li>
+<li><strong>فصل 8 (calibration):</strong> تا اینجا از «نمره» استفاده کرده‌ایم. حالا یاد می‌گیری نمره را به احتمال قابل‌اعتماد تبدیل کنی و آستانه را با هزینه‌ی واقعی انتخاب کنی.</li>
+<li><strong>فصل 9 (چرخه‌ی عمر):</strong> مدل خوب کافی نیست؛ باید نسخه‌بندی، پایش و انتقالش به TypeScript را بلد باشی.</li>
+<li><strong>فصل 10 (capstone):</strong> همه‌ی قطعات متن، calibration، abstain و TypeScript در یک خط لوله‌ی کوچک. نتیجه روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> منجمد (مجموعه‌ی آزمونی که هیچ‌وقت برای تنظیم مدل به آن نگاه نمی‌کنیم): دقت روی پاسخ‌های پذیرفته‌شده 0.888.</li>
+<li><strong>پروژه‌ی واقعی:</strong> این بار داده‌ی کثیف و بزرگ (1.29 میلیون نظر خام، 1,162,150 ردیف تمیز) و هفت چالش واقعی، از داده‌ی ناهمگون تا سرویس و مانیتورینگ.</li>
+<li><strong>فصل 11 (بعد از این چه؟):</strong> کجا مدل سبک کافی نیست، و چک‌لیست تصمیم.</li>
+<li><strong>فصل 12 (واژه‌نامه):</strong> مرجع اصطلاحات؛ هر وقت به واژه‌ای برخوردی که یادت نیست، به آن سر بزن.</li>
+</ol>
+<p><a id="sec-5"></a></p>
+<h2 id="5-نقشهی-سفر">5. نقشه‌ی سفر</h2>
+<p>در هر دو نمودار پیکان‌ها نشان می‌دهند «این فصل به آن فصل نیاز دارد».</p>
+</div>
+<pre class="mermaid">flowchart LR
+    I[Intro] --&gt; S[00 Setup and mindset]
+    S --&gt; P[00a Python for data]
+    P --&gt; F[01 Stats and ML basics]
+    F --&gt; T[02 Text classification]
+    F --&gt; A[04 Anomalies]
+    F --&gt; Q[07 Quantiles]
+    T --&gt; M[03 Fuzzy matching]
+    A --&gt; FC[05 Forecasting]
+    F --&gt; R[06 Recurring events]
+    T --&gt; C[08 Calibration]
+    C --&gt; L[09 Model lifecycle]
+    FC --&gt; L
+    R --&gt; L
+    Q --&gt; L
+    M --&gt; L
+    L --&gt; K[10 Capstone]
+    K --&gt; PR[Real project]
+    PR --&gt; N[11 What next]
+    N --&gt; G[12 Glossary]
+</pre>
+<div dir="rtl">
+<p>اگر Mermaid در نمایشگر تو رندر نمی‌شود، همان نقشه به‌صورت متن ساده:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Intro -&gt; 00 Setup -&gt; 00a Python -&gt; 01 Stats/ML basics
+                                     |
+        +-------------+--------------+---------------+--------------+
+        |             |              |               |              |
+   02 Text        04 Anomalies    06 Recurring    07 Quantiles       |
+        |             |              |               |              |
+   03 Fuzzy       05 Forecasting     |               |         08 Calibration (needs 02)
+        |             |              |               |              |
+        +-------------+--------------+---------------+--------------+
+                                     |
+                              09 Model lifecycle
+                                     |
+                              10 Capstone
+                                     |
+                              Real project (7 challenges)
+                                     |
+                              11 What next -&gt; 12 Glossary
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-6"></a></p>
+<h2 id="6-دادههایی-که-استفاده-میکنیم">6. داده‌هایی که استفاده می‌کنیم</h2>
+<p>همه‌ی داده‌ها عمومی و رایگان‌اند. ستون «Licence» را همان‌طور که در منبع آمده نوشته‌ایم؛ اگر مجوز مشخص نیست، می‌نویسیم «not stated» و داده را فقط برای آموزش استفاده می‌کنیم. جدول کامل با لینک و <a href="12-glossary.html#term-checksum" class="term">SHA-256</a> (اثر انگشتی از فایل که سالم‌بودن دانلود را تضمین می‌کند) در <code>uv run python code/get_data.py --list</code> هست.</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Dataset (<a href="12-glossary.html#term-registry" class="term">registry</a> name)</th>
+<th>Language</th>
+<th>Used in</th>
+<th>Download</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digikala/SnappFood reviews (<code>dksf-sentiment</code>)</td>
+<td>fa</td>
+<td>0, 0a, 1, 2, 10</td>
+<td>3.7 MB</td>
+<td>not stated (educational use)</td>
+</tr>
+<tr>
+<td>PnSummary news titles (<code>pn-summary</code>)</td>
+<td>fa</td>
+<td>2, 11</td>
+<td>89.6 MB</td>
+<td>MIT (per Hugging Face card)</td>
+</tr>
+<tr>
+<td>ArmanPersoNER names (<code>arman-ner</code>)</td>
+<td>fa</td>
+<td>3</td>
+<td>1.9 MB</td>
+<td>academic research use only</td>
+</tr>
+<tr>
+<td>Tehran PM2.5, hourly (<code>tehran-pm25</code>)</td>
+<td>fa</td>
+<td>4, 5, 7</td>
+<td>24.0 MB</td>
+<td>not stated (educational use)</td>
+</tr>
+<tr>
+<td>SnappFood comments (<code>snappfood-comments</code>)</td>
+<td>fa</td>
+<td>6, 8, project</td>
+<td>476.3 MB (LARGE)</td>
+<td>Apache-2.0 (per Hugging Face card)</td>
+</tr>
+<tr>
+<td>SMS Spam Collection (<code>sms-spam</code>)</td>
+<td>en</td>
+<td>1, 2, 9</td>
+<td>203 KB</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>Bike Sharing (<code>bike-sharing</code>)</td>
+<td>en</td>
+<td>0a, 1, 5</td>
+<td>280 KB</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>NAB (<code>nab</code>)</td>
+<td>en</td>
+<td>4</td>
+<td>1.9 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Abt-Buy (<code>abt-buy</code>)</td>
+<td>en</td>
+<td>3</td>
+<td>135 KB</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>Online Retail II (<code>online-retail-ii</code>)</td>
+<td>en</td>
+<td>6</td>
+<td>45.6 MB</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>Household Power (<code>household-power</code>)</td>
+<td>en</td>
+<td>7</td>
+<td>20.6 MB</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>Telco <a href="12-glossary.html#term-churn" class="term">Churn</a> (<code>telco-churn</code>)</td>
+<td>en</td>
+<td>1, 8, 11</td>
+<td>970 KB</td>
+<td>not stated (educational use)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>دو نکته درباره‌ی داده‌ها:</p>
+<ul>
+<li><strong>مجموعه‌داده‌ی بزرگ (SnappFood، حدود 476 مگابایت):</strong> فقط در فصل 6، فصل 8 و پروژه لازم است. اگر فضا یا اینترنت محدودی داری، فصل‌های دیگر را اول برو و این‌ها را آخر بگذار.</li>
+<li><strong>داده‌ی شخصی:</strong> در نظرهای سرویس غذا نام و شناسه‌ی مشتری هست. کد ما آن‌ها را بلافاصله هش می‌کند یا کنار می‌گذارد و هرگز چاپ نمی‌کند؛ این خودش یک تمرین حریم خصوصی است.</li>
+</ul>
+<p><a id="sec-7"></a></p>
+<h2 id="7-چطور-مطالعه-کنی">7. چطور مطالعه کنی</h2>
+<p><strong>قاعده‌ی اصلی: هر قطعه کد را اجرا کن.</strong> خواندن کد یادگیری را شبیه تماشای آشپزی می‌کند. دستورها را همیشه در ترمینال و از ریشه‌ی پوشه‌ی <code>light-ml-tutorial</code> می‌زنی. <code>uv</code> ابزاری است که محیط پایتون را می‌سازد و اسکریپت را داخل آن اجرا می‌کند؛ نصب <code>uv</code>، باز کردن ترمینال و رفتن به آن پوشه در <a href="00-setup.html">فصل 0</a> قدم‌به‌قدم آمده است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00_rule_vs_model.py
+</code></pre>
+<div dir="rtl">
+<p>یک ترتیب مطالعه‌ی پیشنهادی برای هر فصل:</p>
+<ol>
+<li><strong>هدف فصل</strong> را بخوان و از خودت بپرس «بعد از این فصل چه کاری از دستم برمی‌آید؟».</li>
+<li><strong>شهود</strong> و مثال کوچک را بخوان؛ بعد کد را اجرا کن و خروجی را با متن مقایسه کن. (اگر عدد متفاوتی دیدی، معمولاً نسخه‌ی کتابخانه‌ها فرق دارد. زمان اجرا همیشه فرق می‌کند، ولی دقت و F1 با seed ثابت باید یکی باشد.)</li>
+<li><strong>یک چیز را عمداً خراب کن:</strong> آستانه را عوض کن، ویژگی را بردار، نرمال‌سازی را حذف کن. فهمیدن از اینجا می‌آید.</li>
+<li><strong>تمرین‌ها</strong> را قبل از دیدن حل انجام بده. راه‌حل‌ها داخل بخش‌های تاشو (با عنوان «راه‌حل») بسته‌اند تا وسوسه نشوی؛ با کلیک رویشان باز می‌شوند.</li>
+<li><strong>اشتباه‌های رایج</strong> را آخر بخوان؛ بعد از اینکه خودت دچارشان شدی بیشتر یادت می‌ماند.</li>
+</ol>
+<h3 id="کادر-دادهها-و-get_datapy">کادر «داده‌ها» و <code>get_data.py</code></h3>
+<p>هر فصلی که داده دارد یک کادر «داده‌ها» دارد: نام مجموعه‌داده، صفحه‌ی منبع، آدرس مستقیم فایل، مجوز، حجم، دستور دانلود و روش دستی. دستورها:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/get_data.py --list              <span class="hljs-comment"># what exists, size, licence</span>
+uv run python code/get_data.py pn-summary          <span class="hljs-comment"># one dataset</span>
+uv run python code/get_data.py all                 <span class="hljs-comment"># everything except the large ones</span>
+uv run python code/get_data.py all --include-large <span class="hljs-comment"># also the 476 MB SnappFood file</span>
+uv run python code/get_data.py --verify            <span class="hljs-comment"># SHA-256 check of what you downloaded</span>
+</code></pre>
+<div dir="rtl">
+<p>اسکریپت‌های فصل‌ها هم خودشان در صورت نبودن داده آن را می‌گیرند، پس معمولاً لازم نیست از قبل چیزی دانلود کنی. فایل‌ها در <code>data/&lt;name&gt;/</code> ذخیره می‌شوند و git آن پوشه را نادیده می‌گیرد. اگر دانلود خودکار جواب نداد، کادر هر فصل روش دستی را می‌گوید.</p>
+<h3 id="زمان-لازم">زمان لازم</h3>
+<p>جدول زیر <strong>برآورد</strong> ماست، نه اندازه‌گیری دقیق. زمان تو به سرعت خواندن، تجربه‌ی قبلی و تعداد تمرین‌ها بستگی دارد. زمان اجرای کدها (مثلاً دانلود و کش اولیه) جدا از این است؛ بعضی اسکریپت‌ها در اجرای اول چند دقیقه طول می‌کشند.</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Chapter</th>
+<th>Estimated hours (reading + running + exercises)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intro</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>0 Setup and mindset</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td>0a Python for data</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1 Stats and ML fundamentals</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2 Text classification</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>3 Fuzzy matching</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4 Anomaly detection</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>5 Forecasting</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6 Recurring events</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7 Quantile suggestions</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>8 Calibration</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>9 Model lifecycle</td>
+<td>4</td>
+</tr>
+<tr>
+<td>10 Capstone</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Real project (7 parts)</td>
+<td>8</td>
+</tr>
+<tr>
+<td>11 What next</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>about 48</strong></td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>یعنی با روزی دو ساعت، در حدود سه هفته و نیم. لازم نیست همه را پشت سر هم بخوانی.</p>
+<h3 id="مسیرهای-کوتاهتر">مسیرهای کوتاه‌تر</h3>
+<ul>
+<li><strong>«فقط می‌خواهم یک مدل متنی را به سرویس Node ببرم»:</strong> مقدمه، 0، 0a، 1، 2، 9، 10.</li>
+<li><strong>«سری زمانی و پایش»:</strong> مقدمه، 0، 0a، 1، 4، 5، 7، 9.</li>
+<li><strong>«می‌خواهم ببینم در عمل چه می‌شود»:</strong> مقدمه، 0، 0a، 1، 2، 8، و بعد پروژه‌ی واقعی.</li>
+</ul>
+<p>اگر مسیر کوتاه را انتخاب کردی، فصل‌های بقیه را بعداً مثل مرجع به‌کار ببر؛ هر فصل لینک پیش‌نیازهایش را دارد.</p>
+<p><a id="sec-8"></a></p>
+<h2 id="8-اگر-به-مشکل-خوردی">8. اگر به مشکل خوردی</h2>
+<ol>
+<li><strong>اسکریپت اجرا نمی‌شود:</strong> از ریشه‌ی پوشه‌ی دوره اجرا کنی؟ <code>uv sync</code> را زده‌ای؟ در ویندوز اگر چاپ فارسی خراب شد، قبل از اجرا <code>PYTHONUTF8=1</code> را تنظیم کن (جزئیات در <a href="00-setup.html">فصل 0</a>).</li>
+<li><strong>دانلود نمی‌شود:</strong> <code>get_data.py --list</code> و بعد روش دستی همان کادر «داده‌ها».</li>
+<li><strong>خطای حافظه یا paging-file در ویندوز:</strong> معمولاً وقتی چند فرایند سنگین هم‌زمان اجرا شده‌اند؛ بقیه را ببند و دوباره اجرا کن.</li>
+<li><strong>عدد من با متن فرق دارد:</strong> نسخه‌ی کتابخانه‌ها را با <code>uv run python -c &quot;import sklearn; print(sklearn.__version__)&quot;</code> ببین و با جدول فصل 0 مقایسه کن؛ دقت و F1 با seed ثابت باید یکی باشند، زمان‌ها نه.</li>
+<li><strong>متن مبهم است یا واژه‌ای قبل از توضیح آمده:</strong> گزارش کن. برای گزارش مشکل، این‌ها را بنویس: فصل و عنوان بخش، دستوری که اجرا کردی، خروجی کامل خطا (یا عدد متفاوت)، سیستم‌عامل و نسخه‌ی پایتون. روش دقیق گزارش در <a href="index.html">فهرست دوره</a> آمده است.</li>
+</ol>
+<p><a id="sec-9"></a></p>
+<h2 id="9-شروع-کنیم">9. شروع کنیم</h2>
+<p>اگر پایتون و <a href="12-glossary.html#term-uv" class="term">uv</a> را آماده داری، برو به <a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت مدل سبک</a>. اگر نه، همان فصل قدم‌به‌قدم می‌گوید چه کنی.</p>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p><a href="index.html">فهرست دوره</a> · بعدی: <a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="index.html"><span>قبلی</span>آموزش عملی مدل‌های سبک یادگیری ماشین</a><a class="pager-next" href="00-setup.html"><span>بعدی</span>فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/00-introduction.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-این-دوره-چیست">1. این دوره چیست؟</a></li><li class="l2"><a href="#2-مدل-سبک-یعنی-چه-و-چرا-مهم-است">2. «مدل سبک» یعنی چه و چرا مهم است؟</a></li><li class="l2"><a href="#3-تا-آخر-دوره-چه-میتوانی-بسازی">3. تا آخر دوره چه می‌توانی بسازی؟</a></li><li class="l2"><a href="#4-فصل-به-فصل-و-چرا-به-این-ترتیب">4. فصل به فصل، و چرا به این ترتیب</a></li><li class="l3"><a href="#منطق-ترتیب">منطق ترتیب</a></li><li class="l2"><a href="#5-نقشهی-سفر">5. نقشه‌ی سفر</a></li><li class="l2"><a href="#6-دادههایی-که-استفاده-میکنیم">6. داده‌هایی که استفاده می‌کنیم</a></li><li class="l2"><a href="#7-چطور-مطالعه-کنی">7. چطور مطالعه کنی</a></li><li class="l3"><a href="#کادر-دادهها-و-get_datapy">کادر «داده‌ها» و get_data.py</a></li><li class="l3"><a href="#زمان-لازم">زمان لازم</a></li><li class="l3"><a href="#مسیرهای-کوتاهتر">مسیرهای کوتاه‌تر</a></li><li class="l2"><a href="#8-اگر-به-مشکل-خوردی">8. اگر به مشکل خوردی</a></li><li class="l2"><a href="#9-شروع-کنیم">9. شروع کنیم</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+<script src="assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});</script>
+</body>
+</html>

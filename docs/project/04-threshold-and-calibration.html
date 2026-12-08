@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html" class="active" aria-current="page">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-4--threshold-را-هزینه-تعیین-میکند-و-احتمالها-باید-راست-بگویند">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> به‌جای انتخاب <a href="../12-glossary.html#term-threshold" class="term">threshold</a> «به‌حس» یا با 0.5، آن را از هزینه‌ی واقعی خطاها محاسبه کنیم، و بررسی کنیم که احتمال‌هایی که مدل می‌دهد معنای درستی دارند (<a href="../12-glossary.html#term-calibration" class="term">calibration</a>).</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a> · <a href="03-split-and-baselines.html">چالش قبل: تقسیم و baseline</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p>مدل آماده است و مدیر پشتیبانی می‌پرسد: «از کدام احتمال به بالا نظر را برای ما بفرستید؟». اگر 0.5 بگذاریم، «همه‌ی نظرهایی که بیشتر شبیه منفی‌اند» می‌آیند. ولی آیا برای پشتیبانی بهتر است نظر مشکوک را هم ببیند، یا یک شکایت را از دست بدهد؟ این سؤال جواب ریاضی ندارد، جواب هزینه‌ای دارد.</p>
+<p><a id="concepts"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong><a href="../12-glossary.html#term-cost-matrix" class="term">ماتریس هزینه</a> (cost matrix):</strong> برای هر نوع خطا یک عدد. اینجا دو خطا داریم: <em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em> (نظر بی‌خطر را برای پشتیبانی بفرستیم؛ یک agent چند ثانیه وقت تلف می‌کند) و <em>missed complaint</em> (شکایت واقعی را نفرستیم؛ مشتری ناراضی بی‌پاسخ می‌ماند). <strong>هزینه‌های این فصل ساختگی‌اند:</strong> 1 واحد برای false alarm و 8 واحد برای شکایت از دست‌رفته. در شرکت واقعی، این دو عدد را تیم کسب‌وکار باید بدهد.</li>
+<li><strong>هزینه‌ی مورد انتظار و threshold نظری.</strong> در این پروژه «منفی» یعنی نظر شکایت‌دار (برچسب 1)، و مدل برای هر نظر عددی <code>p</code> می‌دهد: احتمال اینکه آن نظر منفی باشد. اگر آن را بفرستیم، با احتمال <code>1-p</code> false alarm داریم و هزینه‌ی مورد انتظارمان <code>(1-p) × 1</code> است. اگر نفرستیم، با احتمال <code>p</code> شکایتی را از دست می‌دهیم و هزینه <code>p × 8</code> است. مثال: اگر <code>p = 0.2</code> باشد، هزینه‌ی مورد انتظار فرستادن 0.8 و نفرستادن 1.6 است؛ پس بفرست. در کل، فرستادن زمانی ارزان‌تر است که <code>(1-p) × 1 &lt; p × 8</code> باشد، یعنی <code>1 &lt; 9p</code>، یعنی <code>p &gt; c_fp / (c_fp + c_fn) = 1/9 ≈ 0.111</code> (<code>c_fp</code> هزینه‌ی false alarm و <code>c_fn</code> هزینه‌ی شکایت از دست‌رفته است). این فرمول فقط وقتی درست است که احتمال‌ها راست بگویند.</li>
+<li><strong>calibration (درست‌بودن احتمال‌ها):</strong> یعنی وقتی مدل می‌گوید «0.8»، تقریباً 80 نظر از هر 100 نظرِ این‌چنینی واقعاً منفی باشند. جزئیات: <a href="../08-calibration.html">فصل 8</a>.</li>
+<li><strong>جدول reliability:</strong> نظرها را بر پایه‌ی احتمال پیش‌بینی‌شده در 10 <a href="../12-glossary.html#term-bin" class="term">سطل</a> (bin) می‌ریزیم و در هر سطل «<a href="../12-glossary.html#term-mean" class="term">میانگین</a> احتمال» را با «نسبت واقعی منفی‌ها» مقایسه می‌کنیم. اگر راست بگویند، این دو برابرند.</li>
+<li><strong><a href="../12-glossary.html#term-brier-score" class="term">Brier score</a>:</strong> میانگین مربع اختلاف احتمال و نتیجه‌ی واقعی (0 یا 1). مثال: پیش‌بینی 0.9 برای نظر منفی خطای <code>(0.9-1)² = 0.01</code> دارد، و 0.4 برای همان نظر <code>0.36</code>. کمتر بهتر است. برای داشتن یک مقیاس: اگر مدل برای همه‌ی نظرها فقط همان نسبت کلی شکایت‌ها (حدود 0.2) را بگوید، Brier حدود 0.16 می‌شود؛ پس 0.04 مدل ما خیلی بهتر است.</li>
+<li><strong><a href="../12-glossary.html#term-log-loss" class="term">log-loss</a>:</strong> معیار دیگری برای کیفیت احتمال که خطاهای مطمئن را بسیار سخت‌تر جریمه می‌کند. مثال: اگر برای نظری که واقعاً منفی است احتمال 0.01 داده باشیم، جریمه‌ی log-loss برابر <code>-ln(0.01) ≈ 4.6</code> است (<code>ln</code> لگاریتم طبیعی است؛ در Python با <code>math.log</code> حساب می‌شود)؛ برای احتمال 0.4 این جریمه <code>-ln(0.4) ≈ 0.92</code> است، یعنی حدود 5 برابر کمتر (در Brier همین دو حالت 0.98 و 0.36 می‌شوند، یعنی فقط حدود 2.7 برابر).</li>
+<li><strong><a href="../12-glossary.html#term-ece" class="term">ECE</a> (expected calibration error):</strong> میانگین وزنی اختلاف «احتمال پیش‌بینی‌شده» و «نسبت واقعی» در سطل‌ها؛ هرچه به صفر نزدیک‌تر، calibration بهتر. مثلاً ECE برابر 0.014 یعنی احتمال گفته‌شده به‌طور میانگین حدود 1.4 درصدواحد با نسبت واقعی فاصله دارد.</li>
+<li><strong>روش‌های calibration:</strong> <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> (یک منحنی S دو پارامتری که روی احتمال‌ها برازش می‌شود) و <a href="../12-glossary.html#term-isotonic" class="term">isotonic</a> (یک تابع پله‌ای صعودی که از داده یاد گرفته می‌شود). هر دو را با <code>CalibratedClassifierCV</code> (کلاسی از <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> که یک مدل را calibrate می‌کند) روی <strong><a href="../12-glossary.html#term-train-val-test" class="term">validation</a></strong> برازش می‌کنیم؛ مدل اصلی را با <code>FrozenEstimator</code> ثابت نگه می‌داریم تا دوباره آموزش نبیند.</li>
+</ul>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 4: choose the threshold from a business cost, and check that the probabilities are honest.
+
+Run: uv run python code/project/p04_threshold_calibration.py     (needs p03_split_baselines.py first)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.calibration <span class="hljs-keyword">import</span> CalibratedClassifierCV
+<span class="hljs-keyword">from</span> sklearn.frozen <span class="hljs-keyword">import</span> FrozenEstimator
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> brier_score_loss, log_loss
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+sp = pd.read_parquet(plib.OUT / <span class="hljs-string">&quot;split_sample.parquet&quot;</span>)
+tr, va, te = (sp[sp.split == k] <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;val&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>))
+va, te = va[va.rating != <span class="hljs-number">6</span>], te[te.rating != <span class="hljs-number">6</span>]            <span class="hljs-comment"># evaluate on rows with a clear label</span>
+Xtr, Xva, Xte = (plib.featurize(d.norm) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (tr, va, te))
+yv, yt = va.y.to_numpy(), te.y.to_numpy()
+model = LogisticRegression(C=<span class="hljs-number">4</span>, max_iter=<span class="hljs-number">300</span>).fit(Xtr, tr.y)
+pv, pt = model.predict_proba(Xva)[:, <span class="hljs-number">1</span>], model.predict_proba(Xte)[:, <span class="hljs-number">1</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ece</span>(<span class="hljs-params">y, p, bins=<span class="hljs-number">10</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Expected calibration error: average |observed rate - mean predicted probability| per bin.&quot;&quot;&quot;</span>
+    idx = np.minimum((p * bins).astype(<span class="hljs-built_in">int</span>), bins - <span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(<span class="hljs-built_in">sum</span>((idx == b).mean() * <span class="hljs-built_in">abs</span>(y[idx == b].mean() - p[idx == b].mean()) <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(bins) <span class="hljs-keyword">if</span> (idx == b).<span class="hljs-built_in">any</span>()))
+
+
+<span class="hljs-comment"># ---- 1) a cost matrix (invented numbers, in &quot;agent minutes&quot;) ---------------------------------------</span>
+C_FP, C_FN = <span class="hljs-number">1.0</span>, <span class="hljs-number">8.0</span>     <span class="hljs-comment"># a support agent reads a harmless comment: 1 | a real complaint is never seen: 8</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[1] cost of a false alarm <span class="hljs-subst">{C_FP}</span>, cost of a missed complaint <span class="hljs-subst">{C_FN}</span> (invented; replace with your own)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    theory: with honest probabilities the best threshold is c_fp/(c_fp+c_fn) = <span class="hljs-subst">{C_FP / (C_FP + C_FN):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">total_cost</span>(<span class="hljs-params">y, flag</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(C_FP * ((flag == <span class="hljs-number">1</span>) &amp; (y == <span class="hljs-number">0</span>)).<span class="hljs-built_in">sum</span>() + C_FN * ((flag == <span class="hljs-number">0</span>) &amp; (y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>())
+
+
+grid = np.linspace(<span class="hljs-number">0.02</span>, <span class="hljs-number">0.98</span>, <span class="hljs-number">97</span>)
+t_val = <span class="hljs-built_in">float</span>(grid[<span class="hljs-built_in">int</span>(np.argmin([total_cost(yv, (pv &gt;= t).astype(<span class="hljs-built_in">int</span>)) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> grid]))])
+f1_t = <span class="hljs-built_in">float</span>(grid[<span class="hljs-built_in">int</span>(np.argmax([plib.prf(yv, (pv &gt;= t).astype(<span class="hljs-built_in">int</span>))[<span class="hljs-number">2</span>] <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> grid]))])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    threshold with the lowest cost on validation: <span class="hljs-subst">{t_val:<span class="hljs-number">.2</span>f}</span> | threshold with the best F1 on validation: <span class="hljs-subst">{f1_t:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n    test rows, cost per 1000 comments and what support sees&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{<span class="hljs-string">&#x27;threshold&#x27;</span>:26s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;cost/1000&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;flagged&#x27;</span>:&gt;8s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;precision&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;recall&#x27;</span>:&gt;7s}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> name, t <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;default 0.50&quot;</span>, <span class="hljs-number">0.5</span>), (<span class="hljs-string">f&quot;best F1 (<span class="hljs-subst">{f1_t:<span class="hljs-number">.2</span>f}</span>)&quot;</span>, f1_t), (<span class="hljs-string">&quot;theory 1/9 = 0.11&quot;</span>, <span class="hljs-number">1</span> / <span class="hljs-number">9</span>), (<span class="hljs-string">f&quot;cost-optimal on val (<span class="hljs-subst">{t_val:<span class="hljs-number">.2</span>f}</span>)&quot;</span>, t_val)):
+    flag = (pt &gt;= t).astype(<span class="hljs-built_in">int</span>)
+    P, R, _ = plib.prf(yt, flag)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{name:26s}</span> <span class="hljs-subst">{total_cost(yt, flag) / <span class="hljs-built_in">len</span>(yt) * <span class="hljs-number">1000</span>:<span class="hljs-number">9.0</span>f}</span> <span class="hljs-subst">{flag.mean():<span class="hljs-number">8.3</span>f}</span> <span class="hljs-subst">{P:<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{R:<span class="hljs-number">7.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) calibration: do the probabilities mean what they say? -----------------------------------------------</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[2] reliability table on test rows: predicted probability bin -&gt; observed negative rate&quot;</span>)
+bins = np.minimum((pt * <span class="hljs-number">10</span>).astype(<span class="hljs-built_in">int</span>), <span class="hljs-number">9</span>)
+<span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>):
+    m = bins == b
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    p in [<span class="hljs-subst">{b / <span class="hljs-number">10</span>:<span class="hljs-number">.1</span>f}</span>,<span class="hljs-subst">{(b + <span class="hljs-number">1</span>) / <span class="hljs-number">10</span>:<span class="hljs-number">.1</span>f}</span>)  n=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>()):6d}</span>  mean predicted <span class="hljs-subst">{pt[m].mean():<span class="hljs-number">.3</span>f}</span>  observed <span class="hljs-subst">{yt[m].mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n    <span class="hljs-subst">{<span class="hljs-string">&#x27;method&#x27;</span>:22s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;Brier&#x27;</span>:&gt;7s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;log-loss&#x27;</span>:&gt;9s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;ECE&#x27;</span>:&gt;7s}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{<span class="hljs-string">&#x27;raw model&#x27;</span>:22s}</span> <span class="hljs-subst">{brier_score_loss(yt, pt):<span class="hljs-number">7.4</span>f}</span> <span class="hljs-subst">{log_loss(yt, pt):<span class="hljs-number">9.4</span>f}</span> <span class="hljs-subst">{ece(yt, pt):<span class="hljs-number">7.4</span>f}</span>&quot;</span>)
+fitted = {}
+<span class="hljs-keyword">for</span> method <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;sigmoid&quot;</span>, <span class="hljs-string">&quot;isotonic&quot;</span>):
+    cal = CalibratedClassifierCV(FrozenEstimator(model), method=method).fit(Xva, yv)   <span class="hljs-comment"># fitted on validation only</span>
+    p = cal.predict_proba(Xte)[:, <span class="hljs-number">1</span>]
+    fitted[method] = p
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;    <span class="hljs-subst">{method:22s}</span> <span class="hljs-subst">{brier_score_loss(yt, p):<span class="hljs-number">7.4</span>f}</span> <span class="hljs-subst">{log_loss(yt, p):<span class="hljs-number">9.4</span>f}</span> <span class="hljs-subst">{ece(yt, p):<span class="hljs-number">7.4</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) does calibration change the decision? -------------------------------------------------------------------</span>
+iso = fitted[<span class="hljs-string">&quot;isotonic&quot;</span>]
+t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[3] cost per 1000 test comments at the theoretical threshold 1/9: raw <span class="hljs-subst">{total_cost(yt, (pt &gt;= t_iso).astype(<span class="hljs-built_in">int</span>)) / <span class="hljs-built_in">len</span>(yt) * <span class="hljs-number">1000</span>:<span class="hljs-number">.0</span>f}</span>&quot;</span>
+      <span class="hljs-string">f&quot; | isotonic-calibrated <span class="hljs-subst">{total_cost(yt, (iso &gt;= t_iso).astype(<span class="hljs-built_in">int</span>)) / <span class="hljs-built_in">len</span>(yt) * <span class="hljs-number">1000</span>:<span class="hljs-number">.0</span>f}</span>&quot;</span>
+      <span class="hljs-string">f&quot; | raw with the threshold found on validation <span class="hljs-subst">{total_cost(yt, (pt &gt;= t_val).astype(<span class="hljs-built_in">int</span>)) / <span class="hljs-built_in">len</span>(yt) * <span class="hljs-number">1000</span>:<span class="hljs-number">.0</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>چند نکته برای خواندن کد: <code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد (دلیلش در <a href="02-labels-and-leakage.html">چالش 2</a>؛ قاعده‌اش این بود که عدد اصلی فقط روی ردیف‌های با برچسب روشن گزارش شود). <code>plib.featurize</code> متن را به ویژگی‌های hashed تبدیل می‌کند و <code>plib.prf</code> سه عدد <a href="../12-glossary.html#term-precision" class="term">precision</a>، <a href="../12-glossary.html#term-recall" class="term">recall</a> و <a href="../12-glossary.html#term-f1" class="term">F1</a> برمی‌گرداند؛ هر دو در <code>code/project/plib.py</code> هستند و در چالش‌های قبل دیدیم. <code>total_cost(y, flag)</code> هزینه‌ی کل یک تصمیم است: به هر false alarm مقدار <code>C_FP</code> و به هر شکایت از دست‌رفته مقدار <code>C_FN</code> می‌دهد و جمع می‌زند. <code>grid</code> فهرست 97 threshold از 0.02 تا 0.98 است و <code>np.argmin</code> همان threshold را پیدا می‌کند که کمترین هزینه را دارد. <code>ece</code> هر احتمال را در سطل خودش می‌ریزد (<code>idx</code>) و برای هر سطل «قدر مطلق اختلاف نسبت واقعی و میانگین احتمال» را حساب می‌کند و به‌وزن سهم آن سطل از کل نظرها جمع می‌زند. <code>CalibratedClassifierCV(FrozenEstimator(model), ...).fit(Xva, yv)</code> فقط <a href="../12-glossary.html#term-calibrator" class="term">calibrator</a> را روی validation برازش می‌کند و خود <code>model</code> دست‌نخورده می‌ماند. <code>y</code> همه‌جا 1 یعنی «منفی».</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[1] cost of a false alarm 1.0, cost of a missed complaint 8.0 (invented; replace with your own)
+    theory: with honest probabilities the best threshold is c_fp/(c_fp+c_fn) = 0.111
+    threshold with the lowest cost on validation: 0.14 | threshold with the best F1 on validation: 0.43
+
+    test rows, cost per 1000 comments and what support sees
+    threshold                  cost/1000  flagged precision  recall
+    default 0.50                     282    0.188     0.874   0.836
+    best F1 (0.43)                   226    0.203     0.847   0.876
+    theory 1/9 = 0.11                121    0.286     0.676   0.982
+    cost-optimal on val (0.14)       117    0.274     0.701   0.978
+
+[2] reliability table on test rows: predicted probability bin -&gt; observed negative rate
+    p in [0.0,0.1)  n= 37623  mean predicted 0.009  observed 0.004
+    p in [0.1,0.2)  n=  1891  mean predicted 0.145  observed 0.117
+    p in [0.2,0.3)  n=  1243  mean predicted 0.247  observed 0.232
+    p in [0.3,0.4)  n=  1148  mean predicted 0.348  observed 0.386
+    p in [0.4,0.5)  n=  1184  mean predicted 0.449  observed 0.504
+    p in [0.5,0.6)  n=  1015  mean predicted 0.548  observed 0.616
+    p in [0.6,0.7)  n=  1138  mean predicted 0.652  observed 0.723
+    p in [0.7,0.8)  n=  1364  mean predicted 0.752  observed 0.808
+    p in [0.8,0.9)  n=  1958  mean predicted 0.853  observed 0.907
+    p in [0.9,1.0)  n=  4510  mean predicted 0.962  observed 0.975
+
+    method                   Brier  log-loss     ECE
+    raw model               0.0398    0.1321  0.0138
+    sigmoid                 0.0394    0.1301  0.0052
+    isotonic                0.0394    0.1322  0.0041
+
+[3] cost per 1000 test comments at the theoretical threshold 1/9: raw 121 | isotonic-calibrated 116 | raw with the threshold found on validation 117
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-3"></a></p>
+<h2 id="تحلیل-نتیجهها">تحلیل نتیجه‌ها</h2>
+<h3 id="هزینه-نه-f1">هزینه، نه F1</h3>
+<p>روی ردیف‌های test با <a href="../12-glossary.html#term-label" class="term">برچسب</a> روشن:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>threshold</th>
+<th>هزینه برای هر 1000 نظر</th>
+<th>سهم نظرهای ارسالی به پشتیبانی</th>
+<th><a href="../12-glossary.html#term-precision" class="term">precision</a></th>
+<th>recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>پیش‌فرض 0.50</td>
+<td>282</td>
+<td>0.188</td>
+<td>0.874</td>
+<td>0.836</td>
+</tr>
+<tr>
+<td>بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a> روی validation (0.43)</td>
+<td>226</td>
+<td>0.203</td>
+<td>0.847</td>
+<td>0.876</td>
+</tr>
+<tr>
+<td>فرمول نظری (0.111)</td>
+<td>121</td>
+<td>0.286</td>
+<td>0.676</td>
+<td>0.982</td>
+</tr>
+<tr>
+<td>کمترین هزینه روی validation (0.14)</td>
+<td>117</td>
+<td>0.274</td>
+<td>0.701</td>
+<td>0.978</td>
+</tr>
+</tbody>
+</table></div><p>با threshold برابر 0.50 هزینه بیش از دو برابر حالت 0.14 است (282 در برابر 117). «بهترین <a href="../12-glossary.html#term-f1" class="term">F1</a>» (226) هم تقریباً دو برابر 117 است، چون F1 فرض می‌کند دو خطا هزینه‌ی برابر دارند. آنچه معنا دارد این است که threshold از <strong>هزینه</strong> می‌آید. جالب این‌که threshold نظری (0.111) و threshold پیدا شده روی validation (0.14) نتیجه‌ی تقریباً یکسانی روی test می‌دهند (121 و 117)؛ هر دو راه در این مسئله خوب جواب داده‌اند.</p>
+<p>بهای این انتخاب را هم باید صادقانه گفت: با threshold 0.14، پشتیبانی باید 27.4٪ نظرها را بخواند (در برابر 18.8٪ با 0.5)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> از 0.874 به 0.701 می‌رسد. اگر ظرفیت پشتیبانی کمتر است، هزینه‌ی خطای از دست‌رفته را کمتر بگیر یا صف را بر اساس احتمال مرتب کن. این تصمیم کسب‌وکاری است، نه آماری.</p>
+<h3 id="calibration">calibration</h3>
+<p>جدول reliability نشان می‌دهد مدل ما در بازه‌ی 0.3 تا 0.9 کمی <strong>کم‌اعتماد</strong> است (احتمال را کمتر از واقعیت می‌گوید): وقتی می‌گوید 0.548، نسبت واقعی 0.616 است؛ وقتی می‌گوید 0.853، واقعیت 0.907 است. در سطل‌های پایین (زیر 0.3) برعکس، کمی بیش از واقعیت احتمال می‌دهد (مثلاً 0.145 در برابر 0.117، و 0.009 در برابر 0.004). علت‌های احتمالی (فرضیه، چون جداگانه آزمایش نکرده‌ایم): در سطل‌های میانی و بالا، منظم‌سازی (<a href="../12-glossary.html#term-regularization" class="term">regularization</a>) مدل خطی امتیازها را به سمت میانه می‌کشد و احتمال‌ها را کمی «کم‌اعتمادتر» از واقعیت می‌کند؛ در سطل‌های بسیار پایین هم سهم نظرهای منفی در داده‌ی آموزش حدود 21.5٪ بود ولی در test حدود 19.7٪ است، و این فاصله‌ی سهم کلاس‌ها احتمال‌ها را کمی به سمت منفی جابه‌جا می‌کند.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>روش</th>
+<th>Brier</th>
+<th>log-loss</th>
+<th>ECE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مدل خام</td>
+<td>0.0398</td>
+<td>0.1321</td>
+<td>0.0138</td>
+</tr>
+<tr>
+<td><a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a></td>
+<td>0.0394</td>
+<td>0.1301</td>
+<td>0.0052</td>
+</tr>
+<tr>
+<td><a href="../12-glossary.html#term-isotonic" class="term">isotonic</a></td>
+<td>0.0394</td>
+<td>0.1322</td>
+<td>0.0041</td>
+</tr>
+</tbody>
+</table></div><p>هر دو روش ECE را به کمتر از 40٪ مقدار قبلی می‌رسانند، ولی Brier و log-loss فقط کمی بهتر می‌شوند؛ چون مدل از ابتدا نسبتاً درست بود (<code>LogisticRegression</code> به‌طور طبیعی تا حدی calibrated است).</p>
+<h3 id="آیا-calibration-تصمیم-را-عوض-میکند">آیا calibration تصمیم را عوض می‌کند؟</h3>
+<p>در threshold نظری 1/9، هزینه از 121 (مدل خام) به 116 (isotonic) می‌رسد؛ و مدل خام با threshold پیدا شده روی validation هزینه‌ی 117 دارد. یعنی در این مسئله فایده‌ی calibration برای تصمیم <strong>کوچک</strong> است (حدود 4٪). جایی که calibration بیشتر اهمیت پیدا می‌کند، جایی است که <strong>خود احتمال</strong> را به کسی نشان دهیم یا به قراردادی تبدیل کنیم («با اطمینان 90٪ منفی»)، یا وقتی چند مدل را با هم ترکیب کنیم.</p>
+<p><a id="sec-4"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>threshold 0.5 به‌عنوان قانون طبیعت.</strong> عدد 0.5 فقط وقتی بهینه است که دو خطا هزینه‌ی برابر داشته باشند و کلاس‌ها متوازن باشند.</li>
+<li><strong>برازش <a href="../12-glossary.html#term-calibrator" class="term">calibrator</a> روی همان داده‌ی train.</strong> احتمال‌های train بیش‌ازحد خوش‌بینانه‌اند. calibrator را روی validation (داده‌ای که مدل ندیده) برازش کن.</li>
+<li><strong>اعتماد به یک معیار.</strong> ECE، Brier و log-loss هر کدام چیز دیگری را می‌سنجند؛ هیچ‌کدام تنها کافی نیست.</li>
+<li><strong>نگفتن اینکه هزینه‌ها فرضی‌اند.</strong> یک شکایت از دست‌رفته 8 برابر یک false alarm است؟ شاید 3 برابر، شاید 50 برابر. این عدد را با تیم کسب‌وکار تعیین کن و در گزارش بنویس.</li>
+</ul>
+<p><a id="sec-5"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> اگر هزینه‌ی شکایت از دست‌رفته فقط 3 باشد، threshold بهینه چقدر می‌شود و چند درصد نظرها به پشتیبانی می‌رسد؟ (راهنما: در <code>p04_threshold_calibration.py</code> مقدار <code>C_FN</code> را 3.0 بگذار و دوباره اجرا کن؛ پاسخ آماده در <code>p09_exercises.py</code> هم هست.)</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">c_fn=8: best threshold 0.14 (theory 0.111), test flagged share 0.274
+c_fn=3: best threshold 0.25 (theory 0.250), test flagged share 0.243
+</code></pre>
+</div>
+<p>threshold نظری برای هزینه‌ی 3 برابر <code>1/(1+3) = 0.25</code> است و روی validation هم دقیقاً 0.25 پیدا شد. سهم نظرهای ارسالی از 0.274 به 0.243 کم می‌شود: هزینه‌ی کمتر برای از دست دادن یک شکایت، یعنی صف کوتاه‌تر.</p>
+</details>
+<p><strong>تمرین 2.</strong> چرا در جدول reliability سطل 0.9 تا 1.0 بیش از 4500 نظر دارد ولی سطل 0.4 تا 0.5 فقط 1184؟ چه چیزی را از مدل نشان می‌دهد؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>بیشتر نظرها یا کاملاً مثبت‌اند یا کاملاً منفی؛ مدل برای نظرهای واضح احتمال‌های افراطی (نزدیک 0 یا 1) می‌دهد و فقط برای نظرهای مبهم عددهای میانی. پس تعداد زیادی از ردیف‌ها در دو سطل انتهایی‌اند. چون ECE میانگین وزنی است، این دو سطل بیشترین وزن را در آن دارند؛ برای همین باید سطل‌های میانی را هم جداگانه ببینیم، نه فقط یک عدد ECE را.</p>
+</details>
+<p><strong>تمرین 3 (فکری).</strong> اگر نسبت هزینه‌ها 1 به 8 است و ظرفیت پشتیبانی روزانه فقط 15٪ نظرهاست، چه می‌کنی؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>threshold بهینه‌ی هزینه 27٪ نظرها را می‌فرستد، پس ظرفیت کافی نیست. دو راه معقول است: (1) نظرهای ارسالی را بر اساس احتمال مرتب کنیم تا پشتیبانی از بالاترین احتمال‌ها شروع کند و به ظرفیتش که رسید بایستد؛ (2) درباره‌ی ظرفیت یا هزینه‌ها دوباره با تیم کسب‌وکار صحبت کنیم. در هر دو حالت، احتمال‌های calibrated کمک می‌کنند چون ترتیب و اندازه‌ی احتمال معنا دارد.</p>
+</details>
+</div>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html" target="_blank" rel="noopener"><code>CalibratedClassifierCV</code></a> و <a href="https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html" target="_blank" rel="noopener"><code>FrozenEstimator</code></a></li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">Probability calibration</a></li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html" target="_blank" rel="noopener"><code>brier_score_loss</code></a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html" target="_blank" rel="noopener"><code>log_loss</code></a></li>
+<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/classification_threshold.html" target="_blank" rel="noopener">Tuning the decision threshold</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="03-split-and-baselines.html"><span>قبلی</span>چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a><a class="pager-next" href="05-errors-and-drift.html"><span>بعدی</span>چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/04-threshold-and-calibration.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#تحلیل-نتیجهها">تحلیل نتیجه‌ها</a></li><li class="l3"><a href="#هزینه-نه-f1">هزینه، نه F1</a></li><li class="l3"><a href="#calibration">calibration</a></li><li class="l3"><a href="#آیا-calibration-تصمیم-را-عوض-میکند">آیا calibration تصمیم را عوض می‌کند؟</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

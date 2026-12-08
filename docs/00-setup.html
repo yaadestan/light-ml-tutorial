@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 0: راه‌اندازی و ذهنیت «مدل سبک» · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html" class="active" aria-current="page">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-0-راهاندازی-و-ذهنیت-مدل-سبک">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</h1>
+<blockquote>
+<p><strong>هدف این فصل:</strong> محیط کار را آماده کنیم، اولین اسکریپت را اجرا کنیم و بفهمیم <strong>چرا</strong> اصلاً سراغ مدل‌های سبک می‌رویم. در پایان یک مقایسه‌ی عملی می‌بینی بین سه روش روی نظرهای واقعی فارسی: یک قاعده‌ی دستی (<a href="12-glossary.html#term-rule" class="term">rule</a>)، یک آمار ساده و یک مدل کوچک.</p>
+</blockquote>
+<p><a href="index.html">فهرست دوره</a> · فصل قبل: <a href="00-introduction.html">مقدمه</a> · فصل بعد: <a href="00a-python-for-data.html">00a، پایتون برای داده</a></p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="setup-env"></a></p>
+<h2 id="1-راهاندازی-محیط">1. راه‌اندازی محیط</h2>
+<p>همه‌ی دوره با <bdi><a href="12-glossary.html#term-uv" class="term">uv</a></bdi> (ابزاری برای مدیریت بسته‌ها و پروژه‌های پایتون) اجرا می‌شود. لازم نیست <code>pip</code> (ابزار قدیمی‌تر نصب کتابخانه‌های پایتون) یا <code>venv</code> را دستی بسازی: <code>uv</code> خودش یک <strong>محیط مجازی</strong> (virtual environment؛ پوشه‌ای جدا که کتابخانه‌های همین پروژه را نگه می‌دارد تا با بقیه‌ی برنامه‌های سیستمت قاطی نشود) در پوشه‌ی <code>.venv</code> می‌سازد و نسخه‌ی دقیق کتابخانه‌ها (کتابخانه یعنی کدِ آماده‌ای که دیگران نوشته‌اند و ما <code>import</code> می‌کنیم؛ مثل numpy یا scikit-learn) را از فایل <code>uv.lock</code> می‌خواند، پس همه‌ی ما دقیقاً نسخه‌های یکسانی داریم.</p>
+<p>پیش‌نیازها:</p>
+<ul>
+<li>
+<p><bdi>uv</bdi> نصب‌شده (نسخه‌ی مورد استفاده‌ی ما <code>0.13.9</code> بود). روش نصب برای Windows، Linux و macOS در <a href="index.html#setup">فهرست دوره</a> آمده است.</p>
+</li>
+<li>
+<p>پایتون. ما با پایتون <code>3.14.7</code> کار کردیم و <strong>همه‌ی کتابخانه‌های این دوره روی همین نسخه نصب و اجرا شدند</strong>؛ اگر پایتون مناسبی نداشته باشی، خود <code>uv</code> آن را نصب می‌کند. اگر روزی کتابخانه‌ای برای نسخه‌ی جدید پایتون هنوز بسته‌ی آماده‌ی نصب (wheel) نداشت، راهش این است که <code>uv python pin 3.12</code> را اجرا کنی و دوباره <code>uv sync</code> بزنی؛ ما به این کار نیاز پیدا نکردیم. (wheel یعنی بسته‌ی از پیش ساخته‌شده؛ اگر نباشد، pip باید کتابخانه را روی دستگاه خودت کامپایل کند.)</p>
+</li>
+<li>
+<p>(اختیاری) <bdi>Node.js</bdi> فقط برای بخش «اجرای مدل داخل <a href="12-glossary.html#term-typescript" class="term">سرویس TypeScript</a>» در فصل‌های <a href="09-model-lifecycle.html">9</a> و <a href="10-capstone.html">10</a>. ما با نسخه‌ی <code>v24.21.0</code> اجرا کردیم؛ نسخه‌ی 24 یا بالاتر لازم است.</p>
+</li>
+</ul>
+<p><strong>ترمینال:</strong> دستورهای این دوره را در یک ترمینال می‌زنی (در ویندوز PowerShell یا Windows Terminal، در macOS برنامه‌ی Terminal). اول با <code>cd</code> وارد پوشه‌ی دوره شو (مثلاً <code>cd C:\Users\you\light-ml-tutorial</code>)؛ اگر فایل <code>pyproject.toml</code> را در خروجی <code>ls</code> (در PowerShell: <code>dir</code>) دیدی، در جای درست هستی. این پوشه «ریشه‌ی پروژه» است و هر دستور بعدی از همین‌جا اجرا می‌شود.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># run from the root of the light-ml-tutorial folder</span>
+uv <span class="hljs-built_in">sync</span>                       <span class="hljs-comment"># create .venv and install the locked versions</span>
+uv run python --version       <span class="hljs-comment"># should print 3.14.x (or the version you pinned)</span>
+uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(sklearn.__version__, pandas.__version__)&quot;</span>
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Python 3.14.7
+1.9.1 3.1.2
+</code></pre>
+<div dir="rtl">
+<p>دستور اول (<code>uv sync</code>) در اجرای اول چند دقیقه طول می‌کشد، چون پایتون و کتابخانه‌ها را دانلود می‌کند، و روی صفحه فقط پیام پیشرفت می‌نویسد. دو خط بالا خروجی دو دستور بعدی‌اند. اگر ترمینال نوشت <code>uv: command not found</code>، یعنی <code>uv</code> نصب نشده یا ترمینال بعد از نصب بازنشده؛ نصب را از <a href="index.html#setup">فهرست دوره</a> انجام بده و ترمینال را ببند و دوباره باز کن.</p>
+</div>
+<div dir="rtl">
+<p>این‌ها نسخه‌هایی هستند که با <code>uv run</code> از خود پروژه خواندیم؛ همه‌ی عددهای دوره با همین نسخه‌ها به دست آمده‌اند:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Library</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td>3.14.7</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-numpy" class="term">numpy</a></td>
+<td>2.5.5</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-pandas" class="term">pandas</a></td>
+<td>3.1.2</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-polars" class="term">polars</a></td>
+<td>2.2.0</td>
+</tr>
+<tr>
+<td>scipy</td>
+<td>1.18.1</td>
+</tr>
+<tr>
+<td>scikit-learn</td>
+<td>1.9.1</td>
+</tr>
+<tr>
+<td>statsmodels</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>statsforecast</td>
+<td>2.0.1</td>
+</tr>
+<tr>
+<td>mapie</td>
+<td>1.6.0</td>
+</tr>
+<tr>
+<td>rapidfuzz</td>
+<td>3.14.7</td>
+</tr>
+<tr>
+<td>river</td>
+<td>0.27.0</td>
+</tr>
+<tr>
+<td>skl2onnx</td>
+<td>1.20.0</td>
+</tr>
+<tr>
+<td>onnxruntime</td>
+<td>1.32.0</td>
+</tr>
+<tr>
+<td>matplotlib</td>
+<td>3.11.2</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<h3 id="اجرای-یک-اسکریپت">اجرای یک اسکریپت</h3>
+<p>همیشه از <strong>ریشه‌ی پروژه</strong> اجرا کن، با دستور <code>uv run python code/&lt;نام فایل&gt;.py</code>. اسکریپت‌ها داخل پوشه‌ی <code>code/</code> هستند. همه‌ی اسکریپت‌ها فایل کمکی <code>common.py</code> (دانلود داده و <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت) را با <code>import common</code> می‌خوانند. چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند، هیچ تنظیم اضافه‌ای لازم نیست.</p>
+<p><strong>نکته‌ی ویندوز:</strong> کنسول ویندوز گاهی متن فارسی را خراب نشان می‌دهد یا خطای encoding می‌دهد. اسکریپت‌های ما خودشان <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> را اجرا می‌کنند، و برای اطمینان بیشتر می‌توانی متغیر محیطی <code>PYTHONUTF8=1</code> را هم تنظیم کنی (در PowerShell: <code>$env:PYTHONUTF8=1</code>؛ در Git Bash: <code>export PYTHONUTF8=1</code>؛ این تنظیم فقط برای همان پنجره‌ی ترمینال می‌ماند).</p>
+</div>
+<div dir="rtl">
+<h3 id="ساختار-پوشهها">ساختار پوشه‌ها</h3>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">light-ml-tutorial/
+  README.md                 index and learning path
+  00-setup.md ... 12-glossary.md   one file per chapter
+  pyproject.toml, uv.lock   dependencies (uv)
+  code/                     every runnable script (chXX_*.py, plus common.py)
+  code/get_data.py          downloads + verifies every dataset (SHA-256), see --list
+  code/datasets_registry.py the dataset list: URLs, hashes, licences
+  data/                     downloaded datasets (cache, git-ignored)
+  datasets/                 small offline copies whose licence allows it (tracked)
+  figures/                  the pictures used in the chapters
+  project/                  the real project, one file per challenge
+  outputs/                  figures and exported artifacts (git-ignored)
+</code></pre>
+<div dir="rtl">
+<p>داده‌ها را یک‌جا با <code>uv run python code/get_data.py all</code> بگیر (فهرست کامل با <code>--list</code>؛ مجموعه‌داده‌های خیلی بزرگ فقط با <code>--include-large</code>). هر فایل با هش <a href="12-glossary.html#term-checksum" class="term">SHA-256</a> بررسی می‌شود (یعنی از سالم‌بودن و تغییرنکردن فایل مطمئن می‌شویم)، دانلود نیمه‌تمام ادامه پیدا می‌کند و اگر سایت اصلی در دسترس نبود، از یک آدرس جایگزین (mirror) استفاده می‌شود. اگر دانلود را فراموش کنی هم مشکلی نیست: اسکریپت‌ها خودشان با <code>common.dataset_dir</code> مجموعه‌داده لازم را می‌گیرند. مجموعه‌داده‌های کوچکی که مجوزشان اجازه‌ی بازتوزیع می‌دهد، در پوشه‌ی <code>datasets/</code> هم هستند تا بدون اینترنت کار کنی. پوشه‌های <code>data/</code> و <code>outputs/</code> در <code>.gitignore</code> هستند، یعنی <a href="https://git-scm.com" target="_blank" rel="noopener">git</a> (ابزار نسخه‌بندی کد) آن‌ها را در تاریخچه‌ی پروژه نمی‌گذارد؛ برای تو فقط یعنی «پوشه‌های دانلودی و خروجی‌اند و می‌شود پاکشان کرد».</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="light-mindset"></a></p>
+<h2 id="2-ذهنیت-مدل-سبک">2. ذهنیت «مدل سبک»</h2>
+<p>وقتی می‌گوییم <bdi>ML</bdi> (یادگیری ماشین، یعنی ساختن برنامه‌ای که رفتارش را به‌جای قاعده‌های دستی از روی داده‌های نمونه یاد می‌گیرد)، خیلی‌ها یاد مدل‌های بزرگ و <a href="12-glossary.html#term-gpu" class="term">GPU</a> می‌افتند. ولی در محصول‌های واقعی، بخش بزرگی از «هوشی» که کاربر می‌بیند با چیزهای خیلی کوچک‌تر ساخته می‌شود:</p>
+<ul>
+<li>یک <strong>rule</strong> (قاعده‌ی دستی که خودت می‌نویسی): «اگر کلمه‌ی افتضاح در متن بود، منفی».</li>
+<li>یک <strong>آمار ساده</strong>: «<a href="12-glossary.html#term-median" class="term">میانه</a>‌ی هزینه‌ی هفتگی به‌علاوه‌ی یک حاشیه‌ی اطمینان».</li>
+<li>یک <strong>مدل سبک</strong>: برنامه‌ای کوچک که وزن‌هایش را از روی داده یاد می‌گرفته است؛ مثلاً یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> با چند ده هزار وزن که کل آن چند صد کیلوبایت است و داخل همان پروسه‌ی سرویس اجرا می‌شود. (<strong>مدل خطی</strong> مدلی است که برای هر ورودی یک وزن دارد و نمره‌ی نهایی را با جمع وزن‌دار ورودی‌ها می‌سازد. جزئیاتش در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> است؛ اینجا همین تصویر کافی است.)</li>
+</ul>
+<p>به همه‌ی این‌ها «مدل سبک» (light model) می‌گوییم. چهار دلیل خوب برای شروع از اینجا:</p>
+<ol>
+<li><strong>توضیح‌پذیری (explainability):</strong> برای یک مدل خطی می‌توانی دقیقاً بگویی کدام کلمه نمره را بالا برد، و برای یک rule که اصلاً نیازی به توضیح نیست، چون خودت آن را نوشته‌ای.</li>
+<li><strong>هزینه‌ی عملیاتی:</strong> مدل چند صد کیلوبایتی را مثل یک فایل <a href="12-glossary.html#term-json" class="term">JSON</a> داخل سرویس Node بارگذاری می‌کنی؛ بدون GPU، بدون سرویس جدا و بدون شبکه. تأخیرش در حد میلی‌ثانیه است و تا وقتی سرویس بالاست، مدل هم بالاست.</li>
+<li><strong>سرعت یادگیری و آزمایش:</strong> آموزش روی لپ‌تاپ در چند ثانیه تمام می‌شود، پس می‌شود ده‌ها آزمایش کرد.</li>
+<li><strong>ریسک کمتر:</strong> رفتارش قابل‌پیش‌بینی و آزمون‌پذیر است و می‌شود آن را به نسخه‌ی قبلی برگرداند (<a href="12-glossary.html#term-promotion" class="term">rollback</a>). در <a href="09-model-lifecycle.html">فصل 9</a> نشان می‌دهیم چطور.</li>
+</ol>
+<p><a id="decision-ladder"></a></p>
+<h3 id="نردبان-تصمیم">نردبان تصمیم</h3>
+<p>قبل از هر مدلی از پایین نردبان شروع کن و فقط وقتی یک پله بالا برو که <strong>اندازه گرفته‌ای</strong> پله‌ی پایین کافی نیست:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">1. Do nothing / constant baseline     (always predict the majority class, or the median)
+2. A hand-written rule                (cheap, explainable, easy to audit)
+3. A robust statistic                 (median, MAD, quantiles; chapters 04, 07)
+4. A light model                      (linear model on hashed n-grams, ETS = exponential smoothing, ...)
+5. A bigger model                     (gradient boosting, embeddings, transformers; chapter 11)
+</code></pre>
+<div dir="rtl">
+<p>(اسم‌های پله‌ی 3 تا 5 را الان لازم نیست بلد باشی؛ هر کدام در فصل خودش توضیح داده می‌شود.)</p>
+<p>هر پله باید <strong>از پله‌ی قبلی بهتر باشد، روی یک مجموعه‌ی آزمون مشترک (test set) و با یک معیار مشخص</strong>. اگر نبود، پله‌ی ساده‌تر برنده است؛ چون ساده‌تر یعنی کد کمتر، باگ کمتر و نگهداری ارزان‌تر. (test set بخشی از داده است که فقط برای امتحان نهایی کنار می‌گذاریم و مدل هرگز آن را موقع یادگیری نمی‌بیند؛ در <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1</a> کامل‌تر توضیح داده شده است.)</p>
+<h3 id="هزینهی-واقعی-ml-در-production">هزینه‌ی واقعی ML در production</h3>
+<p>یک مدل فقط یک فایل نیست. با خودش این مسئله‌ها را می‌آورد، و برای هر کدام باید از قبل جوابی داشته باشی:</p>
+<ul>
+<li><strong>داده:</strong> از کجا می‌آید؟ چطور نسخه‌بندی می‌شود؟ آیا اطلاعات شخصی دارد؟</li>
+<li><strong>ارزیابی:</strong> با چه معیاری می‌فهمی مدل بهتر شده است؟ (در <a href="01-stats-ml-fundamentals.html">فصل 1</a> معیارها را یاد می‌گیری.)</li>
+<li><strong><a href="12-glossary.html#term-data-drift" class="term">drift</a> (رانش):</strong> وقتی دنیا عوض می‌شود (کاربرها، فصل‌ها، کمپین‌ها)، مدل کم‌کم بدتر می‌شود؛ چه کسی متوجه می‌شود؟</li>
+<li><strong>rollout</strong> (جایگزینی نسخه‌ی قدیمی با جدید): مدل جدید را چطور بدون خطر جایگزین می‌کنی و در صورت مشکل چطور برمی‌گردی؟</li>
+<li><strong>خطا و اعتماد:</strong> وقتی مدل مطمئن نیست چه می‌شود؟ «نمی‌دانم» گفتن (<a href="12-glossary.html#term-abstain" class="term">abstain</a>) یک <a href="12-glossary.html#term-feature" class="term">ویژگی</a> است، نه ضعف.</li>
+</ul>
+<p>مدل بزرگ‌تر همه‌ی این هزینه‌ها را <strong>بیشتر</strong> می‌کند، نه کمتر. برای همین سؤال درست این نیست که «کدام مدل قوی‌تر است»؛ سؤال درست این است که «کوچک‌ترین چیزی که کار را به اندازه‌ی کافی خوب انجام می‌دهد کدام است؟»</p>
+<h3 id="یک-مثال-کوچک-با-دست">یک مثال کوچک با دست</h3>
+<p>فرض کن می‌خواهی نظرهای مشتری‌ها را به «منفی» و «مثبت» تقسیم کنی (به این کار <a href="12-glossary.html#term-sentiment" class="term">sentiment analysis</a> می‌گویند). ساده‌ترین rule ممکن این است: «اگر کلمه‌ی افتضاح در نظر بود، منفی؛ وگرنه مثبت». این rule روی سه نظر زیر چنین رفتاری دارد:</p>
+</div>
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Text</th>
+<th>Rule: contains &quot;افتضاح&quot; -&gt; negative, otherwise positive</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>افتضاح بود</code></td>
+<td>negative</td>
+<td>correct</td>
+</tr>
+<tr>
+<td><code>عالی بود</code></td>
+<td>positive (no match, so the default)</td>
+<td>correct</td>
+</tr>
+<tr>
+<td><code>اصلا افتضاح نبود، عالی بود</code></td>
+<td>negative</td>
+<td><strong>wrong</strong> (<a href="12-glossary.html#term-negation" class="term">negation</a>)</td>
+</tr>
+</tbody>
+</table></div></div>
+<div dir="rtl">
+<p>(این rule ابتدایی با rule آزمایش پایین فرق دارد: آنجا چند کلمه‌ی منفی و مثبت را می‌شماریم و اگر هیچ‌کدام نبود، جواب «منفی» است.) این rule ساده و سریع است، ولی در نظر سوم شکست می‌خورد: کلمه‌ی «افتضاح» را پیدا می‌کند و به «نبود» که معنا را برعکس کرده (نفی یا <a href="12-glossary.html#term-negation" class="term">negation</a>) توجهی ندارد. آیا مدل خطی بهتر عمل می‌کند؟ برای جواب دادن باید بدانیم این مدل متن را چطور می‌بیند، پس سه مفهوم را همین‌جا در حد لازم می‌گوییم:</p>
+<ul>
+<li><strong>ویژگی‌ها (features):</strong> مدل خطی متن را مستقیم نمی‌فهمد؛ ابتدا متن را به تعدادی عدد می‌شکنیم و به هر عدد یک وزن می‌دهیم. این عددها را ویژگی می‌نامیم.</li>
+<li><strong><a href="12-glossary.html#term-char-ngram" class="term">n-gram کاراکتری</a>:</strong> یعنی تکه‌های n حرفیِ پشت‌سرهم از متن. برای کلمه‌ی «کتاب» تکه‌های سه‌حرفی (3-gram) می‌شوند «کتا» و «تاب». هر تکه یک ویژگی است که می‌شمریم: چند بار در متن آمده؟ مزیتش این است که غلط املایی کوچک یا پسوند (مثل «کتاب‌ها») فقط چند تکه را عوض می‌کند و بقیه سر جایشان می‌مانند. (توضیح کامل در <a href="01-stats-ml-fundamentals.html#ngram">فصل 1</a>.)</li>
+<li><strong>وزن:</strong> مدل در مرحله‌ی آموزش از روی هزاران نظر <a href="12-glossary.html#term-label" class="term">برچسب</a>‌خورده یاد می‌گیرد که کدام تکه نمره‌ی «مثبت» را بالا می‌برد (وزن مثبت) و کدام پایین می‌آورد (وزن منفی). نمره‌ی نهایی جمع وزن‌های تکه‌هایی است که در نظر آمده‌اند.</li>
+</ul>
+<p>مدل خطی نفی را به‌صورت کامل نمی‌فهمد، چون ترتیب جمله را نمی‌بیند. اما اگر تکه‌هایی مثل «نبود» در داده‌های آموزشی بیشتر کنار نظرهای مثبت دیده شده باشند، وزن مثبت می‌گیرند و می‌توانند نمره‌ی «افتضاح» را جبران کنند. این‌که در عمل <strong>چقدر</strong> کمک می‌کند را فقط اندازه‌گیری می‌تواند بگوید؛ پس برویم سراغ آزمایش.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="experiment"></a></p>
+<h2 id="3-آزمایش-rule-آمار-و-مدل-کوچک-روی-نظرهای-فارسی">3. آزمایش: rule، آمار و مدل کوچک روی نظرهای فارسی</h2>
+<p><strong>مجموعه‌داده:</strong> نظرهای کاربران دیجی‌کالا و اسنپ‌فود (<code>hezarai/sentiment-dksf</code> روی <bdi>Hugging Face</bdi>، سایتی که مجموعه‌داده‌ها و مدل‌های عمومی را میزبانی می‌کند)، حدود 28 هزار نظر آموزشی با سه برچسب: منفی، مثبت و خنثی. دستور <code>get_data.py dksf-sentiment</code> (یا خود اسکریپت) فایل‌های <bdi><a href="12-glossary.html#term-parquet" class="term">parquet</a></bdi> را می‌گیرد (parquet یک فرمت فشرده‌ی ستونی برای جدول‌هاست؛ در <a href="00a-python-for-data.html">فصل 0a</a> بیشتر می‌بینی). جزئیات در کادر «داده‌ها» پایین‌تر آمده است. <strong>مجوز:</strong> صفحه‌ی مجموعه‌داده مجوزی اعلام نکرده است، پس فقط برای آموزش استفاده کن و آن را بازتوزیع نکن.</p>
+<p>برای ساده ماندن، فعلاً فقط <strong>منفی در برابر مثبت</strong> را بررسی می‌کنیم و برچسب خنثی را کنار می‌گذاریم. مثل هر آزمایش ML، داده را دو بخش می‌کنیم: بخش <strong><a href="12-glossary.html#term-train-val-test" class="term">train</a></strong> که روش‌ها از آن یاد می‌گیرند یا تنظیم می‌شوند، و بخش <strong>test</strong> که فقط برای امتحان نهایی روی نظرهایی است که روش قبلاً ندیده. سه روش را مقایسه می‌کنیم:</p>
+<ol>
+<li><strong>Rule:</strong> هفت کلمه‌ی منفی و پنج کلمه‌ی مثبت که خودمان نوشته‌ایم. هر طرف که کلمه‌ی بیشتری در متن داشته باشد برنده است؛ اگر مساوی بود (از جمله وقتی هیچ‌کدام نیامده)، جواب «منفی» است. جست‌وجو به‌صورت «تکه‌ای از متن» است، پس <code>بد</code> در «بدتر» هم پیدا می‌شود.</li>
+<li><strong>آمار (<a href="12-glossary.html#term-lexicon" class="term">lexicon</a>):</strong> برای هر کلمه یک نمره می‌سازیم که فقط از شمارش به دست می‌آید. (به هر تکه‌ای که متن را به آن می‌شکنیم، معمولاً یک کلمه، <a href="12-glossary.html#term-token" class="term">token</a> می‌گویند و خودِ شکستن متن به این تکه‌ها را <a href="12-glossary.html#term-tokenize" class="term">tokenize</a> کردن؛ مثلاً «این کتاب عالی بود» می‌شود چهار token: «این»، «کتاب»، «عالی» و «بود».) فرض کن (عددها فقط برای مثال‌اند) کلمه‌ی «عالی» در 90٪ نظرهای مثبت اما فقط در 3٪ نظرهای منفی آمده باشد، نمره‌اش مثبت و بزرگ است؛ برای «افتضاح» برعکس. نمره‌ی هر کلمه لگاریتمِ نسبتِ «سهم نظرهای مثبتی که کلمه را دارند» به «سهم نظرهای منفی‌ای که کلمه را دارند» است (لگاریتم نسبت‌ها را قرینه می‌کند: نسبت 1، یعنی کلمه‌ی بی‌طرف، نمره‌ی 0 می‌شود؛ برای «عالی» در مثال بالا نسبت <bdi>90÷3 = 30</bdi> است و لگاریتم طبیعی‌اش حدود <bdi>+3.4</bdi>؛ کلمه‌ی منفی‌گرا نمره‌ی منفیِ هم‌اندازه می‌گیرد)؛ این کمیت خویشاوند <a href="12-glossary.html#term-log-odds" class="term">log-odds</a> است (در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> می‌خوانی)؛ نام دقیق‌ترش لگاریتم نسبت درست‌نمایی است، ولی در این دوره همان «نمره‌ی log-odds» را می‌گوییم. برای جلوگیری از تقسیم بر صفر (کلمه‌ای که در یک کلاس هرگز نیامده) به شمارش‌ها 1 اضافه می‌کنیم (smoothing)، و کلمه‌هایی که در کل کمتر از 5 نظر آمده‌اند را کنار می‌گذاریم چون شمارششان قابل‌اعتماد نیست. جمع نمره‌ی کلمه‌های یک نظر تصمیم را می‌گیرد: اگر جمع مثبت بود، نظر «مثبت» است و اگر منفی بود، «منفی». این روش فقط شمارش است و «آموزش» پیچیده‌ای ندارد.</li>
+<li><strong>مدل سبک:</strong> ابتدا <bdi><a href="12-glossary.html#term-hashing-trick" class="term">HashingVectorizer</a></bdi> متن را به <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کاراکتری 2 تا 4 حرفی می‌شکند. (برای «عالی»، 2-gramها «عا»، «ال» و «لی» هستند.) هش کردن یعنی هر تکه را با یک تابع ریاضی به یکی از 65536 خانه‌ی ثابت می‌فرستیم، بدون اینکه فهرست تکه‌ها را نگه داریم. نتیجه برای هر متن یک بردار (فهرستی از عددها) با 65536 درایه است که فقط چند ده‌تایش غیرصفر است؛ بردار یا ماتریسی که بیشترِ درایه‌هایش صفر است <a href="12-glossary.html#term-sparse" class="term">sparse</a> (تُنُک) نام دارد و کتابخانه‌ها فقط جای درایه‌های غیرصفر و مقدارشان را ذخیره می‌کنند، پس حافظه و زمان کمی می‌گیرد. بعد <bdi><a href="12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a></bdi> برای هر خانه یک وزن یاد می‌گیرد (همان مدل خطی که بالا گفتیم). جزئیاتش در <a href="02-text-classification.html">فصل 2</a> می‌آید؛ اینجا فقط ببین چقدر کوچک است.</li>
+</ol>
+<p>قبل از همه‌ی این‌ها هر متن را با تابع <code>normalize</code> یکدست می‌کنیم: «ي» و «ك» عربی به «ی» و «ک» فارسی تبدیل می‌شوند و نیم‌فاصله فاصله می‌شود (چون کیبوردهای مختلف این حرف‌ها را متفاوت می‌نویسند؛ <a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> فارسی در <a href="02-text-classification.html#normalize-fa">فصل 2</a> کامل‌تر است).</p>
+<p>دو نکته‌ی ارزیابی همین ابتدا رعایت شده است (دلیلشان در <a href="01-stats-ml-fundamentals.html#leakage">فصل 1</a> می‌آید). اول، متن‌های تکراری حذف می‌شوند. دوم، هر متنی از test که <strong>عیناً</strong> در train هم بوده کنار گذاشته می‌شود؛ وگرنه مدل به‌جای یادگیری، جواب را «حفظ» می‌کند و عدد نهایی خوش‌بینانه می‌شود. به این اشتباه <a href="12-glossary.html#term-leakage" class="term">data leakage</a> (نشت داده) می‌گویند.</p>
+</div>
+<!-- data-box: dksf-sentiment -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>dksf-sentiment</code></th>
+<th>Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet</a><br><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated on the dataset card - <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>3.7 MB download, 3.7 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py dksf-sentiment</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/dksf-sentiment/train.parquet</code><br>save as <code>data/dksf-sentiment/test.parquet</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 00: rule vs statistic vs tiny model on Persian sentiment (Digikala/SnappFood).
+
+Binary task: negative (0) vs positive (1). Neutral rows are dropped to keep it simple.
+Run:  uv run python code/ch00_rule_vs_model.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">import</span> pickle
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> time
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> HashingVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> accuracy_score, f1_score
+
+<span class="hljs-keyword">import</span> common
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)  <span class="hljs-comment"># Windows consoles: print Persian safely</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">normalize</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Minimal Persian normalization: Arabic ي/ك -&gt; ی/ک, ZWNJ -&gt; space, collapse spaces.&quot;&quot;&quot;</span>
+    text = text.replace(<span class="hljs-string">&quot;ي&quot;</span>, <span class="hljs-string">&quot;ی&quot;</span>).replace(<span class="hljs-string">&quot;ك&quot;</span>, <span class="hljs-string">&quot;ک&quot;</span>).replace(<span class="hljs-string">&quot;‌&quot;</span>, <span class="hljs-string">&quot; &quot;</span>)
+    <span class="hljs-keyword">return</span> re.sub(<span class="hljs-string">r&quot;\s+&quot;</span>, <span class="hljs-string">&quot; &quot;</span>, text).strip()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load</span>():
+    tr = pd.read_parquet(common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;train.parquet&quot;</span>))
+    te = pd.read_parquet(common.dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;test.parquet&quot;</span>))
+    <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (tr, te):
+        d[<span class="hljs-string">&quot;text&quot;</span>] = d[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">map</span>(normalize)
+    tr = tr.drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>)
+    te = te.drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>)
+    te = te[~te[<span class="hljs-string">&quot;text&quot;</span>].isin(<span class="hljs-built_in">set</span>(tr[<span class="hljs-string">&quot;text&quot;</span>]))]  <span class="hljs-comment"># no test text may appear in train (leakage)</span>
+    tr = tr[tr[<span class="hljs-string">&quot;label&quot;</span>].isin([<span class="hljs-number">0</span>, <span class="hljs-number">1</span>])]
+    te = te[te[<span class="hljs-string">&quot;label&quot;</span>].isin([<span class="hljs-number">0</span>, <span class="hljs-number">1</span>])]
+    <span class="hljs-keyword">return</span> tr.reset_index(drop=<span class="hljs-literal">True</span>), te.reset_index(drop=<span class="hljs-literal">True</span>)
+
+
+<span class="hljs-comment"># ---- 1) a hand-written rule -------------------------------------------------</span>
+NEG_WORDS = [<span class="hljs-string">&quot;افتضاح&quot;</span>, <span class="hljs-string">&quot;بد&quot;</span>, <span class="hljs-string">&quot;ضعیف&quot;</span>, <span class="hljs-string">&quot;نخرید&quot;</span>, <span class="hljs-string">&quot;زباله&quot;</span>, <span class="hljs-string">&quot;پشیمون&quot;</span>, <span class="hljs-string">&quot;بدتر&quot;</span>]
+POS_WORDS = [<span class="hljs-string">&quot;عالی&quot;</span>, <span class="hljs-string">&quot;خوب&quot;</span>, <span class="hljs-string">&quot;راضی&quot;</span>, <span class="hljs-string">&quot;عالیه&quot;</span>, <span class="hljs-string">&quot;پیشنهاد&quot;</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rule_predict</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    neg = <span class="hljs-built_in">sum</span>(w <span class="hljs-keyword">in</span> text <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> NEG_WORDS)
+    pos = <span class="hljs-built_in">sum</span>(w <span class="hljs-keyword">in</span> text <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> POS_WORDS)
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> <span class="hljs-keyword">if</span> pos &gt; neg <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>  <span class="hljs-comment"># ties go to 0 (negative)</span>
+
+
+<span class="hljs-comment"># ---- 2) a statistic: smoothed log-odds per word, summed ----------------------</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fit_lexicon</span>(<span class="hljs-params">texts, labels, min_count=<span class="hljs-number">5</span></span>):
+    pos, neg = Counter(), Counter()
+    <span class="hljs-keyword">for</span> t, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(texts, labels):
+        (pos <span class="hljs-keyword">if</span> y == <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> neg).update(<span class="hljs-built_in">set</span>(t.split()))
+    n_pos, n_neg = <span class="hljs-built_in">sum</span>(labels == <span class="hljs-number">1</span>), <span class="hljs-built_in">sum</span>(labels == <span class="hljs-number">0</span>)
+    lex = {}
+    <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(pos) | <span class="hljs-built_in">set</span>(neg)):  <span class="hljs-comment"># sorted: ties break the same way on every run</span>
+        <span class="hljs-keyword">if</span> pos[w] + neg[w] &gt;= min_count:
+            lex[w] = math.log((pos[w] + <span class="hljs-number">1</span>) / (n_pos + <span class="hljs-number">2</span>)) - math.log((neg[w] + <span class="hljs-number">1</span>) / (n_neg + <span class="hljs-number">2</span>))
+    <span class="hljs-keyword">return</span> lex
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">lexicon_predict</span>(<span class="hljs-params">lex, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> <span class="hljs-keyword">if</span> <span class="hljs-built_in">sum</span>(lex.get(w, <span class="hljs-number">0.0</span>) <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> <span class="hljs-built_in">set</span>(text.split())) &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    tr, te = load()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(tr)}</span> test=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(te)}</span>  positive share in test=<span class="hljs-subst">{te.label.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    y = te[<span class="hljs-string">&quot;label&quot;</span>].to_numpy()
+
+    pred_rule = np.array([rule_predict(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> te[<span class="hljs-string">&quot;text&quot;</span>]])
+    lex = fit_lexicon(tr[<span class="hljs-string">&quot;text&quot;</span>], tr[<span class="hljs-string">&quot;label&quot;</span>].to_numpy())
+    pred_lex = np.array([lexicon_predict(lex, t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> te[<span class="hljs-string">&quot;text&quot;</span>]])
+
+    <span class="hljs-comment"># ---- 3) a tiny model: hashed char n-grams + logistic regression ----------</span>
+    vec = HashingVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">2</span>, <span class="hljs-number">4</span>), n_features=<span class="hljs-number">2</span>**<span class="hljs-number">16</span>,
+                            alternate_sign=<span class="hljs-literal">False</span>, norm=<span class="hljs-string">&quot;l2&quot;</span>)
+    clf = LogisticRegression(C=<span class="hljs-number">3</span>, max_iter=<span class="hljs-number">1000</span>, random_state=common.SEED)
+    clf.fit(vec.transform(tr[<span class="hljs-string">&quot;text&quot;</span>]), tr[<span class="hljs-string">&quot;label&quot;</span>])
+    pred_lr = clf.predict(vec.transform(te[<span class="hljs-string">&quot;text&quot;</span>]))
+
+    majority = <span class="hljs-built_in">int</span>(tr[<span class="hljs-string">&quot;label&quot;</span>].mean() &gt;= <span class="hljs-number">0.5</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nmajority-class baseline accuracy: <span class="hljs-subst">{accuracy_score(y, [majority] * <span class="hljs-built_in">len</span>(y)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;method&#x27;</span>:&lt;<span class="hljs-number">28</span>}</span><span class="hljs-subst">{<span class="hljs-string">&#x27;accuracy&#x27;</span>:&gt;<span class="hljs-number">9</span>}</span><span class="hljs-subst">{<span class="hljs-string">&#x27;macro-F1&#x27;</span>:&gt;<span class="hljs-number">10</span>}</span>&quot;</span>)
+    <span class="hljs-keyword">for</span> name, p <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;rule (12 keywords)&quot;</span>, pred_rule), (<span class="hljs-string">&quot;lexicon log-odds&quot;</span>, pred_lex),
+                    (<span class="hljs-string">&quot;hashed char n-grams + LR&quot;</span>, pred_lr)]:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:&lt;<span class="hljs-number">28</span>}</span><span class="hljs-subst">{accuracy_score(y, p):&gt;<span class="hljs-number">9.3</span>f}</span><span class="hljs-subst">{f1_score(y, p, average=<span class="hljs-string">&#x27;macro&#x27;</span>):&gt;<span class="hljs-number">10.3</span>f}</span>&quot;</span>)
+
+    <span class="hljs-comment"># ---- cost side: size and latency ----------------------------------------</span>
+    sizes = {
+        <span class="hljs-string">&quot;rule&quot;</span>: <span class="hljs-built_in">len</span>(pickle.dumps((NEG_WORDS, POS_WORDS))),
+        <span class="hljs-string">&quot;lexicon&quot;</span>: <span class="hljs-built_in">len</span>(pickle.dumps(lex)),
+        <span class="hljs-string">&quot;LR weights&quot;</span>: clf.coef_.astype(np.float32).nbytes,
+    }
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nartifact size (bytes):&quot;</span>, sizes)
+    sample = te[<span class="hljs-string">&quot;text&quot;</span>].iloc[:<span class="hljs-number">500</span>].tolist()
+    t0 = time.perf_counter()
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> sample:
+        rule_predict(t)
+    t_rule = (time.perf_counter() - t0) / <span class="hljs-built_in">len</span>(sample) * <span class="hljs-number">1e6</span>
+    t0 = time.perf_counter()
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> sample:
+        clf.predict_proba(vec.transform([t]))
+    t_lr = (time.perf_counter() - t0) / <span class="hljs-built_in">len</span>(sample) * <span class="hljs-number">1e6</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;per-message latency: rule <span class="hljs-subst">{t_rule:<span class="hljs-number">.1</span>f}</span> us, LR <span class="hljs-subst">{t_lr:<span class="hljs-number">.0</span>f}</span> us (order of magnitude only)&quot;</span>)
+
+    <span class="hljs-comment"># ---- explainability: top lexicon words ------------------------------------</span>
+    top = <span class="hljs-built_in">sorted</span>(lex.items(), key=<span class="hljs-keyword">lambda</span> kv: (kv[<span class="hljs-number">1</span>], kv[<span class="hljs-number">0</span>]))  <span class="hljs-comment"># (score, word): deterministic ties</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;most negative words:&quot;</span>, [w <span class="hljs-keyword">for</span> w, _ <span class="hljs-keyword">in</span> top[:<span class="hljs-number">6</span>]])
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;most positive words:&quot;</span>, [w <span class="hljs-keyword">for</span> w, _ <span class="hljs-keyword">in</span> top[-<span class="hljs-number">6</span>:]])
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<div dir="rtl">
+<p>اجرا (از ریشه‌ی پروژه):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00_rule_vs_model.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train=19567 test=1661  positive share in test=0.518
+
+majority-class baseline accuracy: 0.482
+method                       accuracy  macro-F1
+rule (12 keywords)              0.732     0.730
+lexicon log-odds                0.818     0.816
+hashed char n-grams + LR        0.870     0.870
+
+artifact size (bytes): {&#x27;rule&#x27;: 168, &#x27;lexicon&#x27;: 130017, &#x27;LR weights&#x27;: 262144}
+per-message latency: rule 2.6 us, LR 544 us (order of magnitude only)
+most negative words: [&#x27;پشیمونم&#x27;, &#x27;افتضاح&#x27;, &#x27;متاسفم&#x27;, &#x27;افتضاحه&#x27;, &#x27;نخرید.&#x27;, &#x27;نخورید&#x27;]
+most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#x27;عالیه.&#x27;, &#x27;دمتون&#x27;, &#x27;راضیم.&#x27;, &#x27;عالی.&#x27;]
+</code></pre>
+<div dir="rtl">
+<p>چند خط کد را که شاید اولین بار می‌بینی این‌طور بخوان:</p>
+<ul>
+<li><code>(pos if y == 1 else neg).update(set(t.split()))</code>: کلمه‌های متفاوتِ هر نظر را (<code>t.split()</code> متن را با فاصله می‌شکند، <code>set</code> تکرارها را حذف می‌کند) به شمارنده‌ی مثبت‌ها یا منفی‌ها اضافه کن، بسته به برچسب نظر.</li>
+<li><code>sum(w in text for w in NEG_WORDS)</code>: برای هر کلمه‌ی فهرست می‌پرسد «آیا داخل متن هست؟» (جواب <code>True</code> یا <code>False</code>) و چون <code>True</code> برابر 1 حساب می‌شود، جمعشان تعداد کلمه‌های منفی‌ای است که در متن آمده‌اند.</li>
+<li><code>HashingVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(2, 4), n_features=2**16, ...)</code>: n-gramهای 2 تا 4 حرفی را فقط داخل مرز هر کلمه بساز (<code>char_wb</code>)، و آن‌ها را در <bdi><code>2**16</code></bdi> = 65536 خانه هش کن. <code>alternate_sign=False</code> یعنی شمارش‌ها همیشه صفر یا مثبت بمانند، و <code>norm=&quot;l2&quot;</code> طول بردار هر نظر را 1 می‌کند تا نظر بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد.</li>
+<li><code>LogisticRegression(C=3, max_iter=1000, random_state=common.SEED)</code>: <code>C</code> تعیین می‌کند مدل چقدر آزاد باشد وزن‌های بزرگ بگیرد (بزرگ‌تر یعنی آزادتر؛ در <a href="02-text-classification.html">فصل 2</a> توضیح و تنظیم می‌شود، اینجا فقط یک مقدار معقول است)، <code>max_iter</code> سقف تعداد گام‌های یادگیری است، و <code>random_state</code> همان seed ثابت است.</li>
+<li>بخش «cost side»: <code>pickle.dumps(...)</code> اندازه‌ی بایتیِ ذخیره‌شده‌ی یک شیء پایتون را می‌دهد، و وزن‌های مدل 65536 عدد float32 هستند، یعنی <bdi>65536 × 4 = 262144</bdi> بایت.</li>
+</ul>
+<h3 id="نتیجه-را-بخوان">نتیجه را بخوان</h3>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Method</th>
+<th><a href="12-glossary.html#term-accuracy" class="term">Accuracy</a></th>
+<th>Macro-F1</th>
+<th>Artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>majority-class <a href="12-glossary.html#term-baseline" class="term">baseline</a></td>
+<td>0.482</td>
+<td>-</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>rule (12 keywords)</td>
+<td>0.732</td>
+<td>0.730</td>
+<td>168 bytes</td>
+</tr>
+<tr>
+<td>lexicon log-odds</td>
+<td>0.818</td>
+<td>0.816</td>
+<td>130017 bytes (<a href="12-glossary.html#term-pickle" class="term">pickle</a>)</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-hash" class="term">hashed</a> char n-grams + LR</td>
+<td>0.870</td>
+<td>0.870</td>
+<td>262144 bytes (<a href="12-glossary.html#term-float32" class="term">float32</a> weights)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>چند نکته:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-baseline" class="term">baseline</a> مهم است.</strong> baseline یعنی ساده‌ترین روش ممکن؛ اینجا «همیشه منفی بگو». این روش به <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> برابر 0.482 می‌رسد (اکثریت train منفی است، پس پاسخ ثابت «منفی» است؛ در test اتفاقاً 51.8٪ نظرها مثبت‌اند و برای همین عدد زیر 0.5 می‌شود). <strong>accuracy</strong> سهم پیش‌بینی‌های درست است. هر روشی که از baseline بهتر نباشد بی‌ارزش است. <bdi><a href="12-glossary.html#term-f1" class="term">macro-F1</a></bdi> معیار دومی است که برای هر کلاس (منفی و مثبت) جدا یک نمره‌ی F1 حساب می‌کند (F1 دو چیز را با هم می‌سنجد: از آنچه «مثبت» گفتیم چقدرش واقعاً مثبت بود، و از مثبت‌های واقعی چقدرش را پیدا کردیم) و <a href="12-glossary.html#term-mean" class="term">میانگین</a> می‌گیرد، پس به <a href="12-glossary.html#term-class-imbalance" class="term">نامتوازن</a>‌بودن کلاس‌ها حساس‌تر از accuracy است (تعریف دقیقش در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> است).</li>
+<li>یک rule با دوازده کلمه، در 168 بایت، به accuracy برابر 0.732 می‌رسد. برای یک هشدار اولیه شاید کافی باشد.</li>
+<li>آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و <strong>کاملاً خواناست</strong>. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: <code>پشیمونم</code>، <code>افتضاح</code> و <code>متاسفم</code> در طرف منفی، و <code>سپاسگزارم</code> و <code>راضیم</code> در طرف مثبت.</li>
+<li>مدل خطی با n-gramهای کاراکتری 0.870 می‌گیرد؛ یعنی حدود پنج امتیاز درصد (0.05) بهتر از lexicon. (با حدود 1661 نمونه‌ی test، نوسان تصادفی accuracy در حد <bdi>±1.7</bdi> امتیاز است، پس فاصله‌های 5 تا 9 امتیازی بین این سه روش واقعی‌اند، نه شانس؛ فاصله‌ی زیر 1 تا 2 امتیاز را جدی نگیر.) وزن‌هایش (65536 عدد <a href="12-glossary.html#term-float32" class="term">float32</a>) حدود 256 کیلوبایت است و می‌شود آن را در یک فایل کنار سرویس گذاشت.</li>
+<li><strong>تأخیر (<a href="12-glossary.html#term-latency" class="term">latency</a>):</strong> پیش‌بینی با rule در حد چند میکروثانیه (هر میکروثانیه یک میلیونیم ثانیه؛ در خروجی <code>us</code>) و با مدل (که در این اسکریپت هر پیام را جداگانه به ویژگی تبدیل می‌کند) حدود نیم تا یک‌ونیم میلی‌ثانیه است (در اجراهای ما بین 0.5 و 1.2 میلی‌ثانیه؛ بسته به بار ماشین). عددهای دقیق از اجرایی به اجرای دیگر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی مهم است.</li>
+</ul>
+<p>یک نکته‌ی ریز در خروجی: در فهرست کلمه‌ها هم <code>عالی.</code> و هم <code>عالیه.</code> با نقطه آمده‌اند. lexicon متن را فقط با فاصله به کلمه‌ها می‌شکند (همان tokenize که بالا گفتیم)، پس «عالی» و «عالی.» برایش دو کلمه‌ی متفاوت‌اند. n-gramهای کاراکتری از این مشکل کمتر آسیب می‌بینند: نقطه فقط چند تکه را عوض می‌کند و بقیه‌ی تکه‌ها سر جایشان می‌مانند. در تمرین 1 اثر پاک‌کردن نقطه‌گذاری را روی خود lexicon اندازه می‌گیریم.</p>
+</div>
+<div dir="rtl">
+<h3 id="کلام-آخر-این-آزمایش">کلام آخر این آزمایش</h3>
+<p>مدل سبک اینجا «برنده» شد، ولی نه با فاصله‌ی زیاد. اگر هزینه‌ی نگهداری برایت مهم است، lexicon با 0.818 و شفافیت کامل گزینه‌ی جدی است. تصمیم را <strong>عددها و هزینه‌ها</strong> می‌گیرند، نه سلیقه.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-4"></a></p>
+<h2 id="4-اشتباههای-رایج">4. اشتباه‌های رایج</h2>
+<ul>
+<li><strong>شروع از مدل بزرگ بدون baseline.</strong> اگر نمی‌دانی «همیشه اکثریت» یا یک rule ساده چقدر می‌گیرد، نمی‌توانی بفهمی مدلت ارزش دارد یا نه.</li>
+<li><strong>مقایسه روی داده‌ی متفاوت.</strong> همه‌ی روش‌ها باید روی <strong>همان</strong> test set و با همان معیار سنجیده شوند.</li>
+<li><strong>نشت داده (leakage).</strong> در این مجموعه‌داده، 653 نظر از 2315 نظر test (مجموعه‌ی آزمون رسمی) عیناً در train هم هستند. اگر آن‌ها را حذف نکنی، همه‌ی عددها بهتر از واقعیت دیده می‌شوند. در <a href="02-text-classification.html">فصل 2</a> این را دقیق‌تر اندازه می‌گیریم.</li>
+<li><strong>تنظیم کردن روی test.</strong> اگر ده بار تنظیمات مدل (<a href="12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>) را عوض کنی و هر بار نتیجه را روی test ببینی، آن test دیگر test نیست. برای این کار بخش سومی به نام validation لازم است که در <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1</a> می‌بینی.</li>
+<li><strong>نادیده گرفتن هزینه‌ی کل.</strong> تأخیر، حافظه، نگهداری، و اینکه وقتی مدل خراب شد چه کسی باید رسیدگی کند، همه جزو مقایسه‌اند.</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-5"></a></p>
+<h2 id="5-تمرینها">5. تمرین‌ها</h2>
+<p>کد جواب‌ها در <code>code/ch00_exercises.py</code> است و همه اجرا شده‌اند. اول خودت امتحان کن.</p>
+</div>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> در lexicon، قبل از ساختن نمره‌ها علامت‌های نقطه‌گذاری را از متن حذف کن (<code>عالی.</code> بشود <code>عالی</code>؛ راهنما: <code>re.sub</code>). accuracy چقدر تغییر می‌کند؟ فکر می‌کنی چرا کم یا زیاد شد؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>اگر <code>re.sub(r&quot;[^\w\s]&quot;, &quot; &quot;, t)</code> (یعنی «هر نویسه‌ای که حرف، رقم یا فاصله نیست را با فاصله عوض کن») را قبل از <code>fit_lexicon</code> و قبل از پیش‌بینی اجرا کنی، accuracy از 0.818 به <strong>0.819</strong> می‌رسد، یعنی تقریباً تغییری نمی‌کند. توضیح محتمل این است که کلمه‌های پرتکرار هر دو شکل (با نقطه و بدون نقطه) را به تعداد کافی در داده دیده‌اند و lexicon برای هر دو شکل نمره‌ی تقریباً یکسانی ساخته بود؛ پاک‌سازی فقط تعداد مدخل‌های lexicon را کم می‌کند. (این توضیح را آزمایش نکرده‌ایم.) درس: «تمیزکاری» همیشه معجزه نیست؛ <strong>اندازه بگیر</strong>، حدس نزن.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 2.</strong> در تمرین، rule را طوری عوض کن که وقتی تعداد کلمه‌های مثبت و منفی برابر است «نمی‌دانم» بگوید (abstain). پوشش (<a href="12-glossary.html#term-coverage" class="term">coverage</a>، یعنی سهم نظرهایی که rule برایشان تصمیم گرفته) و accuracy روی همان نظرها چقدر است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>این rule فقط برای <code>0.530</code> از نظرها تصمیم می‌گیرد و accuracy آن روی همین نظرها <code>0.826</code> است (در برابر 0.732 وقتی مجبور بود همه را جواب بدهد). یعنی وقتی rule اجازه دارد ساکت بماند، روی نظرهایی که جواب می‌دهد دقیق‌تر است؛ این همان ایده‌ی abstain است که در <a href="02-text-classification.html">فصل 2</a> جدی‌تر می‌شود.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 3.</strong> یک ترکیب بساز: اگر rule تصمیم گرفت، همان را قبول کن؛ وگرنه از مدل خطی بپرس. آیا نتیجه از خود مدل بهتر است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>نه. accuracy مدل تنهاست <code>0.870</code> و ترکیب <code>0.832</code>. دلیلش این است که روی همان نظرهایی که rule تصمیم می‌گیرد، rule فقط 0.826 accuracy دارد ولی مدل 0.898؛ یعنی rule ضعیف‌تر از مدل است و ما بیش از حد به آن اعتماد کرده‌ایم. قاعده‌ی کلی: <strong>rule را فقط وقتی جلوی مدل بگذار که نرخ درستی‌اش در تصمیم‌هایی که می‌گیرد (<a href="12-glossary.html#term-precision" class="term">precision</a> اندازه‌گیری‌شده) از مدل بیشتر باشد.</strong> precision را در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> تعریف می‌کنیم و در <a href="02-text-classification.html">فصل 2</a> همین کار را روی SMS انجام می‌دهیم.</p>
+</div>
+</details>
+<hr>
+<div dir="rtl">
+<p><a id="sec-6"></a></p>
+<h2 id="6-نقشهی-مسیر-یادگیری">6. نقشه‌ی مسیر یادگیری</h2>
+<p>هر فصل فقط از چیزهایی استفاده می‌کند که در فصل‌های قبلی یاد گرفته‌ای، و هر جا لازم باشد به همان بخش پیوند دارد. ستون آخر مجموعه‌داده‌ی اصلی هر فصل را نشان می‌دهد؛ مجموعه‌داده‌های فارسی در اولویت‌اند.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>فصل</th>
+<th>موضوع</th>
+<th>مفاهیمی که یاد می‌گیری</th>
+<th>مجموعه‌داده‌ی اصلی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="00-introduction.html">مقدمه</a></td>
+<td>نقشه‌ی دوره</td>
+<td>چرا و به چه ترتیب</td>
+<td>-</td>
+</tr>
+<tr>
+<td><a href="00-setup.html">0</a></td>
+<td>راه‌اندازی و ذهنیت</td>
+<td>نردبان rule، آمار، مدل</td>
+<td>نظرهای فارسی دیجی‌کالا و اسنپ‌فود</td>
+</tr>
+<tr>
+<td><a href="00a-python-for-data.html">0a</a></td>
+<td>پایتون برای داده</td>
+<td>numpy، pandas، polars، matplotlib</td>
+<td>همان نظرها و Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="01-stats-ml-fundamentals.html">1</a></td>
+<td>آمار و مبانی ML</td>
+<td>میانگین و میانه، <a href="12-glossary.html#term-percentile" class="term">quantile</a>، <a href="12-glossary.html#term-split" class="term">split</a>، metric</td>
+<td>نظرهای فارسی، SMS، Telco، Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="02-text-classification.html">2</a></td>
+<td>طبقه‌بندی متن</td>
+<td>n-gram، <a href="12-glossary.html#term-threshold" class="term">threshold</a>، abstain</td>
+<td>تیتر خبرهای فارسی، نظرهای فارسی، SMS Spam</td>
+</tr>
+<tr>
+<td><a href="03-fuzzy-matching.html">3</a></td>
+<td><a href="12-glossary.html#term-fuzzy-matching" class="term">تطبیق فازی</a> نام‌ها</td>
+<td>similarity، <a href="12-glossary.html#term-blocking" class="term">blocking</a>، <a href="12-glossary.html#term-clustering" class="term">clustering</a></td>
+<td>نام‌های فارسی (ArmanPersoNER)، Abt-Buy</td>
+</tr>
+<tr>
+<td><a href="04-anomaly-detection.html">4</a></td>
+<td>تشخیص <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a></td>
+<td><a href="12-glossary.html#term-mad" class="term">MAD</a>، فصلی‌بودن، <a href="12-glossary.html#term-isolation-forest" class="term">IsolationForest</a></td>
+<td>PM2.5 تهران، <a href="12-glossary.html#term-nab" class="term">NAB</a></td>
+</tr>
+<tr>
+<td><a href="05-forecasting.html">5</a></td>
+<td>پیش‌بینی <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a></td>
+<td><a href="12-glossary.html#term-ets" class="term">ETS</a>، <a href="12-glossary.html#term-backtest" class="term">backtest</a>، بازه‌ی پیش‌بینی</td>
+<td>PM2.5 تهران، Bike Sharing</td>
+</tr>
+<tr>
+<td><a href="06-recurring-events.html">6</a></td>
+<td>رویدادهای تکرارشونده</td>
+<td><a href="12-glossary.html#term-cadence" class="term">cadence</a> و <a href="12-glossary.html#term-tolerance" class="term">tolerance</a></td>
+<td>نظرهای اسنپ‌فود، Online Retail II</td>
+</tr>
+<tr>
+<td><a href="07-quantile-suggestions.html">7</a></td>
+<td>پیشنهاد بر پایه‌ی quantile</td>
+<td>percentile، رُند کردن</td>
+<td>PM2.5 تهران، Household Power</td>
+</tr>
+<tr>
+<td><a href="08-calibration.html">8</a></td>
+<td><a href="12-glossary.html#term-calibration" class="term">calibration</a></td>
+<td><a href="12-glossary.html#term-brier-score" class="term">Brier</a>، آستانه‌ی بهینه</td>
+<td>نظرهای اسنپ‌فود، Telco <a href="12-glossary.html#term-churn" class="term">Churn</a></td>
+</tr>
+<tr>
+<td><a href="09-model-lifecycle.html">9</a></td>
+<td>چرخه‌ی عمر مدل</td>
+<td>نسخه‌بندی، drift، ارسال به TypeScript</td>
+<td>SMS Spam</td>
+</tr>
+<tr>
+<td><a href="10-capstone.html">10</a></td>
+<td>پروژه‌ی جمع‌بندی</td>
+<td>همه‌ی قطعات کنار هم</td>
+<td>نظرهای فارسی</td>
+</tr>
+<tr>
+<td><a href="project/index.html">پروژه</a></td>
+<td>پروژه‌ی واقعی</td>
+<td>چالش‌های داده و مدل در یک سرویس کامل</td>
+<td>نظرهای اسنپ‌فود</td>
+</tr>
+<tr>
+<td><a href="11-what-next.html">11</a></td>
+<td>بعد از این چه؟</td>
+<td>کجا مدل سبک کافی نیست</td>
+<td>-</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html">12</a></td>
+<td>واژه‌نامه</td>
+<td>اصطلاح‌های انگلیسی و توضیح فارسی</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div><p>اگر پایتون داده را بلد نیستی، از <a href="00a-python-for-data.html">0a</a> ادامه بده؛ اگر بلدی، برو سراغ <a href="01-stats-ml-fundamentals.html">1</a>.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-7"></a></p>
+<h2 id="منابع">منابع</h2>
+<ul>
+<li>uv، مستندات: <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">https://docs.astral.sh/uv/</a></li>
+<li>uv، پروژه‌ها (<code>uv sync</code>, <code>uv run</code>): <a href="https://docs.astral.sh/uv/guides/projects/" target="_blank" rel="noopener">https://docs.astral.sh/uv/guides/projects/</a></li>
+<li>uv، نسخه‌های پایتون و <code>uv python pin</code>: <a href="https://docs.astral.sh/uv/concepts/python-versions/" target="_blank" rel="noopener">https://docs.astral.sh/uv/concepts/python-versions/</a></li>
+<li>scikit-learn، <code>HashingVectorizer</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html</a></li>
+<li>مجموعه‌داده‌ی نظرهای دیجی‌کالا و اسنپ‌فود: <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a> (بدون مجوز اعلام‌شده)</li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="00-introduction.html"><span>قبلی</span>فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a><a class="pager-next" href="00a-python-for-data.html"><span>بعدی</span>فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/00-setup.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-راهاندازی-محیط">1. راه‌اندازی محیط</a></li><li class="l3"><a href="#اجرای-یک-اسکریپت">اجرای یک اسکریپت</a></li><li class="l3"><a href="#ساختار-پوشهها">ساختار پوشه‌ها</a></li><li class="l2"><a href="#2-ذهنیت-مدل-سبک">2. ذهنیت «مدل سبک»</a></li><li class="l3"><a href="#نردبان-تصمیم">نردبان تصمیم</a></li><li class="l3"><a href="#هزینهی-واقعی-ml-در-production">هزینه‌ی واقعی ML در production</a></li><li class="l3"><a href="#یک-مثال-کوچک-با-دست">یک مثال کوچک با دست</a></li><li class="l2"><a href="#3-آزمایش-rule-آمار-و-مدل-کوچک-روی-نظرهای-فارسی">3. آزمایش: rule، آمار و مدل کوچک روی نظرهای فارسی</a></li><li class="l3"><a href="#نتیجه-را-بخوان">نتیجه را بخوان</a></li><li class="l3"><a href="#کلام-آخر-این-آزمایش">کلام آخر این آزمایش</a></li><li class="l2"><a href="#4-اشتباههای-رایج">4. اشتباه‌های رایج</a></li><li class="l2"><a href="#5-تمرینها">5. تمرین‌ها</a></li><li class="l2"><a href="#6-نقشهی-مسیر-یادگیری">6. نقشه‌ی مسیر یادگیری</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

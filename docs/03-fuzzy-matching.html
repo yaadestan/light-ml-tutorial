@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html" class="active" aria-current="page">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><p><a id="top"></a></p>
+<div dir="rtl">
+<h1 id="فصل-3-تطبیق-فازی-نامها-entity-resolution-و-خوشهبندی">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</h1>
+</div>
+<div dir="rtl">
+<p><strong>هدف این فصل:</strong> گاهی یک چیز واحد (یک شرکت، یک شهر، یک محصول) در چند جدول با چند اسم مختلف نوشته شده است: «شرکت بازرگانی کاوه»، «بازرگانی كاوه» (با ك عربی)، «کاوه بازرگانی». می‌خواهیم این اسم‌ها را به هم وصل کنیم و برای هر گروه یک اسم <strong><a href="12-glossary.html#term-canonical" class="term">canonical</a></strong> (اسم استاندارد) انتخاب کنیم. به این کار <strong><a href="12-glossary.html#term-entity-resolution" class="term">entity resolution</a></strong> می‌گویند (در بعضی منابع record <a href="12-glossary.html#term-linkage" class="term">linkage</a> یا <a href="12-glossary.html#term-dedupe" class="term">dedupe</a>).</p>
+<p>در پایان این فصل می‌توانی:</p>
+<ul>
+<li>فرق <code>ratio</code>، <code>token_sort_ratio</code>، <code>token_set_ratio</code> و <code>WRatio</code> در <a href="12-glossary.html#term-rapidfuzz" class="term">RapidFuzz</a> را بدانی،</li>
+<li>شباهت <a href="12-glossary.html#term-jaccard" class="term">Jaccard</a> و <a href="12-glossary.html#term-cosine" class="term">cosine</a> (دو معیار شباهت که در بخش 1 توضیح داده می‌شوند) را روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a> بسازی،</li>
+<li>اثر <a href="12-glossary.html#term-normalization" class="term">normalization</a> فارسی را روی کیفیت matching اندازه بگیری،</li>
+<li>کیفیت matching را با <strong><a href="12-glossary.html#term-precision" class="term">precision</a> / <a href="12-glossary.html#term-recall" class="term">recall</a> / <a href="12-glossary.html#term-f1" class="term">F1</a> روی جفت‌ها</strong> بسنجی،</li>
+<li>با <strong><a href="12-glossary.html#term-blocking" class="term">blocking</a></strong> (یک فیلتر ارزان که جفت‌های بعید را پیش از مقایسه‌ی دقیق کنار می‌گذارد) از مقایسه‌ی همه‌ی جفت‌ها به چند هزار جفت برسی،</li>
+<li>رکوردها را خوشه‌بندی کنی و بفهمی چرا «چسبیدن زنجیره‌ای» (chaining) خطرناک است.</li>
+</ul>
+<p>پیش‌نیاز: <a href="02-text-classification.html">فصل 2</a> (به‌خصوص <a href="02-text-classification.html#normalize-fa">normalization فارسی</a> و char <a href="12-glossary.html#term-ngram" class="term">n-gram</a>)، و از <a href="01-stats-ml-fundamentals.html">فصل 1</a> بخش‌های <a href="01-stats-ml-fundamentals.html#ngram">n-gram</a>، <a href="01-stats-ml-fundamentals.html#precision-recall">precision و recall</a> و <a href="01-stats-ml-fundamentals.html#train-val-test">train/validation/test</a>.</p>
+</div>
+<!-- data-box: arman-ner,abt-buy -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>arman-ner</code></th>
+<th>ArmanPersoNERCorpus (Persian named entities) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://github.com/HaniehP/PersianNER" target="_blank" rel="noopener">https://github.com/HaniehP/PersianNER</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://github.com/HaniehP/PersianNER/raw/master/ArmanPersoNERCorpus.zip" target="_blank" rel="noopener">https://github.com/HaniehP/PersianNER/raw/master/ArmanPersoNERCorpus.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Academic research use only (corpus ReadMe) - <a href="https://github.com/HaniehP/PersianNER" target="_blank" rel="noopener">https://github.com/HaniehP/PersianNER</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>1.9 MB download, 8.4 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py arman-ner</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/arman-ner/ArmanPersoNERCorpus.zip</code>; then unzip it inside <code>data/arman-ner/</code> and delete the zip, so that these files exist: <code>test_fold1.txt</code>, <code>ReadMe.txt</code>, <code>train_fold3.txt</code>, <code>train_fold2.txt</code>, <code>train_fold1.txt</code>, <code>test_fold3.txt</code>, <code>test_fold2.txt</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>abt-buy</code></th>
+<th>Abt-Buy product matching benchmark (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://dbs.uni-leipzig.de/research/projects/benchmark-datasets-for-entity-resolution" target="_blank" rel="noopener">https://dbs.uni-leipzig.de/research/projects/benchmark-datasets-for-entity-resolution</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://dbs.uni-leipzig.de/file/Abt-Buy.zip" target="_blank" rel="noopener">https://dbs.uni-leipzig.de/file/Abt-Buy.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 (as stated on the Leipzig benchmark page) - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>134.7 KB download, 495.8 KB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py abt-buy</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/abt-buy/Abt-Buy.zip</code>; then unzip it inside <code>data/abt-buy/</code> and delete the zip, so that these files exist: <code>abt_buy_perfectMapping.csv</code>, <code>Buy.csv</code>, <code>Abt.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/abt-buy/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><strong>دو مجموعه‌داده.</strong> مثال اصلی ما نام‌های فارسی است. پیکره‌ی (corpus، یعنی مجموعه‌ی متن) <code>ArmanPersoNER</code> متن‌های خبری فارسی است که در آن نام شخص‌ها، سازمان‌ها و مکان‌ها را آدم‌ها علامت زده‌اند. ما از آن فقط <strong>فهرست نام‌ها</strong> را بیرون می‌کشیم. این پیکره جفت «نام تمیز و نام کثیف» ندارد، پس خودمان با شبیه‌سازی املاهای کثیف می‌سازیم. چون خودمان می‌سازیم، پاسخ درست <strong>دقیقاً</strong> معلوم است. این مزیت و عیب روش است: مزیتش این است که <a href="12-glossary.html#term-ground-truth" class="term">ground truth</a> (پاسخ درست) دقیق معلوم است، و عیبش اینکه رتبه‌ی روش‌ها به نوع نویزی که ما ساخته‌ایم بستگی دارد. در بخش 6 مجموعه‌داده‌ی واقعی انگلیسی <code>Abt-Buy</code> را هم می‌بینی که جفت‌های درستش را آدم‌ها علامت زده‌اند.</p>
+<p><strong>مجوز:</strong> پیکره‌ی Arman طبق <code>ReadMe</code> فقط برای پژوهش آکادمیک منتشر شده؛ پس آن را فقط برای آموزش استفاده کن و دوباره منتشر نکن. <code>Abt-Buy</code> طبق صفحه‌ی دانشگاه Leipzig با مجوز CC BY 4.0 است.</p>
+</div>
+<p><a id="er-intuition"></a></p>
+<div dir="rtl">
+<h2 id="1-شهود-چرا--کافی-نیست">1. شهود: چرا <code>==</code> کافی نیست</h2>
+</div>
+<div dir="rtl">
+<p>دو رکورد را در نظر بگیر:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">master : شرکت ملی نفت ایران
+query  : ملی نفت ایران شرکت
+</code></pre>
+<div dir="rtl">
+<p>آدم می‌فهمد یکی‌اند، ولی <code>==</code> می‌گوید متفاوت‌اند: ترتیب کلمه‌ها عوض شده. اسم‌های واقعی هزار شکل دیگر هم دارند: غلط تایپی، کلمه‌ی اضافه یا کم، ك و ي عربی، نیم‌فاصله، رقم فارسی یا عربی. چهار ابزار داریم که هرکدام نوعی تفاوت را تحمل می‌کند:</p>
+</div>
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>ابزار</th>
+<th>ایده</th>
+<th>چه چیزی را تحمل می‌کند</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="12-glossary.html#term-edit-distance" class="term">edit distance</a> (Levenshtein)</td>
+<td>کمترین تعداد حذف، درج یا جایگزینی حرف</td>
+<td>غلط تایپی</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html#term-token" class="term">token</a> sort / token set</td>
+<td>کلمه‌ها را مرتب می‌کند یا مجموعه‌وار مقایسه می‌کند</td>
+<td>تغییر ترتیب کلمه‌ها، کلمه‌ی اضافه</td>
+</tr>
+<tr>
+<td>Jaccard روی char n-gram</td>
+<td>تکه‌های مشترک تقسیم بر مجموع تکه‌های متمایز دو رشته</td>
+<td>غلط تایپی کوچک</td>
+</tr>
+<tr>
+<td>cosine روی <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></td>
+<td><a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کمیاب وزن بیشتری دارند</td>
+<td>همه‌ی موارد بالا، و n-gramهای رایج را کم‌اهمیت می‌کند</td>
+</tr>
+</tbody>
+</table></div></div>
+<div dir="rtl">
+<p>تعریف‌ها، هرکدام با یک مثال کوچک:</p>
+<ul>
+<li><strong>edit distance (Levenshtein):</strong> حداقل تعداد ویرایش‌های تک‌حرفی که یک رشته را به رشته‌ی دیگر تبدیل می‌کند. فاصله‌ی «تهران» و «طهران» برابر 1 است (یک حرف جایگزین می‌شود).</li>
+<li><strong><a href="12-glossary.html#term-token" class="term">token</a> sort:</strong> کلمه‌ها (token) را مرتب می‌کند و بعد مقایسه می‌کند. پس «شرکت ملی نفت» و «ملی نفت شرکت» برابر می‌شوند. <strong>token set:</strong> هر دو متن را به مجموعه‌ای از کلمه‌ها تبدیل می‌کند و اشتراکشان را جدا می‌سنجد؛ اگر همه‌ی کلمه‌های یک متن داخل دیگری باشد امتیاز 100 می‌دهد.</li>
+<li><strong>Jaccard:</strong> تعداد تکه‌های مشترک دو رشته تقسیم بر تعداد تکه‌های متمایزی که در مجموع هر دو رشته دارند. 1 یعنی یکسان و 0 یعنی هیچ اشتراکی نیست. تکه‌ها اینجا char n-gram هستند (در <a href="02-text-classification.html#char-ngrams">فصل 2</a> دیدی: «کتاب» دارای 3-gramهای «کتا» و «تاب» است).</li>
+<li><strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a>:</strong> به هر n-gram وزنی می‌دهیم که هرچه در کل داده کمیاب‌تر باشد بزرگ‌تر است. «شرکت» در همه‌جا هست و ارزش کمی دارد، ولی «کاوه» فقط در چند رکورد است. با این وزن‌ها هر نام به یک <strong>بردار</strong> (فهرستی از عددها، یک عدد برای هر n-gram) تبدیل می‌شود. <strong>cosine similarity</strong> شباهت دو بردار را می‌سنجد: 1 یعنی دو نام همان n-gramها را با همان نسبت دارند (هم‌جهت‌اند) و 0 یعنی هیچ n-gram مشترکی ندارند.</li>
+<li><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a> و Jaro-Winkler:</strong> شباهتی بین 0 و 1 که فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند (Jaro)، و نسخه‌ای که اگر ابتدای دو رشته یکی باشد امتیاز را کمی بالاتر می‌برد (Jaro-Winkler؛ مناسب نام‌ها، چون غلط تایپی معمولاً در آخر نام است). مثلاً «شرکت» و «شرکتی»: Jaro حدود 0.93 و Jaro-Winkler حدود 0.96. در RapidFuzz در <code>rapidfuzz.distance.Jaro</code> و <code>rapidfuzz.distance.JaroWinkler</code> هست.</li>
+<li><strong>ratio:</strong> امتیاز شباهت دو رشته بین 0 و 100 که از تعداد درج و حذف لازم برای تبدیل یکی به دیگری ساخته می‌شود: <bdi><code>100 × (1 − تعداد_ویرایش / (طول_اول + طول_دوم))</code></bdi>؛ 100 یعنی دو رشته یکسان‌اند. <strong>partial_ratio:</strong> کوتاه‌تر را با بهترین تکه‌ی هم‌اندازه از رشته‌ی بلندتر مقایسه می‌کند؛ پس برای متنی که داخل متن بلندتر آمده امتیاز بالا می‌دهد. <strong>WRatio:</strong> چند معیار بالا را با وزن‌هایی که خود RapidFuzz تعیین کرده ترکیب و بزرگ‌ترین امتیاز را برمی‌گرداند.</li>
+</ul>
+</div>
+<p><a id="similarity-measures"></a></p>
+<div dir="rtl">
+<h2 id="2-گام-اول-معیارهای-شباهت-روی-مثالهای-کوچک-فارسی">2. گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی</h2>
+</div>
+<div dir="rtl">
+<p>این اسکریپت چند اسم را با هم مقایسه می‌کند. <strong>RapidFuzz</strong> کتابخانه‌ی سریعی برای مقایسه‌ی رشته‌هاست که همراه <code>uv sync</code> نصب شده است. هر تابع شباهت در آن یک <strong><a href="12-glossary.html#term-scorer" class="term">scorer</a></strong> است، یعنی تابعی که دو رشته می‌گیرد و امتیازی بین 0 تا 100 برمی‌گرداند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part A: the similarity measures, on tiny hand-made Persian examples.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> rapidfuzz <span class="hljs-keyword">import</span> fuzz, process
+<span class="hljs-keyword">from</span> rapidfuzz.distance <span class="hljs-keyword">import</span> Levenshtein
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> ZWNJ, normalize_fa, to_arabic_keyboard
+
+master = <span class="hljs-string">&quot;شرکت ملی نفت ایران&quot;</span>
+variants = {
+    <span class="hljs-string">&quot;reordered words&quot;</span>: <span class="hljs-string">&quot;ملی نفت ایران شرکت&quot;</span>,
+    <span class="hljs-string">&quot;one word dropped&quot;</span>: <span class="hljs-string">&quot;شرکت نفت ایران&quot;</span>,
+    <span class="hljs-string">&quot;different company&quot;</span>: <span class="hljs-string">&quot;شرکت ملی گاز ایران&quot;</span>,
+}
+
+<span class="hljs-comment"># 1) RapidFuzz scorers return 0..100. Every row compares the master name with one variant.</span>
+scorers = {<span class="hljs-string">&quot;ratio&quot;</span>: fuzz.ratio, <span class="hljs-string">&quot;token_sort&quot;</span>: fuzz.token_sort_ratio, <span class="hljs-string">&quot;token_set&quot;</span>: fuzz.token_set_ratio,
+           <span class="hljs-string">&quot;partial&quot;</span>: fuzz.partial_ratio, <span class="hljs-string">&quot;WRatio&quot;</span>: fuzz.WRatio}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-string">&#x27;variant&#x27;</span>:20s}</span>&quot;</span> + <span class="hljs-string">&quot;&quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{n:&gt;11s}</span>&quot;</span> <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> scorers))
+<span class="hljs-keyword">for</span> label, text <span class="hljs-keyword">in</span> variants.items():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{label:20s}</span>&quot;</span> + <span class="hljs-string">&quot;&quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{fn(master, text):<span class="hljs-number">11.1</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> fn <span class="hljs-keyword">in</span> scorers.values()))
+
+<span class="hljs-comment"># 2) Edit distance: how many single-character edits turn one string into the other?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nLevenshtein(&#x27;تهران&#x27;, &#x27;طهران&#x27;) =&quot;</span>, Levenshtein.distance(<span class="hljs-string">&quot;تهران&quot;</span>, <span class="hljs-string">&quot;طهران&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;normalized similarity (0..1)  =&quot;</span>, <span class="hljs-built_in">round</span>(Levenshtein.normalized_similarity(<span class="hljs-string">&quot;تهران&quot;</span>, <span class="hljs-string">&quot;طهران&quot;</span>), <span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># 3) Normalization first: Arabic keyboard letters and ZWNJ make equal names look different.</span>
+a = <span class="hljs-string">&quot;نورس&quot;</span> + ZWNJ + <span class="hljs-string">&quot;هیدرو کرمان&quot;</span>
+b = to_arabic_keyboard(a).replace(ZWNJ, <span class="hljs-string">&quot;&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nsame company, ratio on raw text       :&quot;</span>, <span class="hljs-built_in">round</span>(fuzz.ratio(a, b), <span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;same company, ratio after normalize_fa:&quot;</span>, <span class="hljs-built_in">round</span>(fuzz.ratio(normalize_fa(a), normalize_fa(b)), <span class="hljs-number">1</span>))
+
+
+<span class="hljs-comment"># 4) Jaccard on character 3-grams: |A and B| / |A or B|  (word boundaries marked with spaces)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">trigrams</span>(<span class="hljs-params">s: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">str</span>]:
+    s = <span class="hljs-string">f&quot; <span class="hljs-subst">{s}</span> &quot;</span>
+    <span class="hljs-keyword">return</span> {s[i:i + <span class="hljs-number">3</span>] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(s) - <span class="hljs-number">2</span>)}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">jaccard</span>(<span class="hljs-params">x: <span class="hljs-built_in">str</span>, y: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    gx, gy = trigrams(x), trigrams(y)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(gx &amp; gy) / <span class="hljs-built_in">len</span>(gx | gy)
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nJaccard(char 3-grams), typo      :&quot;</span>, <span class="hljs-built_in">round</span>(jaccard(<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;شرکت بازرگانی کاو&quot;</span>), <span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Jaccard(char 3-grams), different :&quot;</span>, <span class="hljs-built_in">round</span>(jaccard(<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;سازمان حمل و نقل&quot;</span>), <span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># 5) Cosine similarity of TF-IDF vectors over char n-grams (rare n-grams weigh more).</span>
+names = [<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;شرکت حمل و نقل البرز&quot;</span>]
+tfidf = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">4</span>)).fit(names)
+m = tfidf.transform(names)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;cosine(0,1) =&quot;</span>, <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>((m[<span class="hljs-number">0</span>] @ m[<span class="hljs-number">1</span>].T).toarray()[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>]), <span class="hljs-number">3</span>),
+      <span class="hljs-string">&quot;| cosine(0,2) =&quot;</span>, <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>((m[<span class="hljs-number">0</span>] @ m[<span class="hljs-number">2</span>].T).toarray()[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>]), <span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># 6) process.extractOne: the best match for a query among many candidates.</span>
+choices = [<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;شرکت حمل و نقل البرز&quot;</span>, <span class="hljs-string">&quot;سازمان بنادر و کشتیرانی&quot;</span>]
+query = to_arabic_keyboard(<span class="hljs-string">&quot;بازرگانی کاوه&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nextractOne:&quot;</span>, process.extractOne(query, choices, processor=normalize_fa))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;score_cutoff=99 -&gt;&quot;</span>, process.extractOne(query, choices, processor=normalize_fa, score_cutoff=<span class="hljs-number">99</span>))
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_a_similarity_basics.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">variant                   ratio token_sort  token_set    partial     WRatio
+reordered words            72.2      100.0      100.0       83.9       95.0
+one word dropped           87.5       87.5      100.0       83.3       95.0
+different company          83.3       83.3       87.5       83.3       83.3
+
+Levenshtein(&#x27;تهران&#x27;, &#x27;طهران&#x27;) = 1
+normalized similarity (0..1)  = 0.8
+
+same company, ratio on raw text       : 83.9
+same company, ratio after normalize_fa: 96.8
+
+Jaccard(char 3-grams), typo      : 0.842
+Jaccard(char 3-grams), different : 0.0
+cosine(0,1) = 0.871 | cosine(0,2) = 0.202
+
+extractOne: (&#x27;شرکت بازرگانی کاوه&#x27;, 95.0, 0)
+score_cutoff=99 -&gt; None
+</code></pre>
+<div dir="rtl">
+<p><strong>اگر بعضی خط‌های اسکریپت برایت تازه است:</strong></p>
+<ul>
+<li><code>Levenshtein.normalized_similarity</code> همان <code>1 - فاصله / طول_بلندتر</code> است (اینجا <bdi>1 − 1/5 = 0.8</bdi>).</li>
+<li><code>set</code> (مجموعه) در پایتون مقدارهای تکراری را نگه نمی‌دارد؛ <code>gx &amp; gy</code> اشتراک دو مجموعه و <code>gx | gy</code> اجتماعشان است. Jaccard همان <code>len(اشتراک) / len(اجتماع)</code> است. هر 3-gram یک تکه‌ی سه‌حرفی است و فاصله‌های دور رشته مرز کلمه را نشان می‌دهند.</li>
+<li><code>TfidfVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(3, 4))</code> یعنی n-gramهای حرفی به طول 3 و 4، فقط داخل هر کلمه (<code>wb</code> = word boundary). <code>.fit(names)</code> فهرست n-gramها و کمیابی هرکدام را از <code>names</code> یاد می‌گیرد و <code>.transform</code> هر نام را به بردار تبدیل می‌کند. <code>m[0] @ m[1].T</code> ضرب داخلی دو بردار است که چون طول هر بردار 1 است همان cosine می‌شود؛ <code>.toarray()[0, 0]</code> عدد تنها را از ماتریس کوچک بیرون می‌کشد.</li>
+<li><code>extractOne</code> یک سه‌تایی برمی‌گرداند: (بهترین کاندید، امتیازش، شماره‌ی آن در فهرست). وقتی <code>scorer</code> نمی‌دهیم، RapidFuzz از <code>WRatio</code> استفاده می‌کند؛ برای همین امتیاز 95.0 است نه 100.</li>
+</ul>
+<h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
+<ul>
+<li>وقتی ترتیب کلمه‌ها عوض می‌شود، <code>ratio</code> فقط 72.2 می‌دهد ولی <code>token_sort</code> و <code>token_set</code> هر دو 100. وقتی یک کلمه حذف شود، <code>token_set</code> برابر 100 می‌شود، چون همه‌ی کلمه‌های متن کوتاه‌تر داخل متن بلندتر است. این هم نقطه‌ی ضعف است: متن کوتاه با <strong>هر</strong> متن بلندتری که آن را شامل شود 100 می‌گیرد.</li>
+<li><strong>هشدار مهم:</strong> «شرکت ملی گاز ایران» یک شرکت دیگر است، ولی امتیازش با «شرکت ملی نفت ایران» هنوز 83.3 است. هیچ scorer به‌تنهایی «نفت» و «گاز» را یک تفاوت مهم نمی‌داند. به همین دلیل <a href="12-glossary.html#term-threshold" class="term">آستانه</a> (<code>threshold</code>، حدی که امتیاز باید از آن بالاتر برود تا دو اسم را یکی بدانیم) باید از روی داده انتخاب شود و جفت‌های مرزی به آدم برسند.</li>
+<li><code>normalize_fa</code> (همان تابع فصل 2) امتیاز یک شرکت با کیبورد عربی و <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a>‌ی حذف‌شده را از 83.9 به 96.8 رساند. چرا نه 100؟ چون <code>normalize_fa</code> نیم‌فاصله‌ی نام اول را به فاصله تبدیل می‌کند («نورس هیدرو») ولی در نام دوم نیم‌فاصله حذف شده بود («نورسهیدرو»)، پس یک فاصله تفاوت می‌ماند. <strong>قبل از هر مقایسه normalize کن.</strong></li>
+<li>Jaccard روی 3-gram برای یک غلط تایپی 0.842 و برای دو اسم نامرتبط 0.0 است. cosine روی TF-IDF هم همین‌طور (0.871 در برابر 0.202).</li>
+<li><code>process.extractOne</code> بهترین اسم را از میان چند کاندید پیدا می‌کند و <code>score_cutoff</code> نتیجه‌های ضعیف را <code>None</code> می‌کند. پارامتر <code>processor</code> (اینجا <code>normalize_fa</code>) روی هر دو طرف اجرا می‌شود. طبق مستندات RapidFuzz، scorerها به‌طور پیش‌فرض خودشان چیزی normalize نمی‌کنند.</li>
+</ul>
+</div>
+<p><a id="er-benchmark"></a></p>
+<div dir="rtl">
+<h2 id="3-ساختن-benchmark-فارسی-با-truth-دقیق">3. ساختن benchmark فارسی با truth دقیق</h2>
+</div>
+<div dir="rtl">
+<p>برای ارزیابی به <strong>ground truth</strong> نیاز داریم، یعنی پاسخ درستی که از قبل می‌دانیم. ارزیابی <strong>precision</strong> (از جفت‌هایی که گفتیم، چند درصد درست بود) و <strong>recall</strong> (از جفت‌های درست، چند درصد را پیدا کردیم) و <strong>F1</strong> (میانگین هارمونیک این دو؛ وقتی یکی از دو عدد کوچک باشد، F1 هم کوچک می‌شود) روی «جفت‌ها» انجام می‌شود: هر جفت <bdi><code>(query, master)</code></bdi> یا درست است یا غلط. در اینجا <a href="12-glossary.html#term-query-master" class="term">query</a> اسم کثیفی است که می‌خواهیم وصل کنیم و master فهرست تمیز مرجع است. توضیح بیشتر درباره‌ی این معیارها در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> آمده است.</p>
+<p>آزمایش را این‌طور می‌سازیم:</p>
+<ol>
+<li>از پیکره‌ی Arman همه‌ی نام‌ها (شخص، سازمان، مکان و ...) را بیرون می‌کشیم و تکراری‌ها را بعد از normalization یکی می‌کنیم. اگر دو نام فقط در «ي» و «ی» فرق داشته باشند، هر دو یک <strong><a href="12-glossary.html#term-entity" class="term">entity</a></strong> (یک موجودیت واحد در دنیای واقعی) هستند؛ این کار truth را دقیق نگه می‌دارد.</li>
+<li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا هم در dev و هم در test می‌افتاد و نمره‌ی test خوش‌بینانه می‌شد (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
+<li>در هر نیمه، 1000 entity فهرست تمیز <strong>master</strong> را می‌سازند و هرکدام دو املای کثیف (<strong>query</strong>) دارند. 200 entity دیگر در فهرست <strong>نیستند</strong> و هرکدام یک query دارند. این‌ها «ناشناخته» هستند و نباید به هیچ اسمی وصل شوند. نیمه‌ی ناشناخته مهم است: سیستمی که هر چیزی را به نزدیک‌ترین اسم وصل کند، در عمل خطرناک است.</li>
+<li>املاهای کثیف با چند عملگر تصادفی (و <a href="12-glossary.html#term-seed" class="term"><code>seed</code></a> ثابت: عدد اولیه‌ای که باعث می‌شود هر بار اجرا دقیقاً همان نویز ساخته شود) ساخته می‌شوند: کیبورد عربی (<code>ی</code> به <code>ي</code> و <code>ک</code> به <code>ك</code>)، حذف یا تبدیل نیم‌فاصله به فاصله، تغییر شکل رقم‌ها، جابه‌جا کردن دو کلمه‌ی کنار هم، حذف یک کلمه، اضافه کردن «شرکت» به اول نام سازمان‌ها، و غلط تایپی (حذف یا جابه‌جایی یک حرف). هر query حداقل یک عملگر دارد.</li>
+</ol>
+<p><strong>نکته‌ی صداقت:</strong> این نویز را ما ساخته‌ایم و ترکیب آن (مثلاً 25 درصد جابه‌جایی کلمه‌ها) روی رتبه‌ی روش‌ها اثر می‌گذارد. پس نتیجه را «برای این ترکیب نویز» بخوان، نه قانون کلی. برای همین بعداً با داده‌ی واقعی Abt-Buy هم مقایسه می‌کنیم.</p>
+<p>فایل مشترک فصل شامل کد ساختن <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> و چند تابع کمکی است. لازم نیست همین حالا همه‌ی جزئیاتش را بفهمی؛ کافی است بدانی اسکریپت‌های بعدی از آن import می‌کنند. فقط <code>pair_metrics</code> را حتماً بخوان: مجموعه‌ی جفت‌های پیش‌بینی‌شده و جفت‌های درست را می‌گیرد، <code>tp</code> (جفت‌های درستِ پیدا‌شده) را با اشتراک دو مجموعه می‌شمارد و precision، recall و F1 را برمی‌گرداند. <code>make_variant</code> نویزهای بند 4 بالا را می‌سازد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared helpers for chapter 03: Persian name benchmark (ArmanPersoNER), Abt-Buy loading, evaluation.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, ZWNJ, normalize_fa, to_arabic_keyboard  <span class="hljs-comment"># Persian normalization from chapter 02</span>
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> dataset_dir, dataset_file
+
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">hasattr</span>(sys.stdout, <span class="hljs-string">&quot;reconfigure&quot;</span>):
+    sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">pair_metrics</span>(<span class="hljs-params">pred: <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>], truth: <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>]</span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Pairwise precision, recall, F1 of a set of predicted pairs against the true pairs.&quot;&quot;&quot;</span>
+    tp = <span class="hljs-built_in">len</span>(pred &amp; truth)
+    p = tp / <span class="hljs-built_in">len</span>(pred) <span class="hljs-keyword">if</span> pred <span class="hljs-keyword">else</span> <span class="hljs-number">0.0</span>
+    r = tp / <span class="hljs-built_in">len</span>(truth) <span class="hljs-keyword">if</span> truth <span class="hljs-keyword">else</span> <span class="hljs-number">0.0</span>
+    f = <span class="hljs-number">2</span> * p * r / (p + r) <span class="hljs-keyword">if</span> p + r <span class="hljs-keyword">else</span> <span class="hljs-number">0.0</span>
+    <span class="hljs-keyword">return</span> p, r, f
+
+
+<span class="hljs-comment"># ====================================================================== Persian benchmark</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_arman_names</span>() -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">str</span>]]:
+    <span class="hljs-string">&quot;&quot;&quot;Unique entity names (type, name) from all ArmanPersoNER folds.
+
+    The corpus is IOB-tagged: one `token TAG` pair per line, a blank line between sentences.
+    We glue every B-x I-x ... run into one name. Names that differ only in Arabic/Persian letter
+    variants are ONE entity, so we deduplicate on the normalized form (this keeps the truth exact).
+    &quot;&quot;&quot;</span>
+    root = dataset_dir(<span class="hljs-string">&quot;arman-ner&quot;</span>)
+    spans: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">str</span>]] = []
+    <span class="hljs-keyword">for</span> path <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(root.glob(<span class="hljs-string">&quot;*_fold*.txt&quot;</span>)):
+        kind, tokens = <span class="hljs-literal">None</span>, []
+        <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> path.read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>).split(<span class="hljs-string">&quot;\n&quot;</span>) + [<span class="hljs-string">&quot;&quot;</span>]:
+            line = line.strip()
+            tag = line.rsplit(<span class="hljs-string">&quot; &quot;</span>, <span class="hljs-number">1</span>)[-<span class="hljs-number">1</span>] <span class="hljs-keyword">if</span> <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">in</span> line <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;O&quot;</span>
+            token = line.rsplit(<span class="hljs-string">&quot; &quot;</span>, <span class="hljs-number">1</span>)[<span class="hljs-number">0</span>] <span class="hljs-keyword">if</span> <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">in</span> line <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>
+            starts = tag.startswith(<span class="hljs-string">&quot;B-&quot;</span>)
+            continues = tag.startswith(<span class="hljs-string">&quot;I-&quot;</span>) <span class="hljs-keyword">and</span> kind == tag[<span class="hljs-number">2</span>:]
+            <span class="hljs-keyword">if</span> kind <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> continues:  <span class="hljs-comment"># the run that was open ends here</span>
+                spans.append((kind, <span class="hljs-string">&quot; &quot;</span>.join(tokens)))
+                kind, tokens = <span class="hljs-literal">None</span>, []
+            <span class="hljs-keyword">if</span> starts:
+                kind, tokens = tag[<span class="hljs-number">2</span>:], [token]
+            <span class="hljs-keyword">elif</span> continues:
+                tokens.append(token)
+    seen: <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">str</span>]] = {}
+    <span class="hljs-keyword">for</span> kind, name <span class="hljs-keyword">in</span> spans:
+        norm = normalize_fa(name)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(norm) &lt; <span class="hljs-number">4</span> <span class="hljs-keyword">or</span> <span class="hljs-built_in">any</span>(ch <span class="hljs-keyword">in</span> name <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;()&quot;</span>):
+            <span class="hljs-keyword">continue</span>
+        seen.setdefault(norm, (kind, name))
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(seen.values(), key=<span class="hljs-keyword">lambda</span> kv: normalize_fa(kv[<span class="hljs-number">1</span>]))
+
+
+_DIGIT_STYLES = {
+    <span class="hljs-string">&quot;ascii&quot;</span>: <span class="hljs-string">&quot;0123456789&quot;</span>,
+    <span class="hljs-string">&quot;arabic_indic&quot;</span>: <span class="hljs-string">&quot;&quot;</span>.join(<span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0660</span> + i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>)),
+    <span class="hljs-string">&quot;persian&quot;</span>: <span class="hljs-string">&quot;&quot;</span>.join(<span class="hljs-built_in">chr</span>(<span class="hljs-number">0x06F0</span> + i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>)),
+}
+_ANY_DIGIT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">&quot;[0-9&quot;</span> + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x06F0</span>) + <span class="hljs-string">&quot;-&quot;</span> + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x06F9</span>) + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0660</span>) + <span class="hljs-string">&quot;-&quot;</span> + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0669</span>) + <span class="hljs-string">&quot;]&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_variant</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span>, kind: <span class="hljs-built_in">str</span>, rng: np.random.Generator</span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]]:
+    <span class="hljs-string">&quot;&quot;&quot;Write `name` the way a careless user or another system might. Returns (variant, ops applied).&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">20</span>):
+        s, ops = name, []
+        <span class="hljs-keyword">if</span> rng.random() &lt; <span class="hljs-number">0.4</span> <span class="hljs-keyword">and</span> (<span class="hljs-string">&quot;ی&quot;</span> <span class="hljs-keyword">in</span> s <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;ک&quot;</span> <span class="hljs-keyword">in</span> s):
+            s, ops = to_arabic_keyboard(s), ops + [<span class="hljs-string">&quot;arabic_keys&quot;</span>]
+        <span class="hljs-keyword">if</span> ZWNJ <span class="hljs-keyword">in</span> s <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.5</span>:
+            s, ops = s.replace(ZWNJ, <span class="hljs-string">&quot;&quot;</span> <span class="hljs-keyword">if</span> rng.random() &lt; <span class="hljs-number">0.5</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot; &quot;</span>), ops + [<span class="hljs-string">&quot;zwnj&quot;</span>]
+        <span class="hljs-keyword">if</span> _ANY_DIGIT.search(s) <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.7</span>:
+            style = rng.choice(<span class="hljs-built_in">list</span>(_DIGIT_STYLES))
+            table = {<span class="hljs-built_in">ord</span>(c): _DIGIT_STYLES[style][<span class="hljs-built_in">int</span>(normalize_fa(c))] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> s <span class="hljs-keyword">if</span> _ANY_DIGIT.<span class="hljs-keyword">match</span>(c)}
+            s, ops = s.translate(table), ops + [<span class="hljs-string">&quot;digits&quot;</span>]
+        words = s.split(<span class="hljs-string">&quot; &quot;</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(words) &gt;= <span class="hljs-number">2</span> <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.25</span>:
+            i = <span class="hljs-built_in">int</span>(rng.integers(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(words) - <span class="hljs-number">1</span>))
+            words[i], words[i + <span class="hljs-number">1</span>] = words[i + <span class="hljs-number">1</span>], words[i]
+            s, ops = <span class="hljs-string">&quot; &quot;</span>.join(words), ops + [<span class="hljs-string">&quot;reorder&quot;</span>]
+        words = s.split(<span class="hljs-string">&quot; &quot;</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(words) &gt;= <span class="hljs-number">3</span> <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.25</span>:
+            <span class="hljs-keyword">del</span> words[<span class="hljs-built_in">int</span>(rng.integers(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(words)))]
+            s, ops = <span class="hljs-string">&quot; &quot;</span>.join(words), ops + [<span class="hljs-string">&quot;drop_word&quot;</span>]
+        <span class="hljs-keyword">if</span> kind == <span class="hljs-string">&quot;org&quot;</span> <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.15</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> s.startswith(<span class="hljs-string">&quot;شرکت&quot;</span>):
+            s, ops = <span class="hljs-string">&quot;شرکت &quot;</span> + s, ops + [<span class="hljs-string">&quot;add_prefix&quot;</span>]
+        <span class="hljs-keyword">if</span> rng.random() &lt; <span class="hljs-number">0.35</span>:
+            words = s.split(<span class="hljs-string">&quot; &quot;</span>)
+            long_words = [i <span class="hljs-keyword">for</span> i, w <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(words) <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(w) &gt;= <span class="hljs-number">4</span>]
+            <span class="hljs-keyword">if</span> long_words:
+                i = <span class="hljs-built_in">int</span>(rng.choice(long_words))
+                w, j = words[i], <span class="hljs-built_in">int</span>(rng.integers(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(words[i]) - <span class="hljs-number">1</span>))
+                words[i] = w[:j] + w[j + <span class="hljs-number">1</span>:] <span class="hljs-keyword">if</span> rng.random() &lt; <span class="hljs-number">0.5</span> <span class="hljs-keyword">else</span> w[:j] + w[j + <span class="hljs-number">1</span>] + w[j] + w[j + <span class="hljs-number">2</span>:]
+                s, ops = <span class="hljs-string">&quot; &quot;</span>.join(words), ops + [<span class="hljs-string">&quot;typo&quot;</span>]
+        <span class="hljs-keyword">if</span> ops <span class="hljs-keyword">and</span> s != name:
+            <span class="hljs-keyword">return</span> s, ops
+    <span class="hljs-keyword">return</span> name, [<span class="hljs-string">&quot;none&quot;</span>]
+
+
+<span class="hljs-meta">@dataclass</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Split</span>:
+    <span class="hljs-string">&quot;&quot;&quot;One half of the benchmark: a master list, queries (noisy spellings) and the exact truth.&quot;&quot;&quot;</span>
+    master: pd.DataFrame   <span class="hljs-comment"># columns: id, kind, name  (the clean list we link to)</span>
+    queries: pd.DataFrame  <span class="hljs-comment"># columns: qid, text, ops, entity (master id, or -1 = not in the master list)</span>
+    truth: <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]  <span class="hljs-comment"># (qid, master id) for the queries that do belong to the master list</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">build_benchmark</span>(<span class="hljs-params">n_per_split: <span class="hljs-built_in">int</span> = <span class="hljs-number">1200</span>, n_master: <span class="hljs-built_in">int</span> = <span class="hljs-number">1000</span>, variants_per_entity: <span class="hljs-built_in">int</span> = <span class="hljs-number">2</span>,
+                    seed: <span class="hljs-built_in">int</span> = SEED</span>) -&gt; <span class="hljs-built_in">tuple</span>[Split, Split]:
+    <span class="hljs-string">&quot;&quot;&quot;Shuffle the entities, cut them into dev/test halves BY ENTITY, and write noisy variants.
+
+    In each half, `n_master` entities form the master list (2 variants each) and the remaining
+    `n_per_split - n_master` entities are &#x27;unknown&#x27; (1 variant each): they must NOT be linked.
+    &quot;&quot;&quot;</span>
+    names = load_arman_names()
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(<span class="hljs-built_in">len</span>(names))[: <span class="hljs-number">2</span> * n_per_split]
+    halves = []
+    <span class="hljs-keyword">for</span> h <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>):
+        chosen = [names[i] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> order[h * n_per_split:(h + <span class="hljs-number">1</span>) * n_per_split]]
+        master = pd.DataFrame({<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-built_in">range</span>(n_master), <span class="hljs-string">&quot;kind&quot;</span>: [c[<span class="hljs-number">0</span>] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chosen[:n_master]],
+                               <span class="hljs-string">&quot;name&quot;</span>: [c[<span class="hljs-number">1</span>] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chosen[:n_master]]})
+        rows = []
+        <span class="hljs-keyword">for</span> i, (kind, name) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(chosen):
+            n_var = variants_per_entity <span class="hljs-keyword">if</span> i &lt; n_master <span class="hljs-keyword">else</span> <span class="hljs-number">1</span>
+            <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(n_var):
+                text, ops = make_variant(name, kind, rng)
+                rows.append({<span class="hljs-string">&quot;text&quot;</span>: text, <span class="hljs-string">&quot;ops&quot;</span>: ops, <span class="hljs-string">&quot;entity&quot;</span>: i <span class="hljs-keyword">if</span> i &lt; n_master <span class="hljs-keyword">else</span> -<span class="hljs-number">1</span>})
+        queries = pd.DataFrame(rows).sample(frac=<span class="hljs-number">1.0</span>, random_state=seed + h).reset_index(drop=<span class="hljs-literal">True</span>)
+        queries.insert(<span class="hljs-number">0</span>, <span class="hljs-string">&quot;qid&quot;</span>, <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(queries)))
+        truth = {(<span class="hljs-built_in">int</span>(q), <span class="hljs-built_in">int</span>(e)) <span class="hljs-keyword">for</span> q, e <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(queries.qid, queries.entity) <span class="hljs-keyword">if</span> e &gt;= <span class="hljs-number">0</span>}
+        halves.append(Split(master, queries, truth))
+    <span class="hljs-keyword">return</span> halves[<span class="hljs-number">0</span>], halves[<span class="hljs-number">1</span>]
+
+
+<span class="hljs-comment"># ====================================================================== Abt-Buy (English products)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_abt_buy</span>() -&gt; <span class="hljs-built_in">tuple</span>[pd.DataFrame, pd.DataFrame, <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]]:
+    <span class="hljs-string">&quot;&quot;&quot;Return (abt, buy, truth) where truth is a set of (abt_id, buy_id) true matches.&quot;&quot;&quot;</span>
+    abt = pd.read_csv(dataset_file(<span class="hljs-string">&quot;abt-buy&quot;</span>, <span class="hljs-string">&quot;Abt.csv&quot;</span>), encoding=<span class="hljs-string">&quot;latin-1&quot;</span>)
+    buy = pd.read_csv(dataset_file(<span class="hljs-string">&quot;abt-buy&quot;</span>, <span class="hljs-string">&quot;Buy.csv&quot;</span>), encoding=<span class="hljs-string">&quot;latin-1&quot;</span>)
+    mapping = pd.read_csv(dataset_file(<span class="hljs-string">&quot;abt-buy&quot;</span>, <span class="hljs-string">&quot;abt_buy_perfectMapping.csv&quot;</span>))
+    truth = <span class="hljs-built_in">set</span>(<span class="hljs-built_in">zip</span>(mapping.idAbt, mapping.idBuy))
+    <span class="hljs-keyword">return</span> abt, buy, truth
+
+
+_NON_ALNUM = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[^a-z0-9]+&quot;</span>)
+_CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;^(?=.*\d)(?=.*[a-z])[a-z0-9]{4,}{{content}}quot;</span>)  <span class="hljs-comment"># &gt;=4 chars, letters AND digits</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">normalize_name</span>(<span class="hljs-params">s: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Lowercase, replace punctuation by single spaces.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> _NON_ALNUM.sub(<span class="hljs-string">&quot; &quot;</span>, <span class="hljs-built_in">str</span>(s).lower()).strip()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">model_codes</span>(<span class="hljs-params">s: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Tokens that look like model numbers (mixed letters+digits), e.g. &#x27;pslx350h&#x27;.&quot;&quot;&quot;</span>
+    <span class="hljs-comment"># also glue &#x27;ln-52a650&#x27; style codes: remove dashes inside tokens before splitting</span>
+    tokens = re.sub(<span class="hljs-string">r&quot;(?&lt;=[a-z0-9])-(?=[a-z0-9])&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-built_in">str</span>(s).lower())
+    <span class="hljs-keyword">return</span> {t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> _NON_ALNUM.split(tokens) <span class="hljs-keyword">if</span> _CODE.<span class="hljs-keyword">match</span>(t)}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">_pairs_in_clusters</span>(<span class="hljs-params">labels</span>) -&gt; <span class="hljs-built_in">int</span>:
+    counts = pd.Series(labels).value_counts().to_numpy()
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">int</span>((counts * (counts - <span class="hljs-number">1</span>) // <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>())
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cluster_pair_metrics</span>(<span class="hljs-params">pred_label, true_label</span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Pairwise precision/recall/F1 of a clustering: count record pairs that share a cluster.&quot;&quot;&quot;</span>
+    both = pd.Series(<span class="hljs-built_in">list</span>(<span class="hljs-built_in">zip</span>(pred_label, true_label)))
+    tp = _pairs_in_clusters(both)
+    p = tp / _pairs_in_clusters(pred_label)
+    r = tp / _pairs_in_clusters(true_label)
+    <span class="hljs-keyword">return</span> p, r, (<span class="hljs-number">2</span> * p * r / (p + r) <span class="hljs-keyword">if</span> p + r <span class="hljs-keyword">else</span> <span class="hljs-number">0.0</span>)
+</code></pre>
+<p><a id="linking"></a></p>
+<div dir="rtl">
+<h2 id="4-گام-دوم-وصل-کردن-query-به-فهرست-master">4. گام دوم: وصل کردن query به فهرست master</h2>
+</div>
+<div dir="rtl">
+<p>برای هر query، شباهتش را با همه‌ی 1000 اسم master می‌سنجیم و بهترین را نگه می‌داریم. اگر امتیاز بهترین از یک <strong>threshold</strong> (آستانه) کمتر بود، query را «ناشناخته» می‌گوییم و به هیچ اسمی وصل نمی‌کنیم. مثل <a href="02-text-classification.html#threshold-abstain">فصل 2</a>، threshold را روی dev انتخاب می‌کنیم و فقط یک بار روی test گزارش می‌دهیم.</p>
+<p>شش scorer را با دو حالت مقایسه می‌کنیم: روی متن خام و روی متن normalize‌شده. دو شاخص بیشتر هم می‌گیریم: recall به تفکیک نوع نویز (کدام آسیب سخت‌تر است) و تعداد query ناشناخته‌ای که اشتباهاً وصل شد.</p>
+<p>چند نکته برای خواندن کد: <code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) با یک سطر برای هر query و یک ستون برای هر اسم master می‌سازد که خانه‌اش امتیاز آن جفت است (<code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن). <code>argmax(axis=1)</code> در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد. <code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی حساب می‌شود، و <code>sublinear_tf=True</code> فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند. دلیل اینکه scorerها ابتدا روی dev threshold می‌گیرند در <a href="02-text-classification.html#threshold-abstain">فصل 2</a> آمده است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part B: link noisy Persian names to a master list; scorers x normalization, dev -&gt; test.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> rapidfuzz <span class="hljs-keyword">import</span> fuzz, process
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> CountVectorizer, TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> build_benchmark, normalize_fa, pair_metrics
+
+dev, test = build_benchmark()
+<span class="hljs-keyword">for</span> name, sp <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;dev&quot;</span>, dev), (<span class="hljs-string">&quot;test&quot;</span>, test)):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name}</span>: master list <span class="hljs-subst">{<span class="hljs-built_in">len</span>(sp.master)}</span> names, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(sp.queries)}</span> queries &quot;</span>
+          <span class="hljs-string">f&quot;(<span class="hljs-subst">{<span class="hljs-built_in">int</span>((sp.queries.entity &lt; <span class="hljs-number">0</span>).<span class="hljs-built_in">sum</span>())}</span> of them are NOT in the list), <span class="hljs-subst">{<span class="hljs-built_in">len</span>(sp.truth)}</span> true pairs&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;how the queries were damaged (test):&quot;</span>,
+      <span class="hljs-built_in">dict</span>(Counter(o <span class="hljs-keyword">for</span> ops <span class="hljs-keyword">in</span> test.queries.ops <span class="hljs-keyword">for</span> o <span class="hljs-keyword">in</span> ops).most_common()))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nexample master name and two of its variants:&quot;</span>)
+e = <span class="hljs-built_in">int</span>(test.queries.entity[test.queries.entity &gt;= <span class="hljs-number">0</span>].iloc[<span class="hljs-number">0</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  master :&quot;</span>, test.master.name[e])
+<span class="hljs-keyword">for</span> text, ops <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(test.queries.text[test.queries.entity == e], test.queries.ops[test.queries.entity == e]):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  variant:&quot;</span>, text, ops)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">similarity_matrices</span>(<span class="hljs-params">split, normalize: <span class="hljs-built_in">bool</span></span>) -&gt; <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, np.ndarray]:
+    <span class="hljs-string">&quot;&quot;&quot;For every scorer: a (queries x master) matrix with scores scaled to 0..100.&quot;&quot;&quot;</span>
+    prep = normalize_fa <span class="hljs-keyword">if</span> normalize <span class="hljs-keyword">else</span> (<span class="hljs-keyword">lambda</span> s: s)
+    q = [prep(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> split.queries.text]
+    m = [prep(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> split.master.name]
+    sims = {}
+    <span class="hljs-keyword">for</span> name, scorer <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;ratio&quot;</span>, fuzz.ratio), (<span class="hljs-string">&quot;token_sort_ratio&quot;</span>, fuzz.token_sort_ratio),
+                         (<span class="hljs-string">&quot;token_set_ratio&quot;</span>, fuzz.token_set_ratio), (<span class="hljs-string">&quot;WRatio&quot;</span>, fuzz.WRatio)]:
+        sims[name] = process.cdist(q, m, scorer=scorer, workers=-<span class="hljs-number">1</span>).astype(<span class="hljs-built_in">float</span>)
+    cv = CountVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">3</span>), binary=<span class="hljs-literal">True</span>).fit(q + m)
+    A, B = cv.transform(q), cv.transform(m)
+    inter = (A @ B.T).toarray()
+    union = np.asarray(A.<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">1</span>)) + np.asarray(B.<span class="hljs-built_in">sum</span>(axis=<span class="hljs-number">1</span>)).T - inter
+    sims[<span class="hljs-string">&quot;jaccard_char3&quot;</span>] = <span class="hljs-number">100</span> * inter / union
+    tfidf = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>).fit(q + m)  <span class="hljs-comment"># no labels used</span>
+    sims[<span class="hljs-string">&quot;tfidf_char_cosine&quot;</span>] = <span class="hljs-number">100</span> * (tfidf.transform(q) @ tfidf.transform(m).T).toarray()
+    <span class="hljs-keyword">return</span> sims
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">predicted_pairs</span>(<span class="hljs-params">sim: np.ndarray, threshold: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]:
+    <span class="hljs-string">&quot;&quot;&quot;Each query is linked to its best master name, but only if the score reaches the threshold.&quot;&quot;&quot;</span>
+    best, score = sim.argmax(axis=<span class="hljs-number">1</span>), sim.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> {(<span class="hljs-built_in">int</span>(q), <span class="hljs-built_in">int</span>(best[q])) <span class="hljs-keyword">for</span> q <span class="hljs-keyword">in</span> np.flatnonzero(score &gt;= threshold)}
+
+
+results = {}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nscorer             text        thr(dev)  dev-F1 | test: precision recall     F1&quot;</span>)
+<span class="hljs-keyword">for</span> normalize <span class="hljs-keyword">in</span> (<span class="hljs-literal">False</span>, <span class="hljs-literal">True</span>):
+    sims_dev, sims_test = similarity_matrices(dev, normalize), similarity_matrices(test, normalize)
+    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> sims_dev:
+        best_t = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">5</span>, <span class="hljs-number">101</span>), key=<span class="hljs-keyword">lambda</span> t: pair_metrics(predicted_pairs(sims_dev[name], t), dev.truth)[<span class="hljs-number">2</span>])
+        dev_f1 = pair_metrics(predicted_pairs(sims_dev[name], best_t), dev.truth)[<span class="hljs-number">2</span>]
+        p, r, f = pair_metrics(predicted_pairs(sims_test[name], best_t), test.truth)
+        label = <span class="hljs-string">&quot;normalized&quot;</span> <span class="hljs-keyword">if</span> normalize <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;raw&quot;</span>
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:18s}</span> <span class="hljs-subst">{label:10s}</span> <span class="hljs-subst">{best_t:8d}</span> <span class="hljs-subst">{dev_f1:<span class="hljs-number">7.3</span>f}</span> |       <span class="hljs-subst">{p:<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{r:<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{f:<span class="hljs-number">6.3</span>f}</span>&quot;</span>)
+        results[(name, normalize)] = (dev_f1, best_t, sims_test[name])
+
+<span class="hljs-comment"># Error analysis for the configuration that was best on DEV (not on test).</span>
+(name, normalize), (_, thr, sim) = <span class="hljs-built_in">max</span>(results.items(), key=<span class="hljs-keyword">lambda</span> kv: kv[<span class="hljs-number">1</span>][<span class="hljs-number">0</span>])
+pred = predicted_pairs(sim, thr)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nbest on dev: <span class="hljs-subst">{name}</span>, normalized=<span class="hljs-subst">{normalize}</span>, threshold=<span class="hljs-subst">{thr}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;recall by damage type (test):&quot;</span>)
+<span class="hljs-keyword">for</span> op <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;arabic_keys&quot;</span>, <span class="hljs-string">&quot;zwnj&quot;</span>, <span class="hljs-string">&quot;digits&quot;</span>, <span class="hljs-string">&quot;reorder&quot;</span>, <span class="hljs-string">&quot;drop_word&quot;</span>, <span class="hljs-string">&quot;add_prefix&quot;</span>, <span class="hljs-string">&quot;typo&quot;</span>]:
+    qs = [q <span class="hljs-keyword">for</span> q, ops <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(test.queries.qid, test.queries.ops) <span class="hljs-keyword">if</span> op <span class="hljs-keyword">in</span> ops <span class="hljs-keyword">and</span> q <span class="hljs-keyword">in</span> {a <span class="hljs-keyword">for</span> a, _ <span class="hljs-keyword">in</span> test.truth}]
+    hit = <span class="hljs-built_in">sum</span>((q, e) <span class="hljs-keyword">in</span> pred <span class="hljs-keyword">for</span> q, e <span class="hljs-keyword">in</span> test.truth <span class="hljs-keyword">if</span> q <span class="hljs-keyword">in</span> <span class="hljs-built_in">set</span>(qs))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{op:12s}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(qs):4d}</span>  recall=<span class="hljs-subst">{hit / <span class="hljs-built_in">len</span>(qs):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+unknown = <span class="hljs-built_in">set</span>(test.queries.qid[test.queries.entity &lt; <span class="hljs-number">0</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;unknown queries wrongly linked: <span class="hljs-subst">{<span class="hljs-built_in">sum</span>(q <span class="hljs-keyword">in</span> unknown <span class="hljs-keyword">for</span> q, _ <span class="hljs-keyword">in</span> pred)}</span> of <span class="hljs-subst">{<span class="hljs-built_in">len</span>(unknown)}</span>&quot;</span>)
+
+wrong = [(q, e) <span class="hljs-keyword">for</span> q, e <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(pred) <span class="hljs-keyword">if</span> q <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> unknown <span class="hljs-keyword">and</span> (q, e) <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> test.truth]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nwrong links: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(wrong)}</span>; three of them:&quot;</span>)
+<span class="hljs-keyword">for</span> q, e <span class="hljs-keyword">in</span> wrong[:<span class="hljs-number">3</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  query :&quot;</span>, test.queries.text[q])
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  linked:&quot;</span>, test.master.name[e], <span class="hljs-string">&quot;| should be:&quot;</span>, test.master.name[<span class="hljs-built_in">int</span>(test.queries.entity[q])])
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_b_persian_benchmark.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">dev: master list 1000 names, 2200 queries (200 of them are NOT in the list), 2000 true pairs
+test: master list 1000 names, 2200 queries (200 of them are NOT in the list), 2000 true pairs
+how the queries were damaged (test): {&#x27;typo&#x27;: 1140, &#x27;arabic_keys&#x27;: 988, &#x27;reorder&#x27;: 552, &#x27;drop_word&#x27;: 225, &#x27;add_prefix&#x27;: 151, &#x27;zwnj&#x27;: 149, &#x27;digits&#x27;: 10}
+
+example master name and two of its variants:
+  master : جبهه دمکراتیک
+  variant: دمکراتیک جبهه [&#x27;reorder&#x27;]
+  variant: دمكراتيك جبهه [&#x27;arabic_keys&#x27;, &#x27;reorder&#x27;]
+
+scorer             text        thr(dev)  dev-F1 | test: precision recall     F1
+ratio              raw              65   0.851 |           0.912  0.779  0.840
+token_sort_ratio   raw              60   0.939 |           0.918  0.944  0.931
+token_set_ratio    raw              60   0.862 |           0.865  0.901  0.883
+WRatio             raw              61   0.787 |           0.756  0.817  0.786
+jaccard_char3      raw              13   0.865 |           0.852  0.879  0.865
+tfidf_char_cosine  raw               6   0.806 |           0.788  0.834  0.810
+ratio              normalized       67   0.873 |           0.923  0.811  0.863
+token_sort_ratio   normalized       71   0.962 |           0.958  0.950  0.954
+token_set_ratio    normalized       74   0.868 |           0.876  0.880  0.878
+WRatio             normalized       78   0.890 |           0.870  0.906  0.888
+jaccard_char3      normalized       16   0.907 |           0.874  0.926  0.899
+tfidf_char_cosine  normalized       17   0.868 |           0.865  0.881  0.873
+
+best on dev: token_sort_ratio, normalized=True, threshold=71
+recall by damage type (test):
+  arabic_keys  n= 907  recall=0.960
+  zwnj         n= 136  recall=0.846
+  digits       n=   7  recall=1.000
+  reorder      n= 501  recall=0.978
+  drop_word    n= 202  recall=0.837
+  add_prefix   n= 140  recall=0.779
+  typo         n=1041  recall=0.939
+unknown queries wrongly linked: 46 of 200
+
+wrong links: 37; three of them:
+  query : نرويژ
+  linked: نروژ | should be: نروژی
+  query : روزناه تايمز چاپ
+  linked: روزنامه تایمز ، چاپ لندن | should be: روزنامه تایمز چاپ انگلیس
+  query : سزمان آب منطقهاي
+  linked: سازمان منطقه آزاد کیش | should be: سازمان آب منطقه‌ای فارس
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه-1">خواندن نتیجه</h3>
+<ul>
+<li><strong>ستون‌ها:</strong> <code>thr(dev)</code> بهترین threshold روی dev و <code>dev-F1</code> F1 همان‌جاست؛ سه ستون آخر precision، recall و F1 روی test با همان threshold است. threshold فقط داخل یک scorer معنی دارد: مقیاس scorerها فرق دارد (مثلاً 71 برای <code>token_sort_ratio</code> ولی 17 برای cosine روی TF-IDF که امتیازهایش به‌طور طبیعی کوچک‌اند)، پس thresholdهای دو سطر را با هم مقایسه نکن. اگر عددهای تو کمی فرق کرد (نسخه‌ی کتابخانه) نگران نباش؛ مهم رتبه‌ی کلی روش‌هاست، نه رقم سوم اعشار.</li>
+<li><strong>normalization:</strong> برای پنج scorer از شش‌تا بهتر شد. <code>WRatio</code> از F1 برابر 0.786 به 0.888 رسید، <code>tfidf_char_cosine</code> از 0.810 به 0.873، <code>jaccard_char3</code> از 0.865 به 0.899، و <code>ratio</code> و <code>token_sort_ratio</code> هرکدام حدود 0.023 بهتر شدند. فقط <code>token_set_ratio</code> تقریباً ثابت ماند (0.883 در برابر 0.878). چون حدود 45 درصد queryها با کیبورد عربی نوشته شده‌اند، این نتیجه انتظار می‌رود.</li>
+<li><strong>بهترین روش روی dev:</strong> <code>token_sort_ratio</code> روی متن normalize‌شده با threshold برابر 71. روی test: precision برابر 0.958، recall برابر 0.950 و F1 برابر 0.954. این روش را فقط با dev انتخاب کردیم، نه با test.</li>
+<li><strong>چرا token sort برنده شد؟</strong> چون در این benchmark حدود یک‌چهارم queryها ترتیب کلمه‌هایشان عوض شده (552 از 2200) و token sort دقیقاً همین را حل می‌کند. روش‌های char n-gram با ترکیب نویز دیگری (مثلاً غلط تایپی زیاد و ترتیب ثابت) ممکن است برنده شوند. در Abt-Buy (بخش 6) cosine روی TF-IDF برنده است. <strong>scorer جادویی وجود ندارد؛ روی داده‌ی خودت بسنج.</strong></li>
+<li><strong>نویز سخت:</strong> پایین‌ترین recall مربوط به <code>add_prefix</code> است (0.779، یعنی وقتی «شرکت» به اول نام اضافه شده؛ کلمه‌ی اضافه طول رشته را زیاد می‌کند و امتیاز را پایین می‌آورد)، بعد <code>drop_word</code> (0.837) و <code>zwnj</code> (0.846). <code>reorder</code> راحت‌تر است (0.978) و کیبورد عربی هم، چون normalize شده (0.960). تمرین 1 همین ضعف <code>add_prefix</code> را امتحان می‌کند. تعداد نمونه‌ی <code>digits</code> فقط 7 است، پس recall برابر 1.000 آن را جدی نگیر.</li>
+<li><strong>ناشناخته‌ها:</strong> 46 query از 200 query ناشناخته (23 درصد) اشتباهاً به یک اسم وصل شد. این همان «هر چیزی را به نزدیک‌ترین اسم وصل کن» است. با بالا بردن threshold این عدد کم می‌شود ولی recall هم می‌افتد؛ انتخاب با هزینه‌ی خطای شماست.</li>
+<li><strong>خطاهای نمونه:</strong> در نمونه‌ها می‌بینی که بعضی خطاها «ابهام واقعی» هستند. مثلاً «نرويژ» به «نروژ» وصل شد، در حالی که truth «نروژی» بود؛ هر دو در فهرست master هستند و فقط یک حرف فرق دارند. فهرست master هم‌نام‌های نزدیک دارد و هیچ scorer نمی‌تواند این را کاملاً حل کند. راه‌حل این‌گونه موردها آدم است: جفت‌های مرزی (امتیاز نزدیک به threshold) را به review انسانی بسپار.</li>
+</ul>
+</div>
+<p><a id="dedupe-clustering"></a></p>
+<div dir="rtl">
+<h2 id="5-گام-سوم-dedupe-یک-ستون-کثیف-خوشهبندی">5. گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</h2>
+</div>
+<div dir="rtl">
+<p>حالا فرض کن فهرست master نداریم و فقط یک ستون با 2200 اسم کثیف داریم. می‌خواهیم اسم‌هایی که یک entity هستند در یک <strong><a href="12-glossary.html#term-clustering" class="term">cluster</a></strong> (خوشه) قرار بگیرند. دو الگوریتم ساده:</p>
+<ol>
+<li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر مؤلفه‌ی همبند یک خوشه است. سریع و ساده، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: A شبیه B است و B شبیه C، پس A و C هم یک خوشه می‌شوند، حتی اگر شبیه هم نباشند.</li>
+<li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): خوشه‌ها را از پایین به بالا ادغام می‌کند و فاصله‌ی دو خوشه را <strong>میانگین</strong> فاصله‌ی همه‌ی جفت‌ها می‌گیرد. برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
+</ol>
+<p>ارزیابی خوشه‌ها هم با جفت‌هاست: همه‌ی جفت رکوردهایی را که در یک خوشه‌اند می‌شماریم (خوشه‌ای با 3 عضو 3 جفت دارد، با 4 عضو 6 جفت) و با جفت‌هایی که واقعاً یک entity هستند مقایسه می‌کنیم. بعد از خوشه‌بندی، اسم canonical هر خوشه را <strong><a href="12-glossary.html#term-medoid" class="term">medoid</a></strong> می‌گیریم: عضوی که میانگین شباهتش با بقیه‌ی اعضا بیشترین است. threshold را باز هم روی dev انتخاب می‌کنیم.</p>
+<p>در کد، شباهت <code>s</code> را با <code>1 - s</code> به <strong>فاصله</strong> تبدیل می‌کنیم، پس «شباهت دست‌کم <code>t</code>» همان «فاصله حداکثر <code>1 - t</code>» است (<code>distance_threshold=1 - t</code>). در <code>connected_components(...)[1]</code> عضو شماره‌ی 1 خروجی، برچسب خوشه‌ی هر رکورد است. <code>np.where(شرط, الف, ب)</code> جایی که شرط درست است «الف» و جای دیگر «ب» را می‌گذارد. دو خط کمکی هم در <code>cluster</code> هست: <code>np.clip(1 - sim, 0, None)</code> فاصله‌های منفی‌شده به‌خاطر خطای گرد کردن اعشار را صفر می‌کند و <code>np.fill_diagonal(dist, 0)</code> فاصله‌ی هر رکورد با خودش را دقیقاً 0 می‌گذارد. در چاپ نمونه‌خوشه‌ها، <code>np.ix_(idx, idx)</code> از ماتریس شباهت فقط سطرها و ستون‌های اعضای همان خوشه را جدا می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part C: dedupe a messy Persian name column: cluster the variants, pick a canonical name.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> rapidfuzz <span class="hljs-keyword">import</span> fuzz, process
+<span class="hljs-keyword">from</span> scipy.sparse <span class="hljs-keyword">import</span> coo_matrix
+<span class="hljs-keyword">from</span> scipy.sparse.csgraph <span class="hljs-keyword">import</span> connected_components
+<span class="hljs-keyword">from</span> sklearn.cluster <span class="hljs-keyword">import</span> AgglomerativeClustering
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> build_benchmark, cluster_pair_metrics, normalize_fa
+
+dev, test = build_benchmark()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">records_of</span>(<span class="hljs-params">split</span>):
+    <span class="hljs-string">&quot;&quot;&quot;All query strings of a split are the &#x27;column to dedupe&#x27;. Unknown names are singletons.&quot;&quot;&quot;</span>
+    q = split.queries
+    label = np.where(q.entity &gt;= <span class="hljs-number">0</span>, q.entity, <span class="hljs-number">10_000</span> + q.qid)  <span class="hljs-comment"># a unique id per unknown name</span>
+    <span class="hljs-keyword">return</span> q.text.tolist(), label
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">similarity</span>(<span class="hljs-params">texts, kind: <span class="hljs-built_in">str</span>, normalize: <span class="hljs-built_in">bool</span></span>) -&gt; np.ndarray:
+    prep = [normalize_fa(t) <span class="hljs-keyword">if</span> normalize <span class="hljs-keyword">else</span> t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> texts]
+    <span class="hljs-keyword">if</span> kind == <span class="hljs-string">&quot;tfidf_cosine&quot;</span>:
+        X = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>).fit_transform(prep)
+        <span class="hljs-keyword">return</span> (X @ X.T).toarray()
+    <span class="hljs-keyword">return</span> process.cdist(prep, prep, scorer=fuzz.token_sort_ratio, workers=-<span class="hljs-number">1</span>).astype(<span class="hljs-built_in">float</span>) / <span class="hljs-number">100</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cluster</span>(<span class="hljs-params">sim, t, method</span>):
+    <span class="hljs-keyword">if</span> method == <span class="hljs-string">&quot;components&quot;</span>:
+        <span class="hljs-keyword">return</span> connected_components(coo_matrix(sim &gt;= t), directed=<span class="hljs-literal">False</span>)[<span class="hljs-number">1</span>]
+    dist = np.clip(<span class="hljs-number">1</span> - sim, <span class="hljs-number">0</span>, <span class="hljs-literal">None</span>)
+    np.fill_diagonal(dist, <span class="hljs-number">0</span>)
+    <span class="hljs-keyword">return</span> AgglomerativeClustering(n_clusters=<span class="hljs-literal">None</span>, metric=<span class="hljs-string">&quot;precomputed&quot;</span>, linkage=<span class="hljs-string">&quot;average&quot;</span>,
+                                   distance_threshold=<span class="hljs-number">1</span> - t).fit(dist).labels_
+
+
+texts_dev, true_dev = records_of(dev)
+texts_test, true_test = records_of(test)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;test: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(texts_test)}</span> strings, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="hljs-built_in">set</span>(true_test))}</span> real entities&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nsimilarity    text        method      thr(dev) dev-F1 | test: precision recall     F1  clusters&quot;</span>)
+best_overall = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> kind <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;tfidf_cosine&quot;</span>, <span class="hljs-string">&quot;token_sort&quot;</span>):
+    <span class="hljs-keyword">for</span> normalize <span class="hljs-keyword">in</span> (<span class="hljs-literal">False</span>, <span class="hljs-literal">True</span>):
+        sim_dev, sim_test = similarity(texts_dev, kind, normalize), similarity(texts_test, kind, normalize)
+        <span class="hljs-keyword">for</span> method <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;components&quot;</span>, <span class="hljs-string">&quot;average&quot;</span>):
+            grid = np.<span class="hljs-built_in">round</span>(np.arange(<span class="hljs-number">0.3</span>, <span class="hljs-number">0.96</span>, <span class="hljs-number">0.05</span>), <span class="hljs-number">2</span>)
+            scored = [(cluster_pair_metrics(cluster(sim_dev, t, method), true_dev)[<span class="hljs-number">2</span>], t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> grid]
+            dev_f1, t = <span class="hljs-built_in">max</span>(scored)
+            lab = cluster(sim_test, t, method)
+            p, r, f = cluster_pair_metrics(lab, true_test)
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{kind:13s}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;normalized&#x27;</span> <span class="hljs-keyword">if</span> normalize <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;raw&#x27;</span>:10s}</span>  <span class="hljs-subst">{method:10s}</span> <span class="hljs-subst">{t:<span class="hljs-number">7.2</span>f}</span> <span class="hljs-subst">{dev_f1:<span class="hljs-number">6.3</span>f}</span> |&quot;</span>
+                  <span class="hljs-string">f&quot;       <span class="hljs-subst">{p:<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{r:<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{f:<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="hljs-built_in">set</span>(lab)):9d}</span>&quot;</span>)
+            <span class="hljs-keyword">if</span> method == <span class="hljs-string">&quot;average&quot;</span> <span class="hljs-keyword">and</span> normalize <span class="hljs-keyword">and</span> (best_overall <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">or</span> dev_f1 &gt; best_overall[<span class="hljs-number">0</span>]):
+                best_overall = (dev_f1, kind, t, lab)
+
+<span class="hljs-comment"># Canonical name of a cluster = its medoid: the member most similar (on average) to all the others.</span>
+_, kind, t, labels = best_overall
+sim = similarity(texts_test, kind, <span class="hljs-literal">True</span>)
+df = pd.DataFrame({<span class="hljs-string">&quot;text&quot;</span>: texts_test, <span class="hljs-string">&quot;cluster&quot;</span>: labels})
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nclusters from &#x27;<span class="hljs-subst">{kind}</span>&#x27; (average linkage, threshold <span class="hljs-subst">{t}</span>); three clusters with 3+ members:&quot;</span>)
+shown = <span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> cid, grp <span class="hljs-keyword">in</span> df.groupby(<span class="hljs-string">&quot;cluster&quot;</span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(grp) &gt;= <span class="hljs-number">3</span> <span class="hljs-keyword">and</span> shown &lt; <span class="hljs-number">3</span>:
+        idx = grp.index.to_numpy()
+        medoid = idx[sim[np.ix_(idx, idx)].mean(axis=<span class="hljs-number">1</span>).argmax()]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  canonical = <span class="hljs-subst">{df.text[medoid]}</span>&quot;</span>)
+        <span class="hljs-keyword">for</span> text <span class="hljs-keyword">in</span> grp.text:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;      -&quot;</span>, text)
+        shown += <span class="hljs-number">1</span>
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_c_persian_dedupe.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">test: 2200 strings, 1200 real entities
+
+similarity    text        method      thr(dev) dev-F1 | test: precision recall     F1  clusters
+tfidf_cosine  raw         components    0.60  0.446 |           0.518  0.373  0.434      1703
+tfidf_cosine  raw         average       0.55  0.516 |           0.637  0.400  0.491      1678
+tfidf_cosine  normalized  components    0.65  0.529 |           0.564  0.488  0.523      1590
+tfidf_cosine  normalized  average       0.55  0.599 |           0.622  0.578  0.599      1473
+token_sort    raw         components    0.80  0.697 |           0.784  0.635  0.702      1502
+token_sort    raw         average       0.75  0.749 |           0.822  0.684  0.747      1439
+token_sort    normalized  components    0.80  0.765 |           0.709  0.808  0.755      1307
+token_sort    normalized  average       0.75  0.809 |           0.784  0.837  0.809      1274
+
+clusters from &#x27;token_sort&#x27; (average linkage, threshold 0.75); three clusters with 3+ members:
+  canonical = تيم پاكستان
+      - تیم خارسان
+      - تيم پاكستان
+      - پاكستان تيم
+      - تيم خوزستان
+      - خراسان تيم
+  canonical = سالن مجمعوه ورزشي آزادي تهران
+      - درياچه مجموعه ورزشي آزادي تهران
+      - سالن والیبال مجموعه آزادی ورزشی تهران
+      - درایچه ورزشی آزادی تهران
+      - سالن مجمعوه ورزشي آزادي تهران
+  canonical = اجلاس ملجس خبرگان
+      - اجلاس خبگران
+      - اجلاس ملجس خبرگان
+      - اجلاس خبرگان ربری
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه-2">خواندن نتیجه</h3>
+<ul>
+<li>بهترین ترکیب (انتخاب‌شده روی dev): شباهت <code>token_sort</code>، متن normalize‌شده و average linkage با threshold برابر 0.75. روی test: precision برابر 0.784، recall برابر 0.837 و F1 برابر 0.809، با 1274 خوشه در برابر 1200 entity واقعی.</li>
+<li>normalization باز هم مهم است: با همین روش F1 از 0.747 (متن خام) به 0.809 رسید. cosine روی TF-IDF در این benchmark ضعیف‌تر است (بهترین F1 برابر 0.599).</li>
+<li>connected components همیشه بدتر از average linkage بود (مثلاً 0.755 در برابر 0.809 برای token sort روی متن normalize‌شده). دلیلش chaining است: در components یک جفت شبیه به‌تنهایی کافی است تا دو خوشه یکی شوند، ولی average linkage میانگین همه‌ی جفت‌ها را در نظر می‌گیرد. البته average linkage هم بی‌خطا نیست: در نمونه‌های چاپ‌شده خوشه‌ی اول املاهای «تیم پاکستان»، «تیم خراسان» و «تیم خوزستان» را با هم قاطی کرده است. این نام‌ها فقط چند حرف با هم فرق دارند ولی سه entity جدا هستند.</li>
+<li><strong>canonical:</strong> medoid همیشه اسم درست نیست. در خوشه‌ی سوم medoid برابر «اجلاس ملجس خبرگان» شد که احتمالاً غلط تایپی «مجلس» است، چون medoid فقط یکی از اعضای خوشه است. وقتی فهرست master داریم، canonical باید از همان فهرست باشد. وقتی نداریم، می‌توان رایج‌ترین املای normalize‌شده را برگزید یا medoid را به آدم نشان داد.</li>
+<li>در عمل: فقط خوشه‌هایی را خودکار merge کن که اطمینانشان بالاست و بقیه را به review انسانی بده.</li>
+</ul>
+</div>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="6-مثال-واقعی-انگلیسی-abt-buy">6. مثال واقعی انگلیسی: Abt-Buy</h2>
+</div>
+<div dir="rtl">
+<p><code>Abt-Buy</code> دو فهرست محصول از دو فروشگاه است (1081 و 1092 ردیف) با 1097 جفت درست که آدم‌ها علامت زده‌اند. هر ردیف ستون‌های <code>id</code>، <code>name</code>، <code>description</code> و <code>price</code> دارد و ما فقط از <code>name</code> استفاده می‌کنیم (جز تمرین 2). نام‌ها طولانی‌اند («Sony PS-LX350H Belt-Drive Turntable») و کد مدل دارند. تابع <code>normalize_name</code> در فایل مشترک حروف را کوچک می‌کند و علائم را با فاصله عوض می‌کند. این مجموعه‌ی واقعی نشان می‌دهد نتیجه‌های بخش‌های قبل چقدر به benchmark ساختگی وابسته بودند.</p>
+</div>
+<div dir="rtl">
+<h3 id="61-هر-محصول-abt-را-به-بهترین-buy-وصل-کن">6.1. هر محصول Abt را به بهترین Buy وصل کن</h3>
+</div>
+<div dir="rtl">
+<p>روش brute force: برای هر ردیف Abt شباهتش را با همه‌ی ردیف‌های Buy بسنج (<bdi>1081 × 1092 ≈ 1.2</bdi> میلیون جفت) و بهترین را بگیر اگر امتیازش از threshold بالاتر بود. <code>process.cdist</code> این ماتریس را سریع و موازی (با <code>workers=-1</code>) می‌سازد. ردیف‌های Abt را به دو نیمه‌ی dev و test تقسیم می‌کنیم و threshold را روی dev انتخاب می‌کنیم.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part D: match every Abt product to its best Buy product, compare scorers.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> time
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> rapidfuzz <span class="hljs-keyword">import</span> fuzz, process
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> SEED, load_abt_buy, normalize_name, pair_metrics
+
+abt, buy, truth = load_abt_buy()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Abt: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(abt)}</span> rows, Buy: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(buy)}</span> rows, true matching pairs: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(truth)}</span>&quot;</span>)
+abt[<span class="hljs-string">&quot;n&quot;</span>] = abt.name.<span class="hljs-built_in">map</span>(normalize_name)
+buy[<span class="hljs-string">&quot;n&quot;</span>] = buy.name.<span class="hljs-built_in">map</span>(normalize_name)
+
+<span class="hljs-comment"># Split Abt rows in two halves: pick the threshold on &#x27;dev&#x27;, report on &#x27;test&#x27;.</span>
+rng = np.random.default_rng(SEED)
+is_dev = rng.random(<span class="hljs-built_in">len</span>(abt)) &lt; <span class="hljs-number">0.5</span>
+
+<span class="hljs-comment"># --- similarity matrices (rows = Abt, columns = Buy), all scaled to 0..100</span>
+sims = {}
+<span class="hljs-keyword">for</span> name, scorer <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;ratio&quot;</span>, fuzz.ratio), (<span class="hljs-string">&quot;token_sort_ratio&quot;</span>, fuzz.token_sort_ratio),
+                     (<span class="hljs-string">&quot;token_set_ratio&quot;</span>, fuzz.token_set_ratio), (<span class="hljs-string">&quot;WRatio&quot;</span>, fuzz.WRatio)]:
+    t0 = time.perf_counter()
+    sims[name] = process.cdist(abt.n.tolist(), buy.n.tolist(), scorer=scorer, workers=-<span class="hljs-number">1</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;cdist <span class="hljs-subst">{name:17s}</span> <span class="hljs-subst">{<span class="hljs-built_in">len</span>(abt)}</span>x<span class="hljs-subst">{<span class="hljs-built_in">len</span>(buy)}</span> in <span class="hljs-subst">{time.perf_counter() - t0:<span class="hljs-number">.2</span>f}</span>s&quot;</span>)
+
+tfidf = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>)
+tfidf.fit(abt.n.tolist() + buy.n.tolist())  <span class="hljs-comment"># unsupervised: no labels used</span>
+sims[<span class="hljs-string">&quot;tfidf_char_cosine&quot;</span>] = <span class="hljs-number">100</span> * (tfidf.transform(abt.n) @ tfidf.transform(buy.n).T).toarray()
+
+abt_ids, buy_ids = abt.<span class="hljs-built_in">id</span>.to_numpy(), buy.<span class="hljs-built_in">id</span>.to_numpy()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">predict</span>(<span class="hljs-params">sim: np.ndarray, rows: np.ndarray, threshold: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]:
+    <span class="hljs-string">&quot;&quot;&quot;For each selected Abt row keep its best Buy candidate if the score &gt;= threshold.&quot;&quot;&quot;</span>
+    best = sim.argmax(axis=<span class="hljs-number">1</span>)
+    best_score = sim.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> {(<span class="hljs-built_in">int</span>(abt_ids[i]), <span class="hljs-built_in">int</span>(buy_ids[best[i]])) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> np.where(rows)[<span class="hljs-number">0</span>] <span class="hljs-keyword">if</span> best_score[i] &gt;= threshold}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">truth_for</span>(<span class="hljs-params">rows: np.ndarray</span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]:
+    keep = <span class="hljs-built_in">set</span>(abt_ids[rows].tolist())
+    <span class="hljs-keyword">return</span> {p <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> truth <span class="hljs-keyword">if</span> p[<span class="hljs-number">0</span>] <span class="hljs-keyword">in</span> keep}
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nscorer               thr(dev)  dev-F1  | test: precision recall   F1&quot;</span>)
+<span class="hljs-keyword">for</span> name, sim <span class="hljs-keyword">in</span> sims.items():
+    dev_truth = truth_for(is_dev)
+    grid = <span class="hljs-built_in">range</span>(<span class="hljs-number">30</span>, <span class="hljs-number">100</span>, <span class="hljs-number">2</span>)
+    best_t = <span class="hljs-built_in">max</span>(grid, key=<span class="hljs-keyword">lambda</span> t: pair_metrics(predict(sim, is_dev, t), dev_truth)[<span class="hljs-number">2</span>])
+    dev_f1 = pair_metrics(predict(sim, is_dev, best_t), dev_truth)[<span class="hljs-number">2</span>]
+    p, r, f = pair_metrics(predict(sim, ~is_dev, best_t), truth_for(~is_dev))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:20s}</span> <span class="hljs-subst">{best_t:8d}</span>  <span class="hljs-subst">{dev_f1:<span class="hljs-number">6.3</span>f}</span>  |       <span class="hljs-subst">{p:<span class="hljs-number">9.3</span>f}</span> <span class="hljs-subst">{r:<span class="hljs-number">6.3</span>f}</span> <span class="hljs-subst">{f:<span class="hljs-number">6.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_d_abtbuy_scorers.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Abt: 1081 rows, Buy: 1092 rows, true matching pairs: 1097
+cdist ratio             1081x1092 in 0.02s
+cdist token_sort_ratio  1081x1092 in 0.11s
+cdist token_set_ratio   1081x1092 in 0.78s
+cdist WRatio            1081x1092 in 1.80s
+
+scorer               thr(dev)  dev-F1  | test: precision recall   F1
+ratio                      50   0.579  |           0.558  0.537  0.547
+token_sort_ratio           54   0.620  |           0.622  0.594  0.608
+token_set_ratio            52   0.688  |           0.677  0.669  0.673
+WRatio                     86   0.352  |           0.820  0.167  0.278
+tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>مقایسه‌ی 1.2 میلیون جفت با <code>cdist</code> در چند ثانیه انجام شد. برای این اندازه‌ی داده blocking لازم نیست، ولی برای میلیون‌ها رکورد لازم می‌شود (بخش بعد). زمان‌ها روی ماشین تو فرق می‌کند.</li>
+<li>بهترین روش <strong>cosine روی TF-IDF char n-gram</strong> است: روی test، precision برابر 0.832، recall برابر 0.809 و F1 برابر 0.820. بعد از آن <code>token_set_ratio</code> (0.673)، <code>token_sort_ratio</code> (0.608) و <code>ratio</code> (0.547). یعنی در داده‌ی واقعی، رتبه‌ی روش‌ها با benchmark فارسی ما فرق دارد.</li>
+<li><code>WRatio</code> اینجا بد عمل کرد (F1 برابر 0.278). توضیح احتمالی: بخشی از <code>WRatio</code> شبیه <code>partial_ratio</code> است و به نام‌های کوتاهی که داخل نام بلندتر می‌آیند امتیاز بالا می‌دهد، و محصولات هم‌برند به هم شبیه می‌شوند. این توضیح را آزمایش نکرده‌ایم.</li>
+<li>recall هم نمی‌تواند دقیقاً 1 شود: 1097 جفت درست برای 1081 ردیف Abt داریم، پس بعضی ردیف‌های Abt با بیش از یک Buy جفت‌اند و روش «بهترین یک کاندید» نمی‌تواند همه را بگیرد.</li>
+</ul>
+</div>
+<p><a id="blocking"></a></p>
+<div dir="rtl">
+<h3 id="62-blocking-و-کد-مدل">6.2. blocking و کد مدل</h3>
+</div>
+<div dir="rtl">
+<p>با 100 هزار رکورد در هر طرف، 10 میلیارد جفت داریم. <strong>Blocking</strong> یعنی یک روش ارزان که فقط جفت‌های «احتمالی» را نگه می‌دارد، مثلاً جفت‌هایی که حداقل یک کلید مشترک دارند. دو معیار برای کیفیت blocking:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم. نشان می‌دهد چقدر کار کم شد (کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند).</li>
+<li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
+</ul>
+<p>دو کلید می‌سازیم: (1) <strong>کد مدل</strong> (توکن‌هایی که هم حرف دارند هم عدد، مثل <code>pslx350h</code>) و (2) <strong>توکن نادر</strong> (توکنی که در کل داده فقط در حداکثر 20 رکورد آمده؛ عدد 20 حدسی است و می‌توانی آن را تغییر بدهی). با یک inverted index (دیکشنری از کلید به فهرست رکوردها؛ در کد از <code>defaultdict(list)</code> استفاده شده، دیکشنری‌ای که برای کلید تازه خودش یک فهرست خالی می‌سازد، مثل <code>map.get(k) ?? []</code> در TypeScript) کاندیدها را می‌سازیم. بعد فقط کاندیدها را امتیاز می‌دهیم و اگر کد مدل مشترک بود 50 امتیاز اضافه می‌کنیم (cosine را در 100 ضرب کرده‌ایم، پس 50 یک جهش بزرگ است؛ به همین دلیل امتیازها می‌توانند از 100 هم بالاتر بروند و جست‌وجوی threshold تا 150 ادامه دارد).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part E: blocking (cheap candidate generation) + model-code boost.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> defaultdict
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> SEED, load_abt_buy, model_codes, normalize_name, pair_metrics
+
+abt, buy, truth = load_abt_buy()
+abt[<span class="hljs-string">&quot;n&quot;</span>], buy[<span class="hljs-string">&quot;n&quot;</span>] = abt.name.<span class="hljs-built_in">map</span>(normalize_name), buy.name.<span class="hljs-built_in">map</span>(normalize_name)
+total_pairs = <span class="hljs-built_in">len</span>(abt) * <span class="hljs-built_in">len</span>(buy)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">candidates</span>(<span class="hljs-params">key_fn</span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>]]:
+    <span class="hljs-string">&quot;&quot;&quot;Inverted index: two records are candidates when they share at least one blocking key.&quot;&quot;&quot;</span>
+    index = defaultdict(<span class="hljs-built_in">list</span>)
+    <span class="hljs-keyword">for</span> rid, text <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(buy.<span class="hljs-built_in">id</span>, buy.name):
+        <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> key_fn(text):
+            index[k].append(<span class="hljs-built_in">int</span>(rid))
+    out = <span class="hljs-built_in">set</span>()
+    <span class="hljs-keyword">for</span> rid, text <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(abt.<span class="hljs-built_in">id</span>, abt.name):
+        <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> key_fn(text):
+            out.update((<span class="hljs-built_in">int</span>(rid), b) <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> index.get(k, ()))
+    <span class="hljs-keyword">return</span> out
+
+
+<span class="hljs-comment"># document frequency of every token, to find RARE tokens (rare = informative)</span>
+df = defaultdict(<span class="hljs-built_in">int</span>)
+<span class="hljs-keyword">for</span> text <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(abt.name) + <span class="hljs-built_in">list</span>(buy.name):
+    <span class="hljs-keyword">for</span> tok <span class="hljs-keyword">in</span> <span class="hljs-built_in">set</span>(normalize_name(text).split()):
+        df[tok] += <span class="hljs-number">1</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rare_tokens</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">set</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-keyword">return</span> {t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> normalize_name(text).split() <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(t) &gt;= <span class="hljs-number">3</span> <span class="hljs-keyword">and</span> df[t] &lt;= <span class="hljs-number">20</span>}
+
+
+strategies = {
+    <span class="hljs-string">&quot;shared model code&quot;</span>: candidates(model_codes),
+    <span class="hljs-string">&quot;shared rare token&quot;</span>: candidates(rare_tokens),
+}
+strategies[<span class="hljs-string">&quot;union of both&quot;</span>] = strategies[<span class="hljs-string">&quot;shared model code&quot;</span>] | strategies[<span class="hljs-string">&quot;shared rare token&quot;</span>]
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;all pairs: <span class="hljs-subst">{total_pairs:,}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;strategy              candidates  reduction  pair-completeness&quot;</span>)
+<span class="hljs-keyword">for</span> name, cand <span class="hljs-keyword">in</span> strategies.items():
+    reduction = <span class="hljs-number">1</span> - <span class="hljs-built_in">len</span>(cand) / total_pairs
+    completeness = <span class="hljs-built_in">len</span>(truth &amp; cand) / <span class="hljs-built_in">len</span>(truth)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:20s}</span> <span class="hljs-subst">{<span class="hljs-built_in">len</span>(cand):<span class="hljs-number">11</span>,d}</span>  <span class="hljs-subst">{reduction:<span class="hljs-number">9.4</span>f}</span>  <span class="hljs-subst">{completeness:<span class="hljs-number">17.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># --- score only the candidates: TF-IDF char cosine, plus a boost when a model code is shared</span>
+cand = strategies[<span class="hljs-string">&quot;union of both&quot;</span>]
+tfidf = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>)
+tfidf.fit(abt.n.tolist() + buy.n.tolist())
+A, B = tfidf.transform(abt.n), tfidf.transform(buy.n)
+a_pos = {<span class="hljs-built_in">int</span>(i): k <span class="hljs-keyword">for</span> k, i <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(abt.<span class="hljs-built_in">id</span>)}
+b_pos = {<span class="hljs-built_in">int</span>(i): k <span class="hljs-keyword">for</span> k, i <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(buy.<span class="hljs-built_in">id</span>)}
+a_codes = {<span class="hljs-built_in">int</span>(i): model_codes(t) <span class="hljs-keyword">for</span> i, t <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(abt.<span class="hljs-built_in">id</span>, abt.name)}
+b_codes = {<span class="hljs-built_in">int</span>(i): model_codes(t) <span class="hljs-keyword">for</span> i, t <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(buy.<span class="hljs-built_in">id</span>, buy.name)}
+
+best = {}  <span class="hljs-comment"># abt id -&gt; (score, buy id)</span>
+<span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> cand:
+    s = <span class="hljs-number">100</span> * <span class="hljs-built_in">float</span>((A[a_pos[a]] @ B[b_pos[b]].T).toarray()[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>])
+    <span class="hljs-keyword">if</span> a_codes[a] &amp; b_codes[b]:
+        s += <span class="hljs-number">50</span>  <span class="hljs-comment"># shared model number: very strong evidence</span>
+    <span class="hljs-keyword">if</span> a <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> best <span class="hljs-keyword">or</span> s &gt; best[a][<span class="hljs-number">0</span>]:
+        best[a] = (s, b)
+
+rng = np.random.default_rng(SEED)  <span class="hljs-comment"># same dev/test split as part D</span>
+is_dev = rng.random(<span class="hljs-built_in">len</span>(abt)) &lt; <span class="hljs-number">0.5</span>
+dev_ids = {<span class="hljs-built_in">int</span>(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> abt.<span class="hljs-built_in">id</span>[is_dev]}
+test_ids = {<span class="hljs-built_in">int</span>(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> abt.<span class="hljs-built_in">id</span>[~is_dev]}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">pairs</span>(<span class="hljs-params">ids, t</span>):
+    <span class="hljs-keyword">return</span> {(a, b) <span class="hljs-keyword">for</span> a, (s, b) <span class="hljs-keyword">in</span> best.items() <span class="hljs-keyword">if</span> a <span class="hljs-keyword">in</span> ids <span class="hljs-keyword">and</span> s &gt;= t}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">truth_for</span>(<span class="hljs-params">ids</span>):
+    <span class="hljs-keyword">return</span> {p <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> truth <span class="hljs-keyword">if</span> p[<span class="hljs-number">0</span>] <span class="hljs-keyword">in</span> ids}
+
+
+best_t = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">20</span>, <span class="hljs-number">150</span>, <span class="hljs-number">2</span>), key=<span class="hljs-keyword">lambda</span> t: pair_metrics(pairs(dev_ids, t), truth_for(dev_ids))[<span class="hljs-number">2</span>])
+p, r, f = pair_metrics(pairs(test_ids, best_t), truth_for(test_ids))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nblocking + cosine + code boost: threshold(dev)=<span class="hljs-subst">{best_t}</span>  test precision=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span> F1=<span class="hljs-subst">{f:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_e_abtbuy_blocking.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">all pairs: 1,180,452
+strategy              candidates  reduction  pair-completeness
+shared model code          1,310     0.9989              0.640
+shared rare token          6,983     0.9941              0.800
+union of both              7,583     0.9936              0.896
+
+blocking + cosine + code boost: threshold(dev)=32  test precision=0.904 recall=0.816 F1=0.858
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>هر دو کلید با هم، تعداد جفت‌ها را از 1,180,452 به 7,583 رساندند (reduction ratio برابر 0.9936) و 89.6 درصد جفت‌های درست را نگه داشتند. کلید «کد مدل» تنها 64 درصد را می‌گیرد و «توکن نادر» تنها 80 درصد؛ اجتماع آن‌ها بهتر است. معمولاً چند کلید ارزان با هم از یک کلید دقیق بهترند.</li>
+<li>بعد از امتیازدهی با cosine و اضافه کردن امتیاز کد مدل، F1 روی test برابر 0.858 شد (precision برابر 0.904 و recall برابر 0.816)، در حالی که brute force با cosine خالص 0.820 بود. threshold در هر دو روش جداگانه روی dev انتخاب شده است.</li>
+<li>pair completeness برابر 0.896 یعنی سقف recall ما حدود 90 درصد است. برای بالاتر رفتن باید کلید سومی اضافه کرد (مثلاً نام برند) و هزینه‌اش بیشتر شدن کاندیدهاست.</li>
+</ul>
+</div>
+<div dir="rtl">
+<h3 id="63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</h3>
+</div>
+<div dir="rtl">
+<p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. ground truth، مؤلفه‌های همبند گراف جفت‌های درست است (1076 entity). علاوه بر دو الگوریتم بخش 5 یک <strong>قانون veto</strong> (حق وتو: یک شرط قطعی که شباهت را صفر می‌کند) هم داریم: دو رکوردی که هر دو کد مدل دارند ولی هیچ کد مشترکی ندارند (مثلاً <code>LN46A850</code> و <code>LN46A860</code>) محصول متفاوت‌اند، هر قدر هم بقیه‌ی اسمشان شبیه باشد.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part F: cluster all records into entities and pick a canonical name per cluster.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy.sparse <span class="hljs-keyword">import</span> coo_matrix
+<span class="hljs-keyword">from</span> scipy.sparse.csgraph <span class="hljs-keyword">import</span> connected_components
+<span class="hljs-keyword">from</span> sklearn.cluster <span class="hljs-keyword">import</span> AgglomerativeClustering
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> cluster_pair_metrics, load_abt_buy, model_codes, normalize_name
+
+abt, buy, truth = load_abt_buy()
+records = pd.concat([
+    pd.DataFrame({<span class="hljs-string">&quot;key&quot;</span>: [<span class="hljs-string">&quot;a%d&quot;</span> % i <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> abt.<span class="hljs-built_in">id</span>], <span class="hljs-string">&quot;name&quot;</span>: abt.name}),
+    pd.DataFrame({<span class="hljs-string">&quot;key&quot;</span>: [<span class="hljs-string">&quot;b%d&quot;</span> % i <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> buy.<span class="hljs-built_in">id</span>], <span class="hljs-string">&quot;name&quot;</span>: buy.name}),
+], ignore_index=<span class="hljs-literal">True</span>)
+records[<span class="hljs-string">&quot;n&quot;</span>] = records.name.<span class="hljs-built_in">map</span>(normalize_name)
+N = <span class="hljs-built_in">len</span>(records)
+pos = {k: i <span class="hljs-keyword">for</span> i, k <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(records.key)}
+
+<span class="hljs-comment"># Ground-truth entities = connected components of the true match pairs (singletons stay alone).</span>
+rows = [pos[<span class="hljs-string">&quot;a%d&quot;</span> % a] <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> truth]
+cols = [pos[<span class="hljs-string">&quot;b%d&quot;</span> % b] <span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> truth]
+g = coo_matrix((np.ones(<span class="hljs-built_in">len</span>(rows)), (rows, cols)), shape=(N, N))
+n_true, true_label = connected_components(g, directed=<span class="hljs-literal">False</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{N}</span> records, <span class="hljs-subst">{n_true}</span> true entities&quot;</span>)
+
+tfidf = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>)
+X = tfidf.fit_transform(records.n)
+sim = (X @ X.T).toarray()  <span class="hljs-comment"># cosine similarity, 2173 x 2173</span>
+
+<span class="hljs-comment"># Veto rule: two records that BOTH carry model codes, but no code in common, are different products</span>
+<span class="hljs-comment"># (e.g. LN46A850 vs LN46A860), however similar the rest of the name is.</span>
+codes = [model_codes(n) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> records.name]
+conflict = np.zeros((N, N), dtype=<span class="hljs-built_in">bool</span>)
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(N):
+    <span class="hljs-keyword">if</span> codes[i]:
+        <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(N):
+            conflict[i, j] = <span class="hljs-built_in">bool</span>(codes[j]) <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> (codes[i] &amp; codes[j])
+sim_veto = np.where(conflict, <span class="hljs-number">0.0</span>, sim)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cluster</span>(<span class="hljs-params">similarity, t, method</span>):
+    <span class="hljs-keyword">if</span> method == <span class="hljs-string">&quot;components&quot;</span>:
+        <span class="hljs-keyword">return</span> connected_components(coo_matrix(similarity &gt;= t), directed=<span class="hljs-literal">False</span>)[<span class="hljs-number">1</span>]
+    agg = AgglomerativeClustering(n_clusters=<span class="hljs-literal">None</span>, metric=<span class="hljs-string">&quot;precomputed&quot;</span>, linkage=<span class="hljs-string">&quot;average&quot;</span>,
+                                  distance_threshold=<span class="hljs-number">1</span> - t).fit(<span class="hljs-number">1</span> - similarity)
+    <span class="hljs-keyword">return</span> agg.labels_
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nmethod                       thr  n_clusters  precision  recall     F1&quot;</span>)
+best = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> label, similarity, method <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;components, text only&quot;</span>, sim, <span class="hljs-string">&quot;components&quot;</span>),
+                                  (<span class="hljs-string">&quot;average link, text only&quot;</span>, sim, <span class="hljs-string">&quot;average&quot;</span>),
+                                  (<span class="hljs-string">&quot;components + code veto&quot;</span>, sim_veto, <span class="hljs-string">&quot;components&quot;</span>),
+                                  (<span class="hljs-string">&quot;average link + code veto&quot;</span>, sim_veto, <span class="hljs-string">&quot;average&quot;</span>)]:
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> (<span class="hljs-number">0.3</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.6</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">0.8</span>):
+        lab = cluster(similarity, t, method)
+        p, r, f = cluster_pair_metrics(lab, true_label)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{label:27s}</span> <span class="hljs-subst">{t:<span class="hljs-number">4.1</span>f}</span> <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="hljs-built_in">set</span>(lab)):10d}</span> <span class="hljs-subst">{p:<span class="hljs-number">10.3</span>f}</span> <span class="hljs-subst">{r:<span class="hljs-number">7.3</span>f}</span> <span class="hljs-subst">{f:<span class="hljs-number">6.3</span>f}</span>&quot;</span>)
+        <span class="hljs-keyword">if</span> label == <span class="hljs-string">&quot;average link + code veto&quot;</span> <span class="hljs-keyword">and</span> (best <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">or</span> f &gt; best[<span class="hljs-number">0</span>]):
+            best = (f, t, lab)
+
+_, t_best, labels = best
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nbest threshold for &#x27;average link + code veto&#x27; in this grid: <span class="hljs-subst">{t_best}</span>&quot;</span>)
+
+<span class="hljs-comment"># Canonical name = the medoid: the member most similar (on average) to the rest of its cluster.</span>
+records[<span class="hljs-string">&quot;cluster&quot;</span>] = labels
+shown = <span class="hljs-number">0</span>
+<span class="hljs-keyword">for</span> cid, grp <span class="hljs-keyword">in</span> records.groupby(<span class="hljs-string">&quot;cluster&quot;</span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-number">3</span> &lt;= <span class="hljs-built_in">len</span>(grp) &lt;= <span class="hljs-number">4</span> <span class="hljs-keyword">and</span> shown &lt; <span class="hljs-number">3</span>:
+        idx = grp.index.to_numpy()
+        medoid = idx[sim[np.ix_(idx, idx)].mean(axis=<span class="hljs-number">1</span>).argmax()]
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\ncluster <span class="hljs-subst">{cid}</span>: canonical = <span class="hljs-subst">{records.name[medoid]!r}</span>&quot;</span>)
+        <span class="hljs-keyword">for</span> nm <span class="hljs-keyword">in</span> grp.name:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   -&quot;</span>, nm)
+        shown += <span class="hljs-number">1</span>
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_f_abtbuy_clustering.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">2173 records, 1076 true entities
+
+method                       thr  n_clusters  precision  recall     F1
+components, text only        0.3         94      0.001   0.993  0.001
+components, text only        0.4        303      0.010   0.947  0.019
+components, text only        0.5        551      0.057   0.852  0.106
+components, text only        0.6        890      0.111   0.657  0.190
+components, text only        0.7       1317      0.232   0.443  0.305
+components, text only        0.8       1744      0.389   0.246  0.301
+average link, text only      0.3        435      0.088   0.869  0.161
+average link, text only      0.4        637      0.142   0.791  0.241
+average link, text only      0.5        874      0.213   0.674  0.324
+average link, text only      0.6       1122      0.295   0.549  0.384
+average link, text only      0.7       1448      0.406   0.392  0.399
+average link, text only      0.8       1777      0.465   0.236  0.313
+components + code veto       0.3        672      0.004   0.857  0.009
+components + code veto       0.4        894      0.065   0.800  0.120
+components + code veto       0.5       1099      0.185   0.708  0.293
+components + code veto       0.6       1328      0.314   0.564  0.404
+components + code veto       0.7       1583      0.419   0.397  0.408
+components + code veto       0.8       1844      0.566   0.226  0.323
+average link + code veto     0.3       1143      0.419   0.722  0.530
+average link + code veto     0.4       1226      0.510   0.679  0.582
+average link + code veto     0.5       1318      0.585   0.623  0.603
+average link + code veto     0.6       1467      0.639   0.511  0.568
+average link + code veto     0.7       1649      0.673   0.376  0.482
+average link + code veto     0.8       1860      0.641   0.222  0.330
+
+best threshold for &#x27;average link + code veto&#x27; in this grid: 0.5
+
+cluster 2: canonical = &#x27;Nyko PlayStation 3 ChargeLink USB Charging Cable - 743840830009&#x27;
+   - Nyko PlayStation 3 Dual Charger AC - 743840830153
+   - Nyko PlayStation 3 ChargeLink USB Charging Cable - 743840830009
+   - Nyko Charge Base 2 Charger For PlayStation 3 Controller - 743840830535
+   - PlayStation 3 ChargeLink USB Charging Cable by Nyko - 83000
+
+cluster 9: canonical = &#x27;Plantronics Voyager 510 Bluetooth Headset&#x27;
+   - Plantronics Voyager 510 Bluetooth Headset - Silver Finish - 496915
+   - Plantronics .Audio 920 Bluetooth Headset - AUDIO920
+   - Plantronics Voyager 510 Bluetooth Earset
+   - Plantronics Voyager 510 Bluetooth Headset
+
+cluster 11: canonical = &#x27;LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: White&#x27;
+   - LG Washer Dryer White Stacking Kit - WSTK1
+   - LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: White
+   - LG Electronics 24&#x27; Washer/Dryer Combo: White
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>connected components بدون veto فاجعه است: با threshold برابر 0.5 فقط 5.7 درصد precision و با threshold برابر 0.3 فقط 94 خوشه. این همان chaining است. average linkage بدون veto بهتر است ولی هنوز ضعیف (بهترین F1 برابر 0.399).</li>
+<li>average linkage با veto بهترین است: F1 برابر 0.603 با threshold برابر 0.5 (precision برابر 0.585 و recall برابر 0.623)، با 1318 خوشه در برابر 1076 entity واقعی.</li>
+<li>این F1 از F1 جفت‌یابی بخش 6.2 (0.858) خیلی کمتر است. خوشه‌بندی همه‌ی رکوردها مسئله‌ی سخت‌تری است و خطاها در خوشه جمع می‌شوند. این <strong>عدد واقعی</strong> این روش ساده است. توجه: threshold را اینجا با دیدن همان ground truth انتخاب کرده‌ایم، پس 0.603 کمی خوش‌بینانه است (تمرین 4).</li>
+<li>medoid در نمونه‌ها اسم معقولی می‌دهد، ولی خوشه‌ها هنوز کاملاً خالص نیستند (مثلاً <code>Plantronics Voyager 510</code> با <code>.Audio 920</code> یک‌جا افتاده و در خوشه‌ی اول چند محصول مختلف Nyko قاطی شده‌اند).</li>
+</ul>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="7-چکلیست-و-اشتباههای-رایج">7. چک‌لیست و اشتباه‌های رایج</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li><strong>همیشه normalize کن</strong> (حروف، علائم، فاصله‌ها، <a href="12-glossary.html#term-unicode" class="term">Unicode</a> فارسی) و همان تابع را در <a href="12-glossary.html#term-production" class="term">production</a> اجرا کن.</li>
+<li><strong>threshold را روی داده‌ی جدا انتخاب کن</strong> (در این فصل dev و test) و داده را بر اساس entity تقسیم کن، نه بر اساس جفت.</li>
+<li>نمونه‌های «ناشناخته» (اسم‌هایی که در فهرست نیستند) را در ارزیابی بگذار؛ بدون آن‌ها، precision خوش‌بینانه می‌شود.</li>
+<li>فقط precision گزارش نکن؛ <strong>pair completeness</strong> در blocking سقف recall را می‌گوید.</li>
+<li>برای کدهای شناسایی (کد مدل، کد ملی، شماره‌ی سریال) از قانون دقیق (تطبیق کامل یا veto) استفاده کن و فقط بقیه را فازی بسنج.</li>
+<li>از connected components با threshold پایین دوری کن (chaining).</li>
+<li>امتیاز بالا لزوماً یک entity نیست: «نفت» و «گاز» یا «Series 7» و «Series 8» تقریباً کل اسم را مشترک دارند.</li>
+<li>روی داده‌ی بزرگ <code>cdist</code> را کامل نساز (حافظه‌ی <code>N × M</code>)؛ با blocking یا <code>score_cutoff</code> و ماتریس <a href="12-glossary.html#term-sparse" class="term">sparse</a> کار کن.</li>
+<li>ranking روی داده‌ی ساختگی را قانون کلی نکن؛ benchmark ساختگی فقط برای تست مسیر کار و truth دقیق خوب است.</li>
+</ul>
+</div>
+<p><a id="sec-8"></a></p>
+<div dir="rtl">
+<h2 id="8-تمرینها">8. تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>حل تمرین‌ها در <code>code/ch03_g_exercises.py</code> اجرا شده و کدش بعد از تمرین‌ها (بخش «کد حل‌ها») آمده است. اول خودت امتحان کن، بعد جواب را باز کن.</p>
+</div>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> در benchmark فارسی، کلمه‌ی عمومی «شرکت» را قبل از مقایسه از هر دو طرف حذف کن (با <code>token_sort_ratio</code> روی متن normalize‌شده). آیا recall نوع نویز <code>add_prefix</code> بهتر می‌شود؟ F1 کل چه تغییری می‌کند؟</p>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<p>با همان پروتکل dev/test، recall نوع <code>add_prefix</code> از 0.779 به 0.957 رسید و F1 کل روی test از 0.954 به 0.959 (recall از 0.950 به 0.961 و precision همان 0.958). بهبود F1 کل کوچک است، چون «شرکت» فقط در حدود 7 درصد queryها اضافه شده و بقیه‌ی اسم‌ها هم گاهی «شرکت» دارند. نکته‌ی طراحی: حذف کلمه‌های عمومی (مثل «شرکت»، «سازمان»، «موسسه») یک قانون دستی است. اگر همه را حذف کنی، اسم‌هایی که فقط در همین کلمه فرق دارند یکی می‌شوند، پس اثرش را روی dev بسنج. توجه: این بهبود با یک بار اجرا و روی 2000 جفت اندازه‌گیری شده و کوچک است؛ نباید آن را قطعی دانست.</p>
+</details>
+<p><strong>تمرین 2.</strong> آیا اضافه کردن <code>description</code> به متن TF-IDF در Abt-Buy کمک می‌کند؟</p>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<p>بله. با همان پروتکل dev/test، F1 روی test از 0.820 (فقط name) به 0.852 (name به‌علاوه‌ی description) رسید (precision برابر 0.860 و recall برابر 0.844). توضیح‌ها مشخصات بیشتری دارند (مثل ظرفیت و رنگ) که نام کوتاه ندارد. هزینه: بردارها بزرگ‌تر و کندتر می‌شوند و threshold بهینه هم عوض می‌شود (از 32 به 24).</p>
+</details>
+<p><strong>تمرین 3.</strong> دو نام «شرکت بازرگانی کاوه» (یکی با کیبورد عربی و یک نیم‌فاصله‌ی اضافه) را با <code>fuzz.ratio</code> قبل و بعد از <code>normalize_fa</code> مقایسه کن. (راهنما: <code>to_arabic_keyboard</code> و <code>ZWNJ</code> را از <code>ch03_common</code> بگیر، مثل بخش 2.)</p>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<p>قبل از normalize امتیاز 81.1 شد و بعد از آن 100.0. همچنین <code>process.extractOne</code> با <code>processor=normalize_fa</code> برای query «بازرگانی کاوه» (با کیبورد عربی) بهترین کاندید را «شرکت بازرگانی کاوه» با امتیاز 95.0 پیدا کرد. (<code>processor</code> روی هر دو طرف اجرا می‌شود، ولی نتیجه‌ی برگردانده‌شده همان choice اصلی است.)</p>
+</details>
+<p><strong>تمرین 4 (فکری).</strong> در بخش 6.3 بهترین threshold برای average linkage برابر 0.5 بود و F1 برابر 0.603. چرا این عدد را نباید به‌عنوان کیفیت واقعی گزارش کنیم؟ چه می‌کنی؟</p>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<p>چون threshold را با دیدن همان ground truth انتخاب کردیم (برخلاف بخش 4 و 6.1 که dev و test جدا داشتیم)، عدد خوش‌بینانه است. راه درست: ground truth را به دو بخش تقسیم کن (بر اساس entity، نه بر اساس جفت)، threshold را روی یک بخش انتخاب کن و روی دیگری گزارش بده. چون فقط یک پارامتر (threshold) تنظیم شده، خطای خوش‌بینی معمولاً کوچک می‌ماند، ولی باید آن را بدانی و در گزارش ذکر کنی. در بخش 5 همین کار را کردیم.</p>
+</details>
+</div>
+<div dir="rtl">
+<h3 id="کد-حلها">کد حل‌ها</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03: solutions to the exercises.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> rapidfuzz <span class="hljs-keyword">import</span> fuzz, process
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+
+<span class="hljs-keyword">from</span> ch03_common <span class="hljs-keyword">import</span> (SEED, ZWNJ, build_benchmark, load_abt_buy, normalize_fa, normalize_name,
+                         pair_metrics, to_arabic_keyboard)
+
+<span class="hljs-comment"># ---- Exercise 1 (Persian benchmark): does dropping the generic word &quot;شرکت&quot; before matching help?</span>
+dev, test = build_benchmark()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">link_f1</span>(<span class="hljs-params">prep, scorer, label</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Pick the threshold on dev, report precision/recall/F1 on test (same protocol as part B).&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">sim</span>(<span class="hljs-params">split</span>):
+        q = [prep(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> split.queries.text]
+        m = [prep(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> split.master.name]
+        <span class="hljs-keyword">return</span> process.cdist(q, m, scorer=scorer, workers=-<span class="hljs-number">1</span>).astype(<span class="hljs-built_in">float</span>)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">pairs</span>(<span class="hljs-params">s, t</span>):
+        best, score = s.argmax(axis=<span class="hljs-number">1</span>), s.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+        <span class="hljs-keyword">return</span> {(<span class="hljs-built_in">int</span>(q), <span class="hljs-built_in">int</span>(best[q])) <span class="hljs-keyword">for</span> q <span class="hljs-keyword">in</span> np.flatnonzero(score &gt;= t)}
+
+    s_dev, s_test = sim(dev), sim(test)
+    t = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">5</span>, <span class="hljs-number">101</span>), key=<span class="hljs-keyword">lambda</span> t: pair_metrics(pairs(s_dev, t), dev.truth)[<span class="hljs-number">2</span>])
+    pred = pairs(s_test, t)
+    p, r, f = pair_metrics(pred, test.truth)
+    <span class="hljs-comment"># recall of only the queries damaged by &#x27;add_prefix&#x27; (the weak spot found in part B)</span>
+    pref = {q <span class="hljs-keyword">for</span> q, ops <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(test.queries.qid, test.queries.ops) <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;add_prefix&quot;</span> <span class="hljs-keyword">in</span> ops}
+    pref_truth = {pair <span class="hljs-keyword">for</span> pair <span class="hljs-keyword">in</span> test.truth <span class="hljs-keyword">if</span> pair[<span class="hljs-number">0</span>] <span class="hljs-keyword">in</span> pref}
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{label:26s}</span> thr=<span class="hljs-subst">{t:3d}</span> test P=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> R=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span> F1=<span class="hljs-subst">{f:<span class="hljs-number">.3</span>f}</span> | add_prefix recall=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(pred &amp; pref_truth) / <span class="hljs-built_in">len</span>(pref_truth):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">drop_generic</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot; &quot;</span>.join(w <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> normalize_fa(text).split(<span class="hljs-string">&quot; &quot;</span>) <span class="hljs-keyword">if</span> w != <span class="hljs-string">&quot;شرکت&quot;</span>)
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Exercise 1: dropping the generic word (token_sort_ratio)&quot;</span>)
+link_f1(normalize_fa, fuzz.token_sort_ratio, <span class="hljs-string">&quot;normalized&quot;</span>)
+link_f1(drop_generic, fuzz.token_sort_ratio, <span class="hljs-string">&quot;normalized, without &#x27;شرکت&#x27;&quot;</span>)
+
+<span class="hljs-comment"># ---- Exercise 2 (Abt-Buy): does adding the DESCRIPTION help the TF-IDF matcher?</span>
+abt, buy, truth = load_abt_buy()
+rng = np.random.default_rng(SEED)
+is_dev = rng.random(<span class="hljs-built_in">len</span>(abt)) &lt; <span class="hljs-number">0.5</span>  <span class="hljs-comment"># same dev/test split as parts D and E</span>
+abt_ids, buy_ids = abt.<span class="hljs-built_in">id</span>.to_numpy(), buy.<span class="hljs-built_in">id</span>.to_numpy()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">sim, label</span>):
+    best, score = sim.argmax(axis=<span class="hljs-number">1</span>), sim.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">pairs</span>(<span class="hljs-params">rows, t</span>):
+        <span class="hljs-keyword">return</span> {(<span class="hljs-built_in">int</span>(abt_ids[i]), <span class="hljs-built_in">int</span>(buy_ids[best[i]])) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> np.where(rows)[<span class="hljs-number">0</span>] <span class="hljs-keyword">if</span> score[i] &gt;= t}
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">truth_for</span>(<span class="hljs-params">rows</span>):
+        keep = <span class="hljs-built_in">set</span>(abt_ids[rows].tolist())
+        <span class="hljs-keyword">return</span> {p <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> truth <span class="hljs-keyword">if</span> p[<span class="hljs-number">0</span>] <span class="hljs-keyword">in</span> keep}
+
+    t = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>, <span class="hljs-number">100</span>, <span class="hljs-number">2</span>), key=<span class="hljs-keyword">lambda</span> t: pair_metrics(pairs(is_dev, t), truth_for(is_dev))[<span class="hljs-number">2</span>])
+    p, r, f = pair_metrics(pairs(~is_dev, t), truth_for(~is_dev))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{label:28s}</span> thr=<span class="hljs-subst">{t:3d}</span> test P=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> R=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span> F1=<span class="hljs-subst">{f:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 2: name only vs name + description (Abt-Buy)&quot;</span>)
+<span class="hljs-keyword">for</span> label, fa, fb <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;name only&quot;</span>, abt.name, buy.name),
+                      (<span class="hljs-string">&quot;name + description&quot;</span>, abt.name + <span class="hljs-string">&quot; &quot;</span> + abt.description.fillna(<span class="hljs-string">&quot;&quot;</span>),
+                       buy.name + <span class="hljs-string">&quot; &quot;</span> + buy.description.fillna(<span class="hljs-string">&quot;&quot;</span>))]:
+    ta, tb = fa.<span class="hljs-built_in">map</span>(normalize_name), fb.<span class="hljs-built_in">map</span>(normalize_name)
+    v = TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), sublinear_tf=<span class="hljs-literal">True</span>).fit(<span class="hljs-built_in">list</span>(ta) + <span class="hljs-built_in">list</span>(tb))
+    evaluate(<span class="hljs-number">100</span> * (v.transform(ta) @ v.transform(tb).T).toarray(), label)
+
+<span class="hljs-comment"># ---- Exercise 3: normalize before fuzzy matching (Persian company names).</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 3: Persian names&quot;</span>)
+a = <span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>
+b = to_arabic_keyboard(<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>).replace(<span class="hljs-string">&quot; &quot;</span>, ZWNJ + <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-number">1</span>)  <span class="hljs-comment"># Arabic keys + a stray ZWNJ</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  raw        ratio =&quot;</span>, <span class="hljs-built_in">round</span>(fuzz.ratio(a, b), <span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  normalized ratio =&quot;</span>, <span class="hljs-built_in">round</span>(fuzz.ratio(normalize_fa(a), normalize_fa(b)), <span class="hljs-number">1</span>))
+cands = [<span class="hljs-string">&quot;شرکت بازرگانی کاوه&quot;</span>, <span class="hljs-string">&quot;شرکت حمل و نقل البرز&quot;</span>, <span class="hljs-string">&quot;بازرگانی آریا&quot;</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  best match:&quot;</span>, process.extractOne(to_arabic_keyboard(<span class="hljs-string">&quot;بازرگانی کاوه&quot;</span>), cands, processor=normalize_fa))
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch03_g_exercises.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Exercise 1: dropping the generic word (token_sort_ratio)
+  normalized                 thr= 71 test P=0.958 R=0.950 F1=0.954 | add_prefix recall=0.779
+  normalized, without &#x27;شرکت&#x27; thr= 71 test P=0.958 R=0.961 F1=0.959 | add_prefix recall=0.957
+
+Exercise 2: name only vs name + description (Abt-Buy)
+  name only                    thr= 32 test P=0.832 R=0.809 F1=0.820
+  name + description           thr= 24 test P=0.860 R=0.844 F1=0.852
+
+Exercise 3: Persian names
+  raw        ratio = 81.1
+  normalized ratio = 100.0
+  best match: (&#x27;شرکت بازرگانی کاوه&#x27;, 95.0, 0)
+</code></pre>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<p>مستندات و مجموعه‌داده‌هایی که برای این فصل بررسی شدند (RapidFuzz 3.14.7، scikit-learn 1.9.1):</p>
+</div>
+<div dir="rtl">
+<ul>
+<li><a href="https://rapidfuzz.github.io/RapidFuzz/Usage/fuzz.html" target="_blank" rel="noopener">RapidFuzz: fuzz (ratio، token_sort_ratio، token_set_ratio، WRatio)</a></li>
+<li><a href="https://rapidfuzz.github.io/RapidFuzz/Usage/process.html" target="_blank" rel="noopener">RapidFuzz: process (cdist، extractOne)</a></li>
+<li><a href="https://rapidfuzz.github.io/RapidFuzz/Usage/distance/Levenshtein.html" target="_blank" rel="noopener">RapidFuzz: Levenshtein</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">sklearn: TfidfVectorizer</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html" target="_blank" rel="noopener">sklearn: CountVectorizer</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html" target="_blank" rel="noopener">sklearn: AgglomerativeClustering</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.connected_components.html" target="_blank" rel="noopener">SciPy: connected_components</a></li>
+<li><a href="https://github.com/HaniehP/PersianNER" target="_blank" rel="noopener">ArmanPersoNER (GitHub: HaniehP/PersianNER)</a></li>
+<li><a href="https://dbs.uni-leipzig.de/research/projects/benchmark-datasets-for-entity-resolution" target="_blank" rel="noopener">Leipzig University: Benchmark datasets for entity resolution (Abt-Buy، با ارجاع به مقاله‌ی VLDB 2010 و مجوز CC BY 4.0 طبق صفحه)</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="02-text-classification.html"><span>قبلی</span>فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a><a class="pager-next" href="04-anomaly-detection.html"><span>بعدی</span>فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/03-fuzzy-matching.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-شهود-چرا--کافی-نیست">1. شهود: چرا == کافی نیست</a></li><li class="l2"><a href="#2-گام-اول-معیارهای-شباهت-روی-مثالهای-کوچک-فارسی">2. گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی</a></li><li class="l3"><a href="#خواندن-نتیجه">خواندن نتیجه</a></li><li class="l2"><a href="#3-ساختن-benchmark-فارسی-با-truth-دقیق">3. ساختن benchmark فارسی با truth دقیق</a></li><li class="l2"><a href="#4-گام-دوم-وصل-کردن-query-به-فهرست-master">4. گام دوم: وصل کردن query به فهرست master</a></li><li class="l3"><a href="#خواندن-نتیجه-1">خواندن نتیجه</a></li><li class="l2"><a href="#5-گام-سوم-dedupe-یک-ستون-کثیف-خوشهبندی">5. گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</a></li><li class="l3"><a href="#خواندن-نتیجه-2">خواندن نتیجه</a></li><li class="l2"><a href="#6-مثال-واقعی-انگلیسی-abt-buy">6. مثال واقعی انگلیسی: Abt-Buy</a></li><li class="l3"><a href="#61-هر-محصول-abt-را-به-بهترین-buy-وصل-کن">6.1. هر محصول Abt را به بهترین Buy وصل کن</a></li><li class="l3"><a href="#62-blocking-و-کد-مدل">6.2. blocking و کد مدل</a></li><li class="l3"><a href="#63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</a></li><li class="l2"><a href="#7-چکلیست-و-اشتباههای-رایج">7. چک‌لیست و اشتباه‌های رایج</a></li><li class="l2"><a href="#8-تمرینها">8. تمرین‌ها</a></li><li class="l3"><a href="#کد-حلها">کد حل‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

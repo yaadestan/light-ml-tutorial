@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آموزش عملی مدل‌های سبک یادگیری ماشین · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html" class="active" aria-current="page">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="آموزش-عملی-مدلهای-سبک-یادگیری-ماشین">آموزش عملی مدل‌های سبک یادگیری ماشین</h1>
+<blockquote>
+<p>این آموزش متعلق به وب‌سایت <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است (نشانی: <bdi>https://yaadestan.com</bdi>).</p>
+</blockquote>
+<p>یک آموزش قدم‌به‌قدم و کاملاً عملی که یاد می‌دهد چطور مدل‌های کوچک و سریع یادگیری ماشین را از صفر بسازی، درست ارزیابی کنی و داخل یک سرویس واقعی بگذاری. همه‌ی مثال‌ها با داده‌ی عمومی و رایگان‌اند و تا جایی که ممکن بوده، داده‌ی <strong>فارسی</strong> است: نظرهای مشتریان، عنوان خبرها، نام‌های فارسی و آلودگی هوای تهران.</p>
+<p>برای رفتن مستقیم به فهرست کامل مطالب، به بخش <a href="#toc">فهرست کامل</a> برو.</p>
+<p><a id="what"></a></p>
+<h2 id="این-آموزش-چیست">این آموزش چیست؟</h2>
+<p>«مدل سبک» یعنی مدلی که چند کیلوبایت تا چند مگابایت جا می‌گیرد، روی CPU (پردازنده‌ی معمولی کامپیوتر) و در چند میلی‌ثانیه (هزارم ثانیه) جواب می‌دهد، دلیل تصمیمش را می‌شود دید و داخل خود سرویس اجرا می‌شود؛ بدون <a href="12-glossary.html#term-gpu" class="term">GPU</a> و بدون سرور جدا. در این آموزش یاد می‌گیری کجا یک <a href="12-glossary.html#term-rule" class="term">rule</a> (قاعده‌ی دستی ساده، مثل «اگر متن این کلمه را داشت…») یا یک آمار ساده کافی است، کجا یک مدل کوچک لازم است و چطور بفهمی که کدام درست است.</p>
+<p>هر فصل همین ساختار را دارد: هدف، شهود با یک مثال کوچک، کدی که همان لحظه اجرا می‌کنی، ارزیابی درست، اشتباه‌های رایج، و تمرین با پاسخ تاشو. عددهایی که در متن می‌بینی خروجی همان کدهایی هستند که کنار متن آمده‌اند (<a href="12-glossary.html#term-seed" class="term">seed</a> ثابت 42).</p>
+<p><a id="who"></a></p>
+<h2 id="برای-چه-کسی-است">برای چه کسی است؟</h2>
+<p>مخاطب این دوره یک توسعه‌دهنده‌ی TypeScript/JavaScript است (مثلاً با <a href="12-glossary.html#term-typescript" class="term">TypeScript</a> و بک‌اند کار می‌کند). مقایسه‌ی کنار هم Python و TypeScript در فصل 0a و کد TS در فصل‌های 9 و 10 و پروژه برای همین خواننده نوشته شده‌اند؛ اگر TypeScript نمی‌شناسی، ستون TS را نادیده بگیر. فرض ما این است که برنامه‌نویسی بلدی، ولی ابزارهای داده در پایتون و ریاضیات و آمار پشت یادگیری ماشین را نمی‌دانی. چیزی از قبل لازم نداری: پایتون برای داده، آمار و مبانی ML را همین‌جا از صفر یاد می‌گیری.</p>
+<p><a id="outcome"></a></p>
+<h2 id="در-پایان-چه-چیزی-میتوانی-بسازی">در پایان چه چیزی می‌توانی بسازی؟</h2>
+<ul>
+<li>طبقه‌بندی متن فارسی که وقتی مطمئن نیست جواب نمی‌دهد.</li>
+<li>تطبیق فازی و یکی‌کردن نام‌های نوشته‌شده به شکل‌های مختلف.</li>
+<li>تشخیص ناهنجاری و پیش‌بینی سری زمانی با بازه‌ی اطمینانی که واقعاً پوشش می‌دهد.</li>
+<li>تشخیص رفتار تکرارشونده، پیشنهاد سقف و بودجه با صدک‌ها، و احتمال‌های <a href="12-glossary.html#term-calibration" class="term">calibrated</a>.</li>
+<li>چرخه‌ی عمر مدل: نسخه‌بندی داده، ارتقا و بازگشت مدل، پایش <a href="12-glossary.html#term-data-drift" class="term">drift</a> و حفظ حریم خصوصی.</li>
+<li>بردن مدل کوچک به یک سرویس TypeScript/Node با تست.</li>
+<li>یک پروژه‌ی واقعی کامل (<a href="12-glossary.html#term-triage" class="term">triage</a> نظرهای مشتریان) با مشکل‌های واقعی داده و راه‌حل‌شان.</li>
+</ul>
+<p><a id="prereq"></a></p>
+<h2 id="پیشنیازها">پیش‌نیازها</h2>
+<ul>
+<li>برنامه‌نویسی در حد یک مهندس نرم‌افزار؛ آشنایی با TypeScript/JavaScript کمک می‌کند، چون فصل‌های 0a، 9، 10 و پروژه مقایسه و کد TS دارند (بدون آن هم می‌شود؛ ستون TS را رد کن).</li>
+<li>لازم نیست از قبل پایتون برای داده، آمار یا ریاضیات یادگیری ماشین بلد باشی.</li>
+<li>یک ترمینال، فضای خالی کافی برای داده‌ها (چند صد مگابایت برای داده‌های معمولی و جمعاً حدود 1 تا 1.5 گیگابایت اگر داده‌ی بزرگ را هم بگیری؛ اندازه‌ی دقیق هر داده در <code>--list</code> هست)، و اینترنت برای دانلود اولیه.</li>
+</ul>
+<p><a id="setup"></a></p>
+<h2 id="راهاندازی-قدمبهقدم">راه‌اندازی قدم‌به‌قدم</h2>
+</div>
+<div dir="rtl">
+<p>ما از <a href="12-glossary.html#term-uv" class="term">uv</a> (<bdi><a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">مستندات</a></bdi>) استفاده می‌کنیم؛ همه‌ی کدها با Python 3.14.7 اجرا و آزمایش شده‌اند. فایل <code>pyproject.toml</code> شرط <code>requires-python &gt;=3.12</code> دارد، اما ما فقط نسخه‌ی 3.14.7 را آزمایش کرده‌ایم؛ اگر پایتون مناسب نداشته باشی، uv خودش می‌تواند آن را نصب کند.</p>
+<p><strong>1. نصب uv</strong></p>
+<p>Windows (PowerShell):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">powershell</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">powershell <span class="hljs-literal">-ExecutionPolicy</span> ByPass <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;irm https://astral.sh/uv/install.ps1 | iex&quot;</span>
+</code></pre>
+<div dir="rtl">
+<p>Linux و macOS:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">curl -LsSf https://astral.sh/uv/install.sh | sh
+</code></pre>
+<div dir="rtl">
+<p><strong>2. گرفتن پروژه و نصب وابستگی‌ها</strong></p>
+<p>اگر پوشه‌ی آموزش را هنوز نداری، آن را با git بگیر (یا از صفحه‌ی GitHub مخزن، فایل ZIP را دانلود و باز کن) و وارد پوشه شو:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">git <span class="hljs-built_in">clone</span> https://github.com/yaadestan/light-ml-tutorial.git
+<span class="hljs-built_in">cd</span> light-ml-tutorial
+</code></pre>
+<div dir="rtl">
+<p>بعد، از ریشه‌ی همین پوشه (جایی که <code>pyproject.toml</code> هست):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv <span class="hljs-built_in">sync</span>
+</code></pre>
+<div dir="rtl">
+<p>این دستور یک محیط مجازی <code>.venv</code> با همه‌ی کتابخانه‌ها می‌سازد (<a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> 1.9.1، <a href="12-glossary.html#term-pandas" class="term">pandas</a> 3.1.2، <a href="12-glossary.html#term-polars" class="term">polars</a> 2.2.0، statsmodels 0.15.0، statsforecast 2.0.1، <a href="12-glossary.html#term-mapie" class="term">MAPIE</a> 1.6.0 و غیره).</p>
+<p><strong>3. فقط Windows (قبل از اولین اجرا):</strong> اگر متن فارسی در خروجی خراب یا به شکل <bdi><code>\u062f...</code></bdi> دیده شد، در همان پنجره‌ی PowerShell این را بزن (فقط برای همان پنجره اثر دارد):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">powershell</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-variable">$env:PYTHONUTF8</span> = <span class="hljs-string">&quot;1&quot;</span>
+</code></pre>
+<div dir="rtl">
+<p><strong>4. اجرای اولین اسکریپت</strong></p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch00_rule_vs_model.py
+</code></pre>
+<div dir="rtl">
+<p>همه‌ی اسکریپت‌ها را از ریشه‌ی پوشه‌ی آموزش اجرا کن (<code>uv run python code/&lt;name&gt;.py</code>).</p>
+<p><strong>5. اختیاری:</strong> برای بخش‌های TypeScript (فصل‌های 9 و 10 و پروژه) Node.js نسخه‌ی 24 یا بالاتر لازم است؛ این نسخه فایل <code>.ts</code> را مستقیم اجرا می‌کند (آزمایش‌شده با Node 24.21). خروجی Python این بخش باید قبلاً ساخته شده باشد، پس اول اسکریپت صادرکردن مدل را اجرا می‌کنیم.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">node --version
+uv run python code/ch09_06_export.py   <span class="hljs-comment"># first export the model JSON (outputs/ch09/)</span>
+node code/ch09_score.ts
+</code></pre>
+<div dir="rtl">
+<p><a id="data"></a></p>
+<h2 id="دانلود-دادهها">دانلود داده‌ها</h2>
+<p>داده‌ها داخل مخزن نیستند (به‌جز نسخه‌های کوچک و دارای مجوز آزاد در پوشه‌ی <code>datasets/</code>). ابزار <code>code/get_data.py</code> آن‌ها را از منبع رسمی می‌گیرد، <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> را بررسی می‌کند، دانلود نیمه‌کاره را ادامه می‌دهد و در صورت خطا راهنمای دانلود دستی را چاپ می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/get_data.py --list                  <span class="hljs-comment"># datasets with size and licence</span>
+uv run python code/get_data.py sms-spam bike-sharing   <span class="hljs-comment"># only the named datasets</span>
+uv run python code/get_data.py all                     <span class="hljs-comment"># everything except the large ones</span>
+uv run python code/get_data.py all --include-large     <span class="hljs-comment"># everything, including SnappFood (about 476 MB)</span>
+uv run python code/get_data.py --verify                <span class="hljs-comment"># only check the files on disk</span>
+</code></pre>
+<div dir="rtl">
+<p>لازم نیست از قبل چیزی بگیری: هر اسکریپت اگر داده را نیابد، خودش دانلودش می‌کند. هر فصل هم یک جعبه‌ی «داده‌ها» دارد که آدرس دقیق و روش دانلود دستی را می‌گوید. با <code>LIGHTML_OFFLINE=1</code> شبکه کاملاً غیرفعال می‌شود و فقط از <code>data/</code> و <code>datasets/</code> خوانده می‌شود.</p>
+<p><a id="run"></a></p>
+<h2 id="کد-هر-فصل-را-چطور-اجرا-کنم">کد هر فصل را چطور اجرا کنم؟</h2>
+<p>کدهای فصل N در <code>code/chNN_*.py</code> هستند و داخل متن فصل هم کامل چاپ شده‌اند. اسکریپت‌های پروژه‌ی واقعی در <code>code/project/</code> هستند (<code>uv run python code/project/p00_prepare.py</code>). بعضی اسکریپت‌ها در اجرای اول چند دقیقه طول می‌کشند (خواندن فایل بزرگ یا آموزش مدل)؛ نتیجه در <code>data/</code> یا <code>outputs/</code> کش می‌شود و اجراهای بعدی سریع‌اند. تست‌های بخش TypeScript:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># first run the Python steps that create outputs/project/model.json</span>
+<span class="hljs-comment"># (p00 ... p06, see project/README.md), then:</span>
+<span class="hljs-built_in">cd</span> code/project/service
+node --<span class="hljs-built_in">test</span>
+</code></pre>
+<div dir="rtl">
+<p><a id="chapters"></a></p>
+<h2 id="فهرست-فصلها-و-زمان-برآوردی">فهرست فصل‌ها و زمان برآوردی</h2>
+<p>زمان‌ها برآورد است (خواندن، اجرا و تمرین)، نه اندازه‌گیری دقیق.</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Chapter</th>
+<th>Topic (one line)</th>
+<th>Hours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="00-introduction.html">Introduction</a></td>
+<td>Course map, how to study</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td><a href="00-setup.html">0 Setup</a></td>
+<td>Environment, light-model mindset, rule vs stats vs model</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><a href="00a-python-for-data.html">0a Python for data</a></td>
+<td>numpy, pandas, polars, matplotlib for a TS developer</td>
+<td>3</td>
+</tr>
+<tr>
+<td><a href="01-stats-ml-fundamentals.html">1 Fundamentals</a></td>
+<td>Statistics, probability, splits, metrics, baselines</td>
+<td>4</td>
+</tr>
+<tr>
+<td><a href="02-text-classification.html">2 Text classification</a></td>
+<td>Hashed n-grams + linear model, abstain, Persian normalization</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><a href="03-fuzzy-matching.html">3 Fuzzy matching</a></td>
+<td>RapidFuzz, blocking, clustering, entity resolution</td>
+<td>3</td>
+</tr>
+<tr>
+<td><a href="04-anomaly-detection.html">4 Anomaly detection</a></td>
+<td>Robust z-score, seasonal buckets, IsolationForest</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><a href="05-forecasting.html">5 Forecasting</a></td>
+<td>ETS, MSTL, backtest, forecast gate, conformal intervals</td>
+<td>4</td>
+</tr>
+<tr>
+<td><a href="06-recurring-events.html">6 Recurring events</a></td>
+<td>Cadence detection with tolerance, next-date prediction</td>
+<td>3</td>
+</tr>
+<tr>
+<td><a href="07-quantile-suggestions.html">7 Quantile suggestions</a></td>
+<td>Percentiles, robust summaries, friendly rounding</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td><a href="08-calibration.html">8 Calibration</a></td>
+<td>Calibrated probabilities, thresholds for a business cost</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><a href="09-model-lifecycle.html">9 Model lifecycle</a></td>
+<td>Versioning, promotion, drift, privacy, export to TS/ONNX</td>
+<td>4</td>
+</tr>
+<tr>
+<td><a href="10-capstone.html">10 Capstone</a></td>
+<td>End-to-end Persian review router</td>
+<td>3</td>
+</tr>
+<tr>
+<td><a href="project/index.html">Real project</a></td>
+<td>Review triage service in 7 parts</td>
+<td>8</td>
+</tr>
+<tr>
+<td><a href="11-what-next.html">11 What next</a></td>
+<td>When light models stop being enough</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><a href="12-glossary.html">Glossary</a></td>
+<td>All terms with links to where they are taught</td>
+<td>reference</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>مجموع حدود 48 ساعت است؛ با روزی دو ساعت، حدود سه هفته و نیم.</p>
+<p><a id="path"></a></p>
+<h2 id="مسیر-یادگیری">مسیر یادگیری</h2>
+<p>ترتیب فصل‌ها عمدی است: هر فصل فقط از چیزهایی استفاده می‌کند که قبلاً آموزش داده شده یا همان‌جا در یکی دو جمله توضیح داده شده است. پس اگر تازه‌کار هستی، به همین ترتیب جلو برو:</p>
+<ol>
+<li>مقدمه و راه‌اندازی، 2. پایتون برای داده، 3. آمار و مبانی ML، 4. فصل‌های 2 تا 8 که هرکدام یک نوع مدل سبک را آموزش می‌دهند، 5. چرخه‌ی عمر مدل و capstone، 6. پروژه‌ی واقعی، 7. «بعد از این چه؟».</li>
+</ol>
+<p>مسیرهای کوتاه‌تر (متن و سرویس Node، سری زمانی و پایش، یا دیدن سریع نتیجه‌ی عملی در <a href="12-glossary.html#term-production" class="term">production</a> و پروژه‌ی واقعی) در <a href="00-introduction.html#sec-7">مقدمه</a> آمده‌اند. اصطلاحی را نمی‌دانی؟ <a href="12-glossary.html">واژه‌نامه</a> را باز کن؛ هر اصطلاح به جایی که آموزش داده شده پیوند دارد.</p>
+<p><a id="datasets"></a></p>
+<h2 id="دادههای-استفادهشده-مجوز-و-منبع">داده‌های استفاده‌شده، مجوز و منبع</h2>
+<p>همه‌ی داده‌ها عمومی و رایگان‌اند. مجوزها را همان‌طور که در منبع آمده نوشته‌ایم؛ «not stated» یعنی منبع مجوزی ذکر نکرده و ما آن را فقط برای آموزش استفاده می‌کنیم. هیچ داده‌ی بانکی، اعتباری یا مربوط به تقلب در آموزش نیست.</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Name</th>
+<th>Language</th>
+<th>Source</th>
+<th>Licence</th>
+<th>Download</th>
+<th>Chapters</th>
+<th>Offline copy in <code>datasets/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dksf-sentiment</code></td>
+<td>fa</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Hugging Face: hezarai/sentiment-dksf</a></td>
+<td>not stated (educational use)</td>
+<td>3.7 MB</td>
+<td>0, 0a, 1, 2, 10</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>pn-summary</code></td>
+<td>fa</td>
+<td><a href="https://huggingface.co/datasets/HooshvareLab/pn_summary" target="_blank" rel="noopener">Hugging Face: HooshvareLab/pn_summary</a></td>
+<td>MIT (per card)</td>
+<td>89.6 MB</td>
+<td>2, 11</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>arman-ner</code></td>
+<td>fa</td>
+<td><a href="https://github.com/HaniehP/PersianNER" target="_blank" rel="noopener">GitHub: HaniehP/PersianNER</a></td>
+<td>academic research use only</td>
+<td>1.9 MB</td>
+<td>3</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tehran-pm25</code></td>
+<td>fa</td>
+<td><a href="https://huggingface.co/datasets/hsn79m/Tehran-Airnow" target="_blank" rel="noopener">Hugging Face: hsn79m/Tehran-Airnow</a></td>
+<td>not stated (educational use)</td>
+<td>24.0 MB</td>
+<td>4, 5, 7</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>snappfood-comments</code></td>
+<td>fa</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">Hugging Face: fibonacciai/SnappFood-comments-vendors</a></td>
+<td>Apache-2.0 (per card)</td>
+<td>476.3 MB (large)</td>
+<td>6, 8, project</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>sms-spam</code></td>
+<td>en</td>
+<td><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">UCI 228</a></td>
+<td>CC BY 4.0</td>
+<td>203 KB</td>
+<td>1, 2, 9</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>bike-sharing</code></td>
+<td>en</td>
+<td><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">UCI 275</a></td>
+<td>CC BY 4.0</td>
+<td>280 KB</td>
+<td>0a, 1, 5</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>nab</code></td>
+<td>en</td>
+<td><a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">GitHub: numenta/NAB</a></td>
+<td>MIT</td>
+<td>1.9 MB</td>
+<td>4</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>abt-buy</code></td>
+<td>en</td>
+<td><a href="https://dbs.uni-leipzig.de/research/projects/benchmark-datasets-for-entity-resolution" target="_blank" rel="noopener">Leipzig benchmark datasets</a></td>
+<td>CC BY 4.0</td>
+<td>135 KB</td>
+<td>3</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>online-retail-ii</code></td>
+<td>en</td>
+<td><a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii" target="_blank" rel="noopener">UCI 502</a></td>
+<td>CC BY 4.0</td>
+<td>45.6 MB</td>
+<td>6</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>household-power</code></td>
+<td>en</td>
+<td><a href="https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption" target="_blank" rel="noopener">UCI 235</a></td>
+<td>CC BY 4.0</td>
+<td>20.6 MB</td>
+<td>7</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>telco-churn</code></td>
+<td>en</td>
+<td><a href="https://github.com/IBM/telco-customer-churn-on-icp4d" target="_blank" rel="noopener">GitHub: IBM/telco-customer-churn-on-icp4d</a></td>
+<td>not stated (educational use)</td>
+<td>970 KB</td>
+<td>1, 8, 11</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>یادداشت‌های مجوز:</p>
+<ul>
+<li>مخزن فقط نسخه‌ی کوچک داده‌هایی را دارد که مجوزشان صراحتاً بازنشر را اجازه می‌دهد (<code>datasets/</code>، هرکدام با <code>LICENSE.txt</code> و ارجاع). بقیه فقط از منبع رسمی دانلود می‌شوند و بازنشر نمی‌شوند.</li>
+<li>ArmanPersoNER فقط برای پژوهش و آموزش است. مجوز داده‌های Hugging Face همان است که در کارت هر مجموعه‌داده آمده؛ ممکن است با شرایط منبع اصلی تفاوت داشته باشد.</li>
+<li>نظرهای SnappFood شامل نام و شناسه‌ی مشتری است. کد ما آن‌ها را بلافاصله هش یا حذف می‌کند و هرگز چاپ نمی‌کند.</li>
+<li>اگر از داده‌ها در کار خودت استفاده می‌کنی، مجوز و ارجاع هر منبع را خودت بخوان.</li>
+</ul>
+<p><a id="trouble"></a></p>
+<h2 id="عیبیابی">عیب‌یابی</h2>
+<ul>
+<li><strong>MemoryError یا «paging file is too small»:</strong> فایل‌های بزرگ (SnappFood، Online Retail II) حافظه‌ی زیادی می‌خواهند. برنامه‌های دیگر را ببند و دوباره اجرا کن؛ اجرای دوم معمولاً از کش سریع‌تر و سبک‌تر است. اسکریپت‌ها فقط ستون‌های لازم را می‌خوانند.</li>
+<li><strong>خطای certificate هنگام دانلود:</strong> ابزار دانلود اگر <code>truststore</code> نصب باشد از گواهی‌های سیستم‌عامل استفاده می‌کند (در <code>uv sync</code> نصب می‌شود). پشت proxy شرکتی یا VPN هم دانلود دستی را امتحان کن.</li>
+<li><strong>اجرای اول کند است:</strong> خواندن فایل Excel (xlsx) یا آموزش مدل چند دقیقه طول می‌کشد؛ نتیجه کش می‌شود. حذف کش: پوشه‌ی <code>data/&lt;name&gt;/</code> یا <code>outputs/</code>.</li>
+<li><strong>جای کش‌ها:</strong> <code>data/&lt;dataset&gt;/</code> (فایل‌های دانلودشده و <a href="12-glossary.html#term-parquet" class="term">parquet</a> کش) و <code>outputs/</code> (نمودارها و خروجی مدل). هر دو در <code>.gitignore</code> هستند و هر زمان بخواهی می‌توانی پاکشان کنی.</li>
+<li><strong>دانلود دستی:</strong> اگر <code>get_data.py</code> به سایتی نرسید، خودش آدرس هر فایل و نام مقصد را چاپ می‌کند؛ فایل را در <code>data/&lt;name&gt;/</code> بگذار و <code>--verify</code> بزن.</li>
+<li><strong>چاپ فارسی در ویندوز خراب است:</strong> <code>PYTHONUTF8=1</code> را تنظیم کن.</li>
+</ul>
+<p><a id="report"></a></p>
+<h2 id="گزارش-مشکل">گزارش مشکل</h2>
+<p>اگر خروجی کدی با متن نمی‌خواند، لینکی خراب است یا جمله‌ای مبهم است، در issue tracker مخزن این آموزش یا از طریق فرم تماس وب‌سایت <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> گزارش کن. بنویس: فصل و عنوان بخش، دستوری که اجرا کردی، خروجی کامل (یا عدد متفاوت)، سیستم‌عامل و نسخه‌ی پایتون.</p>
+<p><a id="toc"></a></p>
+<h2 id="فهرست-کامل">فهرست کامل</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li><strong><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></strong>
+<ul>
+<li><a href="00-introduction.html#sec-1">1. این دوره چیست؟</a></li>
+<li><a href="00-introduction.html#sec-2">2. «مدل سبک» یعنی چه و چرا مهم است؟</a></li>
+<li><a href="00-introduction.html#sec-3">3. تا آخر دوره چه می‌توانی بسازی؟</a></li>
+<li><a href="00-introduction.html#sec-4">4. فصل به فصل، و چرا به این ترتیب</a></li>
+<li><a href="00-introduction.html#sec-5">5. نقشه‌ی سفر</a></li>
+<li><a href="00-introduction.html#sec-6">6. داده‌هایی که استفاده می‌کنیم</a></li>
+<li><a href="00-introduction.html#sec-7">7. چطور مطالعه کنی</a></li>
+<li><a href="00-introduction.html#sec-8">8. اگر به مشکل خوردی</a></li>
+<li><a href="00-introduction.html#sec-9">9. شروع کنیم</a></li>
+</ul>
+</li>
+<li><strong><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></strong>
+<ul>
+<li><a href="00-setup.html#setup-env">1. راه‌اندازی محیط</a></li>
+<li><a href="00-setup.html#light-mindset">2. ذهنیت «مدل سبک»</a></li>
+<li><a href="00-setup.html#experiment">3. آزمایش: rule، آمار و مدل کوچک روی نظرهای فارسی</a></li>
+<li><a href="00-setup.html#sec-4">4. اشتباه‌های رایج</a></li>
+<li><a href="00-setup.html#sec-5">5. تمرین‌ها</a></li>
+<li><a href="00-setup.html#sec-6">6. نقشه‌ی مسیر یادگیری</a></li>
+<li><a href="00-setup.html#sec-7">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></strong>
+<ul>
+<li><a href="00a-python-for-data.html#script-vs-notebook">1. اسکریپت یا notebook؟</a></li>
+<li><a href="00a-python-for-data.html#py-vs-ts">2. پایتون در مقابل TypeScript</a></li>
+<li><a href="00a-python-for-data.html#numpy">3. numpy: آرایه‌ها و محاسبه‌ی برداری</a></li>
+<li><a href="00a-python-for-data.html#dataframe">4. DataFrame: pandas و polars کنار هم</a></li>
+<li><a href="00a-python-for-data.html#matplotlib">5. matplotlib: یک نمودار</a></li>
+<li><a href="00a-python-for-data.html#sec-6">6. اشتباه‌های رایج</a></li>
+<li><a href="00a-python-for-data.html#sec-7">7. تمرین‌ها</a></li>
+<li><a href="00a-python-for-data.html#sec-8">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></strong>
+<ul>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-1">بخش الف: توصیف داده با آمار</a></strong></li>
+<li><a href="01-stats-ml-fundamentals.html#mean-vs-median">میانگین در برابر median</a></li>
+<li><a href="01-stats-ml-fundamentals.html#variance-std">Variance و standard deviation</a></li>
+<li><a href="01-stats-ml-fundamentals.html#quantile">Percentile و quantile</a></li>
+<li><a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust: MAD، IQR، trimmed mean و breakdown point</a></li>
+<li><a href="01-stats-ml-fundamentals.html#distributions">توزیع‌ها و histogram</a></li>
+<li><a href="01-stats-ml-fundamentals.html#correlation">همبستگی (correlation)</a></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-2">بخش ب: احتمال، Bayes و sigmoid</a></strong></li>
+<li><a href="01-stats-ml-fundamentals.html#probability">احتمال، احتمال شرطی و independence</a></li>
+<li><a href="01-stats-ml-fundamentals.html#bayes">قضیه‌ی Bayes</a></li>
+<li><a href="01-stats-ml-fundamentals.html#sigmoid">تابع sigmoid و log-odds</a></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-3">بخش ج: n-gram، متن را عدد کنیم</a></strong></li>
+<li><a href="01-stats-ml-fundamentals.html#vocabulary">واژگان ML: model، feature، label، parameter، hyperparameter</a></li>
+<li><a href="01-stats-ml-fundamentals.html#ngram">n-gram</a></li>
+<li><a href="01-stats-ml-fundamentals.html#zwnj">فارسی، ZWNJ و نرمال‌سازی</a></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-4">بخش د: Split، leakage، overfitting، cross-validation</a></strong></li>
+<li><a href="01-stats-ml-fundamentals.html#train-val-test">train / validation / test</a></li>
+<li><a href="01-stats-ml-fundamentals.html#temporal-split">Split زمانی</a></li>
+<li><a href="01-stats-ml-fundamentals.html#leakage">Data leakage</a></li>
+<li><a href="01-stats-ml-fundamentals.html#overfitting">Overfitting و underfitting</a></li>
+<li><a href="01-stats-ml-fundamentals.html#cross-validation">Cross-validation</a></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-5">بخش هـ: معیارهای ارزیابی، baseline و seasonality</a></strong></li>
+<li><a href="01-stats-ml-fundamentals.html#confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</a></li>
+<li><a href="01-stats-ml-fundamentals.html#accuracy">Accuracy و چرا گاهی دروغ می‌گوید</a></li>
+<li><a href="01-stats-ml-fundamentals.html#precision-recall">Precision، recall و F1</a></li>
+<li><a href="01-stats-ml-fundamentals.html#roc-pr">Threshold، ROC-AUC و PR-AUC</a></li>
+<li><a href="01-stats-ml-fundamentals.html#regression-metrics">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</a></li>
+<li><a href="01-stats-ml-fundamentals.html#baseline">Baseline: هر پروژه از اینجا شروع می‌شود</a></li>
+<li><a href="01-stats-ml-fundamentals.html#seasonality">Seasonality و trend</a></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-6">اشتباه‌های رایج</a></strong></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-7">تمرین‌ها</a></strong></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-8">چک‌لیست قبل از رفتن به فصل بعد</a></strong></li>
+<li><strong><a href="01-stats-ml-fundamentals.html#sec-9">منابع</a></strong></li>
+</ul>
+</li>
+<li><strong><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></strong>
+<ul>
+<li><a href="02-text-classification.html#text-to-numbers">1. شهود: متن چطور عدد می‌شود؟</a></li>
+<li><a href="02-text-classification.html#normalize-fa">2. نرمال‌سازی متن فارسی</a></li>
+<li><a href="02-text-classification.html#pnsummary">3. داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)</a></li>
+<li><a href="02-text-classification.html#threshold-abstain">4. threshold و abstain</a></li>
+<li><a href="02-text-classification.html#dksf-split">5. نظرهای فارسی دیجی‌کالا و اسنپ‌فود: دام split رسمی</a></li>
+<li><a href="02-text-classification.html#sec-6">6. مثال انگلیسی: SMS Spam، دو کلاس و class imbalance</a></li>
+<li><a href="02-text-classification.html#sec-7">7. چک‌لیست ارزیابی درست</a></li>
+<li><a href="02-text-classification.html#sec-8">8. اشتباه‌های رایج</a></li>
+<li><a href="02-text-classification.html#sec-9">9. تمرین‌ها</a></li>
+<li><a href="02-text-classification.html#sec-10">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></strong>
+<ul>
+<li><a href="03-fuzzy-matching.html#er-intuition">1. شهود: چرا == کافی نیست</a></li>
+<li><a href="03-fuzzy-matching.html#similarity-measures">2. گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی</a></li>
+<li><a href="03-fuzzy-matching.html#er-benchmark">3. ساختن benchmark فارسی با truth دقیق</a></li>
+<li><a href="03-fuzzy-matching.html#linking">4. گام دوم: وصل کردن query به فهرست master</a></li>
+<li><a href="03-fuzzy-matching.html#dedupe-clustering">5. گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</a></li>
+<li><a href="03-fuzzy-matching.html#sec-6">6. مثال واقعی انگلیسی: Abt-Buy</a></li>
+<li><a href="03-fuzzy-matching.html#sec-7">7. چک‌لیست و اشتباه‌های رایج</a></li>
+<li><a href="03-fuzzy-matching.html#sec-8">8. تمرین‌ها</a></li>
+<li><a href="03-fuzzy-matching.html#sec-9">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></strong>
+<ul>
+<li><a href="04-anomaly-detection.html#sec-1">چیزی که تا آخر فصل می‌سازی</a></li>
+<li><a href="04-anomaly-detection.html#sec-2">شهود</a></li>
+<li><a href="04-anomaly-detection.html#sec-3">داده: آلودگی ساعتی هوای تهران</a></li>
+<li><a href="04-anomaly-detection.html#anomaly-eval">طراحی ارزیابی (قبل از کد)</a></li>
+<li><a href="04-anomaly-detection.html#sec-5">کد اصلی</a></li>
+<li><a href="04-anomaly-detection.html#sec-6">ناهنجاری‌های واقعی: فقط نگاه می‌کنیم، حکم صادر نمی‌کنیم</a></li>
+<li><a href="04-anomaly-detection.html#sec-7">یک baseline برای هر entity: ایستگاه‌ها</a></li>
+<li><a href="04-anomaly-detection.html#nab">مثال دوم: NAB، با برچسب واقعی</a></li>
+<li><a href="04-anomaly-detection.html#sec-9">نکات production</a></li>
+<li><a href="04-anomaly-detection.html#sec-10">اشتباه‌های رایج</a></li>
+<li><a href="04-anomaly-detection.html#sec-11">تمرین‌ها</a></li>
+<li><a href="04-anomaly-detection.html#sec-12">جمع‌بندی</a></li>
+<li><a href="04-anomaly-detection.html#sec-13">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></strong>
+<ul>
+<li><a href="05-forecasting.html#sec-1">چیزی که تا آخر فصل می‌سازی</a></li>
+<li><a href="05-forecasting.html#sec-2">شهود</a></li>
+<li><a href="05-forecasting.html#sec-3">داده: PM2.5 روزانه‌ی تهران</a></li>
+<li><a href="05-forecasting.html#sec-4">1. backtest پایه</a></li>
+<li><a href="05-forecasting.html#sec-5">2. ETS با statsmodels</a></li>
+<li><a href="05-forecasting.html#known-events">3. نوروز: رویداد شناخته‌شده را اول اندازه بگیر</a></li>
+<li><a href="05-forecasting.html#ridge-light">4. یک مدل سبک: ridge روی ویژگی‌های تقویمی و سطح اخیر</a></li>
+<li><a href="05-forecasting.html#forecast-gate">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</a></li>
+<li><a href="05-forecasting.html#prediction-intervals">6. بازه‌ی پیش‌بینی و پوشش واقعی</a></li>
+<li><a href="05-forecasting.html#sec-10">7. مثال دوم: دوچرخه‌های اشتراکی (دو دام)</a></li>
+<li><a href="05-forecasting.html#sec-11">چک‌لیست تولید</a></li>
+<li><a href="05-forecasting.html#sec-12">اشتباه‌های رایج</a></li>
+<li><a href="05-forecasting.html#sec-13">تمرین‌ها</a></li>
+<li><a href="05-forecasting.html#sec-14">جمع‌بندی</a></li>
+<li><a href="05-forecasting.html#sec-15">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></strong>
+<ul>
+<li><a href="06-recurring-events.html#cadence-intuition">شهود: چرا نمی‌شود فقط گفت «هر 7 روز»؟</a></li>
+<li><a href="06-recurring-events.html#sec-2">کد 1: خودِ آشکارساز (و چهار مثال دست‌ساز)</a></li>
+<li><a href="06-recurring-events.html#sec-3">کد 2: آزمودن روی داده‌ای که جوابش را می‌دانیم</a></li>
+<li><a href="06-recurring-events.html#sec-4">داده‌ی واقعی 1 (فارسی): نظرهای تکراری مشتری‌ها در اسنپ‌فود</a></li>
+<li><a href="06-recurring-events.html#sec-5">داده‌ی دوم (انگلیسی): خریدهای تکراری در Online Retail II</a></li>
+<li><a href="06-recurring-events.html#sec-6">چرا دو داده، دو نتیجه؟</a></li>
+<li><a href="06-recurring-events.html#sec-7">چطور درست ارزیابی کنیم</a></li>
+<li><a href="06-recurring-events.html#sec-8">اشتباهات رایج</a></li>
+<li><a href="06-recurring-events.html#sec-9">تمرین‌ها</a></li>
+<li><a href="06-recurring-events.html#sec-10">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></strong>
+<ul>
+<li><a href="07-quantile-suggestions.html#why-quantile">چرا quantile؟ (و چرا نه «میانگین + دو انحراف معیار»)</a></li>
+<li><a href="07-quantile-suggestions.html#quantile-concepts">چند مفهوم قبل از شروع</a></li>
+<li><a href="07-quantile-suggestions.html#sec-3">کد 1: لوازم پایه روی یک مثال دست‌ساز</a></li>
+<li><a href="07-quantile-suggestions.html#sec-4">داده‌ی فارسی: آلودگی هوای تهران (PM2.5)</a></li>
+<li><a href="07-quantile-suggestions.html#sec-5">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</a></li>
+<li><a href="07-quantile-suggestions.html#sec-6">چطور درست ارزیابی کنیم</a></li>
+<li><a href="07-quantile-suggestions.html#sec-7">اشتباهات رایج</a></li>
+<li><a href="07-quantile-suggestions.html#sec-8">تمرین‌ها</a></li>
+<li><a href="07-quantile-suggestions.html#sec-9">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></strong>
+<ul>
+<li><a href="08-calibration.html#sec-1">چرا این فصل مهم است؟</a></li>
+<li><a href="08-calibration.html#sec-2">چند مفهوم کوتاه قبل از شروع</a></li>
+<li><a href="08-calibration.html#sec-3">داده‌ی فارسی: نظرهای اسنپ‌فود</a></li>
+<li><a href="08-calibration.html#sec-4">کد 1: داده، مدل‌ها و روش‌های calibration</a></li>
+<li><a href="08-calibration.html#cost-threshold-shadow">کد 2: threshold از روی هزینه، shadow mode و پایش در زمان</a></li>
+<li><a href="08-calibration.html#telco">داده‌ی دوم (جدولی): ریزش مشتری مخابرات (Telco)</a></li>
+<li><a href="08-calibration.html#sec-7">چطور درست ارزیابی کنیم (چک‌لیست)</a></li>
+<li><a href="08-calibration.html#sec-8">اشتباهات رایج</a></li>
+<li><a href="08-calibration.html#sec-9">تمرین‌ها</a></li>
+<li><a href="08-calibration.html#sec-10">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></strong>
+<ul>
+<li><a href="09-model-lifecycle.html#sec-1">نقشه‌ی فصل و ترتیب اجرا</a></li>
+<li><a href="09-model-lifecycle.html#versioning">1. نسخه‌بندی داده: shard‌های immutable، manifest و checksum</a></li>
+<li><a href="09-model-lifecycle.html#sec-3">2. split زمانی و benchmark منجمد</a></li>
+<li><a href="09-model-lifecycle.html#champion-challenger">3. champion / challenger: چه موقع مدل جدید جای قبلی را بگیرد؟</a></li>
+<li><a href="09-model-lifecycle.html#shadow">4. Shadow deployment</a></li>
+<li><a href="09-model-lifecycle.html#drift">5. مانیتورینگ drift</a></li>
+<li><a href="09-model-lifecycle.html#privacy">6. حریم خصوصی: masking و k-anonymity</a></li>
+<li><a href="09-model-lifecycle.html#ts-serving">7. فرستادن مدل به یک سرویس TypeScript</a></li>
+<li><a href="09-model-lifecycle.html#sec-9">چک‌لیست ارزیابی درست</a></li>
+<li><a href="09-model-lifecycle.html#sec-10">اشتباهات رایج</a></li>
+<li><a href="09-model-lifecycle.html#sec-11">تمرین‌ها</a></li>
+<li><a href="09-model-lifecycle.html#sec-12">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></strong>
+<ul>
+<li><a href="10-capstone.html#sec-1">سناریو</a></li>
+<li><a href="10-capstone.html#sec-2">پیش‌نیازها</a></li>
+<li><a href="10-capstone.html#sec-3">فایل‌ها</a></li>
+<li><a href="10-capstone.html#fa-normalization-capstone">1. نرمال‌سازی فارسی</a></li>
+<li><a href="10-capstone.html#hashing-trick">2. ویژگی‌ها: hashing trick</a></li>
+<li><a href="10-capstone.html#sec-6">3. داده: انضباط به‌جای خوش‌بینی</a></li>
+<li><a href="10-capstone.html#sec-7">4. مدل، calibration، abstain، rule و گزارش نهایی</a></li>
+<li><a href="10-capstone.html#ts-twin">5. همتای TypeScript</a></li>
+<li><a href="10-capstone.html#sec-9">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</a></li>
+<li><a href="10-capstone.html#sec-10">اشتباهات رایج</a></li>
+<li><a href="10-capstone.html#sec-11">تمرین‌ها</a></li>
+<li><a href="10-capstone.html#sec-12">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></strong>
+<ul>
+<li><a href="project/index.html#sec-1">داستان</a></li>
+<li><a href="project/index.html#sec-2">نقشه‌ی چالش‌ها</a></li>
+<li><a href="project/index.html#sec-3">پیش‌نیازها</a></li>
+<li><a href="project/index.html#sec-4">داده</a></li>
+<li><a href="project/index.html#sec-5">اجرای کامل</a></li>
+<li><a href="project/index.html#sec-6">ساختار فایل‌ها</a></li>
+<li><a href="project/index.html#sec-7">چه چیزهایی «واقعی» و چه چیزهایی «ساختگی»‌اند</a></li>
+<li><a href="project/index.html#sec-8">اشتباهاتی که این پروژه می‌خواهد از آن‌ها جلوگیری کند</a></li>
+<li><a href="project/index.html#sec-9">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></strong>
+<ul>
+<li><a href="project/01-messy-data.html#sec-1">ماجرا</a></li>
+<li><a href="project/01-messy-data.html#sec-2">مفاهیم این فصل</a></li>
+<li><a href="project/01-messy-data.html#pii-hash">قدم صفر: خواندن فایل و پنهان‌کردن اطلاعات شخصی</a></li>
+<li><a href="project/01-messy-data.html#sec-4">قدم اول: بازجویی و پاک‌سازی</a></li>
+<li><a href="project/01-messy-data.html#sec-5">خواندن خروجی: هفت یافته</a></li>
+<li><a href="project/01-messy-data.html#sec-6">نتیجه: آبشار ردیف‌ها</a></li>
+<li><a href="project/01-messy-data.html#sec-7">اشتباهات رایج</a></li>
+<li><a href="project/01-messy-data.html#sec-8">تمرین‌ها</a></li>
+<li><a href="project/01-messy-data.html#sec-9">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></strong>
+<ul>
+<li><a href="project/02-labels-and-leakage.html#sec-1">ماجرا</a></li>
+<li><a href="project/02-labels-and-leakage.html#concepts">مفاهیم این فصل (هر کدام با یک مثال کوچک)</a></li>
+<li><a href="project/02-labels-and-leakage.html#plib">فایل کمکی <code>plib.py</code>: ویژگی‌ها و معیارها</a></li>
+<li><a href="project/02-labels-and-leakage.html#sec-3">کد</a></li>
+<li><a href="project/02-labels-and-leakage.html#sec-4">تحلیل نتیجه‌ها</a></li>
+<li><a href="project/02-labels-and-leakage.html#sec-5">اشتباهات رایج</a></li>
+<li><a href="project/02-labels-and-leakage.html#sec-6">تمرین‌ها</a></li>
+<li><a href="project/02-labels-and-leakage.html#sec-7">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></strong>
+<ul>
+<li><a href="project/03-split-and-baselines.html#sec-1">ماجرا</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-2">مفاهیم این فصل</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-3">داده و تقسیم</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-4">تحلیل نتیجه‌ها</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-5">اشتباهات رایج</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-6">تمرین‌ها</a></li>
+<li><a href="project/03-split-and-baselines.html#sec-7">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></strong>
+<ul>
+<li><a href="project/04-threshold-and-calibration.html#sec-1">ماجرا</a></li>
+<li><a href="project/04-threshold-and-calibration.html#concepts">مفاهیم این فصل</a></li>
+<li><a href="project/04-threshold-and-calibration.html#sec-3">تحلیل نتیجه‌ها</a></li>
+<li><a href="project/04-threshold-and-calibration.html#sec-4">اشتباهات رایج</a></li>
+<li><a href="project/04-threshold-and-calibration.html#sec-5">تمرین‌ها</a></li>
+<li><a href="project/04-threshold-and-calibration.html#sec-6">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></strong>
+<ul>
+<li><a href="project/05-errors-and-drift.html#sec-1">ماجرا</a></li>
+<li><a href="project/05-errors-and-drift.html#concepts">مفاهیم این فصل</a></li>
+<li><a href="project/05-errors-and-drift.html#sec-3">تحلیل نتیجه‌ها</a></li>
+<li><a href="project/05-errors-and-drift.html#sec-4">اشتباهات رایج</a></li>
+<li><a href="project/05-errors-and-drift.html#sec-5">تمرین‌ها</a></li>
+<li><a href="project/05-errors-and-drift.html#sec-6">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></strong>
+<ul>
+<li><a href="project/06-package-and-serve.html#sec-1">ماجرا</a></li>
+<li><a href="project/06-package-and-serve.html#sec-2">مفاهیم این فصل</a></li>
+<li><a href="project/06-package-and-serve.html#prune-quantize">قدم اول: آموزش، هرس، کوانتیزه و خروجی JSON</a></li>
+<li><a href="project/06-package-and-serve.html#sec-4">قدم دوم: کد TypeScript</a></li>
+<li><a href="project/06-package-and-serve.html#sec-5">اشتباهات رایج</a></li>
+<li><a href="project/06-package-and-serve.html#sec-6">تمرین‌ها</a></li>
+<li><a href="project/06-package-and-serve.html#sec-7">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></strong>
+<ul>
+<li><a href="project/07-promotion-and-monitoring.html#sec-1">ماجرا</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#concepts">مفاهیم این فصل</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#promotion-rule">بخش اول: champion در برابر challenger</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#sec-4">بخش دوم: مانیتورینگ و یک drift شبیه‌سازی‌شده</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#sec-5">جمع‌بندی پروژه</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#sec-6">اشتباهات رایج</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#sec-7">تمرین‌ها</a></li>
+<li><a href="project/07-promotion-and-monitoring.html#sec-8">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></strong>
+<ul>
+<li><a href="11-what-next.html#sec-1">1. اول سؤال درست</a></li>
+<li><a href="11-what-next.html#light-vs-heavy">2. آزمایش: مدل سبک در برابر دو مدل «سنگین‌تر»</a></li>
+<li><a href="11-what-next.html#sec-3">3. جایی که درخت‌ها واقعاً می‌درخشند: داده‌ی جدولی</a></li>
+<li><a href="11-what-next.html#sec-4">4. نقشه‌ی گام‌های بعدی</a></li>
+<li><a href="11-what-next.html#sec-5">5. نمودار تصمیم</a></li>
+<li><a href="11-what-next.html#sec-6">6. چک‌لیست: «باید از مدل سبک فراتر بروم؟»</a></li>
+<li><a href="11-what-next.html#sec-7">7. اشتباه‌های رایج</a></li>
+<li><a href="11-what-next.html#sec-8">8. تمرین‌ها</a></li>
+<li><a href="11-what-next.html#sec-9">9. جمع‌بندی</a></li>
+<li><a href="11-what-next.html#sec-10">منابع</a></li>
+</ul>
+</li>
+<li><strong><a href="12-glossary.html">واژه‌نامه</a></strong>
+<ul>
+<li><span dir="ltr"><a href="12-glossary.html#letter-a">A</a> · <a href="12-glossary.html#letter-b">B</a> · <a href="12-glossary.html#letter-c">C</a> · <a href="12-glossary.html#letter-d">D</a> · <a href="12-glossary.html#letter-e">E</a> · <a href="12-glossary.html#letter-f">F</a> · <a href="12-glossary.html#letter-g">G</a> · <a href="12-glossary.html#letter-h">H</a> · <a href="12-glossary.html#letter-i">I</a> · <a href="12-glossary.html#letter-j">J</a> · <a href="12-glossary.html#letter-k">K</a> · <a href="12-glossary.html#letter-l">L</a> · <a href="12-glossary.html#letter-m">M</a> · <a href="12-glossary.html#letter-n">N</a> · <a href="12-glossary.html#letter-o">O</a> · <a href="12-glossary.html#letter-p">P</a> · <a href="12-glossary.html#letter-q">Q</a> · <a href="12-glossary.html#letter-r">R</a> · <a href="12-glossary.html#letter-s">S</a> · <a href="12-glossary.html#letter-t">T</a> · <a href="12-glossary.html#letter-u">U</a> · <a href="12-glossary.html#letter-v">V</a> · <a href="12-glossary.html#letter-w">W</a> · <a href="12-glossary.html#letter-z">Z</a></span></li>
+<li><a href="12-glossary.html#fa-index">فهرست فارسی (الفبایی)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div dir="rtl">
+<hr>
+<p>این آموزش متعلق به وب‌سایت <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است (نشانی: <bdi>https://yaadestan.com</bdi>).</p>
+</div>
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><span></span><a class="pager-next" href="00-introduction.html"><span>بعدی</span>فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/README.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#این-آموزش-چیست">این آموزش چیست؟</a></li><li class="l2"><a href="#برای-چه-کسی-است">برای چه کسی است؟</a></li><li class="l2"><a href="#در-پایان-چه-چیزی-میتوانی-بسازی">در پایان چه چیزی می‌توانی بسازی؟</a></li><li class="l2"><a href="#پیشنیازها">پیش‌نیازها</a></li><li class="l2"><a href="#راهاندازی-قدمبهقدم">راه‌اندازی قدم‌به‌قدم</a></li><li class="l2"><a href="#دانلود-دادهها">دانلود داده‌ها</a></li><li class="l2"><a href="#کد-هر-فصل-را-چطور-اجرا-کنم">کد هر فصل را چطور اجرا کنم؟</a></li><li class="l2"><a href="#فهرست-فصلها-و-زمان-برآوردی">فهرست فصل‌ها و زمان برآوردی</a></li><li class="l2"><a href="#مسیر-یادگیری">مسیر یادگیری</a></li><li class="l2"><a href="#دادههای-استفادهشده-مجوز-و-منبع">داده‌های استفاده‌شده، مجوز و منبع</a></li><li class="l2"><a href="#عیبیابی">عیب‌یابی</a></li><li class="l2"><a href="#گزارش-مشکل">گزارش مشکل</a></li><li class="l2"><a href="#فهرست-کامل">فهرست کامل</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

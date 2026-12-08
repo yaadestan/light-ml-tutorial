@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html" class="active" aria-current="page">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><p><a id="top"></a></p>
+<div dir="rtl">
+<h1 id="فصل-2-طبقهبندی-متن-فارسی-با-n-gramهای-هششده-و-یک-مدل-خطی">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</h1>
+</div>
+<div dir="rtl">
+<p><strong>هدف این فصل:</strong> یک <a href="12-glossary.html#term-classifier" class="term">classifier</a> کوچک و سریع برای متن فارسی بسازیم. classifier مدلی است که برای هر ورودی، یک <a href="12-glossary.html#term-label" class="term">برچسب</a> (label) را از میان چند گزینه‌ی ثابت انتخاب می‌کند. مدل ما عنوان خبرها را در دسته‌هایی مثل «ورزش» و «اقتصاد» قرار می‌دهد، چند مگابایت بیشتر جا نمی‌گیرد، توضیح‌پذیر است و مهم‌تر از همه <strong>می‌داند کجا نمی‌داند</strong>: وقتی مطمئن نیست جواب نمی‌دهد و کار را به آدم می‌سپارد. به این رفتار «کنار گذاشتن پاسخ» یا همان <a href="12-glossary.html#term-abstain" class="term">abstain</a> می‌گوییم.</p>
+<p>در پایان این فصل می‌توانی:</p>
+<ul>
+<li>متن را با <a href="12-glossary.html#term-hashingvectorizer" class="term"><code>HashingVectorizer</code></a> به بردار (فهرستی از عددها) تبدیل کنی، بدون <a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a> (فهرست ثابتی از <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>) و بدون ذخیره‌ی هیچ چیزی،</li>
+<li>با <a href="12-glossary.html#term-sgd" class="term"><code>SGDClassifier</code></a> و <code>LogisticRegression</code> مدل بسازی و دلیل انتخاب هرکدام را بدانی،</li>
+<li>متن فارسی را درست <a href="12-glossary.html#term-normalization" class="term">normalize</a> کنی و اثرش را اندازه بگیری،</li>
+<li><a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی تصمیم (<code>threshold</code>) را روی داده‌ی <a href="12-glossary.html#term-train-val-test" class="term">validation</a> (بخشی از داده که برای تنظیم مدل کنار می‌گذاریم) انتخاب کنی و یک ناحیه‌ی «نامطمئن» بسازی،</li>
+<li><a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) را در داده‌های واقعی پیدا کنی،</li>
+<li>بین یک قانون دستی و مدل، با <a href="12-glossary.html#term-precision" class="term">precision</a> اندازه‌گیری‌شده تصمیم بگیری.</li>
+</ul>
+<p>پیش‌نیاز: <a href="01-stats-ml-fundamentals.html">فصل 1</a> (<a href="01-stats-ml-fundamentals.html#ngram">n-gram</a>، <a href="01-stats-ml-fundamentals.html#zwnj">ZWNJ</a>، <a href="01-stats-ml-fundamentals.html#train-val-test">train/validation/test</a>، <a href="01-stats-ml-fundamentals.html#precision-recall">precision و recall</a>). هر مفهومی که اینجا لازم است، سر جای خودش دوباره کوتاه توضیح داده می‌شود.</p>
+</div>
+<!-- data-box: pn-summary,dksf-sentiment,sms-spam -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>pn-summary</code></th>
+<th>PnSummary (Persian news with categories) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/HooshvareLab/pn_summary" target="_blank" rel="noopener">https://huggingface.co/datasets/HooshvareLab/pn_summary</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/HooshvareLab/pn_summary/resolve/main/data/pn_summary.zip" target="_blank" rel="noopener">https://huggingface.co/datasets/HooshvareLab/pn_summary/resolve/main/data/pn_summary.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>MIT (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/HooshvareLab/pn_summary" target="_blank" rel="noopener">https://huggingface.co/datasets/HooshvareLab/pn_summary</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>89.6 MB download, 350.1 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py pn-summary</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/pn-summary/pn_summary.zip</code>; then unzip it inside <code>data/pn-summary/</code> and delete the zip, so that these files exist: <code>pn_summary/dev.csv</code>, <code>pn_summary/train.csv</code>, <code>pn_summary/test.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>dksf-sentiment</code></th>
+<th>Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet</a><br><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated on the dataset card - <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>3.7 MB download, 3.7 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py dksf-sentiment</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/dksf-sentiment/train.parquet</code><br>save as <code>data/dksf-sentiment/test.parquet</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>sms-spam</code></th>
+<th>SMS Spam Collection (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>203.4 KB download, 483.8 KB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py sms-spam</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/sms-spam/sms+spam+collection.zip</code>; then unzip it inside <code>data/sms-spam/</code> and delete the zip, so that these files exist: <code>SMSSpamCollection</code>, <code>readme</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/sms-spam/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p>سه مجموعه‌داده داریم. <strong>داده‌ی اصلی</strong> عنوان خبرهای فارسی است (PnSummary). دومی نظرهای فارسی دیجی‌کالا و اسنپ‌فود است که یک دام مهم درباره‌ی <a href="12-glossary.html#term-split" class="term">split</a> رسمی را نشان می‌دهد. مثال انگلیسی SMS <a href="12-glossary.html#term-spam-ham" class="term">Spam</a> برای بخش‌هایی است که دو کلاس دارند: precision و <a href="12-glossary.html#term-recall" class="term">recall</a>، <a href="12-glossary.html#term-class-imbalance" class="term">class imbalance</a> و مقایسه‌ی قانون با مدل.</p>
+</div>
+<p><a id="char-ngrams"></a></p>
+<p><a id="text-to-numbers"></a></p>
+<div dir="rtl">
+<h2 id="1-شهود-متن-چطور-عدد-میشود">1. شهود: متن چطور عدد می‌شود؟</h2>
+</div>
+<div dir="rtl">
+<p>مدل‌های یادگیری ماشین با عدد کار می‌کنند، نه با رشته. پس باید هر متن را به یک بردار (فهرستی از عددها) تبدیل کنیم. ساده‌ترین راه این است:</p>
+<ol>
+<li><strong>n-gram</strong>: تکه‌های پشت‌سرهم از متن. word n-gram یعنی چند کلمه‌ی پشت‌سرهم: از «اخبار ورزشی امروز» دو تکه‌ی دوکلمه‌ای می‌گیریم: «اخبار ورزشی» و «ورزشی امروز». <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a> یعنی چند حرف پشت‌سرهم: برای «کتاب»، سه‌حرفی‌ها «کتا» و «تاب» هستند.</li>
+<li>هر n-gram یک <strong><a href="12-glossary.html#term-feature" class="term">ویژگی</a></strong> (feature) است و مقدارش می‌گوید آن تکه چند بار در متن آمده است.</li>
+</ol>
+<p>یک نکته‌ی مهم درباره‌ی شکل این بردار: تعداد n-gramهای ممکن بسیار زیاد است (مدل اصلی این فصل برای هر نوع n-gram، <bdi><code>2**18</code></bdi> یعنی 262144 خانه دارد؛ <code>**</code> در Python یعنی توان)، ولی هر متن کوتاه فقط چند ده یا چند صد تکه از آن‌ها را دارد. پس تقریباً همه‌ی درایه‌های بردار صفرند. چنین بردار یا ماتریسی را <a href="12-glossary.html#term-sparse" class="term">sparse</a> (تُنُک) می‌نامند؛ <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> به‌جای ذخیره‌ی میلیون‌ها صفر، فقط جای درایه‌های غیرصفر و مقدارشان را نگه می‌دارد. مثال: عنوانی با 40 n-gram در یک بردار 262144 خانه‌ای، حداکثر 40 درایه‌ی غیرصفر دارد.</p>
+<p>چرا char n-gram؟ چون چند مشکل فارسی را همزمان کم می‌کند. «کتاب»، «کتاب‌ها» و «کتابی» یک ریشه دارند ولی به‌عنوان کلمه سه رشته‌ی متفاوت‌اند؛ char n-gram همان تکه‌های مشترک را می‌بیند. غلط املایی کوچک هم فقط چند تکه را عوض می‌کند، نه کل کلمه را.</p>
+<p>برای اینکه تکه‌های ابتدا و انتهای کلمه هم مشخص باشند، از <code>analyzer=&quot;char_wb&quot;</code> استفاده می‌کنیم. <code>wb</code> یعنی word boundary (مرز کلمه): دور هر کلمه یک فاصله می‌گذارد و n-gramها را جدا برای هر کلمه می‌سازد (از روی مرز دو کلمه رد نمی‌شود). در خروجی پایین فاصله را با <code>_</code> نشان داده‌ایم.</p>
+<p>برای اندازه‌گیری شباهت دو مجموعه از n-gram، از <strong><a href="12-glossary.html#term-jaccard" class="term">Jaccard</a></strong> استفاده می‌کنیم: تعداد تکه‌های مشترک تقسیم بر تعداد کل تکه‌های متفاوت. عدد 1 یعنی مجموعه‌ها یکسان‌اند و 0 یعنی هیچ اشتراکی ندارند. مثلاً اگر یک مجموعه چهار تکه داشته باشد، مجموعه‌ی دیگر هم چهار تکه، و دو تکه مشترک باشند، تعداد کل تکه‌های متفاوت 6 است و Jaccard برابر <bdi><code>2/6 = 0.33</code></bdi> می‌شود.</p>
+<p>قطعه‌ی کد زیر این ایده‌ها را روی «کتاب» نشان می‌دهد. <code>CountVectorizer</code> ابزار scikit-learn برای شمردن n-gramهاست؛ اینجا فقط برای فهرست‌کردن آن‌ها استفاده شده (<code>ngram_range=(3, 3)</code> یعنی فقط سه‌حرفی‌ها). <code>ch02_common</code> فایل کمکی مشترک فصل است که در بخش 2 کامل می‌بینی. سه چیز دیگر هم در آن هست که در ادامه لازم می‌شوند: رفتار <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> (ZWNJ)، فرق کیبورد عربی و فارسی، و محاسبه‌ی دستی شماره‌ی ستون (<a href="12-glossary.html#term-bucket" class="term">bucket</a>) در <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a>.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part A: char n-grams, ZWNJ, the hashing trick and the sigmoid, on tiny Persian examples.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> math
+
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> CountVectorizer, HashingVectorizer
+<span class="hljs-keyword">from</span> sklearn.utils <span class="hljs-keyword">import</span> murmurhash3_32
+
+<span class="hljs-comment"># ch02_common.py is the shared helper file of this chapter (shown in section 2).</span>
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> ZWNJ, normalize_fa, to_arabic_keyboard
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">char_grams</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, n: <span class="hljs-built_in">int</span> = <span class="hljs-number">3</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;The char_wb n-grams of one text (each word is padded with one space on both sides).
+
+    CountVectorizer counts n-grams; here we only use it to list them.
+    &quot;&quot;&quot;</span>
+    cv = CountVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(n, n), lowercase=<span class="hljs-literal">False</span>)
+    cv.fit([text])
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(cv.get_feature_names_out())
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">jaccard</span>(<span class="hljs-params">a: <span class="hljs-built_in">set</span>, b: <span class="hljs-built_in">set</span></span>) -&gt; <span class="hljs-built_in">float</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Share of n-grams that two texts have in common: |A and B| / |A or B|.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(a &amp; b) / <span class="hljs-built_in">len</span>(a | b)  <span class="hljs-comment"># a &amp; b = items in both sets, a | b = items in either</span>
+
+
+<span class="hljs-comment"># 1) The 3-grams of one word. The spaces are the &quot;word boundary&quot; markers of char_wb.</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;3-grams of &#x27;کتاب&#x27;:&quot;</span>, [g.replace(<span class="hljs-string">&quot; &quot;</span>, <span class="hljs-string">&quot;_&quot;</span>) <span class="hljs-keyword">for</span> g <span class="hljs-keyword">in</span> char_grams(<span class="hljs-string">&quot;کتاب&quot;</span>)])
+
+<span class="hljs-comment"># 2) Why char n-grams help: related forms of one word share many pieces.</span>
+pairs = [(<span class="hljs-string">&quot;کتاب&quot;</span>, <span class="hljs-string">&quot;کتاب&quot;</span> + ZWNJ + <span class="hljs-string">&quot;ها&quot;</span>), (<span class="hljs-string">&quot;کتاب&quot;</span>, <span class="hljs-string">&quot;کتابی&quot;</span>), (<span class="hljs-string">&quot;کتاب&quot;</span>, <span class="hljs-string">&quot;دفتر&quot;</span>)]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nJaccard overlap of 3-gram sets (1 = identical, 0 = nothing shared):&quot;</span>)
+<span class="hljs-keyword">for</span> a, b <span class="hljs-keyword">in</span> pairs:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{a}</span> vs <span class="hljs-subst">{b}</span>: <span class="hljs-subst">{jaccard(<span class="hljs-built_in">set</span>(char_grams(a)), <span class="hljs-built_in">set</span>(char_grams(b))):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 3) ZWNJ and spelling variants: same word, different bytes.</span>
+word = <span class="hljs-string">&quot;می&quot;</span> + ZWNJ + <span class="hljs-string">&quot;خواهم&quot;</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nsplit() keeps the word whole:&quot;</span>, word.split())
+<span class="hljs-comment"># token_pattern is a regular expression: \w+ means &quot;a run of letters or digits&quot;</span>
+vec_words = CountVectorizer(analyzer=<span class="hljs-string">&quot;word&quot;</span>, token_pattern=<span class="hljs-string">r&quot;(?u)\b\w+\b&quot;</span>).fit([word])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;regex \\w+ cuts it at the ZWNJ:&quot;</span>, <span class="hljs-built_in">list</span>(vec_words.get_feature_names_out()))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after normalize_fa:&quot;</span>, <span class="hljs-built_in">repr</span>(normalize_fa(word)))
+
+arabic = to_arabic_keyboard(<span class="hljs-string">&quot;کتاب فارسی&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nsame text, Arabic keyboard:&quot;</span>, <span class="hljs-built_in">len</span>(<span class="hljs-string">&quot;کتاب فارسی&quot;</span>), <span class="hljs-string">&quot;chars each, equal?&quot;</span>, arabic == <span class="hljs-string">&quot;کتاب فارسی&quot;</span>)
+raw_overlap = jaccard(<span class="hljs-built_in">set</span>(char_grams(<span class="hljs-string">&quot;کتاب فارسی&quot;</span>)), <span class="hljs-built_in">set</span>(char_grams(arabic)))
+norm_overlap = jaccard(<span class="hljs-built_in">set</span>(char_grams(<span class="hljs-string">&quot;کتاب فارسی&quot;</span>)), <span class="hljs-built_in">set</span>(char_grams(normalize_fa(arabic))))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;3-gram Jaccard without normalization: <span class="hljs-subst">{raw_overlap:<span class="hljs-number">.2</span>f}</span>, with normalization: <span class="hljs-subst">{norm_overlap:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 4) The hashing trick: bucket = |murmurhash3_32(gram)| mod n_features. No vocabulary needed.</span>
+n_features = <span class="hljs-number">2</span>**<span class="hljs-number">10</span>
+hv = HashingVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">3</span>), n_features=n_features,
+                       alternate_sign=<span class="hljs-literal">False</span>, norm=<span class="hljs-literal">None</span>)
+row = hv.transform([<span class="hljs-string">&quot;کتاب&quot;</span>])
+buckets_sklearn = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">int</span>(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> row.indices)  <span class="hljs-comment"># the columns that hold a non-zero value</span>
+<span class="hljs-comment"># murmurhash3_32 is the hash function scikit-learn uses; it can return a negative number, hence abs()</span>
+buckets_manual = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">abs</span>(murmurhash3_32(g, seed=<span class="hljs-number">0</span>, positive=<span class="hljs-literal">False</span>)) % n_features <span class="hljs-keyword">for</span> g <span class="hljs-keyword">in</span> char_grams(<span class="hljs-string">&quot;کتاب&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nbuckets chosen by sklearn:&quot;</span>, buckets_sklearn)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;buckets computed by hand :&quot;</span>, buckets_manual, <span class="hljs-string">&quot;| equal:&quot;</span>, buckets_sklearn == buckets_manual)
+
+<span class="hljs-comment"># 5) The model: score = bias + sum of weights of the present n-grams; sigmoid turns it into a probability.</span>
+<span class="hljs-keyword">for</span> score <span class="hljs-keyword">in</span> (-<span class="hljs-number">4</span>, -<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;score <span class="hljs-subst">{score:+d}</span> -&gt; probability <span class="hljs-subst">{<span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + math.exp(-score)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>اجرا:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_a_ngram_basics.py
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی (ترتیب حرف‌ها در ترمینال ممکن است برعکس دیده شود، ولی ترتیب منطقی همان است که نوشته شده):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">3-grams of &#x27;کتاب&#x27;: [&#x27;_کت&#x27;, &#x27;اب_&#x27;, &#x27;تاب&#x27;, &#x27;کتا&#x27;]
+
+Jaccard overlap of 3-gram sets (1 = identical, 0 = nothing shared):
+  کتاب vs کتاب‌ها: 0.38
+  کتاب vs کتابی: 0.50
+  کتاب vs دفتر: 0.00
+
+split() keeps the word whole: [&#x27;می\u200cخواهم&#x27;]
+regex \w+ cuts it at the ZWNJ: [&#x27;خواهم&#x27;, &#x27;می&#x27;]
+after normalize_fa: &#x27;می خواهم&#x27;
+
+same text, Arabic keyboard: 10 chars each, equal? False
+3-gram Jaccard without normalization: 0.38, with normalization: 1.00
+
+buckets chosen by sklearn: [274, 331, 836, 1003]
+buckets computed by hand : [274, 331, 836, 1003] | equal: True
+score -4 -&gt; probability 0.018
+score -1 -&gt; probability 0.269
+score +0 -&gt; probability 0.500
+score +1 -&gt; probability 0.731
+score +4 -&gt; probability 0.982
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-خروجی">خواندن خروجی</h3>
+<ul>
+<li>«کتاب» چهار تکه‌ی سه‌حرفی دارد: <code>_کت</code> و <code>اب_</code> تکه‌های مرزی‌اند و <code>کتا</code> و <code>تاب</code> تکه‌های داخلی.</li>
+<li>«کتاب» و «کتاب‌ها» با Jaccard برابر 0.38 و «کتاب» و «کتابی» با 0.50 شباهت دارند، ولی «کتاب» و «دفتر» هیچ تکه‌ی مشترکی ندارند (0.00). در سطح کلمه، هر سه جفت کاملاً متفاوت دیده می‌شدند.</li>
+<li>نیم‌فاصله (ZWNJ، یعنی نویسه‌ی نامرئی U+200C که بین دو بخش یک کلمه می‌آید): <code>split()</code> کلمه‌ی <code>می‌خواهم</code> را یکی نگه می‌دارد ولی عبارت منظم <code>\w+</code> آن را سر نیم‌فاصله می‌شکند. پس رفتار <a href="12-glossary.html#term-tokenize" class="term">tokenizer</a> به انتخاب ما بستگی دارد و باید ثابت باشد.</li>
+<li>کیبورد عربی: اگر کسی «کتاب فارسی» را با کیبورد عربی بنویسد، به چشم همان است ولی نویسه‌ها فرق دارند و Jaccard از 1.00 به 0.38 می‌افتد. بعد از normalization دوباره 1.00 می‌شود. تابع normalize را در بخش 2 می‌نویسیم.</li>
+<li><strong>hashing trick:</strong> معمولاً برای هر n-gram یک ستون در یک vocabulary (فهرست ثابت n-gramها) می‌سازند. این فهرست باید ذخیره شود و با داده‌ی جدید بزرگ می‌شود. به‌جای آن، هر n-gram را با یک <strong>تابع <a href="12-glossary.html#term-hash" class="term">hash</a></strong> به یک عدد بین 0 و <code>n_features - 1</code> تبدیل می‌کنیم؛ تابع hash هر رشته را به عددی ثابت می‌نگارد (ورودی یکسان همیشه همان عدد را می‌دهد). این عدد شماره‌ی ستون یا همان <strong>bucket</strong> است. در خروجی دیدی که bucketهای <code>HashingVectorizer</code> با محاسبه‌ی دستی <code>abs(murmurhash3_32(gram)) % n_features</code> دقیقاً یکی است (<a href="12-glossary.html#term-murmurhash" class="term"><code>murmurhash3_32</code></a> نام تابع hash مورد استفاده‌ی scikit-learn است؛ <code>%</code> باقی‌مانده‌ی تقسیم است و عدد را در بازه‌ی 0 تا <code>n_features - 1</code> نگه می‌دارد؛ <code>alternate_sign</code> و <code>norm</code> را در بخش 2 توضیح می‌دهیم؛ <code>norm=None</code> یعنی مقدارها را همان‌طور که شمرده شده‌اند نگه دار). ابزاری که در scikit-learn این کار را می‌کند <code>HashingVectorizer</code> نام دارد؛ در برابرش <code>CountVectorizer</code> قرار دارد که vocabulary می‌سازد و می‌شمارد. مزیت: vocabulary نداریم، حافظه ثابت است و بدون fit کردن روی داده‌ی جدید هم کار می‌کند. هزینه: دو n-gram مختلف ممکن است در یک bucket بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>) و از روی bucket نمی‌شود n-gram را برگرداند. اگر <code>n_features</code> به‌اندازه‌ی کافی بزرگ باشد، collision تقریباً اثری روی دقت ندارد و اگر خیلی کوچک باشد دقت افت می‌کند؛ تمرین 1 این را اندازه می‌گیرد.</li>
+</ul>
+<p><a id="linear-model"></a></p>
+<h3 id="مدل-خطی-و-sigmoid">مدل خطی و sigmoid</h3>
+<p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> برای هر bucket یک <strong>وزن</strong> (<a href="12-glossary.html#term-weight" class="term">weight</a>) یاد می‌گیرد. امتیاز یک متن برابر است با مجموع وزن‌های bucketهایی که در آن متن حاضرند (در فرمول زیر <code>xi</code> مقدار i‌امین bucket در بردار متن و <code>wi</code> وزن آن است)، به‌اضافه‌ی یک عدد ثابت <code>b</code> (به آن bias می‌گویند؛ نمره‌ی شروع وقتی هیچ n-gramی حاضر نباشد). مدلی که با این فرمول امتیاز را به احتمال تبدیل می‌کند، <strong><a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a></strong> نام دارد، با اینکه برای دسته‌بندی است و نه پیش‌بینی یک عدد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">score = b + w1*x1 + w2*x2 + ...
+P(class) = 1 / (1 + exp(-score))
+</code></pre>
+<div dir="rtl">
+<p>تابع <code>1 / (1 + exp(-score))</code> را <strong><a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a></strong> می‌نامند (توضیح کامل‌تر در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>). امتیاز بزرگ مثبت را به احتمال نزدیک 1 و امتیاز بزرگ منفی را به احتمال نزدیک 0 تبدیل می‌کند؛ پنج خط آخر خروجی همین را نشان می‌دهد. وزن مثبت یعنی «وجود این تکه از متن، احتمال این کلاس را بالا می‌برد». به همین دلیل مدل <strong>توضیح‌پذیر</strong> است و کل مدل فقط یک <a href="12-glossary.html#term-array" class="term">آرایه</a> از وزن‌هاست.</p>
+<p>وقتی بیش از دو کلاس داریم (مثل 10 دسته‌ی خبری)، به ازای هر کلاس یک مدل «این کلاس یا بقیه» داریم و بالاترین امتیاز برنده است. اسم این روش <a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a> است.</p>
+<p>دو ابزار برای آموزش این مدل داریم:</p>
+<ul>
+<li><code>LogisticRegression</code>: وزن‌ها را دقیق و قطعی پیدا می‌کند (الگوریتم بهینه‌سازش، یعنی <code>solver</code>، به‌طور پیش‌فرض <code>lbfgs</code> است). برای داده‌ی کوچک و متوسط عالی است.</li>
+<li><code>SGDClassifier(loss=&quot;log_loss&quot;)</code>: همان مدل logistic regression (آرگومان <code>loss=&quot;log_loss&quot;</code> یعنی تابع زیان یا loss، معیاری که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش آن را کم می‌کند؛ <code>log_loss</code> همان معیار logistic regression است) را با stochastic <a href="12-glossary.html#term-gradient-descent" class="term">gradient descent</a> می‌آموزد، یعنی داده را تکه‌تکه می‌بیند و وزن‌ها را کم‌کم اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است و با <code>partial_fit</code> یادگیری تدریجی را هم پشتیبانی می‌کند. در مستندات scikit-learn آمده که این کلاس چندکلاسه را به روش one-vs-all حل می‌کند.</li>
+</ul>
+<p>هر دو یک پارامتر <strong><a href="12-glossary.html#term-regularization" class="term">regularization</a></strong> دارند. regularization جریمه‌ای است که وزن‌ها را کوچک نگه می‌دارد تا مدل داده‌های آموزش را حفظ نکند (به <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a> نگاه کن). در <code>LogisticRegression</code> پارامتر <code>C</code> است و <code>C</code> بزرگ‌تر یعنی مدل آزادتر. در <code>SGDClassifier</code> پارامتر <code>alpha</code> است و جهتش برعکس است: <code>alpha</code> بزرگ‌تر یعنی مدل ساده‌تر. در این فصل برای داده‌ی خبری از <code>SGDClassifier</code> استفاده می‌کنیم، چون 80 هزار عنوان دارد.</p>
+</div>
+<p><a id="normalize-fa"></a></p>
+<div dir="rtl">
+<h2 id="2-نرمالسازی-متن-فارسی">2. نرمال‌سازی متن فارسی</h2>
+</div>
+<div dir="rtl">
+<p>فارسی چند دام دارد که n-gramها را خراب می‌کند. «ک» و «ی» فارسی با «ك» و «ي» عربی دو نویسه‌ی مختلف در <a href="12-glossary.html#term-unicode" class="term">Unicode</a> هستند، ولی چشم فرقشان را نمی‌بیند. اگر کاربر با کیبورد عربی تایپ کند، <code>کتاب</code> و <code>كتاب</code> برای مدل دو کلمه‌ی کاملاً متفاوت‌اند. جدول زیر مهم‌ترین موردها را نشان می‌دهد:</p>
+</div>
+<div dir="rtl">
+<div class="table-wrap"><table><thead>
+<tr>
+<th>مشکل</th>
+<th>نمونه</th>
+<th>کد Unicode</th>
+<th>کار <code>normalize_fa</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ي عربی به جای ی</td>
+<td><code>ي</code></td>
+<td>U+064A</td>
+<td>تبدیل به U+06CC</td>
+</tr>
+<tr>
+<td>ك عربی به جای ک</td>
+<td><code>ك</code></td>
+<td>U+0643</td>
+<td>تبدیل به U+06A9</td>
+</tr>
+<tr>
+<td>الف مقصوره</td>
+<td><code>ى</code></td>
+<td>U+0649</td>
+<td>تبدیل به U+06CC</td>
+</tr>
+<tr>
+<td>همزه‌ی عربی روی الف و واو و تای مربوطه</td>
+<td><code>أ</code>، <code>إ</code>، <code>ؤ</code>، <code>ة</code></td>
+<td>U+0623، U+0625، U+0624، U+0629</td>
+<td>تبدیل به <code>ا</code>، <code>ا</code>، <code>و</code>، <code>ه</code></td>
+</tr>
+<tr>
+<td>ZWNJ (نیم‌فاصله)</td>
+<td><code>می‌خواهم</code></td>
+<td>U+200C</td>
+<td>تبدیل به فاصله</td>
+</tr>
+<tr>
+<td>ارقام فارسی و عربی</td>
+<td><code>۱۲۳</code> و <code>١٢٣</code></td>
+<td>U+06F0 تا U+06F9 و U+0660 تا U+0669</td>
+<td>تبدیل به <a href="12-glossary.html#term-ascii" class="term">ASCII</a> (<code>123</code>)</td>
+</tr>
+<tr>
+<td>تطویل و اعراب</td>
+<td><code>جـالب</code>، <code>ً</code></td>
+<td>U+0640، U+064B تا U+065F</td>
+<td>حذف</td>
+</tr>
+<tr>
+<td>نویسه‌ی خراب</td>
+<td><code>�</code></td>
+<td>U+FFFD</td>
+<td>تبدیل به فاصله</td>
+</tr>
+</tbody>
+</table></div></div>
+<div dir="rtl">
+<p>چرا ZWNJ را به فاصله تبدیل می‌کنیم و حذفش نمی‌کنیم؟ در متن واقعی گاهی نیم‌فاصله و گاهی فاصله‌ی معمولی می‌زنند و می‌خواهیم <code>می‌خواهم</code> و <code>می خواهم</code> یک شکل شوند. تمرین 3 هر دو انتخاب را روی داده‌ی واقعی مقایسه می‌کند و می‌بینی که در آن داده فرقی ندارد؛ مهم این است که انتخاب ثابت و مستند باشد.</p>
+<p>قانون ساده: <strong>همان normalization که روی داده‌ی آموزش اجرا می‌کنی باید در <a href="12-glossary.html#term-production" class="term">production</a> هم روی ورودی اجرا شود.</strong> بهتر است آن را یک تابع واحد و تست‌شده کنی و در <a href="12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم عیناً بازنویسی و با همان نمونه‌ها تست کنی (در <a href="09-model-lifecycle.html">فصل 9</a> می‌بینی).</p>
+<p>اگر ابزار آماده می‌خواهی، کتابخانه‌ی <code>hazm</code> یک <code>Normalizer</code> دارد. در آزمایشی جدا، <code>hazm</code> نسخه‌ی 0.12.1 روی Python 3.14 نصب شد و <code>ك</code> و <code>ي</code> را درست اصلاح کرد و نیم‌فاصله را نگه داشت، ولی ارقام را فارسی (<code>۱۲۳</code>) کرد، در حالی که ما <a href="12-glossary.html#term-ascii" class="term">ASCII</a> می‌خواهیم. چون می‌خواهیم کنترل دقیق داشته باشیم و بدون وابستگی اضافه کار کنیم، در این آموزش normalization را با Python ساده می‌نویسیم و <code>hazm</code> را به پروژه اضافه نمی‌کنیم.</p>
+<p>حالا فایل مشترک فصل را ببین. load کردن داده، normalization و ساخت feature را یک‌جا نگه می‌دارد تا کد تکراری نداشته باشیم. تابع <code>load_news</code> سه ستون خام را فقط یک بار می‌خواند و یک فایل <a href="12-glossary.html#term-parquet" class="term">parquet</a> کوچک در <code>outputs/</code> کش می‌کند (نوشتن با فایل موقت و <code>replace</code> انجام می‌شود تا اگر دو اجرا هم‌زمان باشند، فایل نیمه‌کاره نماند).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared helpers for chapter 02: data loading, Persian normalization, the hashed feature pipeline.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> sys
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> HashingVectorizer
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> FeatureUnion
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED, dataset_dir, dataset_file, out_dir  <span class="hljs-comment"># noqa: F401  (SEED is re-exported)</span>
+
+<span class="hljs-comment"># Windows consoles default to cp1252: make printing Persian text safe.</span>
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">hasattr</span>(sys.stdout, <span class="hljs-string">&quot;reconfigure&quot;</span>):
+    sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+ZWNJ = <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x200C</span>)  <span class="hljs-comment"># zero-width non-joiner (نیم‌فاصله)</span>
+
+<span class="hljs-comment"># ---------------------------------------------------------------- data loaders</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_sms</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;SMS Spam Collection -&gt; columns text, y (1 = spam, 0 = ham).&quot;&quot;&quot;</span>
+    path = dataset_file(<span class="hljs-string">&quot;sms-spam&quot;</span>, <span class="hljs-string">&quot;SMSSpamCollection&quot;</span>)
+    <span class="hljs-comment"># quoting=3 means &quot;treat quote characters as normal text&quot; (SMS texts contain stray quotes)</span>
+    df = pd.read_csv(path, sep=<span class="hljs-string">&quot;\t&quot;</span>, header=<span class="hljs-literal">None</span>, names=[<span class="hljs-string">&quot;label&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>], quoting=<span class="hljs-number">3</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+    df[<span class="hljs-string">&quot;y&quot;</span>] = (df[<span class="hljs-string">&quot;label&quot;</span>] == <span class="hljs-string">&quot;spam&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-keyword">return</span> df[[<span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>]]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_dksf</span>() -&gt; <span class="hljs-built_in">tuple</span>[pd.DataFrame, pd.DataFrame]:
+    <span class="hljs-string">&quot;&quot;&quot;Digikala/SnappFood comments: label 0 = negative, 1 = positive, 2 = neutral.&quot;&quot;&quot;</span>
+    train = pd.read_parquet(dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;train.parquet&quot;</span>))
+    test = pd.read_parquet(dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;test.parquet&quot;</span>))
+    <span class="hljs-keyword">return</span> train, test
+
+
+<span class="hljs-comment"># The 9 big news topics we want to recognise; every other category is merged into &quot;other&quot;.</span>
+NEWS_TOPICS = [<span class="hljs-string">&quot;Oil-Energy&quot;</span>, <span class="hljs-string">&quot;Local&quot;</span>, <span class="hljs-string">&quot;Economy&quot;</span>, <span class="hljs-string">&quot;International&quot;</span>, <span class="hljs-string">&quot;Society&quot;</span>, <span class="hljs-string">&quot;Sports&quot;</span>,
+               <span class="hljs-string">&quot;Science-Technology&quot;</span>, <span class="hljs-string">&quot;Politics&quot;</span>, <span class="hljs-string">&quot;Art-Culture&quot;</span>]
+NEWS_DROPPED = <span class="hljs-string">&quot;Banking-Insurance&quot;</span>  <span class="hljs-comment"># dropped: this tutorial stays away from banking topics</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_news</span>() -&gt; <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, pd.DataFrame]:
+    <span class="hljs-string">&quot;&quot;&quot;PnSummary news titles -&gt; {&#x27;train&#x27;,&#x27;dev&#x27;,&#x27;test&#x27;} with columns title, category, y.
+
+    Reading the 350 MB of CSV text takes a while, so the two columns we need are cached
+    once as a small parquet file in outputs/ (written atomically).
+    &quot;&quot;&quot;</span>
+    cache = out_dir() / <span class="hljs-string">&quot;ch02_news_titles.parquet&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> cache.exists():
+        root = dataset_dir(<span class="hljs-string">&quot;pn-summary&quot;</span>) / <span class="hljs-string">&quot;pn_summary&quot;</span>
+        parts = []
+        <span class="hljs-keyword">for</span> split <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;dev&quot;</span>, <span class="hljs-string">&quot;test&quot;</span>):
+            df = pd.read_csv(root / <span class="hljs-string">f&quot;<span class="hljs-subst">{split}</span>.csv&quot;</span>, sep=<span class="hljs-string">&quot;\t&quot;</span>, usecols=[<span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;category&quot;</span>])
+            df[<span class="hljs-string">&quot;split&quot;</span>] = split
+            parts.append(df)
+        tmp = cache.with_suffix(<span class="hljs-string">&quot;.tmp&quot;</span>)
+        pd.concat(parts, ignore_index=<span class="hljs-literal">True</span>).to_parquet(tmp)
+        tmp.replace(cache)
+    all_df = pd.read_parquet(cache)
+    all_df = all_df[all_df.category != NEWS_DROPPED].copy()
+    all_df[<span class="hljs-string">&quot;y&quot;</span>] = np.where(all_df.category.isin(NEWS_TOPICS), all_df.category, <span class="hljs-string">&quot;other&quot;</span>)
+    <span class="hljs-keyword">return</span> {s: g.drop(columns=<span class="hljs-string">&quot;split&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>) <span class="hljs-keyword">for</span> s, g <span class="hljs-keyword">in</span> all_df.groupby(<span class="hljs-string">&quot;split&quot;</span>)}
+
+
+<span class="hljs-comment"># ---------------------------------------------------------------- Persian normalization</span>
+_AR_TO_FA = {
+    <span class="hljs-number">0x064A</span>: <span class="hljs-string">&quot;ی&quot;</span>,  <span class="hljs-comment"># ARABIC LETTER YEH -&gt; Persian yeh</span>
+    <span class="hljs-number">0x0649</span>: <span class="hljs-string">&quot;ی&quot;</span>,  <span class="hljs-comment"># ALEF MAKSURA -&gt; Persian yeh</span>
+    <span class="hljs-number">0x0643</span>: <span class="hljs-string">&quot;ک&quot;</span>,  <span class="hljs-comment"># ARABIC LETTER KAF -&gt; Persian keheh</span>
+    <span class="hljs-number">0x0623</span>: <span class="hljs-string">&quot;ا&quot;</span>,  <span class="hljs-comment"># alef with hamza above -&gt; alef</span>
+    <span class="hljs-number">0x0625</span>: <span class="hljs-string">&quot;ا&quot;</span>,  <span class="hljs-comment"># alef with hamza below -&gt; alef</span>
+    <span class="hljs-number">0x0624</span>: <span class="hljs-string">&quot;و&quot;</span>,  <span class="hljs-comment"># waw with hamza -&gt; waw</span>
+    <span class="hljs-number">0x0629</span>: <span class="hljs-string">&quot;ه&quot;</span>,  <span class="hljs-comment"># teh marbuta -&gt; heh</span>
+}
+<span class="hljs-comment"># Persian digits U+06F0..U+06F9 and Arabic-Indic digits U+0660..U+0669 -&gt; ASCII 0..9</span>
+_DIGITS = {<span class="hljs-number">0x06F0</span> + i: <span class="hljs-built_in">str</span>(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>)} | {<span class="hljs-number">0x0660</span> + i: <span class="hljs-built_in">str</span>(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>)}
+<span class="hljs-comment"># harakat U+064B..U+065F, superscript alef U+0670 and tatweel U+0640</span>
+_DIACRITICS = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">&quot;[&quot;</span> + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x064B</span>) + <span class="hljs-string">&quot;-&quot;</span> + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x065F</span>) + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0670</span>) + <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0640</span>) + <span class="hljs-string">&quot;]&quot;</span>)
+_SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\s+&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">normalize_fa</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Map Arabic letter variants to Persian, digits to ASCII, ZWNJ to a space, strip marks.&quot;&quot;&quot;</span>
+    text = text.translate(_AR_TO_FA).translate(_DIGITS)
+    text = _DIACRITICS.sub(<span class="hljs-string">&quot;&quot;</span>, text)
+    text = text.replace(ZWNJ, <span class="hljs-string">&quot; &quot;</span>).replace(<span class="hljs-built_in">chr</span>(<span class="hljs-number">0xFFFD</span>), <span class="hljs-string">&quot; &quot;</span>)  <span class="hljs-comment"># ZWNJ and broken bytes</span>
+    <span class="hljs-keyword">return</span> _SPACES.sub(<span class="hljs-string">&quot; &quot;</span>, text).strip()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">to_arabic_keyboard</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Simulate typing on an Arabic keyboard layout: Persian yeh/kaf become Arabic yeh/kaf.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> text.replace(<span class="hljs-string">&quot;ی&quot;</span>, <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x064A</span>)).replace(<span class="hljs-string">&quot;ک&quot;</span>, <span class="hljs-built_in">chr</span>(<span class="hljs-number">0x0643</span>))
+
+
+<span class="hljs-comment"># ---------------------------------------------------------------- features</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">hashed_features</span>(<span class="hljs-params">n_features: <span class="hljs-built_in">int</span> = <span class="hljs-number">2</span>**<span class="hljs-number">18</span>, char: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span>, word: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span></span>) -&gt; FeatureUnion:
+    <span class="hljs-string">&quot;&quot;&quot;Char n-grams (3-5, word-bounded) + word 1-2 grams, both hashed into n_features buckets.
+
+    HashingVectorizer is stateless: there is no vocabulary to store or fit.
+    alternate_sign=False keeps all values non-negative (easier to read weights).
+    `char` / `word` switch each block off (used for the ablation study).
+    &quot;&quot;&quot;</span>
+    blocks = []
+    <span class="hljs-keyword">if</span> char:
+        blocks.append((<span class="hljs-string">&quot;char&quot;</span>, HashingVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), lowercase=<span class="hljs-literal">True</span>,
+                                                 n_features=n_features, alternate_sign=<span class="hljs-literal">False</span>, norm=<span class="hljs-string">&quot;l2&quot;</span>)))
+    <span class="hljs-keyword">if</span> word:
+        blocks.append((<span class="hljs-string">&quot;word&quot;</span>, HashingVectorizer(analyzer=<span class="hljs-string">&quot;word&quot;</span>, ngram_range=(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>), lowercase=<span class="hljs-literal">True</span>,
+                                                 n_features=n_features, alternate_sign=<span class="hljs-literal">False</span>, norm=<span class="hljs-string">&quot;l2&quot;</span>,
+                                                 token_pattern=<span class="hljs-string">r&quot;(?u)\b\w+\b&quot;</span>)))
+    <span class="hljs-keyword">return</span> FeatureUnion(blocks)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">precision_recall_at</span>(<span class="hljs-params">y_true, proba, threshold: <span class="hljs-built_in">float</span></span>) -&gt; <span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>, <span class="hljs-built_in">int</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Precision/recall of the positive class when predicting positive for proba &gt;= threshold.&quot;&quot;&quot;</span>
+    pred = np.asarray(proba) &gt;= threshold
+    y_true = np.asarray(y_true).astype(<span class="hljs-built_in">bool</span>)
+    tp = <span class="hljs-built_in">int</span>((pred &amp; y_true).<span class="hljs-built_in">sum</span>())
+    fp = <span class="hljs-built_in">int</span>((pred &amp; ~y_true).<span class="hljs-built_in">sum</span>())
+    fn = <span class="hljs-built_in">int</span>((~pred &amp; y_true).<span class="hljs-built_in">sum</span>())
+    precision = tp / (tp + fp) <span class="hljs-keyword">if</span> tp + fp <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>)
+    recall = tp / (tp + fn) <span class="hljs-keyword">if</span> tp + fn <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>)
+    <span class="hljs-keyword">return</span> precision, recall, <span class="hljs-built_in">int</span>(pred.<span class="hljs-built_in">sum</span>())
+</code></pre>
+<div dir="rtl">
+<p>نکته‌هایی درباره‌ی این فایل:</p>
+<ul>
+<li><code>FeatureUnion</code> دو <code>HashingVectorizer</code> را کنار هم می‌گذارد: یکی <code>char_wb</code> با n-gramهای 3 تا 5 حرفی و یکی word با 1 تا 2 کلمه. هر بلوک <bdi><code>2**18</code></bdi> (یعنی 262144) bucket دارد. پارامترهای <code>char</code> و <code>word</code> یکی از دو بلوک را خاموش می‌کنند تا بتوانیم اثر هرکدام را جدا اندازه بگیریم.</li>
+<li><code>alternate_sign=False</code> یعنی همه‌ی مقدارها نامنفی‌اند و وزن‌ها راحت‌تر خوانده می‌شوند. مقدار پیش‌فرض (<code>True</code>) با علامت <bdi>±1</bdi> اثر collision را در <a href="12-glossary.html#term-mean" class="term">میانگین</a> خنثی می‌کند؛ ما سادگی را انتخاب کردیم.</li>
+<li><code>norm=&quot;l2&quot;</code> طول بردار هر متن را 1 می‌کند تا متن‌های بلند فقط به‌خاطر طولشان امتیاز بزرگ نگیرند.</li>
+<li><code>HashingVectorizer</code> بی‌حالت (<a href="12-glossary.html#term-stateless" class="term">stateless</a>) است: <code>fit</code> فقط پارامترها را چک می‌کند و چیزی یاد نمی‌گیرد.</li>
+<li><code>precision_recall_at(y_true, proba, threshold)</code> برای کلاس مثبت می‌شمارد چند پیام درست مثبت (TP)، مثبت اشتباه (FP) و مثبت‌ازدست‌رفته (FN) شده‌اند و از آن‌ها precision و recall را می‌سازد (<a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). <code>proba &gt;= threshold</code> یعنی «اگر احتمال از آستانه کمتر نبود، مثبت بگو». اگر مخرج صفر شود (مثلاً هیچ پیامی مثبت اعلام نشده)، به‌جای خطا <code>nan</code> (یعنی «عدد نامعتبر») برمی‌گرداند.</li>
+</ul>
+</div>
+<p><a id="pnsummary"></a></p>
+<div dir="rtl">
+<h2 id="3-دادهی-اصلی-عنوان-خبرهای-فارسی-pnsummary">3. داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)</h2>
+</div>
+<div dir="rtl">
+<p><strong>داده.</strong> <code>PnSummary</code> خبرهای شش خبرگزاری فارسی را با عنوان، متن، خلاصه و دسته (category) دارد. ما فقط دو ستون <code>title</code> و <code>category</code> را لازم داریم. split رسمی آن سه بخش دارد: train با حدود 82 هزار، <a href="12-glossary.html#term-dev" class="term">dev</a> با 5.6 هزار و test با 5.6 هزار عنوان (بعد از حذف یک دسته که پایین می‌گوییم، در خروجی train را 81291 می‌بینی). بخش dev همان <strong>validation</strong> ماست: داده‌ای که برای انتخاب تنظیمات مدل استفاده می‌شود و test را برای گزارش نهایی دست‌نخورده نگه می‌دارد (به <a href="01-stats-ml-fundamentals.html#train-val-test">train/validation/test</a> نگاه کن). این فایل تاریخ ندارد، پس نمی‌توانیم <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> بسازیم و از split رسمی استفاده می‌کنیم.</p>
+<p><strong>تعریف مسئله.</strong> دسته‌ها 18 تا هستند و خیلی نامتوازن‌اند: بعد از ادغام‌هایی که پایین می‌گوییم، سهم کلاس‌ها از 19.5 درصد (<code>Oil-Energy</code>) تا 3.6 درصد (<code>Art-Culture</code>) تغییر می‌کند. به این وضعیت <strong>class imbalance</strong> می‌گوییم و مشکلش این است که <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> (نسبت پیش‌بینی‌های درست؛ <a href="01-stats-ml-fundamentals.html#accuracy">توضیح</a>) گول می‌زند: مدلی که همیشه «نفت و انرژی» بگوید، 19.5 درصد درست می‌گوید بدون اینکه چیزی یاد گرفته باشد. به چنین مدلی <strong><a href="12-glossary.html#term-baseline" class="term">baseline</a></strong> (خط پایه‌ی مقایسه) می‌گویند و هر مدلی باید از آن بهتر باشد (<a href="01-stats-ml-fundamentals.html#baseline">baseline</a>).</p>
+<p>برای ساده‌تر شدن، تصمیم‌های زیر را گرفتیم:</p>
+<ul>
+<li>9 دسته‌ی بزرگ را نگه می‌داریم: <code>Oil-Energy</code>، <code>Local</code>، <code>Economy</code>، <code>International</code>، <code>Society</code>، <code>Sports</code>، <code>Science-Technology</code>، <code>Politics</code> و <code>Art-Culture</code>.</li>
+<li>8 دسته‌ی کوچک (مثل <code>Health</code> و <code>Tourism</code>) را در یک کلاس <code>other</code> ادغام می‌کنیم. کلاس <code>other</code> چند موضوع نامرتبط را با هم دارد، پس ذاتاً سخت است.</li>
+<li>دسته‌ی <code>Banking-Insurance</code> را حذف می‌کنیم تا این آموزش از موضوع‌های بانکی دور بماند.</li>
+</ul>
+<p>اسکریپت زیر این کارها را می‌کند. اول baseline را حساب می‌کند. دوم نشت داده را بررسی می‌کند: اگر یک عنوان هم در train و هم در dev یا test باشد، مدل آن را «حفظ» کرده و نمره‌ی ما خوش‌بینانه می‌شود (به <a href="01-stats-ml-fundamentals.html#leakage">leakage</a> نگاه کن). سوم <code>alpha</code> را روی dev انتخاب می‌کند. چهارم یک <strong><a href="12-glossary.html#term-ablation" class="term">ablation</a></strong> می‌کند، یعنی ویژگی‌ها را یکی‌یکی کم و زیاد می‌کند تا ببیند هرکدام چقدر اثر دارد: فقط word، فقط char و هر دو؛ با normalization و بدون آن. سه <strong><a href="12-glossary.html#term-stress-test" class="term">stress test</a></strong> هم اجرا می‌کنیم، یعنی ورودی را عمداً خراب می‌کنیم تا ببینیم مدل کجا می‌شکند: تایپ با کیبورد عربی، حذف یک حرف از 30 درصد کلمه‌ها (غلط تایپی) و حذف نیم‌فاصله.</p>
+<p>چند نکته برای خواندن کدِ scikit-learn: <code>make_pipeline(a, b)</code> مرحله‌ها را پشت‌سرهم می‌چیند (اینجا اول متن را به بردار تبدیل می‌کند و بعد بردار را به مدل می‌دهد)؛ <code>.fit(متن‌ها, برچسب‌ها)</code> آموزش می‌دهد؛ <code>.predict(...)</code> برچسب پیش‌بینی‌شده را برمی‌گرداند؛ <code>.predict_proba(...)</code> جدولی با یک ردیف برای هر متن و یک ستون برای هر کلاس می‌دهد که احتمال آن کلاس است (ترتیب ستون‌ها در <code>model.classes_</code> است). در کد پایین <code>SGDClassifier(..., max_iter=20, tol=None, random_state=SEED)</code> یعنی: حداکثر 20 بار کل داده را مرور کن (<code>max_iter</code>)، به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو (<code>tol=None</code>)، و برای تکرارپذیری نتیجه تصادف را با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت کن (<code>random_state</code>).</p>
+<p>معیار مقایسه <strong><a href="12-glossary.html#term-f1" class="term">macro-F1</a></strong> است. F1 برای هر کلاس میانگین هماهنگ (harmonic mean، میانگینی که به عدد کوچک‌تر نزدیک‌تر است) precision و recall آن کلاس است (<code>F1 = 2·P·R / (P+R)</code>؛ مثلاً P برابر 0.9 و R برابر 0.1 فقط F1 برابر 0.18 می‌دهد) و <a href="12-glossary.html#term-macro-f1" class="term">macro-F1</a> میانگین ساده‌ی F1 همه‌ی کلاس‌هاست، پس کلاس کوچک به‌اندازه‌ی کلاس بزرگ وزن دارد (<a href="01-stats-ml-fundamentals.html#precision-recall">precision و recall</a>). برای داده‌ی نامتوازن بهتر از accuracy است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part B: Persian news titles (PnSummary), hashed n-grams, ablation study on the dev split.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> time
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> SGDClassifier
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> accuracy_score, f1_score
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, ZWNJ, hashed_features, load_news, normalize_fa, to_arabic_keyboard
+
+news = load_news()
+train, dev, test = news[<span class="hljs-string">&quot;train&quot;</span>], news[<span class="hljs-string">&quot;dev&quot;</span>], news[<span class="hljs-string">&quot;test&quot;</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rows train/dev/test:&quot;</span>, <span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(dev), <span class="hljs-built_in">len</span>(test))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;share of each class in train:&quot;</span>)
+<span class="hljs-built_in">print</span>(train.y.value_counts(normalize=<span class="hljs-literal">True</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).to_string())
+
+<span class="hljs-comment"># 1) Baseline: always answer with the most common class.</span>
+majority = train.y.value_counts().idxmax()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nmajority baseline (&#x27;<span class="hljs-subst">{majority}</span>&#x27;) accuracy on dev: <span class="hljs-subst">{(dev.y == majority).mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 2) Leakage check: the same title (after normalization) must not live in two splits.</span>
+<span class="hljs-keyword">for</span> df <span class="hljs-keyword">in</span> (train, dev, test):
+    df[<span class="hljs-string">&quot;norm&quot;</span>] = df.title.<span class="hljs-built_in">map</span>(normalize_fa)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;duplicate titles inside train:&quot;</span>, <span class="hljs-built_in">int</span>(train.norm.duplicated().<span class="hljs-built_in">sum</span>()))
+train = train.drop_duplicates(<span class="hljs-string">&quot;norm&quot;</span>)
+in_train = <span class="hljs-built_in">set</span>(train.norm)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;dev titles also in train:&quot;</span>, <span class="hljs-built_in">int</span>(dev.norm.isin(in_train).<span class="hljs-built_in">sum</span>()),
+      <span class="hljs-string">&quot;| test titles also in train:&quot;</span>, <span class="hljs-built_in">int</span>(test.norm.isin(in_train).<span class="hljs-built_in">sum</span>()))
+dev = dev[~dev.norm.isin(in_train)].reset_index(drop=<span class="hljs-literal">True</span>)
+test = test[~test.norm.isin(in_train)].reset_index(drop=<span class="hljs-literal">True</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after cleaning, train/dev/test:&quot;</span>, <span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(dev), <span class="hljs-built_in">len</span>(test))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">make_model</span>(<span class="hljs-params">alpha: <span class="hljs-built_in">float</span>, **features</span>):
+    clf = SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=alpha, max_iter=<span class="hljs-number">20</span>, tol=<span class="hljs-literal">None</span>, random_state=SEED)
+    <span class="hljs-keyword">return</span> make_pipeline(hashed_features(<span class="hljs-number">2</span>**<span class="hljs-number">18</span>, **features), clf)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">model, texts, y</span>):
+    pred = model.predict(texts)
+    <span class="hljs-keyword">return</span> accuracy_score(y, pred), f1_score(y, pred, average=<span class="hljs-string">&quot;macro&quot;</span>)
+
+
+<span class="hljs-comment"># 3) Regularization strength alpha, chosen on dev (smaller alpha = freer model).</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nalpha     accuracy  macro-F1  (dev, char+word, normalized)&quot;</span>)
+best_alpha, best_f1 = <span class="hljs-literal">None</span>, -<span class="hljs-number">1.0</span>
+<span class="hljs-keyword">for</span> alpha <span class="hljs-keyword">in</span> (<span class="hljs-number">1e-5</span>, <span class="hljs-number">1e-6</span>, <span class="hljs-number">1e-7</span>):
+    acc, f1 = score(make_model(alpha).fit(train.norm, train.y), dev.norm, dev.y)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{alpha:&lt;9g}</span> <span class="hljs-subst">{acc:<span class="hljs-number">8.3</span>f}</span>  <span class="hljs-subst">{f1:<span class="hljs-number">8.3</span>f}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> f1 &gt; best_f1:
+        best_alpha, best_f1 = alpha, f1
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;chosen alpha:&quot;</span>, best_alpha)
+
+<span class="hljs-comment"># 4) Ablation: which kind of n-gram carries the signal? And does normalization matter?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nfeatures   text        accuracy  macro-F1  fit seconds&quot;</span>)
+models = {}
+<span class="hljs-keyword">for</span> name, kw <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;word only&quot;</span>, <span class="hljs-built_in">dict</span>(char=<span class="hljs-literal">False</span>)), (<span class="hljs-string">&quot;char only&quot;</span>, <span class="hljs-built_in">dict</span>(word=<span class="hljs-literal">False</span>)), (<span class="hljs-string">&quot;char+word&quot;</span>, {})]:
+    <span class="hljs-keyword">for</span> text_col <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;norm&quot;</span>):
+        t0 = time.perf_counter()
+        m = make_model(best_alpha, **kw).fit(train[text_col], train.y)
+        acc, f1 = score(m, dev[text_col], dev.y)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:10s}</span> <span class="hljs-subst">{text_col:10s}</span> <span class="hljs-subst">{acc:<span class="hljs-number">8.3</span>f}</span>  <span class="hljs-subst">{f1:<span class="hljs-number">8.3</span>f}</span>  <span class="hljs-subst">{time.perf_counter() - t0:<span class="hljs-number">8.1</span>f}</span>&quot;</span>)
+        models[(name, text_col)] = m
+
+<span class="hljs-comment"># 5) Stress test: the dev titles typed on an Arabic keyboard (Arabic yeh/kaf instead of Persian).</span>
+typed = dev.title.<span class="hljs-built_in">map</span>(to_arabic_keyboard)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nArabic-keyboard stress test (dev, char+word):&quot;</span>)
+acc, f1 = score(models[(<span class="hljs-string">&quot;char+word&quot;</span>, <span class="hljs-string">&quot;title&quot;</span>)], typed, dev.y)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  model trained on raw text, raw input        : macro-F1=<span class="hljs-subst">{f1:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+acc, f1 = score(models[(<span class="hljs-string">&quot;char+word&quot;</span>, <span class="hljs-string">&quot;norm&quot;</span>)], typed.<span class="hljs-built_in">map</span>(normalize_fa), dev.y)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  model trained on normalized, normalized input: macro-F1=<span class="hljs-subst">{f1:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 6) Noise that real users produce: typos (one letter deleted in 30% of the words) and a missing</span>
+<span class="hljs-comment">#    ZWNJ (&quot;می‌خواهم&quot; typed as &quot;میخواهم&quot;). Compare the three feature sets, all trained on clean text.</span>
+rng = np.random.default_rng(SEED)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">add_typos</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    words = text.split(<span class="hljs-string">&quot; &quot;</span>)
+    <span class="hljs-keyword">for</span> i, w <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(words):
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(w) &gt;= <span class="hljs-number">4</span> <span class="hljs-keyword">and</span> rng.random() &lt; <span class="hljs-number">0.3</span>:
+            j = <span class="hljs-built_in">int</span>(rng.integers(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(w) - <span class="hljs-number">1</span>))
+            words[i] = w[:j] + w[j + <span class="hljs-number">1</span>:]
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot; &quot;</span>.join(words)
+
+
+noisy = {<span class="hljs-string">&quot;typos&quot;</span>: dev.title.<span class="hljs-built_in">map</span>(add_typos), <span class="hljs-string">&quot;no ZWNJ&quot;</span>: dev.title.<span class="hljs-built_in">str</span>.replace(ZWNJ, <span class="hljs-string">&quot;&quot;</span>, regex=<span class="hljs-literal">False</span>)}
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nmacro-F1 on noisy dev titles (models trained on clean normalized text):&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;features   clean   typos   no ZWNJ&quot;</span>)
+<span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;word only&quot;</span>, <span class="hljs-string">&quot;char only&quot;</span>, <span class="hljs-string">&quot;char+word&quot;</span>):
+    m = models[(name, <span class="hljs-string">&quot;norm&quot;</span>)]
+    row = [score(m, dev.norm, dev.y)[<span class="hljs-number">1</span>]] + [score(m, s.<span class="hljs-built_in">map</span>(normalize_fa), dev.y)[<span class="hljs-number">1</span>] <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> noisy.values()]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:10s}</span> &quot;</span> + <span class="hljs-string">&quot;  &quot;</span>.join(<span class="hljs-string">f&quot;<span class="hljs-subst">{v:<span class="hljs-number">6.3</span>f}</span>&quot;</span> <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> row))
+
+<span class="hljs-comment"># 7) Which classes are hard? Per-class F1 on dev.</span>
+pred = models[(<span class="hljs-string">&quot;char+word&quot;</span>, <span class="hljs-string">&quot;norm&quot;</span>)].predict(dev.norm)
+per_class = pd.Series(f1_score(dev.y, pred, average=<span class="hljs-literal">None</span>, labels=<span class="hljs-built_in">sorted</span>(dev.y.unique())),
+                      index=<span class="hljs-built_in">sorted</span>(dev.y.unique())).<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nper-class F1 on dev:&quot;</span>)
+<span class="hljs-built_in">print</span>(per_class.sort_values().to_string())
+</code></pre>
+<div dir="rtl">
+<p>اجرا (حدود چند دقیقه طول می‌کشد؛ بار اول خواندن <a href="12-glossary.html#term-csv" class="term">CSV</a> هم اضافه می‌شود):</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_b_news_baseline.py
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی (ستون fit seconds روی ماشین تو فرق می‌کند):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows train/dev/test: 81291 5542 5543
+share of each class in train:
+y
+Oil-Energy            0.195
+Local                 0.171
+Economy               0.110
+International         0.108
+Society               0.096
+other                 0.089
+Sports                0.074
+Science-Technology    0.071
+Politics              0.050
+Art-Culture           0.036
+
+majority baseline (&#x27;Oil-Energy&#x27;) accuracy on dev: 0.195
+duplicate titles inside train: 39
+dev titles also in train: 6 | test titles also in train: 5
+after cleaning, train/dev/test: 81252 5536 5538
+
+alpha     accuracy  macro-F1  (dev, char+word, normalized)
+1e-05        0.699     0.680
+1e-06        0.704     0.690
+1e-07        0.686     0.670
+chosen alpha: 1e-06
+
+features   text        accuracy  macro-F1  fit seconds
+word only  title         0.695     0.680       8.3
+word only  norm          0.697     0.680      10.5
+char only  title         0.692     0.676      26.0
+char only  norm          0.689     0.673      39.5
+char+word  title         0.704     0.689      45.2
+char+word  norm          0.704     0.690      39.0
+
+Arabic-keyboard stress test (dev, char+word):
+  model trained on raw text, raw input        : macro-F1=0.564
+  model trained on normalized, normalized input: macro-F1=0.690
+
+macro-F1 on noisy dev titles (models trained on clean normalized text):
+features   clean   typos   no ZWNJ
+word only   0.680   0.611   0.664
+char only   0.673   0.619   0.667
+char+word   0.690   0.633   0.678
+
+per-class F1 on dev:
+other                 0.480
+Politics              0.560
+Economy               0.594
+Society               0.641
+Local                 0.674
+Science-Technology    0.703
+International         0.727
+Art-Culture           0.757
+Oil-Energy            0.846
+Sports                0.915
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
+<ul>
+<li><strong>baseline:</strong> accuracy برابر 0.195 است. هر عدد بالاتر یعنی مدل چیزی یاد گرفته.</li>
+<li><strong>نشت داده:</strong> در split رسمی این مجموعه‌داده مشکل کمی هست: 39 عنوان تکراری درون train و 6 عنوان dev و 5 عنوان test که در train هم هستند. این‌ها را حذف کردیم. در مجموعه‌داده‌ی بعدی (نظرهای فارسی) وضع خیلی بدتر است، پس همیشه چک کن.</li>
+<li><strong>alpha:</strong> (<code>1e-6</code> نماد علمی و یعنی 0.000001؛ برای پارامتر regularization معمولاً چند توان 10 را امتحان می‌کنند و بعد در اطراف بهترینشان دقیق‌تر می‌شوند.) از سه مقدار، <code>1e-06</code> روی dev بهترین macro-F1 را داد (0.690). این انتخاب را فقط با dev کردیم، نه با test.</li>
+<li><strong>ablation:</strong> روی عنوان‌های تمیز، تفاوت‌ها کوچک‌اند: word only برابر 0.680، char only برابر 0.673 و هر دو با هم 0.690. یعنی ترکیب کمی بهتر است (حدود 0.01 یا «یک امتیاز») و normalization روی داده‌ی تمیز اثری ندارد (0.689 در برابر 0.690). این را صادقانه بپذیر: char n-gram جادو نیست.</li>
+<li><strong>کیبورد عربی:</strong> وقتی همان عنوان‌ها با <code>ي</code> و <code>ك</code> تایپ شوند، مدلی که روی متن خام آموزش دیده به 0.564 می‌افتد و مدل normalize‌شده روی 0.690 می‌ماند. normalization یک <strong>بیمه</strong> است، نه یک بهبود خودبه‌خود.</li>
+<li><strong>غلط تایپی و نیم‌فاصله:</strong> با حذف یک حرف از 30 درصد کلمه‌ها، macro-F1 مدل word-only از 0.680 به 0.611 (افت 0.069) و مدل char-only از 0.673 به 0.619 (افت 0.054) می‌رسد. ترکیب هر دو با 0.633 بهترین است. اگر نیم‌فاصله حذف شود، افت‌ها کوچک‌ترند: 0.664 و 0.667 و 0.678. پس char n-gram در برابر نویز کمی مقاوم‌تر است، ولی تفاوتش فقط یکی دو امتیاز است.</li>
+<li><strong>کلاس‌های سخت:</strong> <code>Sports</code> (0.915) و <code>Oil-Energy</code> (0.846) راحت‌اند، چون واژگانشان مشخص است. <code>other</code> (0.480) سخت‌ترین است، چون مخلوطی از هشت موضوع است. کل accuracy فقط حدود 0.70 است. دلیلش به احتمال زیاد این است که عنوان‌ها کوتاه‌اند (میانگین حدود 50 نویسه) و دسته‌ها هم‌پوشانی دارند (مثلاً <code>Local</code> و <code>Society</code>). این توضیح یک فرضیه است و ما آن را جداگانه آزمایش نکرده‌ایم.</li>
+</ul>
+</div>
+<p><a id="threshold-abstain"></a></p>
+<div dir="rtl">
+<h2 id="4-threshold-و-abstain">4. threshold و abstain</h2>
+</div>
+<div dir="rtl">
+<p>مدل برای هر عنوان یک احتمال می‌دهد (احتمال بیشترین کلاس را «اطمینان» می‌نامیم). ما باید تصمیم بگیریم از چه اطمینانی به بعد جواب بدهیم. این عدد <strong>threshold</strong> (آستانه) است. اگر اطمینان زیر آن باشد، مدل <strong>abstain</strong> می‌کند: جواب نمی‌دهد و عنوان به آدم می‌رسد.</p>
+<p>دو عدد را کنار هم گزارش می‌کنیم:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-coverage" class="term">coverage</a></strong>: چه کسری از عنوان‌ها را مدل خودش جواب داد.</li>
+<li><strong>accuracy روی جواب‌های داده‌شده</strong>: از همان‌ها چند درصد درست بود.</li>
+</ul>
+<p>با بالا بردن threshold، coverage کم و accuracy زیاد می‌شود. هیچ threshold «درستی» وجود ندارد؛ یک معامله است و کسب‌وکار باید انتخاب کند. قانون طلایی: <strong>threshold را روی validation انتخاب کن و فقط یک بار روی test گزارش بده.</strong> اگر روی test تنظیمش کنی، test را «سوزانده‌ای» و عدد نهایی خوش‌بینانه می‌شود.</p>
+<p>اینجا هدف را «accuracy روی جواب‌های داده‌شده حداقل 0.85» گذاشتیم و کم‌ترین threshold روی dev را پیدا می‌کنیم که به آن می‌رسد: <code>grid</code> فهرست thresholdهای 0.30 تا 0.98 با گام 0.01 است و <code>next(...)</code> اولین مقداری از آن را برمی‌دارد که شرط را برآورده کند. چرا «کم‌ترین»؟ چون هر چه threshold پایین‌تر باشد coverage بیشتر است. در انتها دو آزمایش دیگر هست: ببینیم کدام کلاس‌ها بیشتر رد می‌شوند، و ببینیم مدل با ورودی بی‌ربط چه می‌کند. برای ورودی بی‌ربط، نظرهای کوتاه مشتریان را به مدل خبری می‌دهیم. این‌ها خبر نیستند و مدل خوب باید بیشترشان را رد کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part C: confidence threshold and an &#x27;abstain&#x27; answer for the news-title classifier.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> SGDClassifier
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> accuracy_score, classification_report
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_dksf, load_news, normalize_fa
+
+ALPHA = <span class="hljs-number">1e-6</span>  <span class="hljs-comment"># chosen on the dev split in ch02_b_news_baseline.py</span>
+
+news = load_news()
+train, dev, test = news[<span class="hljs-string">&quot;train&quot;</span>], news[<span class="hljs-string">&quot;dev&quot;</span>], news[<span class="hljs-string">&quot;test&quot;</span>]
+<span class="hljs-keyword">for</span> df <span class="hljs-keyword">in</span> (train, dev, test):
+    df[<span class="hljs-string">&quot;norm&quot;</span>] = df.title.<span class="hljs-built_in">map</span>(normalize_fa)
+train = train.drop_duplicates(<span class="hljs-string">&quot;norm&quot;</span>)
+in_train = <span class="hljs-built_in">set</span>(train.norm)
+dev = dev[~dev.norm.isin(in_train)].reset_index(drop=<span class="hljs-literal">True</span>)
+test = test[~test.norm.isin(in_train)].reset_index(drop=<span class="hljs-literal">True</span>)
+
+model = make_pipeline(
+    hashed_features(<span class="hljs-number">2</span>**<span class="hljs-number">18</span>),
+    SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=ALPHA, max_iter=<span class="hljs-number">20</span>, tol=<span class="hljs-literal">None</span>, random_state=SEED),
+).fit(train.norm, train.y)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">answers</span>(<span class="hljs-params">df</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Top class, its probability, and whether the top class is right.&quot;&quot;&quot;</span>
+    proba = model.predict_proba(df.norm)
+    top_class = model.classes_[proba.argmax(axis=<span class="hljs-number">1</span>)]
+    <span class="hljs-keyword">return</span> top_class, proba.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), top_class == df.y.to_numpy()
+
+
+_, conf_dev, ok_dev = answers(dev)
+
+<span class="hljs-comment"># 1) Choose the threshold on DEV: the lowest one for which the answered titles are &gt;= 85% right.</span>
+TARGET = <span class="hljs-number">0.85</span>
+grid = np.<span class="hljs-built_in">round</span>(np.arange(<span class="hljs-number">0.30</span>, <span class="hljs-number">0.99</span>, <span class="hljs-number">0.01</span>), <span class="hljs-number">2</span>)
+t_star = <span class="hljs-built_in">next</span>(<span class="hljs-built_in">float</span>(t) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> grid <span class="hljs-keyword">if</span> ok_dev[conf_dev &gt;= t].mean() &gt;= TARGET)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;threshold chosen on dev for accuracy &gt;= <span class="hljs-subst">{TARGET}</span>: <span class="hljs-subst">{t_star:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 2) Report on TEST, once.</span>
+pred_test, conf_test, ok_test = answers(test)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nTEST, no abstaining: accuracy=<span class="hljs-subst">{ok_test.mean():<span class="hljs-number">.3</span>f}</span> (majority baseline &quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{(test.y == train.y.value_counts().idxmax()).mean():<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nthreshold  coverage  accuracy-on-answered   sent to a human&quot;</span>)
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> (<span class="hljs-number">0.0</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.6</span>, t_star, <span class="hljs-number">0.8</span>):
+    keep = conf_test &gt;= t
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{t:<span class="hljs-number">9.2</span>f}</span>  <span class="hljs-subst">{keep.mean():<span class="hljs-number">8.3</span>f}</span>  <span class="hljs-subst">{ok_test[keep].mean():<span class="hljs-number">20.3</span>f}</span>  <span class="hljs-subst">{<span class="hljs-built_in">int</span>((~keep).<span class="hljs-built_in">sum</span>()):15d}</span>&quot;</span>)
+
+keep = conf_test &gt;= t_star
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nPer-class report on the answered test titles (threshold <span class="hljs-subst">{t_star:<span class="hljs-number">.2</span>f}</span>):&quot;</span>)
+<span class="hljs-built_in">print</span>(classification_report(test.y[keep], pred_test[keep], digits=<span class="hljs-number">3</span>, zero_division=<span class="hljs-number">0</span>))
+
+<span class="hljs-comment"># 3) Which classes lose most titles to abstaining?</span>
+share = pd.DataFrame({<span class="hljs-string">&quot;y&quot;</span>: test.y, <span class="hljs-string">&quot;answered&quot;</span>: keep}).groupby(<span class="hljs-string">&quot;y&quot;</span>).answered.mean().<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;share of titles answered, per true class:&quot;</span>)
+<span class="hljs-built_in">print</span>(share.sort_values().to_string())
+
+<span class="hljs-comment"># 4) Look at a few titles the model refuses to answer: they really are ambiguous.</span>
+rng = np.random.default_rng(SEED)
+refused = np.flatnonzero(~keep)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nrefused titles (true category -&gt; best guess):&quot;</span>)
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> rng.choice(refused, <span class="hljs-number">5</span>, replace=<span class="hljs-literal">False</span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{test.category[i]}</span> -&gt; <span class="hljs-subst">{pred_test[i]}</span> (<span class="hljs-subst">{conf_test[i]:<span class="hljs-number">.2</span>f}</span>) | <span class="hljs-subst">{test.title[i]}</span>&quot;</span>)
+
+<span class="hljs-comment"># 5) &#x27;other&#x27; as a real class vs abstaining: how often does the model answer &#x27;other&#x27;?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nanswered &#x27;other&#x27;: <span class="hljs-subst">{(pred_test == <span class="hljs-string">&#x27;other&#x27;</span>).mean():<span class="hljs-number">.3</span>f}</span> of test titles &quot;</span>
+      <span class="hljs-string">f&quot;(true share <span class="hljs-subst">{(test.y == <span class="hljs-string">&#x27;other&#x27;</span>).mean():<span class="hljs-number">.3</span>f}</span>); accuracy overall <span class="hljs-subst">{accuracy_score(test.y, pred_test):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 6) Out-of-scope input: short shop/food reviews are NOT news. A good abstain rule should refuse most of them.</span>
+reviews = pd.concat(load_dksf(), ignore_index=<span class="hljs-literal">True</span>).text
+reviews = reviews[reviews.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>().between(<span class="hljs-number">20</span>, <span class="hljs-number">60</span>)].drop_duplicates().sample(<span class="hljs-number">2000</span>, random_state=SEED)
+conf_reviews = model.predict_proba(reviews.<span class="hljs-built_in">map</span>(normalize_fa)).<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nreviews answered at threshold <span class="hljs-subst">{t_star:<span class="hljs-number">.2</span>f}</span>: <span class="hljs-subst">{(conf_reviews &gt;= t_star).mean():<span class="hljs-number">.3</span>f}</span> &quot;</span>
+      <span class="hljs-string">f&quot;(news titles: <span class="hljs-subst">{keep.mean():<span class="hljs-number">.3</span>f}</span>); median confidence reviews=<span class="hljs-subst">{np.median(conf_reviews):<span class="hljs-number">.2</span>f}</span>, &quot;</span>
+      <span class="hljs-string">f&quot;news=<span class="hljs-subst">{np.median(conf_test):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_c_news_abstain.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">threshold chosen on dev for accuracy &gt;= 0.85: 0.67
+
+TEST, no abstaining: accuracy=0.700 (majority baseline 0.195)
+
+threshold  coverage  accuracy-on-answered   sent to a human
+     0.00     1.000                 0.700                0
+     0.40     0.925                 0.730              417
+     0.50     0.821                 0.767              991
+     0.60     0.687                 0.818             1733
+     0.67     0.602                 0.847             2203
+     0.80     0.429                 0.909             3162
+
+Per-class report on the answered test titles (threshold 0.67):
+                    precision    recall  f1-score   support
+
+       Art-Culture      0.871     0.835     0.853        97
+           Economy      0.870     0.720     0.788       325
+     International      0.782     0.853     0.816       346
+             Local      0.843     0.807     0.824       553
+        Oil-Energy      0.866     0.950     0.906       854
+          Politics      0.769     0.648     0.703       128
+Science-Technology      0.849     0.903     0.875       206
+           Society      0.853     0.856     0.854       298
+            Sports      0.942     0.994     0.967       343
+             other      0.650     0.503     0.567       185
+
+          accuracy                          0.847      3335
+         macro avg      0.830     0.807     0.815      3335
+      weighted avg      0.844     0.847     0.843      3335
+
+share of titles answered, per true class:
+y
+other                 0.375
+Politics              0.462
+Art-Culture           0.492
+Science-Technology    0.523
+Economy               0.534
+Society               0.562
+International         0.576
+Local                 0.585
+Oil-Energy            0.791
+Sports                0.833
+
+refused titles (true category -&gt; best guess):
+  Art-Culture -&gt; Art-Culture (0.55) | کهن‌ترین انیمیشن جهان
+  Education-University -&gt; other (0.64) | جذب کامل سهمیه مسکن خراسان جنوبی نیازمند وحدت رویه است
+  Science-Technology -&gt; Society (0.63) | داروی ترک اعتیاد اعتیادآور!
+  Sports -&gt; Sports (0.42) | زمین استاندارد برای فوتبال ساحلی ساخته می‌شود
+  International -&gt; Politics (0.34) | هشدار خرازی به اروپایی‌ها در خصوص فروپاشی برجام
+
+answered &#x27;other&#x27;: 0.086 of test titles (true share 0.089); accuracy overall 0.700
+
+reviews answered at threshold 0.67: 0.127 (news titles: 0.602); median confidence reviews=0.44, news=0.75
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه-1">خواندن نتیجه</h3>
+<ul>
+<li>threshold انتخاب‌شده روی dev برابر 0.67 است. روی test، بدون abstain، accuracy برابر 0.700 است. با threshold برابر 0.67، coverage برابر 0.602 و accuracy روی جواب‌ها 0.847 می‌شود، یعنی به هدف 0.85 تقریباً رسیدیم (روی test کمی کمتر شد؛ طبیعی است، چون threshold را روی dev انتخاب کردیم و تا حدی با نویز همان داده جور شده است؛ روی داده‌ی تازه معمولاً کمی بدتر می‌شود).</li>
+<li>گزارش <code>classification_report</code>: برای هر کلاس precision و recall و f1-score و <code>support</code> (تعداد نمونه‌های واقعی آن کلاس) را می‌دهد. <code>macro avg</code> میانگین ساده‌ی کلاس‌هاست و <code>weighted avg</code> میانگینی که کلاس پرنمونه‌تر در آن وزن بیشتری دارد.</li>
+<li>هزینه‌اش: 2203 عنوان از 5538 تا (حدود 40 درصد) به آدم می‌رسد. اگر کسب‌وکار دقت 0.909 بخواهد، با threshold برابر 0.80 فقط 42.9 درصد عنوان‌ها خودکار جواب می‌گیرند. این جدول همان چیزی است که باید به تصمیم‌گیر نشان بدهی.</li>
+<li><code>Sports</code> تقریباً همیشه جواب می‌گیرد (83.3 درصد) و F1 برابر 0.967 دارد؛ <code>other</code> فقط در 37.5 درصد موارد جواب می‌گیرد و F1 آن 0.567 است. مدل دقیقاً همان‌جا که کمتر مطمئن است، کنار می‌کشد.</li>
+<li>پنج عنوانی که نمونه‌وار رد شدند، واقعاً مبهم‌اند. مثلاً عنوان «داروی ترک اعتیاد اعتیادآور!» در داده‌ی اصلی <code>Science-Technology</code> است ولی مدل <code>Society</code> حدس زده بود، و هر دو معقول‌اند.</li>
+<li><strong>ورودی بی‌ربط:</strong> از 2000 نظر کوتاه مشتریان فقط 12.7 درصدشان جواب گرفتند، در حالی که برای عنوان‌های خبری این سهم 60.2 درصد است. <a href="12-glossary.html#term-median" class="term">median</a> اطمینان هم 0.44 در برابر 0.75 است. پس abstain یک سد ساده در برابر ورودی بی‌ربط هم هست، ولی کامل نیست: همان 12.7 درصد با اطمینان بالا جواب غلط می‌گیرند.</li>
+</ul>
+<blockquote>
+<p><strong>نکته‌ی طراحی:</strong> در این مسئله، <code>other</code> یک کلاس واقعی است (ادغام هشت دسته‌ی کوچک). این با «نمی‌دانم» فرق دارد. «نمی‌دانم» را با threshold روی احتمال می‌سازیم، چون کلاس <code>other</code> هرگز نمی‌تواند همه‌ی «بقیه‌ی دنیا» را پوشش دهد. abstain همیشه کار می‌کند و قابل اندازه‌گیری است (coverage در برابر accuracy).</p>
+</blockquote>
+</div>
+<p><a id="dksf-split"></a></p>
+<div dir="rtl">
+<h2 id="5-نظرهای-فارسی-دیجیکالا-و-اسنپفود-دام-split-رسمی">5. نظرهای فارسی دیجی‌کالا و اسنپ‌فود: دام split رسمی</h2>
+</div>
+<div dir="rtl">
+<p>مجموعه‌داده <code>hezarai/sentiment-dksf</code> نظرهای کاربران را با سه برچسب دارد: منفی (0)، مثبت (1) و خنثی (2). <strong>مجوز:</strong> کارت مجموعه‌داده مجوزی ذکر نکرده، پس فقط برای آموزش استفاده کن و داده را دوباره منتشر نکن.</p>
+<p>اینجا چند چیز یاد می‌گیریم:</p>
+<ol>
+<li><strong>split رسمی مشکل دارد.</strong> باید همیشه بررسی کنیم که test با train هم‌پوشانی نداشته باشد.</li>
+<li>راه‌حل: train و test را ادغام می‌کنیم، normalize می‌کنیم، متن‌های تکراری و متن‌هایی را که برچسب متناقض دارند حذف می‌کنیم و خودمان یک split طبقه‌ای (<a href="12-glossary.html#term-stratified" class="term">stratified</a>، یعنی نسبت کلاس‌ها در هر بخش یکسان) 60/20/20 می‌سازیم.</li>
+<li>اثر normalization را با همان stress test کیبورد عربی نشان می‌دهیم.</li>
+<li>دوباره abstain: threshold را طوری روی validation انتخاب می‌کنیم که accuracy روی جواب‌ها حداقل 0.90 شود.</li>
+</ol>
+<p>در این بخش <code>LogisticRegression</code> را به‌جای <code>SGDClassifier</code> استفاده می‌کنیم، چون داده کوچک‌تر است (حدود 30 هزار نظر). در کد <code>LogisticRegression(C=5, max_iter=300)</code> یعنی regularization با <code>C=5</code> و حداکثر 300 دور بهینه‌سازی. <code>train_test_split(..., stratify=y)</code> داده را تصادفی ولی با نسبت یکسان کلاس‌ها در هر بخش تقسیم می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part D: Persian text (Digikala/SnappFood comments), normalization, leakage, abstaining.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> classification_report, f1_score
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_dksf, normalize_fa
+
+NAMES = [<span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-string">&quot;neutral&quot;</span>]
+
+<span class="hljs-comment"># 1) What does normalization do? Arabic yeh/kaf, ZWNJ, Persian digits, tatweel.</span>
+demo = <span class="hljs-string">&quot;كتاب‌هاي ۱۲۳ جـالب&quot;</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;before:&quot;</span>, <span class="hljs-built_in">repr</span>(demo))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after :&quot;</span>, <span class="hljs-built_in">repr</span>(normalize_fa(demo)))
+
+official_train, official_test = load_dksf()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nofficial split:&quot;</span>, <span class="hljs-built_in">len</span>(official_train), <span class="hljs-string">&quot;train /&quot;</span>, <span class="hljs-built_in">len</span>(official_test), <span class="hljs-string">&quot;test&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;label share train:&quot;</span>, official_train.label.value_counts(normalize=<span class="hljs-literal">True</span>).sort_index().<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).tolist())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;label share test :&quot;</span>, official_test.label.value_counts(normalize=<span class="hljs-literal">True</span>).sort_index().<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>).tolist())
+
+<span class="hljs-comment"># 2) Leakage check on the official split: how many test comments are also in train?</span>
+norm_train = <span class="hljs-built_in">set</span>(official_train.text.<span class="hljs-built_in">map</span>(normalize_fa))
+dup_mask = official_test.text.<span class="hljs-built_in">map</span>(normalize_fa).isin(norm_train)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;official test rows that also appear in train:&quot;</span>, <span class="hljs-built_in">int</span>(dup_mask.<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;of&quot;</span>, <span class="hljs-built_in">len</span>(official_test))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  ...of the neutral test rows:&quot;</span>, <span class="hljs-built_in">int</span>(dup_mask[official_test.label == <span class="hljs-number">2</span>].<span class="hljs-built_in">sum</span>()),
+      <span class="hljs-string">&quot;of&quot;</span>, <span class="hljs-built_in">int</span>((official_test.label == <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>()))
+
+<span class="hljs-comment"># 3) Build our own pool: merge, normalize, drop duplicates and texts with conflicting labels.</span>
+pool = pd.concat([official_train, official_test], ignore_index=<span class="hljs-literal">True</span>)
+pool[<span class="hljs-string">&quot;norm&quot;</span>] = pool.text.<span class="hljs-built_in">map</span>(normalize_fa)
+n_before = <span class="hljs-built_in">len</span>(pool)
+conflicting = pool.groupby(<span class="hljs-string">&quot;norm&quot;</span>).label.nunique().loc[<span class="hljs-keyword">lambda</span> s: s &gt; <span class="hljs-number">1</span>].index
+pool = pool[~pool.norm.isin(conflicting)].drop_duplicates(<span class="hljs-string">&quot;norm&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\npool: <span class="hljs-subst">{n_before}</span> rows -&gt; <span class="hljs-subst">{<span class="hljs-built_in">len</span>(pool)}</span> after dedupe + removing <span class="hljs-subst">{<span class="hljs-built_in">len</span>(conflicting)}</span> conflicting texts&quot;</span>)
+
+rest, test = train_test_split(pool, test_size=<span class="hljs-number">0.2</span>, stratify=pool.label, random_state=SEED)
+train, val = train_test_split(rest, test_size=<span class="hljs-number">0.25</span>, stratify=rest.label, random_state=SEED)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;train/val/test:&quot;</span>, <span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(val), <span class="hljs-built_in">len</span>(test))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">col: <span class="hljs-built_in">str</span></span>):
+    model = make_pipeline(hashed_features(<span class="hljs-number">2</span>**<span class="hljs-number">18</span>), LogisticRegression(C=<span class="hljs-number">5</span>, max_iter=<span class="hljs-number">300</span>))
+    <span class="hljs-keyword">return</span> model.fit(train[col], train.label)
+
+
+raw_model, norm_model = fit(<span class="hljs-string">&quot;text&quot;</span>), fit(<span class="hljs-string">&quot;norm&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">macro_f1</span>(<span class="hljs-params">model, texts, y</span>):
+    <span class="hljs-keyword">return</span> f1_score(y, model.predict(texts), average=<span class="hljs-string">&quot;macro&quot;</span>)
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nmacro-F1 on test        raw-model  normalized-model&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;clean test              <span class="hljs-subst">{macro_f1(raw_model, test.text, test.label):<span class="hljs-number">9.3</span>f}</span>  &quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{macro_f1(norm_model, test.norm, test.label):<span class="hljs-number">16.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># Stress test: the same comments typed on an Arabic keyboard (Arabic yeh/kaf instead of Persian).</span>
+arabic_typed = test.text.<span class="hljs-built_in">str</span>.replace(<span class="hljs-string">&quot;ی&quot;</span>, <span class="hljs-string">&quot;ي&quot;</span>).<span class="hljs-built_in">str</span>.replace(<span class="hljs-string">&quot;ک&quot;</span>, <span class="hljs-string">&quot;ك&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;typed with Arabic yeh/kaf <span class="hljs-subst">{macro_f1(raw_model, arabic_typed, test.label):<span class="hljs-number">9.3</span>f}</span>  &quot;</span>
+      <span class="hljs-string">f&quot;<span class="hljs-subst">{macro_f1(norm_model, arabic_typed.<span class="hljs-built_in">map</span>(normalize_fa), test.label):<span class="hljs-number">16.3</span>f}</span>&quot;</span>)
+
+proba = norm_model.predict_proba(test.norm)
+pred = norm_model.classes_[proba.argmax(axis=<span class="hljs-number">1</span>)]
+<span class="hljs-built_in">print</span>()
+<span class="hljs-built_in">print</span>(classification_report(test.label, pred, target_names=NAMES, digits=<span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># 4) Abstain: if the top probability is below a threshold, answer &quot;unsure&quot;.</span>
+<span class="hljs-comment"># Choose the threshold on VALIDATION: the lowest one giving &gt;= 90% accuracy on answered comments.</span>
+pv = norm_model.predict_proba(val.norm)
+top_v, ok_v = pv.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), norm_model.classes_[pv.argmax(axis=<span class="hljs-number">1</span>)] == val.label.to_numpy()
+t_star = <span class="hljs-built_in">next</span>(t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> np.arange(<span class="hljs-number">0.4</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.01</span>) <span class="hljs-keyword">if</span> ok_v[top_v &gt;= t].mean() &gt;= <span class="hljs-number">0.90</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;threshold chosen on validation: <span class="hljs-subst">{t_star:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+top = proba.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;threshold  coverage  accuracy-on-answered   (test)&quot;</span>)
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> (<span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(t_star), <span class="hljs-number">2</span>), <span class="hljs-number">0.9</span>):
+    keep = top &gt;= t
+    acc = (pred[keep] == test.label.to_numpy()[keep]).mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{t:<span class="hljs-number">9.2</span>f}</span>  <span class="hljs-subst">{keep.mean():<span class="hljs-number">8.3</span>f}</span>  <span class="hljs-subst">{acc:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 5) Probe the model with short phrases (hash buckets cannot be reversed to words).</span>
+<span class="hljs-keyword">for</span> phrase <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;عالی بود&quot;</span>, <span class="hljs-string">&quot;افتضاح بود&quot;</span>, <span class="hljs-string">&quot;بد نبود ولی معمولی&quot;</span>, <span class="hljs-string">&quot;تحویل دیر شد&quot;</span>]:
+    p = norm_model.predict_proba([normalize_fa(phrase)])[<span class="hljs-number">0</span>]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{phrase!r:<span class="hljs-number">28</span>}</span> -&gt;&quot;</span>, {n: <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(x), <span class="hljs-number">2</span>) <span class="hljs-keyword">for</span> n, x <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(NAMES, p)})
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_d_dksf.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">before: &#x27;كتاب\u200cهاي ۱۲۳ جـالب&#x27;
+after : &#x27;کتاب های 123 جالب&#x27;
+
+official split: 28602 train / 2315 test
+label share train: [0.357, 0.335, 0.308]
+label share test : [0.478, 0.446, 0.076]
+official test rows that also appear in train: 653 of 2315
+  ...of the neutral test rows: 175 of 176
+
+pool: 30917 rows -&gt; 29887 after dedupe + removing 59 conflicting texts
+train/val/test: 17931 5978 5978
+
+macro-F1 on test        raw-model  normalized-model
+clean test                  0.747             0.749
+typed with Arabic yeh/kaf     0.690             0.749
+
+              precision    recall  f1-score   support
+
+    negative      0.763     0.783     0.773      2176
+    positive      0.798     0.746     0.771      2063
+     neutral      0.690     0.720     0.705      1739
+
+    accuracy                          0.752      5978
+   macro avg      0.750     0.750     0.749      5978
+weighted avg      0.754     0.752     0.752      5978
+
+threshold chosen on validation: 0.80
+threshold  coverage  accuracy-on-answered   (test)
+     0.00     1.000  0.752
+     0.50     0.918  0.777
+     0.70     0.652  0.858
+     0.80     0.516  0.901
+     0.90     0.367  0.938
+&#x27;عالی بود&#x27;                   -&gt; {&#x27;negative&#x27;: 0.0, &#x27;positive&#x27;: 1.0, &#x27;neutral&#x27;: 0.0}
+&#x27;افتضاح بود&#x27;                 -&gt; {&#x27;negative&#x27;: 0.99, &#x27;positive&#x27;: 0.0, &#x27;neutral&#x27;: 0.0}
+&#x27;بد نبود ولی معمولی&#x27;         -&gt; {&#x27;negative&#x27;: 0.02, &#x27;positive&#x27;: 0.01, &#x27;neutral&#x27;: 0.97}
+&#x27;تحویل دیر شد&#x27;               -&gt; {&#x27;negative&#x27;: 0.82, &#x27;positive&#x27;: 0.16, &#x27;neutral&#x27;: 0.02}
+</code></pre>
+<div dir="rtl">
+<h3 id="خواندن-نتیجه-2">خواندن نتیجه</h3>
+<ul>
+<li><strong>دام split رسمی:</strong> 653 نمونه از 2315 نمونه‌ی test (حدود 28 درصد) عیناً در train هم هستند، و از 176 نمونه‌ی خنثی در test، 175 تا در train هم وجود دارد. سهم خنثی در train حدود 31 درصد است و در test فقط 7.6 درصد. پس نمره‌ی روی test رسمی گمراه‌کننده است.</li>
+<li>روی داده‌ی تمیز، normalization فرقی نمی‌کند (macro-F1: 0.747 در برابر 0.749). اما وقتی ورودی با کیبورد عربی بیاید، مدل بدون normalization به 0.690 می‌رسد و مدل normalize‌شده روی 0.749 می‌ماند. همان نتیجه‌ی بخش 3.</li>
+<li><code>macro-F1</code> همه‌ی کلاس‌ها را هم‌وزن می‌گیرد، حتی کلاس کم‌نمونه را. کلاس خنثی از دو کلاس دیگر سخت‌تر است (F1 برابر 0.705 در برابر 0.773 و 0.771)، چون مرز «خنثی» ذاتاً مبهم است و این مدل ساده فقط تکه‌های متن را می‌شمارد و ساختار جمله را نمی‌فهمد.</li>
+<li>abstain کار می‌کند: threshold برابر 0.80 (انتخاب‌شده روی validation) روی test، coverage برابر 0.516 و accuracy برابر 0.901 می‌دهد. یعنی نیمی از نظرها را با دقت 90 درصد خودکار جواب می‌دهیم. accuracy کل (0.752) این را نشان نمی‌دهد.</li>
+<li>جمله‌های کوتاه (مثل «افتضاح بود») درست جواب می‌گیرند. «بد نبود ولی معمولی» خنثی شد و «تحویل دیر شد» با اطمینان کمتر منفی. جمله‌های منفی‌شده (<a href="12-glossary.html#term-negation" class="term">negation</a>) مثل «بد نبود»، که معنایشان با کلمه‌ی «بد» برعکس می‌شود، برای مدلی که فقط تکه‌های متن را می‌شمارد دشوارند. اینجا نتیجه درست درآمد، ولی تضمینی نیست.</li>
+</ul>
+</div>
+<p><a id="sec-6"></a></p>
+<div dir="rtl">
+<h2 id="6-مثال-انگلیسی-sms-spam-دو-کلاس-و-class-imbalance">6. مثال انگلیسی: SMS Spam، دو کلاس و class imbalance</h2>
+</div>
+<div dir="rtl">
+<p>حالا یک مسئله‌ی دو‌کلاسه می‌گیریم تا precision و recall را روشن‌تر ببینیم. <code>SMS Spam Collection</code> از UCI (5574 پیام انگلیسی با برچسب <code>ham</code> یا <code>spam</code>) با مجوز CC BY 4.0 منتشر شده.</p>
+<p>«spam» کلاس مثبت است، یعنی کلاسی که دنبالش می‌گردیم. دو تعریف که لازم داریم (<a href="01-stats-ml-fundamentals.html#precision-recall">precision و recall</a>):</p>
+<ul>
+<li><strong>precision</strong>: از پیام‌هایی که spam نامیدیم، چند درصد واقعاً spam بود.</li>
+<li><strong>recall</strong>: از spamهای واقعی، چند درصد را پیدا کردیم.</li>
+</ul>
+<p>مثال کوچک: اگر 10 پیام را spam نامیده باشیم و 9 تا واقعاً spam باشند، precision برابر 0.9 است. اگر در کل 12 spam واقعی بوده باشد، recall برابر <bdi><code>9/12 = 0.75</code></bdi> است.</p>
+</div>
+<p><a id="imbalance-dedupe"></a></p>
+<div dir="rtl">
+<h3 id="61-baseline-و-دو-دام-تکراریها-و-class-imbalance">6.1. baseline و دو دام: تکراری‌ها و class imbalance</h3>
+</div>
+<div dir="rtl">
+<p>دام اول: پیام‌های تکراری. اگر قبل از split تکراری‌ها را حذف نکنیم (حذف تکراری‌ها را <a href="12-glossary.html#term-dedupe" class="term">dedupe</a> می‌نامند)، یک پیام هم در train و هم در test می‌افتد. دام دوم: فقط 13.4 درصد پیام‌ها spam است، پس accuracy گول می‌زند و باید به precision و recall نگاه کنیم. <code>AP</code> (<a href="12-glossary.html#term-pr-auc" class="term">average precision</a>) هم یک عدد است که کل منحنی precision-recall را خلاصه می‌کند و به آستانه بستگی ندارد (<a href="01-stats-ml-fundamentals.html#roc-pr">توضیح منحنی</a>). در کد، <code>predict_proba(...)[:, 1]</code> یعنی ستون کلاس 1 (spam) از جدول احتمال‌ها.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part E: a hashed char+word n-gram baseline on SMS spam.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> time
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression, SGDClassifier
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> average_precision_score, classification_report
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_sms, precision_recall_at
+
+df = load_sms()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rows:&quot;</span>, <span class="hljs-built_in">len</span>(df), <span class="hljs-string">&quot;| spam share:&quot;</span>, <span class="hljs-built_in">round</span>(df.y.mean(), <span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;exact duplicate texts:&quot;</span>, <span class="hljs-built_in">int</span>(df.text.duplicated().<span class="hljs-built_in">sum</span>()))
+
+<span class="hljs-comment"># 1) Duplicates leak between train and test and make scores look better than reality.</span>
+leaky_tr, leaky_te = train_test_split(df, test_size=<span class="hljs-number">0.2</span>, stratify=df.y, random_state=SEED)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;test rows whose text also appears in train (naive split):&quot;</span>,
+      <span class="hljs-built_in">int</span>(leaky_te.text.isin(leaky_tr.text).<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;of&quot;</span>, <span class="hljs-built_in">len</span>(leaky_te))
+
+<span class="hljs-comment"># 2) Deduplicate first, then split. This is the split we use from now on.</span>
+df = df.drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+train, test = train_test_split(df, test_size=<span class="hljs-number">0.2</span>, stratify=df.y, random_state=SEED)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after dedupe:&quot;</span>, <span class="hljs-built_in">len</span>(df), <span class="hljs-string">&quot;rows -&gt;&quot;</span>, <span class="hljs-built_in">len</span>(train), <span class="hljs-string">&quot;train /&quot;</span>, <span class="hljs-built_in">len</span>(test), <span class="hljs-string">&quot;test&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">name, model</span>):
+    t0 = time.perf_counter()
+    model.fit(train.text, train.y)
+    fit_s = time.perf_counter() - t0
+    proba = model.predict_proba(test.text)[:, <span class="hljs-number">1</span>]
+    p, r, n = precision_recall_at(test.y, proba, <span class="hljs-number">0.5</span>)
+    ap = average_precision_score(test.y, proba)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:34s}</span> precision=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span> flagged=<span class="hljs-subst">{n:3d}</span> AP=<span class="hljs-subst">{ap:<span class="hljs-number">.3</span>f}</span> fit=<span class="hljs-subst">{fit_s:<span class="hljs-number">.2</span>f}</span>s&quot;</span>)
+    <span class="hljs-keyword">return</span> model
+
+
+sgd = SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=<span class="hljs-number">1e-5</span>, max_iter=<span class="hljs-number">50</span>, tol=<span class="hljs-literal">None</span>, random_state=SEED)
+sgd_bal = SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=<span class="hljs-number">1e-5</span>, max_iter=<span class="hljs-number">50</span>, tol=<span class="hljs-literal">None</span>,
+                        class_weight=<span class="hljs-string">&quot;balanced&quot;</span>, random_state=SEED)
+logreg = LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>)
+logreg_bal = LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>, class_weight=<span class="hljs-string">&quot;balanced&quot;</span>)
+
+models = {}
+<span class="hljs-keyword">for</span> name, clf <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;SGD log_loss&quot;</span>, sgd), (<span class="hljs-string">&quot;SGD log_loss balanced&quot;</span>, sgd_bal),
+                  (<span class="hljs-string">&quot;LogisticRegression C=10&quot;</span>, logreg),
+                  (<span class="hljs-string">&quot;LogisticRegression C=10 balanced&quot;</span>, logreg_bal)]:
+    models[name] = evaluate(name, make_pipeline(hashed_features(), clf))
+
+best = models[<span class="hljs-string">&quot;LogisticRegression C=10&quot;</span>]
+pred = (best.predict_proba(test.text)[:, <span class="hljs-number">1</span>] &gt;= <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
+<span class="hljs-built_in">print</span>()
+<span class="hljs-built_in">print</span>(classification_report(test.y, pred, target_names=[<span class="hljs-string">&quot;ham&quot;</span>, <span class="hljs-string">&quot;spam&quot;</span>], digits=<span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># 3) How small is the model? Non-zero weights = what you would have to ship.</span>
+coef = best[-<span class="hljs-number">1</span>].coef_.ravel()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;hash buckets:&quot;</span>, coef.size, <span class="hljs-string">&quot;| non-zero weights:&quot;</span>, <span class="hljs-built_in">int</span>((coef != <span class="hljs-number">0</span>).<span class="hljs-built_in">sum</span>()),
+      <span class="hljs-string">&quot;| float32 size if dense: %.1f MB&quot;</span> % (coef.size * <span class="hljs-number">4</span> / <span class="hljs-number">1e6</span>))
+top = np.argsort(np.<span class="hljs-built_in">abs</span>(coef))[-<span class="hljs-number">5</span>:][::-<span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;5 heaviest buckets (index, weight):&quot;</span>, [(<span class="hljs-built_in">int</span>(i), <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(coef[i]), <span class="hljs-number">2</span>)) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> top])
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_e_sms_baseline.py
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی (زمان‌های <code>fit</code> روی ماشین تو فرق می‌کند):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows: 5574 | spam share: 0.134
+exact duplicate texts: 403
+test rows whose text also appears in train (naive split): 135 of 1115
+after dedupe: 5171 rows -&gt; 4136 train / 1035 test
+SGD log_loss                       precision=0.975 recall=0.878 flagged=118 AP=0.980 fit=1.13s
+SGD log_loss balanced              precision=0.952 recall=0.901 flagged=124 AP=0.978 fit=1.29s
+LogisticRegression C=10            precision=0.974 recall=0.863 flagged=116 AP=0.976 fit=3.12s
+LogisticRegression C=10 balanced   precision=0.952 recall=0.901 flagged=124 AP=0.977 fit=2.40s
+
+              precision    recall  f1-score   support
+
+         ham      0.980     0.997     0.988       904
+        spam      0.974     0.863     0.915       131
+
+    accuracy                          0.980      1035
+   macro avg      0.977     0.930     0.952      1035
+weighted avg      0.980     0.980     0.979      1035
+
+hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
+5 heaviest buckets (index, weight): [(349037, 3.93), (385559, 3.89), (315997, 3.79), (364501, -3.72), (366226, 3.42)]
+</code></pre>
+<div dir="rtl">
+<ul>
+<li><strong>تکراری‌ها:</strong> از 5574 پیام، 403 متن تکراری است. اگر بدون حذف آن‌ها split کنیم، 135 پیام از 1115 پیام test عیناً در train هم هست. مدل «حفظ» می‌کند و نمره خوش‌بینانه می‌شود. پس <strong>اول dedupe، بعد split</strong>.</li>
+<li><strong>class imbalance:</strong> اگر همیشه بگوییم <code>ham</code>، به حدود 87 درصد accuracy می‌رسیم بدون اینکه یک spam بگیریم.</li>
+<li>با <code>class_weight=&quot;balanced&quot;</code> به نمونه‌های کلاس کم‌تعداد وزن بیشتر می‌دهیم. recall بالاتر رفت (از 0.863 به 0.901 در <code>LogisticRegression</code>) و precision پایین‌تر آمد (از 0.974 به 0.952). یعنی وزن‌دهی فقط نقطه‌ی کار را روی همان منحنی جابه‌جا می‌کند و <code>AP</code> تقریباً همان است (0.976 و 0.977). به همین دلیل بهتر است threshold را آگاهانه انتخاب کنیم (بخش بعد).</li>
+<li><strong>flagged</strong> در خروجی یعنی تعداد پیام‌هایی که مدل «spam» نامید. <code>C=10</code> را ساده انتخاب کردیم؛ در کار واقعی مثل <code>alpha</code> در بخش 3 چند مقدار (مثلاً 1 و 10 و 100) را روی validation امتحان کن و بهترین را بگیر.</li>
+<li><strong>اندازه‌ی مدل:</strong> از 524288 bucket (دو بلوک char و word، هرکدام 262144) فقط 99901 تا وزن غیرصفر دارند. ذخیره‌ی <a href="12-glossary.html#term-dense" class="term">dense</a> (آرایه‌ی کامل، با صفرها) با <code>float32</code> (هر عدد 4 بایت) حدود 2.1 مگابایت است؛ ذخیره‌ی فقط وزن‌های غیرصفر به شکل جفت <code>(index, weight)</code> فقط حدود 200 هزار عدد لازم دارد (هر جفت دو عدد است) به‌جای 524 هزار عدد، یعنی حدود 60 درصد کوچک‌تر. خط آخر خروجی پنج bucket با بزرگ‌ترین وزن (قدرمطلق) را نشان می‌دهد؛ عدد bucket به‌تنهایی معنایی ندارد، چون از bucket نمی‌شود n-gram را برگرداند، و وزن منفی (مانند bucket چهارم با وزن منفی 3.72) یعنی آن تکه به ham اشاره می‌کند. در <a href="09-model-lifecycle.html">فصل 9</a> نشان می‌دهیم چطور این را به <a href="12-glossary.html#term-json" class="term">JSON</a> تبدیل کنیم و در Node اجرا کنیم.</li>
+</ul>
+</div>
+<div dir="rtl">
+<h3 id="62-threshold-و-ناحیهی-review">6.2. threshold و ناحیه‌ی review</h3>
+</div>
+<div dir="rtl">
+<p>همان ایده‌ی بخش 4، این بار برای precision. سه کار می‌کنیم:</p>
+<ol>
+<li>split سه‌تایی: 60 درصد train، 20 درصد validation، 20 درصد test.</li>
+<li><code>t_hi</code>: کم‌ترین آستانه‌ای که روی validation به precision حداقل 0.99 می‌رسد. بالاتر از آن، پیام را خودکار spam می‌نامیم.</li>
+<li><code>t_lo</code>: آستانه‌ای که زیرش حداکثر 1 درصد از spamهای validation قرار می‌گیرد. زیر آن خودکار ham می‌گوییم. بین این دو، پیام به آدم (review) می‌رسد.</li>
+</ol>
+<p>تابع <code>precision_recall_curve</code> برای هر آستانه‌ی ممکن precision و recall را برمی‌گرداند و از آن برای پیدا کردن <code>t_hi</code> استفاده می‌کنیم. در آخر هم نشان می‌دهیم خود scikit-learn با <a href="12-glossary.html#term-tuned-threshold" class="term"><code>TunedThresholdClassifierCV</code></a> همین کار را می‌کند. نکته‌ی API: با <code>cv=&quot;prefit&quot;</code> باید <code>refit=False</code> بدهی و داده‌ای که به <code>.fit()</code> می‌دهی باید غیر از داده‌ی آموزش مدل باشد (اینجا validation).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part F: confidence thresholds and an &#x27;abstain / review&#x27; band.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> fbeta_score, make_scorer, precision_recall_curve
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> TunedThresholdClassifierCV, train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_sms, precision_recall_at
+
+df = load_sms().drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+
+<span class="hljs-comment"># train 60% / validation 20% / test 20%. Thresholds are chosen on validation ONLY.</span>
+rest, test = train_test_split(df, test_size=<span class="hljs-number">0.2</span>, stratify=df.y, random_state=SEED)
+train, val = train_test_split(rest, test_size=<span class="hljs-number">0.25</span>, stratify=rest.y, random_state=SEED)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;train/val/test:&quot;</span>, <span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(val), <span class="hljs-built_in">len</span>(test))
+
+model = make_pipeline(hashed_features(), LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
+model.fit(train.text, train.y)
+p_val = model.predict_proba(val.text)[:, <span class="hljs-number">1</span>]
+p_test = model.predict_proba(test.text)[:, <span class="hljs-number">1</span>]
+
+<span class="hljs-comment"># --- 1) precision/recall at a few fixed thresholds (on test, just to look)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nthreshold  precision  recall  flagged&quot;</span>)
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> (<span class="hljs-number">0.3</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">0.9</span>):
+    p, r, n = precision_recall_at(test.y, p_test, t)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{t:<span class="hljs-number">9.1</span>f}</span>  <span class="hljs-subst">{p:<span class="hljs-number">9.3</span>f}</span>  <span class="hljs-subst">{r:<span class="hljs-number">6.3</span>f}</span>  <span class="hljs-subst">{n:7d}</span>&quot;</span>)
+
+<span class="hljs-comment"># --- 2) pick the LOWEST threshold on validation whose precision is &gt;= 0.99</span>
+prec, rec, thr = precision_recall_curve(val.y, p_val)
+<span class="hljs-comment"># prec and rec have one more element than thr (a last point with precision=1), hence prec[:-1]</span>
+ok = np.where(prec[:-<span class="hljs-number">1</span>] &gt;= <span class="hljs-number">0.99</span>)[<span class="hljs-number">0</span>]
+t_hi = <span class="hljs-built_in">float</span>(thr[ok[<span class="hljs-number">0</span>]])
+p, r, n = precision_recall_at(test.y, p_test, t_hi)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nt_hi chosen on validation = <span class="hljs-subst">{t_hi:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;test @ t_hi: precision=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span> flagged=<span class="hljs-subst">{n}</span>&quot;</span>)
+
+<span class="hljs-comment"># --- 3) abstain band: auto-spam above t_hi, auto-ham below t_lo, human review in between</span>
+<span class="hljs-comment"># t_lo: the highest threshold that still lets through at most 1% of validation spam as ham.</span>
+spam_scores = np.sort(p_val[val.y == <span class="hljs-number">1</span>])
+t_lo = <span class="hljs-built_in">float</span>(spam_scores[<span class="hljs-built_in">int</span>(<span class="hljs-number">0.01</span> * <span class="hljs-built_in">len</span>(spam_scores))])
+decision = np.where(p_test &gt;= t_hi, <span class="hljs-string">&quot;spam&quot;</span>, np.where(p_test &lt; t_lo, <span class="hljs-string">&quot;ham&quot;</span>, <span class="hljs-string">&quot;review&quot;</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;t_lo chosen on validation = <span class="hljs-subst">{t_lo:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;spam&quot;</span>, <span class="hljs-string">&quot;ham&quot;</span>, <span class="hljs-string">&quot;review&quot;</span>):
+    m = decision == d
+    spam_in = <span class="hljs-built_in">int</span>(test.y[m].<span class="hljs-built_in">sum</span>())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{d:7s}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">int</span>(m.<span class="hljs-built_in">sum</span>()):4d}</span>  true spam inside=<span class="hljs-subst">{spam_in:3d}</span>&quot;</span>)
+auto = decision != <span class="hljs-string">&quot;review&quot;</span>
+wrong = <span class="hljs-built_in">int</span>(((decision == <span class="hljs-string">&quot;spam&quot;</span>) &amp; (test.y == <span class="hljs-number">0</span>)).<span class="hljs-built_in">sum</span>() + ((decision == <span class="hljs-string">&quot;ham&quot;</span>) &amp; (test.y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;coverage (decided automatically) = <span class="hljs-subst">{auto.mean():<span class="hljs-number">.3</span>f}</span>, errors among them = <span class="hljs-subst">{wrong}</span>&quot;</span>)
+
+<span class="hljs-comment"># --- 4) sklearn can tune a threshold for you: cv=&#x27;prefit&#x27; (with refit=False) reuses the already fitted model,</span>
+<span class="hljs-comment"># and the data given to .fit() must differ from the training data (we pass validation).</span>
+f_half = make_scorer(fbeta_score, beta=<span class="hljs-number">0.5</span>)  <span class="hljs-comment"># beta&lt;1 weighs precision more than recall</span>
+tuned = TunedThresholdClassifierCV(model, scoring=f_half, cv=<span class="hljs-string">&quot;prefit&quot;</span>, refit=<span class="hljs-literal">False</span>, thresholds=<span class="hljs-number">200</span>)
+tuned.fit(val.text, val.y)
+p, r, n = precision_recall_at(test.y, tuned.predict_proba(test.text)[:, <span class="hljs-number">1</span>], tuned.best_threshold_)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nTunedThresholdClassifierCV (F0.5): best_threshold_=<span class="hljs-subst">{tuned.best_threshold_:<span class="hljs-number">.3</span>f}</span> &quot;</span>
+      <span class="hljs-string">f&quot;-&gt; test precision=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_f_sms_threshold.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train/val/test: 3102 1034 1035
+
+threshold  precision  recall  flagged
+      0.3      0.975   0.901      121
+      0.5      0.982   0.855      114
+      0.7      0.982   0.824      110
+      0.9      1.000   0.664       87
+
+t_hi chosen on validation = 0.591
+test @ t_hi: precision=0.982 recall=0.832 flagged=111
+t_lo chosen on validation = 0.040
+spam    n= 111  true spam inside=109
+ham     n= 848  true spam inside=  5
+review  n=  76  true spam inside= 17
+coverage (decided automatically) = 0.927, errors among them = 7
+
+TunedThresholdClassifierCV (F0.5): best_threshold_=0.542 -&gt; test precision=0.982 recall=0.840
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>در threshold برابر 0.5، precision برابر 0.982 و recall برابر 0.855 است. با بالا بردن threshold به 0.9، precision به 1.000 می‌رسد ولی recall به 0.664 می‌افتد.</li>
+<li><code>t_hi</code> را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 140 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر (<a href="09-model-lifecycle.html">فصل 9</a>: <a href="12-glossary.html#term-shadow-mode" class="term">shadow mode</a>).</li>
+<li>ناحیه‌ی review: 76 پیام از 1035 (حدود 7 درصد) به آدم می‌رسد. بقیه‌ی پیام‌ها، یعنی 92.7 درصد کل، خودکار تصمیم گرفته شد، با 7 خطا. 17 spam واقعی داخل review بودند. ناحیه‌ی «ham خودکار» 5 spam را هم از دست داد (حدود 3.8 درصد از 131 spam test، بیشتر از هدف 1 درصد روی validation)؛ دوباره همان نویز نمونه‌ی کوچک است.</li>
+<li><code>TunedThresholdClassifierCV</code> با معیار امتیازدهی (<a href="12-glossary.html#term-scorer" class="term">scorer</a>) از نوع F0.5 (نسخه‌ای از F1 که precision را مهم‌تر از recall می‌گیرد) threshold برابر 0.542 پیدا کرد.</li>
+</ul>
+</div>
+<p><a id="rules-vs-model"></a></p>
+<div dir="rtl">
+<h3 id="63-قانون-در-برابر-مدل-وقتی-مخالفند-چه-کسی-درست-میگوید">6.3. قانون در برابر مدل: وقتی مخالفند، چه کسی درست می‌گوید؟</h3>
+</div>
+<div dir="rtl">
+<p>در سیستم‌های واقعی معمولاً هم قانون دستی (مثلاً یک عبارت منظم یا <a href="12-glossary.html#term-regex" class="term">regex</a>، یعنی الگویی برای جست‌وجو در متن) داریم و هم مدل. اشتباه رایج این است که بگوییم «قانون بالاتر است، چون ما نوشتیمش» یا برعکس. تصمیم باید با <strong>اندازه‌گیری</strong> باشد:</p>
+<ol>
+<li>هر قانون را روی validation بسنج: چند بار fire کرد (یعنی روی چند پیام فعال شد) و precision آن چقدر بود.</li>
+<li>قانون‌هایی را نگه دار که precision بالا دارند (اینجا حداقل 0.9).</li>
+<li>جدول «قانون در برابر مدل» را روی validation بساز: در هر خانه چه درصدی spam است؟ در هر خانه برچسب غالب برنده است.</li>
+<li>فقط یک بار روی test گزارش بده.</li>
+</ol>
+<p>قانون‌ها در کد پایین با عبارت منظم (regex) نوشته شده‌اند. نشانه‌های لازم: <code>\b</code> مرز کلمه، <code>\d</code> یک رقم و <code>\d{5}</code> پنج رقم پشت‌سرهم، <code>\d{9,}</code> حداقل نه رقم، <code>\s?</code> یک فاصله‌ی اختیاری، <code>.*</code> هر تعداد نویسه‌ی دلخواه، <code>(?:...)</code> گروهی که فقط برای دسته‌بندی است و <code>a|b</code> یعنی «a یا b». <code>re.I</code> یعنی بزرگ و کوچک بودن حروف مهم نیست. مثلاً <code>£\s?\d+</code> مبلغ پوندی مثل <code>£100</code> را می‌گیرد و <code>\b\d{5}\b</code> عددهای پنج‌رقمی مثل شماره‌ی سرویس پیامکی (<code>80062</code>) را.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part G: hand-written rules vs the model. Disagreements are settled by MEASURED precision.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> re
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_sms
+
+df = load_sms().drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+rest, test = train_test_split(df, test_size=<span class="hljs-number">0.2</span>, stratify=df.y, random_state=SEED)
+train, val = train_test_split(rest, test_size=<span class="hljs-number">0.25</span>, stratify=rest.y, random_state=SEED)
+
+RULES = {
+    <span class="hljs-string">&quot;money_word&quot;</span>: re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\b(?:free|win|won|prize|claim|cash|guaranteed|urgent)\b&quot;</span>, re.I),
+    <span class="hljs-string">&quot;pound_amount&quot;</span>: re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;£\s?\d+&quot;</span>),
+    <span class="hljs-string">&quot;short_code&quot;</span>: re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\b\d{5}\b&quot;</span>),
+    <span class="hljs-string">&quot;url&quot;</span>: re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;(?:www\.|https?://)&quot;</span>, re.I),
+    <span class="hljs-string">&quot;call_number&quot;</span>: re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;\bcall\b.*\b\d{9,}\b&quot;</span>, re.I),
+}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rule_hits</span>(<span class="hljs-params">texts: pd.Series</span>) -&gt; pd.DataFrame:
+    <span class="hljs-keyword">return</span> pd.DataFrame({name: texts.<span class="hljs-built_in">str</span>.contains(rx) <span class="hljs-keyword">for</span> name, rx <span class="hljs-keyword">in</span> RULES.items()})
+
+
+<span class="hljs-comment"># 1) Measure every rule on the validation set (never on test).</span>
+hits_val = rule_hits(val.text)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rule              fires  precision  recall(spam)&quot;</span>)
+<span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> RULES:
+    fired = hits_val[name]
+    prec = val.y[fired].mean() <span class="hljs-keyword">if</span> fired.<span class="hljs-built_in">any</span>() <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;nan&quot;</span>)
+    rec = fired[val.y == <span class="hljs-number">1</span>].mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:16s}</span> <span class="hljs-subst">{<span class="hljs-built_in">int</span>(fired.<span class="hljs-built_in">sum</span>()):5d}</span>  <span class="hljs-subst">{prec:<span class="hljs-number">9.3</span>f}</span>  <span class="hljs-subst">{rec:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># 2) Combine: a message is &#x27;rule spam&#x27; if a rule with precision &gt;= 0.9 on validation fires.</span>
+good = [n <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> RULES <span class="hljs-keyword">if</span> val.y[hits_val[n]].mean() &gt;= <span class="hljs-number">0.9</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rules kept (precision &gt;= 0.9 on validation):&quot;</span>, good)
+
+model = make_pipeline(hashed_features(), LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
+model.fit(train.text, train.y)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">frame</span>(<span class="hljs-params">part: pd.DataFrame</span>) -&gt; pd.DataFrame:
+    out = part.copy()
+    out[<span class="hljs-string">&quot;rule&quot;</span>] = rule_hits(part.text)[good].<span class="hljs-built_in">any</span>(axis=<span class="hljs-number">1</span>).astype(<span class="hljs-built_in">int</span>)
+    out[<span class="hljs-string">&quot;model&quot;</span>] = (model.predict_proba(part.text)[:, <span class="hljs-number">1</span>] &gt;= <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-keyword">return</span> out
+
+
+v, t = frame(val), frame(test)
+
+<span class="hljs-comment"># 3) Disagreement table on validation: in each (rule, model) cell, what share is really spam?</span>
+cells = v.groupby([<span class="hljs-string">&quot;rule&quot;</span>, <span class="hljs-string">&quot;model&quot;</span>]).y.agg(n=<span class="hljs-string">&quot;size&quot;</span>, spam_share=<span class="hljs-string">&quot;mean&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nvalidation cells (rule, model):\n&quot;</span>, cells.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>))
+
+<span class="hljs-comment"># Decision per cell = majority label observed on validation (spam_share &gt; 0.5).</span>
+verdict = (cells.spam_share &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>).to_dict()
+t[<span class="hljs-string">&quot;combined&quot;</span>] = [verdict.get((r, m), m) <span class="hljs-keyword">for</span> r, m <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(t.rule, t.model)]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">report</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span>, pred</span>) -&gt; <span class="hljs-literal">None</span>:
+    tp = <span class="hljs-built_in">int</span>(((pred == <span class="hljs-number">1</span>) &amp; (t.y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>())
+    fp = <span class="hljs-built_in">int</span>(((pred == <span class="hljs-number">1</span>) &amp; (t.y == <span class="hljs-number">0</span>)).<span class="hljs-built_in">sum</span>())
+    fn = <span class="hljs-built_in">int</span>(((pred == <span class="hljs-number">0</span>) &amp; (t.y == <span class="hljs-number">1</span>)).<span class="hljs-built_in">sum</span>())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:10s}</span> precision=<span class="hljs-subst">{tp / (tp + fp):<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{tp / (tp + fn):<span class="hljs-number">.3</span>f}</span> (tp=<span class="hljs-subst">{tp}</span>, fp=<span class="hljs-subst">{fp}</span>, fn=<span class="hljs-subst">{fn}</span>)&quot;</span>)
+
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nTEST set:&quot;</span>)
+report(<span class="hljs-string">&quot;rules&quot;</span>, t.rule)
+report(<span class="hljs-string">&quot;model&quot;</span>, t.model)
+report(<span class="hljs-string">&quot;combined&quot;</span>, t.combined)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\ntest disagreements:&quot;</span>, <span class="hljs-built_in">int</span>((t.rule != t.model).<span class="hljs-built_in">sum</span>()), <span class="hljs-string">&quot;messages; examples:&quot;</span>)
+<span class="hljs-keyword">for</span> _, row <span class="hljs-keyword">in</span> t[t.rule != t.model].head(<span class="hljs-number">4</span>).iterrows():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  rule=<span class="hljs-subst">{row.rule}</span> model=<span class="hljs-subst">{row.model}</span> truth=<span class="hljs-subst">{row.y}</span> | <span class="hljs-subst">{row.text[:<span class="hljs-number">70</span>]!r}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_g_rules_vs_model.py
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rule              fires  precision  recall(spam)
+money_word          89      0.764  0.523
+pound_amount        42      1.000  0.323
+short_code          49      1.000  0.377
+url                 30      0.967  0.223
+call_number         38      1.000  0.292
+rules kept (precision &gt;= 0.9 on validation): [&#x27;pound_amount&#x27;, &#x27;short_code&#x27;, &#x27;url&#x27;, &#x27;call_number&#x27;]
+
+validation cells (rule, model):
+               n  spam_share
+rule model                 
+0    0      907       0.007
+     1       20       0.900
+1    0        9       1.000
+     1       98       0.990
+
+TEST set:
+rules      precision=0.981 recall=0.779 (tp=102, fp=2, fn=29)
+model      precision=0.982 recall=0.855 (tp=112, fp=2, fn=19)
+combined   precision=0.967 recall=0.908 (tp=119, fp=4, fn=12)
+
+test disagreements: 28 messages; examples:
+  rule=0 model=1 truth=1 | &#x27;FreeMsg Hey U, i just got 1 of these video/pic fones, reply WILD to th&#x27;
+  rule=0 model=1 truth=1 | &#x27;Tone Club: Your subs has now expired 2 re-sub reply MONOC 4 monos or P&#x27;
+  rule=0 model=1 truth=1 | &#x27;You will recieve your tone within the next 24hrs. For Terms and condit&#x27;
+  rule=0 model=1 truth=0 | &#x27;Glad to see your reply.&#x27;
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>قانون <code>money_word</code> (کلماتی مثل free و win) فقط precision برابر 0.764 دارد و کنار گذاشته شد؛ چهار قانون دیگر نگه داشته شدند.</li>
+<li>روی test: قانون‌ها به‌تنهایی precision برابر 0.981 و recall برابر 0.779 دارند، مدل 0.982 و 0.855، و ترکیب 0.967 و 0.908.</li>
+<li>ترکیب recall را از 0.855 به 0.908 رساند (7 spam بیشتر) و در عوض 2 <a href="12-glossary.html#term-false-positive" class="term">false positive</a> بیشتر آورد؛ false positive یعنی پیام عادی که اشتباهاً spam خوانده شد (4 در برابر 2). اینکه این معامله به درد تو بخورد یا نه، به هزینه‌ی خطا بستگی دارد. مهم این است که تصمیم با عدد گرفته شد.</li>
+<li>خواندن جدول: هر ردیف یک ترکیب <code>(rule, model)</code> است. مثلاً <bdi><code>(0, 1)</code></bdi>: قانون چیزی نگرفته ولی مدل «spam» گفته؛ 20 پیام این‌طورند و 90 درصدشان واقعاً spam است، پس در آن خانه مدل درست می‌گوید و جواب ترکیبی spam می‌شود. <bdi><code>(0, 0)</code></bdi>: 907 پیام با فقط 0.7 درصد spam، پس ham. نتیجه: ترکیب عملاً «قانون یا مدل» است (اگر هرکدام spam بگوید، spam).</li>
+<li><code>tp</code> و <code>fp</code> و <code>fn</code> همان درست‌مثبت، مثبت‌اشتباه و مثبت‌ازدست‌رفته‌اند (<a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>).</li>
+<li>خانه‌ی <code>(rule=1, model=0)</code> فقط 9 نمونه دارد و تخمینش پرنویز است. در پروژه‌ی واقعی با داده‌ی بیشتر یا <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> (<a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a>) این جدول را بسنج.</li>
+</ul>
+</div>
+<p><a id="sec-7"></a></p>
+<div dir="rtl">
+<h2 id="7-چکلیست-ارزیابی-درست">7. چک‌لیست ارزیابی درست</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>متن‌های تکراری را قبل از split حذف کن و بین train و test هم هم‌پوشانی را بررسی کن.</li>
+<li>با split سه‌تایی کار کن: threshold و قانون‌ها را روی validation انتخاب کن و فقط یک بار روی test گزارش بده.</li>
+<li>از precision، recall و macro-F1 (یا AP) استفاده کن، نه فقط accuracy.</li>
+<li>همیشه با یک baseline ساده مقایسه کن (کلاس اکثریت یا یک قانون).</li>
+<li>coverage و دقت جواب‌های داده‌شده را کنار هم گزارش بده.</li>
+<li>اگر داده در طول زمان تغییر می‌کند، به‌جای split تصادفی از split زمانی استفاده کن (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="09-model-lifecycle.html">فصل 9</a>).</li>
+<li>همان normalization آموزش را در production اجرا کن.</li>
+</ul>
+</div>
+<p><a id="sec-8"></a></p>
+<div dir="rtl">
+<h2 id="8-اشتباههای-رایج">8. اشتباه‌های رایج</h2>
+</div>
+<div dir="rtl">
+<ol>
+<li><strong>vocabulary را روی کل داده fit کردن</strong> (قبل از split). با <code>HashingVectorizer</code> این مشکل اصلاً وجود ندارد، ولی با <code>TfidfVectorizer</code> دارد، چون <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a> هر n-gram را به نسبت کمیابی‌اش در کل داده وزن می‌دهد (n-gram کمیاب وزن بیشتری می‌گیرد) و برای محاسبه‌ی آن باید کل داده را دید.</li>
+<li><strong>تنظیم threshold روی test.</strong></li>
+<li><strong>اعتماد به split رسمی</strong> بدون بررسی هم‌پوشانی. در بخش 5 دیدی که چقدر می‌تواند خراب باشد.</li>
+<li><strong>خلط خروجی <code>predict_proba</code> با احتمال واقعی.</strong> خروجی <code>LogisticRegression</code> معمولاً خوب است ولی تضمینی نیست، و در <code>SGDClassifier</code> (که برای چندکلاسه احتمال‌ها را از نتیجه‌ی one-vs-rest با یک نرمال‌سازی ساده می‌سازد) یا با <code>class_weight</code> ممکن است <a href="12-glossary.html#term-calibration" class="term">calibrated</a> نباشد. <a href="08-calibration.html">فصل 8</a> calibration را کامل می‌گوید.</li>
+<li><strong>normalization متفاوت بین train و production.</strong></li>
+<li><strong>تکیه‌ی بیش‌ازحد به accuracy</strong> در داده‌ی نامتوازن.</li>
+<li><strong>انتخاب threshold بدون اندازه‌گیری.</strong> عدد threshold باید از coverage و دقت روی validation بیاید، نه از حدس.</li>
+</ol>
+</div>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="9-تمرینها">9. تمرین‌ها</h2>
+</div>
+<div dir="rtl">
+<p>هر تمرین را اول خودت امتحان کن (کد درس‌های بالا را کپی و تغییر بده)، بعد جواب را باز کن. کد کامل همه‌ی جواب‌ها با خروجی‌شان در انتهای این بخش و در <code>code/ch02_h_exercises.py</code> هست و تمرین‌های خبری (1 و 4) چند دقیقه طول می‌کشند.</p>
+</div>
+<div dir="rtl">
+<p><strong>تمرین 1.</strong> <code>n_features</code> را روی <bdi><code>2**8</code></bdi>، <bdi><code>2**12</code></bdi> و <bdi><code>2**16</code></bdi> بگذار و macro-F1 عنوان‌های خبری را مقایسه کن. (راهنما: <code>hashed_features(n)</code> را با nهای مختلف بساز و برای سرعت فقط 20 هزار عنوان آموزشی بگیر.) چرا کوچک‌ترین مقدار بدتر است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>macro-F1 برابر 0.365 و 0.543 و 0.621 شد (با 20 هزار عنوان آموزشی). با 256 bucket در هر بلوک، تعداد بسیار زیادی n-gram در هم می‌افتند و مدل نمی‌تواند بین آن‌ها فرق بگذارد. برای فارسی، که n-gramهای متنوع زیادی دارد، تا <bdi><code>2**16</code></bdi> هنوز بهتر می‌شود. در بخش 3 با <bdi><code>2**18</code></bdi> و کل داده 0.690 گرفتیم. نکته: این اعداد با 20 هزار عنوان گرفته شده‌اند و با اعداد بخش 3 (81 هزار عنوان) مستقیماً قابل مقایسه نیستند.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 2.</strong> مدل SMS را با <code>partial_fit</code> و ده mini-batch (تکه‌های کوچکی از داده که یکی‌یکی به مدل داده می‌شوند) بیاموز و AP را بعد از batchهای 1، 5 و 10 ببین. این برای چه سناریویی به درد می‌خورد؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>AP بعد از batch اول 0.921، بعد از پنجم 0.966 و بعد از دهم 0.963 شد. چون <code>HashingVectorizer</code> بی‌حالت است، لازم نیست قبل از شروع کل داده را ببینی؛ هر batch جدید که برسد (مثلاً برچسب‌های تازه‌ی انسانی) مدل را به‌روز می‌کنی. نکته: در اولین فراخوانی <code>partial_fit</code> باید <code>classes=[0, 1]</code> را بدهی (در مستندات آمده که این آرگومان در فراخوانی اول لازم است). به‌روزرسانی تدریجی به ترتیب داده حساس است و آخرین batch بیشترین اثر را دارد؛ پس همیشه روی یک test ثابت بسنج.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 3.</strong> در <code>normalize_fa</code> نیم‌فاصله (ZWNJ) را به‌جای فاصله حذف کن و macro-F1 نظرهای فارسی را مقایسه کن. نتیجه چه می‌گوید؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>در هر دو حالت macro-F1 برابر 0.744 شد؛ در این داده فرقی نیست، چون char n-gramها هر دو شکل را تا حدی پوشش می‌دهند. ولی انتخاب باید <strong>ثابت و مستند</strong> باشد: مهم نیست کدام، فقط باید train و production یکی باشند. توجه: این تمرین با یک split ساده‌تر (فقط حذف تکراری‌ها بر اساس متن خام) اجرا شده، پس عدد با بخش 5 فرق دارد.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 4.</strong> بازه‌ی n-gramهای char را عوض کن: <bdi><code>(2, 3)</code></bdi>، <bdi><code>(3, 5)</code></bdi> و <bdi><code>(4, 6)</code></bdi>. کدام بهتر است؟ (راهنما: <code>HashingVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(lo, hi), ...)</code> را مستقیم بساز.)</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>macro-F1 برابر 0.571، 0.597 و 0.604 شد (با 20 هزار عنوان آموزشی و فقط ویژگی‌های char، بدون word). احتمالاً n-gramهای بلندتر کلمه‌های کامل و ترکیب‌های رایج را بهتر می‌گیرند (این توضیح یک فرضیه است و جداگانه آزمایش نشده). تفاوت <bdi><code>(3, 5)</code></bdi> و <bdi><code>(4, 6)</code></bdi> کوچک است (حدود 0.007)، پس انتخاب پیش‌فرض ما معقول بود. با یک بار اجرا نمی‌شود نتیجه گرفت که <bdi><code>(4, 6)</code></bdi> همیشه بهتر است.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 5 (فکری).</strong> اگر validation فقط 20 پیام spam داشت، چرا انتخاب threshold برای precision برابر 0.99 خطرناک است و چه می‌کنی؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<div dir="rtl">
+<p>با 20 نمونه، یک اشتباه precision را حدود 5 درصد تکان می‌دهد و threshold تصادفی انتخاب می‌شود. راه‌حل‌ها: (1) cross-validation و ساختن پیش‌بینی‌های <a href="12-glossary.html#term-out-of-fold" class="term">out-of-fold</a> (پیش‌بینی هر نمونه با مدلی که آن نمونه را ندیده) تا همه‌ی داده برای انتخاب threshold استفاده شود (<code>TunedThresholdClassifierCV</code> با <code>cv=5</code> همین کار را می‌کند)، (2) گزارش بازه‌ی اطمینان (confidence interval، یعنی یک بازه به‌جای یک عدد تنها) برای precision (مثلاً با <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a>: چند بار نمونه‌گیری مجدد از validation و دیدن پراکندگی عدد)، (3) هدف محافظه‌کارانه‌تر، (4) اندازه‌گیری در production با shadow mode.</p>
+</div>
+</details>
+<details>
+<summary dir="rtl">کد کامل راه‌حل‌ها و خروجی (code/ch02_h_exercises.py)</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02: solutions to the exercises (each section is independent).&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> HashingVectorizer
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression, SGDClassifier
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> average_precision_score, f1_score
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, ZWNJ, hashed_features, load_dksf, load_news, load_sms, normalize_fa
+
+<span class="hljs-comment"># ---- Exercise 1 (Persian news): how many hash buckets do we really need?</span>
+<span class="hljs-comment"># A 20 000-title random sample of the training split keeps the run short.</span>
+news = load_news()
+train_news = news[<span class="hljs-string">&quot;train&quot;</span>].sample(<span class="hljs-number">20_000</span>, random_state=SEED)
+dev_news = news[<span class="hljs-string">&quot;dev&quot;</span>]
+tr_norm, dev_norm = train_news.title.<span class="hljs-built_in">map</span>(normalize_fa), dev_news.title.<span class="hljs-built_in">map</span>(normalize_fa)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Exercise 1: n_features vs macro-F1 (news titles, dev, 20k training titles)&quot;</span>)
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-number">2</span>**<span class="hljs-number">8</span>, <span class="hljs-number">2</span>**<span class="hljs-number">12</span>, <span class="hljs-number">2</span>**<span class="hljs-number">16</span>):
+    m = make_pipeline(hashed_features(n), SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=<span class="hljs-number">1e-6</span>, max_iter=<span class="hljs-number">20</span>,
+                                                         tol=<span class="hljs-literal">None</span>, random_state=SEED))
+    m.fit(tr_norm, train_news.y)
+    f1 = f1_score(dev_news.y, m.predict(dev_norm), average=<span class="hljs-string">&quot;macro&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  n_features=2**<span class="hljs-subst">{<span class="hljs-built_in">int</span>(np.log2(n)):2d}</span> (per block)  macro-F1=<span class="hljs-subst">{f1:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- Exercise 2 (SMS): online learning. Feed the model in mini-batches with partial_fit.</span>
+sms = load_sms().drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+train, test = train_test_split(sms, test_size=<span class="hljs-number">0.2</span>, stratify=sms.y, random_state=SEED)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 2: SGDClassifier.partial_fit in 10 batches (SMS)&quot;</span>)
+vec = hashed_features(<span class="hljs-number">2</span>**<span class="hljs-number">18</span>)  <span class="hljs-comment"># stateless: no fit needed</span>
+clf = SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=<span class="hljs-number">1e-5</span>, random_state=SEED)
+rng = np.random.default_rng(SEED)
+order = rng.permutation(<span class="hljs-built_in">len</span>(train))
+<span class="hljs-keyword">for</span> i, idx <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(np.array_split(order, <span class="hljs-number">10</span>), start=<span class="hljs-number">1</span>):
+    batch = train.iloc[idx]
+    clf.partial_fit(vec.transform(batch.text), batch.y, classes=[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>])
+    <span class="hljs-keyword">if</span> i <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">10</span>):
+        ap = average_precision_score(test.y, clf.predict_proba(vec.transform(test.text))[:, <span class="hljs-number">1</span>])
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  after batch <span class="hljs-subst">{i:2d}</span>: AP=<span class="hljs-subst">{ap:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- Exercise 3 (Persian reviews): ZWNJ -&gt; space or removed?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 3: ZWNJ replaced by space vs removed (Persian reviews, macro-F1)&quot;</span>)
+official_train, official_test = load_dksf()
+pool = pd.concat([official_train, official_test], ignore_index=<span class="hljs-literal">True</span>).drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>)
+tr, te = train_test_split(pool, test_size=<span class="hljs-number">0.2</span>, stratify=pool.label, random_state=SEED)
+<span class="hljs-keyword">for</span> name, fn <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;space&quot;</span>, normalize_fa),
+                 (<span class="hljs-string">&quot;removed&quot;</span>, <span class="hljs-keyword">lambda</span> s: normalize_fa(s.replace(ZWNJ, <span class="hljs-string">&quot;&quot;</span>)))]:
+    m = make_pipeline(hashed_features(<span class="hljs-number">2</span>**<span class="hljs-number">18</span>), LogisticRegression(C=<span class="hljs-number">5</span>, max_iter=<span class="hljs-number">300</span>))
+    m.fit(tr.text.<span class="hljs-built_in">map</span>(fn), tr.label)
+    f1 = f1_score(te.label, m.predict(te.text.<span class="hljs-built_in">map</span>(fn)), average=<span class="hljs-string">&quot;macro&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  ZWNJ <span class="hljs-subst">{name:8s}</span> macro-F1=<span class="hljs-subst">{f1:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- Exercise 4 (Persian news): which char n-gram sizes work best?</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nExercise 4: char n-gram range vs macro-F1 (news titles, dev, 20k training titles)&quot;</span>)
+<span class="hljs-keyword">for</span> lo, hi <span class="hljs-keyword">in</span> [(<span class="hljs-number">2</span>, <span class="hljs-number">3</span>), (<span class="hljs-number">3</span>, <span class="hljs-number">5</span>), (<span class="hljs-number">4</span>, <span class="hljs-number">6</span>)]:
+    hv = HashingVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(lo, hi), n_features=<span class="hljs-number">2</span>**<span class="hljs-number">18</span>,
+                           alternate_sign=<span class="hljs-literal">False</span>, norm=<span class="hljs-string">&quot;l2&quot;</span>)
+    clf = SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>, alpha=<span class="hljs-number">1e-6</span>, max_iter=<span class="hljs-number">20</span>, tol=<span class="hljs-literal">None</span>, random_state=SEED)
+    clf.fit(hv.transform(tr_norm), train_news.y)
+    f1 = f1_score(dev_news.y, clf.predict(hv.transform(dev_norm)), average=<span class="hljs-string">&quot;macro&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  char_wb (<span class="hljs-subst">{lo}</span>, <span class="hljs-subst">{hi}</span>)  macro-F1=<span class="hljs-subst">{f1:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Exercise 1: n_features vs macro-F1 (news titles, dev, 20k training titles)
+  n_features=2** 8 (per block)  macro-F1=0.365
+  n_features=2**12 (per block)  macro-F1=0.543
+  n_features=2**16 (per block)  macro-F1=0.621
+
+Exercise 2: SGDClassifier.partial_fit in 10 batches (SMS)
+  after batch  1: AP=0.921
+  after batch  5: AP=0.966
+  after batch 10: AP=0.963
+
+Exercise 3: ZWNJ replaced by space vs removed (Persian reviews, macro-F1)
+  ZWNJ space    macro-F1=0.744
+  ZWNJ removed  macro-F1=0.744
+
+Exercise 4: char n-gram range vs macro-F1 (news titles, dev, 20k training titles)
+  char_wb (2, 3)  macro-F1=0.571
+  char_wb (3, 5)  macro-F1=0.597
+  char_wb (4, 6)  macro-F1=0.604
+</code></pre>
+</details>
+<p><a id="sec-10"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<p>مستندات و مجموعه‌داده‌هایی که برای نوشتن این فصل با نسخه‌ی فعلی (scikit-learn 1.9.1) بررسی شدند:</p>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener">sklearn: HashingVectorizer</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/feature_extraction.html" target="_blank" rel="noopener">sklearn: Text feature extraction (راهنمای کاربر)</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.FeatureUnion.html" target="_blank" rel="noopener">sklearn: FeatureUnion</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">sklearn: LogisticRegression</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.SGDClassifier.html" target="_blank" rel="noopener">sklearn: SGDClassifier</a> و <a href="https://scikit-learn.org/stable/modules/sgd.html" target="_blank" rel="noopener">راهنمای SGD</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TunedThresholdClassifierCV.html" target="_blank" rel="noopener">sklearn: TunedThresholdClassifierCV</a> و <a href="https://scikit-learn.org/stable/modules/classification_threshold.html" target="_blank" rel="noopener">راهنمای tuning decision threshold</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html" target="_blank" rel="noopener">sklearn: precision_recall_curve</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html" target="_blank" rel="noopener">sklearn: f1_score (macro)</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html" target="_blank" rel="noopener">sklearn: murmurhash3_32</a></li>
+<li><a href="https://huggingface.co/datasets/HooshvareLab/pn_summary" target="_blank" rel="noopener">PnSummary روی Hugging Face</a></li>
+<li><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">UCI: SMS Spam Collection (CC BY 4.0)</a></li>
+<li><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Hugging Face: hezarai/sentiment-dksf</a></li>
+<li><a href="https://pypi.org/project/hazm/" target="_blank" rel="noopener">hazm روی PyPI</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Zero-width_non-joiner" target="_blank" rel="noopener">Wikipedia: Zero-width non-joiner</a></li>
+<li><a href="https://www.unicode.org/charts/PDF/U0600.pdf" target="_blank" rel="noopener">Unicode: Arabic block (U+0600)</a></li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="01-stats-ml-fundamentals.html"><span>قبلی</span>فصل 1: آمار و مبانی ML از صفر</a><a class="pager-next" href="03-fuzzy-matching.html"><span>بعدی</span>فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/02-text-classification.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-شهود-متن-چطور-عدد-میشود">1. شهود: متن چطور عدد می‌شود؟</a></li><li class="l3"><a href="#خواندن-خروجی">خواندن خروجی</a></li><li class="l3"><a href="#مدل-خطی-و-sigmoid">مدل خطی و sigmoid</a></li><li class="l2"><a href="#2-نرمالسازی-متن-فارسی">2. نرمال‌سازی متن فارسی</a></li><li class="l2"><a href="#3-دادهی-اصلی-عنوان-خبرهای-فارسی-pnsummary">3. داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)</a></li><li class="l3"><a href="#خواندن-نتیجه">خواندن نتیجه</a></li><li class="l2"><a href="#4-threshold-و-abstain">4. threshold و abstain</a></li><li class="l3"><a href="#خواندن-نتیجه-1">خواندن نتیجه</a></li><li class="l2"><a href="#5-نظرهای-فارسی-دیجیکالا-و-اسنپفود-دام-split-رسمی">5. نظرهای فارسی دیجی‌کالا و اسنپ‌فود: دام split رسمی</a></li><li class="l3"><a href="#خواندن-نتیجه-2">خواندن نتیجه</a></li><li class="l2"><a href="#6-مثال-انگلیسی-sms-spam-دو-کلاس-و-class-imbalance">6. مثال انگلیسی: SMS Spam، دو کلاس و class imbalance</a></li><li class="l3"><a href="#61-baseline-و-دو-دام-تکراریها-و-class-imbalance">6.1. baseline و دو دام: تکراری‌ها و class imbalance</a></li><li class="l3"><a href="#62-threshold-و-ناحیهی-review">6.2. threshold و ناحیه‌ی review</a></li><li class="l3"><a href="#63-قانون-در-برابر-مدل-وقتی-مخالفند-چه-کسی-درست-میگوید">6.3. قانون در برابر مدل: وقتی مخالفند، چه کسی درست می‌گوید؟</a></li><li class="l2"><a href="#7-چکلیست-ارزیابی-درست">7. چک‌لیست ارزیابی درست</a></li><li class="l2"><a href="#8-اشتباههای-رایج">8. اشتباه‌های رایج</a></li><li class="l2"><a href="#9-تمرینها">9. تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

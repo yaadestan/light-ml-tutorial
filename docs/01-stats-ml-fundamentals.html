@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 1: آمار و مبانی ML از صفر · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html" class="active" aria-current="page">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-1-آمار-و-مبانی-ml-از-صفر">فصل 1: آمار و مبانی ML از صفر</h1>
+<blockquote>
+<p><strong>هدف این فصل:</strong> ابزارهای ذهنی‌ای را که فصل‌های بعد به کار می‌برند یک‌جا و عملی یاد بگیری: <a href="12-glossary.html#term-mean" class="term">میانگین</a> و <a href="12-glossary.html#term-median" class="term">median</a>، <a href="12-glossary.html#term-percentile" class="term">quantile</a>، روش‌های <a href="12-glossary.html#term-robust" class="term">robust</a>، احتمال و <a href="12-glossary.html#term-bayes" class="term">Bayes</a>، تابع <a href="12-glossary.html#term-sigmoid" class="term">sigmoid</a>، <a href="12-glossary.html#term-ngram" class="term">n-gram</a>، جدا کردن داده برای آموزش و آزمون (<a href="12-glossary.html#term-split" class="term">split</a>)، <a href="12-glossary.html#term-overfitting" class="term">overfitting</a>، <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a>، معیارهای ارزیابی (metric) و <a href="12-glossary.html#term-baseline" class="term">baseline</a>. هر مفهوم یک مثال کوچک دارد که همان لحظه اجرا می‌کنی.</p>
+</blockquote>
+<p>پیش‌نیاز: <a href="00-setup.html">فصل 0 (راه‌اندازی)</a> و <a href="00a-python-for-data.html">فصل 0a (پایتون برای داده)</a> که <a href="12-glossary.html#term-numpy" class="term">numpy</a> و <a href="12-glossary.html#term-pandas" class="term">pandas</a> را یاد می‌دهد. اگر <code>df[&quot;col&quot;].str.len()</code> برایت آشنا نیست، اول آن فصل را بخوان.</p>
+<p>این فصل طولانی است، ولی لازم نیست یک‌نفس بخوانی. پنج بخش دارد و هر بخش یک اسکریپت دارد که کنار متن اجرایش می‌کنی. اگر مفهومی را از قبل بلدی، فقط اسکریپتش را اجرا کن و خروجی را ببین.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>بخش</th>
+<th>مفاهیم</th>
+<th>اسکریپت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الف</td>
+<td>mean، median، <a href="12-glossary.html#term-standard-deviation" class="term">variance</a>، quantile، آمار robust، توزیع، <a href="12-glossary.html#term-correlation" class="term">correlation</a></td>
+<td><code>ch01_a_descriptive.py</code></td>
+</tr>
+<tr>
+<td>ب</td>
+<td>احتمال، Bayes، sigmoid</td>
+<td><code>ch01_b_probability.py</code></td>
+</tr>
+<tr>
+<td>ج</td>
+<td><a href="12-glossary.html#term-vocabulary" class="term">واژگان</a> ML، n-gram و <a href="12-glossary.html#term-zwnj" class="term">ZWNJ</a></td>
+<td><code>ch01_c_ngrams.py</code></td>
+</tr>
+<tr>
+<td>د</td>
+<td>split، <a href="12-glossary.html#term-leakage" class="term">leakage</a>، overfitting، cross-validation</td>
+<td><code>ch01_d_splits_overfit.py</code></td>
+</tr>
+<tr>
+<td>هـ</td>
+<td>معیارهای ارزیابی، baseline، <a href="12-glossary.html#term-seasonality" class="term">seasonality</a></td>
+<td><code>ch01_e_metrics.py</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<!-- data-box: dksf-sentiment,sms-spam,bike-sharing,telco-churn -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>dksf-sentiment</code></th>
+<th>Digikala/SnappFood comments sentiment (hezarai/sentiment-dksf) (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/train-00000-of-00001.parquet</a><br><a href="https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf/resolve/main/data/test-00000-of-00001.parquet</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated on the dataset card - <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>3.7 MB download, 3.7 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py dksf-sentiment</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/dksf-sentiment/train.parquet</code><br>save as <code>data/dksf-sentiment/test.parquet</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>sms-spam</code></th>
+<th>SMS Spam Collection (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>203.4 KB download, 483.8 KB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py sms-spam</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/sms-spam/sms+spam+collection.zip</code>; then unzip it inside <code>data/sms-spam/</code> and delete the zip, so that these files exist: <code>SMSSpamCollection</code>, <code>readme</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/sms-spam/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>bike-sharing</code></th>
+<th>Bike Sharing (Capital Bikeshare, Washington DC) (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip" target="_blank" rel="noopener">https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0 - <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>280.0 KB download, 1.2 MB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py bike-sharing</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/bike-sharing/bike+sharing+dataset.zip</code>; then unzip it inside <code>data/bike-sharing/</code> and delete the zip, so that these files exist: <code>Readme.txt</code>, <code>day.csv</code>, <code>hour.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td><code>datasets/bike-sharing/</code> is tracked in git (the licence allows redistribution), so the scripts also work offline</td>
+</tr>
+</tbody>
+</table></div><div class="table-wrap"><table><thead>
+<tr>
+<th><code>telco-churn</code></th>
+<th>Telco Customer Churn (IBM sample data) (en)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://github.com/IBM/telco-customer-churn-on-icp4d" target="_blank" rel="noopener">https://github.com/IBM/telco-customer-churn-on-icp4d</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv" target="_blank" rel="noopener">https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Not stated for the data (the IBM repository itself is Apache-2.0) - <a href="https://github.com/IBM/telco-customer-churn-on-icp4d" target="_blank" rel="noopener">https://github.com/IBM/telco-customer-churn-on-icp4d</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>970.5 KB download, 970.5 KB on disk</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py telco-churn</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/telco-churn/Telco-Customer-Churn.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار (اگر فایل zip است، آن را داخل همان پوشه باز کن)؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود. نسخه‌ی آفلاین مجموعه‌داده‌هایی که مجوزشان اجازه می‌دهد در پوشه‌ی <code>datasets/</code> هست و اسکریپت‌ها در نبود <code>data/</code> خودکار از آن استفاده می‌کنند.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<h3 id="فایل-کمکی-مشترک-ch01_commonpy">فایل کمکی مشترک: <code>ch01_common.py</code></h3>
+<p>اسکریپت‌های این فصل داده را با چند تابع کوچک از <code>code/ch01_common.py</code> می‌خوانند (کل فایل را پایین ببین؛ لازم نیست جزئیاتش را حفظ کنی). هر تابع یک DataFrame برمی‌گرداند: <code>load_dksf_train()</code> نظرهای فارسی (ستون‌های <code>text</code> و <code>label</code>)، <code>load_sms()</code> پیامک‌های انگلیسی (ستون <code>y</code> برابر 1 یعنی spam)، <code>load_bike_day()</code> داده‌ی روزانه‌ی دوچرخه (ستون <code>dteday</code> تاریخ است) و <code>load_telco()</code> جدول Telco. در فایل خام Telco ستون <code>TotalCharges</code> متن است و برای چند مشتری خالی؛ <code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> آن را عدد می‌کند و هر جای خالی را <code>NaN</code> می‌گذارد. در <code>load_sms</code>، <code>quoting=3</code> یعنی علامت نقل‌قول را حرف معمولی بخوان (پیامک‌ها گاهی <code>&quot;</code> دارند). <code>SEED</code> همان عدد ثابت 42 از <code>common.py</code> است و بلوک <code>sys.stdout.reconfigure</code> فقط برای چاپ درست فارسی در کنسول ویندوز است (<a href="00-setup.html">فصل 0</a>).</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Small loaders shared by the chapter 01 scripts.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> sys
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">from</span> common <span class="hljs-keyword">import</span> SEED, dataset_dir, dataset_file
+
+<span class="hljs-comment"># Windows consoles default to cp1252: make printing Persian text safe.</span>
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">hasattr</span>(sys.stdout, <span class="hljs-string">&quot;reconfigure&quot;</span>):
+    sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_dksf_train</span>() -&gt; pd.DataFrame:
+    <span class="hljs-string">&quot;&quot;&quot;Digikala/SnappFood comments. label: 0 negative, 1 positive, 2 neutral.&quot;&quot;&quot;</span>
+    path = dataset_file(<span class="hljs-string">&quot;dksf-sentiment&quot;</span>, <span class="hljs-string">&quot;train.parquet&quot;</span>)
+    <span class="hljs-keyword">return</span> pd.read_parquet(path)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_sms</span>() -&gt; pd.DataFrame:
+    folder = dataset_dir(<span class="hljs-string">&quot;sms-spam&quot;</span>)
+    df = pd.read_csv(folder / <span class="hljs-string">&quot;SMSSpamCollection&quot;</span>, sep=<span class="hljs-string">&quot;\t&quot;</span>, header=<span class="hljs-literal">None</span>,
+                     names=[<span class="hljs-string">&quot;label&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>], quoting=<span class="hljs-number">3</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+    df[<span class="hljs-string">&quot;y&quot;</span>] = (df[<span class="hljs-string">&quot;label&quot;</span>] == <span class="hljs-string">&quot;spam&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-keyword">return</span> df
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_bike_day</span>() -&gt; pd.DataFrame:
+    folder = dataset_dir(<span class="hljs-string">&quot;bike-sharing&quot;</span>)
+    <span class="hljs-keyword">return</span> pd.read_csv(folder / <span class="hljs-string">&quot;day.csv&quot;</span>, parse_dates=[<span class="hljs-string">&quot;dteday&quot;</span>])
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_telco</span>() -&gt; pd.DataFrame:
+    path = dataset_file(<span class="hljs-string">&quot;telco-churn&quot;</span>, <span class="hljs-string">&quot;Telco-Customer-Churn.csv&quot;</span>)
+    df = pd.read_csv(path)
+    df[<span class="hljs-string">&quot;TotalCharges&quot;</span>] = pd.to_numeric(df[<span class="hljs-string">&quot;TotalCharges&quot;</span>], errors=<span class="hljs-string">&quot;coerce&quot;</span>)
+    <span class="hljs-keyword">return</span> df
+</code></pre>
+<hr>
+<div dir="rtl">
+<p><a id="sec-1"></a></p>
+<h2 id="بخش-الف-توصیف-داده-با-آمار">بخش الف: توصیف داده با آمار</h2>
+<p>داده‌ی این بخش نظرهای فارسی مشتری‌های دیجی‌کالا و اسنپ‌فود است (<code>hezarai/sentiment-dksf</code>؛ حدود 28 هزار نظر در بخش آموزشی). فعلاً فقط طول نظرها، یعنی تعداد کلمه‌های هر نظر، را بررسی می‌کنیم. مجوز این مجموعه‌داده در صفحه‌اش ذکر نشده است، پس فقط برای آموزش استفاده می‌شود.</p>
+<p><a id="mean-vs-median"></a></p>
+<h3 id="میانگین-در-برابر-median">میانگین در برابر median</h3>
+<p><strong>میانگین</strong> (mean) مجموع داده‌ها تقسیم بر تعدادشان است. <strong>median</strong> (میانه) مقدار وسطی است که بعد از مرتب‌کردن داده‌ها به دست می‌آید. مثال: زمان پاسخ پنج درخواست، به ثانیه:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">values = [10, 12, 11, 13, 500]
+mean   = (10 + 12 + 11 + 13 + 500) / 5 = 109.2
+median = sorted -&gt; [10, 11, 12, 13, 500] -&gt; middle = 12
+</code></pre>
+<div dir="rtl">
+<p>یک مقدار پرت (<a href="12-glossary.html#term-outlier" class="term">outlier</a>، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ در بخش breakdown خروجی همین بخش، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.</p>
+<p><a id="variance-std"></a></p>
+<h3 id="variance-و-standard-deviation">Variance و standard deviation</h3>
+<p>این دو می‌گویند داده‌ها چقدر دور میانگین پخش شده‌اند. <strong><a href="12-glossary.html#term-standard-deviation" class="term">variance</a></strong> (واریانس) میانگین مربعِ فاصله‌ی داده‌ها از mean است و <strong>standard deviation</strong> (std یا انحراف معیار) جذر آن است، که واحدش با خود داده یکی است (اگر داده «کلمه» باشد، std هم «کلمه» است و variance «کلمه به توان دو»):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">values   = [2, 4, 4, 4, 5, 5, 7, 9]      mean = 5
+squares  = [9, 1, 1, 1, 0, 0, 4, 16]     sum  = 32
+variance = 32 / 8 = 4                    std  = 2
+</code></pre>
+<div dir="rtl">
+<p>اگر داده «نمونه‌ای» از یک جمعیت بزرگ‌تر باشد، معمولاً به‌جای 8 بر 7 تقسیم می‌کنند؛ این گزینه <code>ddof=1</code> نام دارد (دلیلش: میانگینِ نمونه خودش از همین داده‌ها آمده و به آن‌ها نزدیک‌تر از میانگین واقعیِ جمعیت است، پس اگر بر 8 تقسیم کنیم پراکندگی را کمی کمتر از واقع برآورد می‌کنیم؛ تقسیم بر 7 این را جبران می‌کند). در <code>numpy</code> پیش‌فرض <code>ddof=0</code> است و در <code>pandas</code> پیش‌فرض <code>ddof=1</code>؛ این یکی از دام‌های رایج است. در کد پایین، هرجا واریانس یا std نمونه‌ای لازم است، <code>ddof=1</code> را صریح می‌نویسیم.</p>
+<p><a id="quantile"></a></p>
+<h3 id="percentile-و-quantile">Percentile و quantile</h3>
+<p><strong>Percentile</strong> (صدک) پنجاهم یعنی مقداری که نیمی از داده‌ها از آن کوچک‌ترند؛ p90 یعنی 90٪ داده‌ها کوچک‌تر از آن‌اند. <strong>quantile</strong> همان مفهوم است، با مقیاس 0 تا 1 به‌جای 0 تا 100 (یعنی quantile برابر 0.5 همان median است). مثال: برای ده عدد 1 تا 10، p25 چند است؟ ده عدد دقیقاً روی چارک 25٪ نمی‌افتند، پس باید بین دو عدد درون‌یابی (interpolation) کرد. <code>numpy</code> به‌طور پیش‌فرض درون‌یابی خطی می‌کند: جایگاه p25 (شمارش جایگاه‌ها از صفر شروع می‌شود) می‌شود <bdi><code>0.25 * (10 - 1) = 2.25</code></bdi>، یعنی بین عنصر سوم (جایگاه 2، مقدار 3) و چهارم (جایگاه 3، مقدار 4)، یک‌چهارم راه بعد از 3؛ پس 3.25. روش‌های دیگری هم هست که در <a href="07-quantile-suggestions.html">فصل 7</a> مقایسه شده‌اند. p25 و p50 و p75 را <strong>چارک</strong> (<a href="12-glossary.html#term-quartile" class="term">quartile</a>) می‌گویند (Q1 و Q2 و Q3). <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> فاصله‌ی p75 تا p25 است و نیمه‌ی میانیِ داده‌ها را می‌پوشاند. p90 و p99 برای «دُم» توزیع مهم‌اند؛ مثلاً برای تعیین سقف سرعت یا ظرفیت.</p>
+<p><a id="robust-statistics"></a></p>
+<h3 id="آمار-robust-mad-iqr-trimmed-mean-و-breakdown-point">آمار robust: MAD، IQR، trimmed mean و breakdown point</h3>
+<p>روشی را <strong>robust</strong> (مقاوم) می‌گوییم که با چند داده‌ی خراب یا پرت زود از کار نیفتد. سه ابزار اصلی:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> (median absolute deviation): median قدرمطلقِ فاصله‌ی داده‌ها از median. جایگزین robust برای std است. اگر آن را در 1.4826 ضرب کنیم، با std یک توزیع نرمال قابل‌مقایسه می‌شود (در scipy با <code>scale=&quot;normal&quot;</code>). مثال: برای <bdi><code>[1, 2, 3, 4, 100]</code></bdi> median برابر 3 است، فاصله‌ها از آن <bdi><code>[2, 1, 0, 1, 97]</code></bdi> می‌شوند و median این فاصله‌ها، یعنی MAD، برابر 1 است؛ مقدار پرت 100 تقریباً اثری روی آن نگذاشت.</li>
+<li><strong>IQR</strong>: همان‌طور که گفتیم.</li>
+<li><strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong>: میانگین، بعد از دور انداختن مثلاً 10٪ بالایی و 10٪ پایینی داده‌ها.</li>
+</ul>
+<p><strong>Breakdown point</strong> یعنی چند درصد از داده را می‌شود خراب کرد تا آماره کاملاً بی‌معنی شود. برای mean و std این عدد صفر است (یک داده‌ی پرت کافی است) و برای median و MAD حدود 50٪. کد پایین همین را نشان می‌دهد: یازده عدد معمولی و یک 100000.</p>
+<p><a id="distributions"></a></p>
+<h3 id="توزیعها-و-histogram">توزیع‌ها و histogram</h3>
+<p><strong><a href="12-glossary.html#term-histogram" class="term">Histogram</a></strong> (هیستوگرام) یعنی شمردن داده‌ها در بازه‌های پشت‌سرهم و کشیدن میله‌ای برای هر بازه (به هر بازه یک <strong><a href="12-glossary.html#term-bin" class="term">bin</a></strong> یا «سطل» می‌گویند و به تقسیم داده به این بازه‌ها binning؛ مثلاً طول متن را در bin‌های 0 تا 5، 5 تا 10، 10 تا 20 و ... می‌شماریم)؛ شکل کلی این میله‌ها «توزیع» داده را نشان می‌دهد. سه شکل رایج را باید بشناسی:</p>
+<ul>
+<li><strong>نرمال</strong> (زنگی و متقارن): mean و median تقریباً برابرند و حدود 68٪ داده‌ها در فاصله‌ی یک std از میانگین قرار دارند.</li>
+<li><strong>کج با دُم بلند</strong> (right-skewed): مثل طول متن، مبلغ پرداخت یا زمان پاسخ. mean از median بزرگ‌تر است. معمولاً با تبدیل <code>log1p</code> (یعنی <code>log(1 + x)</code>؛ «1 +» برای این است که <code>log(0)</code> تعریف‌نشده نباشد) تقریباً نرمال می‌شود. معیار اندازه‌گیری کجی، <strong><a href="12-glossary.html#term-skewness" class="term">skewness</a></strong> است؛ نزدیک صفر یعنی متقارن.</li>
+<li><strong>شمارشی</strong> (count) مثل «چند علامت تعجب در هر نظر». توزیع <strong>Poisson</strong> مدل شمارش رویدادهای مستقل است و در آن mean و variance برابرند. اگر variance خیلی بزرگ‌تر از mean باشد (به این حالت <a href="12-glossary.html#term-overdispersion" class="term">overdispersion</a> می‌گویند)، یعنی رویدادها دسته‌دسته می‌آیند و مدل Poisson ساده کافی نیست.</li>
+</ul>
+<p><a id="correlation"></a></p>
+<h3 id="همبستگی-correlation">همبستگی (correlation)</h3>
+<p><strong><a href="12-glossary.html#term-spearman" class="term">Pearson</a></strong> میزان رابطه‌ی خطی دو متغیر را با عددی بین <bdi><code>-1</code></bdi> و <code>1</code> می‌سنجد (1 یعنی هر دو با هم بالا و پایین می‌روند، <bdi><code>-1</code></bdi> یعنی یکی بالا برود دیگری پایین می‌آید، و نزدیک 0 یعنی رابطه‌ی خطی نیست). <strong>Spearman</strong> همان Pearson است که روی رتبه‌ی داده‌ها حساب می‌شود (رتبه یعنی جایگاه در فهرست مرتب‌شده: برای <bdi><code>[10, 50, 30]</code></bdi> رتبه‌ها <bdi><code>[1, 3, 2]</code></bdi> است)، پس هر رابطه‌ی یکنوا (که همیشه فقط بالا برود یا همیشه فقط پایین بیاید، حتی اگر منحنی باشد) را می‌گیرد و در برابر outlier مقاوم‌تر است. یادت باشد: <strong>همبستگی (<a href="12-glossary.html#term-correlation" class="term">correlation</a>) به معنای علّیت (causation) نیست.</strong> فروش بستنی و غرق‌شدن هر دو در تابستان زیاد می‌شوند، ولی یکی علت دیگری نیست. همبستگی فقط برای پیدا کردن <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌های مفید و مشکوک شدن به داده خوب است و علت را ثابت نمی‌کند. (ویژگی یا feature یعنی هر عددی که از داده برای مدل می‌سازیم، مثل «تعداد کلمه‌های نظر»؛ در بخش «ج» دقیق‌تر تعریفش می‌کنیم.)</p>
+<h3 id="اجرا-کن-بخش-الف">اجرا کن: بخش الف</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part A: descriptive statistics on Persian review lengths.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+<span class="hljs-keyword">from</span> ch01_common <span class="hljs-keyword">import</span> SEED, load_dksf_train
+
+df = load_dksf_train()
+df[<span class="hljs-string">&quot;words&quot;</span>] = df[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.split().<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rows:&quot;</span>, <span class="hljs-built_in">len</span>(df))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;label counts:\n&quot;</span>, df[<span class="hljs-string">&quot;label&quot;</span>].value_counts().sort_index().to_string())
+
+x = df[<span class="hljs-string">&quot;words&quot;</span>].to_numpy()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- mean vs median (words per review) ---&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;mean=<span class="hljs-subst">{x.mean():<span class="hljs-number">.2</span>f}</span> median=<span class="hljs-subst">{np.median(x):<span class="hljs-number">.1</span>f}</span> max=<span class="hljs-subst">{x.<span class="hljs-built_in">max</span>()}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- spread ---&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;variance=<span class="hljs-subst">{x.var(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">.1</span>f}</span> std=<span class="hljs-subst">{x.std(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+q1, q2, q3 = np.percentile(x, [<span class="hljs-number">25</span>, <span class="hljs-number">50</span>, <span class="hljs-number">75</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;quartiles: <span class="hljs-subst">{q1}</span> <span class="hljs-subst">{q2}</span> <span class="hljs-subst">{q3}</span>  IQR=<span class="hljs-subst">{q3 - q1}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;p90 / p99:&quot;</span>, np.percentile(x, [<span class="hljs-number">90</span>, <span class="hljs-number">99</span>]))
+mad = stats.median_abs_deviation(x)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;MAD (raw)=<span class="hljs-subst">{mad}</span>  MAD scaled for normal=<span class="hljs-subst">{stats.median_abs_deviation(x, scale=<span class="hljs-string">&#x27;normal&#x27;</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;10% trimmed mean=<span class="hljs-subst">{stats.trim_mean(x, <span class="hljs-number">0.1</span>):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- breakdown point: one wild value ---&quot;</span>)
+rng = np.random.default_rng(SEED)
+small = rng.integers(<span class="hljs-number">8</span>, <span class="hljs-number">14</span>, size=<span class="hljs-number">11</span>).astype(<span class="hljs-built_in">float</span>)  <span class="hljs-comment"># eleven typical values</span>
+dirty = np.append(small, <span class="hljs-number">100000.0</span>)
+<span class="hljs-keyword">for</span> name, arr <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;clean&quot;</span>, small), (<span class="hljs-string">&quot;with one 100000&quot;</span>, dirty)]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:16s}</span> mean=<span class="hljs-subst">{arr.mean():<span class="hljs-number">10.1</span>f}</span> median=<span class="hljs-subst">{np.median(arr):<span class="hljs-number">5.1</span>f}</span> &quot;</span>
+          <span class="hljs-string">f&quot;std=<span class="hljs-subst">{arr.std(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">10.1</span>f}</span> MAD=<span class="hljs-subst">{stats.median_abs_deviation(arr):<span class="hljs-number">4.1</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- shape: skewness ---&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;skew(words)=<span class="hljs-subst">{stats.skew(x):<span class="hljs-number">.2</span>f}</span>  skew(log1p(words))=<span class="hljs-subst">{stats.skew(np.log1p(x)):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+counts, edges = np.histogram(x, bins=[<span class="hljs-number">0</span>, <span class="hljs-number">5</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">40</span>, <span class="hljs-number">80</span>, <span class="hljs-number">160</span>, <span class="hljs-number">10_000</span>])
+<span class="hljs-keyword">for</span> c, lo, hi <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(counts, edges[:-<span class="hljs-number">1</span>], edges[<span class="hljs-number">1</span>:]):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">int</span>(lo):&gt;<span class="hljs-number">5</span>}</span>-<span class="hljs-subst">{<span class="hljs-built_in">int</span>(hi):&lt;<span class="hljs-number">6</span>}</span> <span class="hljs-subst">{<span class="hljs-string">&#x27;#&#x27;</span> * <span class="hljs-built_in">int</span>(<span class="hljs-number">60</span> * c / counts.<span class="hljs-built_in">max</span>()):60s}</span> <span class="hljs-subst">{c}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- a normal sample for comparison ---&quot;</span>)
+n = rng.normal(<span class="hljs-number">100</span>, <span class="hljs-number">15</span>, <span class="hljs-number">10000</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;mean=<span class="hljs-subst">{n.mean():<span class="hljs-number">.1</span>f}</span> median=<span class="hljs-subst">{np.median(n):<span class="hljs-number">.1</span>f}</span> skew=<span class="hljs-subst">{stats.skew(n):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+within = np.mean(np.<span class="hljs-built_in">abs</span>(n - n.mean()) &lt; n.std())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;share within 1 std: <span class="hljs-subst">{within:<span class="hljs-number">.3</span>f}</span> (theory 0.683)&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- counts: Poisson-like (exclamation marks per review) ---&quot;</span>)
+ex = df[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.count(<span class="hljs-string">&quot;!&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;mean=<span class="hljs-subst">{ex.mean():<span class="hljs-number">.3</span>f}</span> var=<span class="hljs-subst">{ex.var():<span class="hljs-number">.3</span>f}</span>  (Poisson would have mean ~ var)&quot;</span>)
+pz = rng.poisson(ex.mean(), <span class="hljs-built_in">len</span>(ex))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;a true Poisson sample with the same mean: mean=<span class="hljs-subst">{pz.mean():<span class="hljs-number">.3</span>f}</span> var=<span class="hljs-subst">{pz.var(ddof=<span class="hljs-number">1</span>):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;-&gt; variance &gt;&gt; mean means &#x27;overdispersed&#x27;: a few reviews scream a lot&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- correlation: Pearson vs Spearman ---&quot;</span>)
+df[<span class="hljs-string">&quot;chars&quot;</span>] = df[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;words vs chars   pearson=<span class="hljs-subst">{df.words.corr(df.chars):<span class="hljs-number">.3</span>f}</span> spearman=<span class="hljs-subst">{df.words.corr(df.chars, method=<span class="hljs-string">&#x27;spearman&#x27;</span>):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+a = np.arange(<span class="hljs-number">1</span>, <span class="hljs-number">31</span>, dtype=<span class="hljs-built_in">float</span>)
+b = np.exp(a / <span class="hljs-number">5</span>)  <span class="hljs-comment"># perfectly monotonic but curved</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;monotonic curve  pearson=<span class="hljs-subst">{np.corrcoef(a, b)[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span> spearman=<span class="hljs-subst">{stats.spearmanr(a, b).statistic:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+b2 = b.copy(); b2[-<span class="hljs-number">1</span>] = -<span class="hljs-number">500.0</span>   <span class="hljs-comment"># one corrupted point</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;curve + 1 outlier pearson=<span class="hljs-subst">{np.corrcoef(a, b2)[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span> spearman=<span class="hljs-subst">{stats.spearmanr(a, b2).statistic:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;length vs label (0 neg, 1 pos, 2 neu), mean words:&quot;</span>)
+<span class="hljs-built_in">print</span>(df.groupby(<span class="hljs-string">&quot;label&quot;</span>)[<span class="hljs-string">&quot;words&quot;</span>].mean().<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>).to_string())
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows: 28602
+label counts:
+ label
+0    10206
+1     9587
+2     8809
+
+--- mean vs median (words per review) ---
+mean=25.77 median=17.0 max=586
+
+--- spread ---
+variance=978.9 std=31.29
+quartiles: 9.0 17.0 32.0  IQR=23.0
+p90 / p99: [ 54. 150.]
+MAD (raw)=10.0  MAD scaled for normal=14.83
+10% trimmed mean=20.28
+
+--- breakdown point: one wild value ---
+clean            mean=      10.2 median= 10.0 std=       1.8 MAD= 2.0
+with one 100000  mean=    8342.7 median= 10.5 std=   28864.6 MAD= 1.5
+
+--- shape: skewness ---
+skew(words)=5.37  skew(log1p(words))=0.06
+    0-5      #####################                                        2798
+    5-10     ######################################                       5138
+   10-20     ############################################################ 7954
+   20-40     ########################################################     7490
+   40-80     ##############################                               4044
+   80-160    #######                                                      928
+  160-10000  #                                                            250
+
+--- a normal sample for comparison ---
+mean=99.9 median=99.8 skew=-0.00
+share within 1 std: 0.682 (theory 0.683)
+
+--- counts: Poisson-like (exclamation marks per review) ---
+mean=0.148 var=0.623  (Poisson would have mean ~ var)
+a true Poisson sample with the same mean: mean=0.148 var=0.147
+-&gt; variance &gt;&gt; mean means &#x27;overdispersed&#x27;: a few reviews scream a lot
+
+--- correlation: Pearson vs Spearman ---
+words vs chars   pearson=0.996 spearman=0.993
+monotonic curve  pearson=0.821 spearman=1.000
+curve + 1 outlier pearson=0.269 spearman=0.806
+length vs label (0 neg, 1 pos, 2 neu), mean words:
+label
+0    25.94
+1    22.71
+2    28.90
+</code></pre>
+<div dir="rtl">
+<p><strong>چه می‌بینیم:</strong></p>
+<ul>
+<li>میانگین طول نظرها 25.77 کلمه است و median برابر 17. نظرها کج‌اند و skewness برابر 5.37 است؛ بعد از <code>log1p</code> به 0.06 می‌رسد، یعنی تقریباً متقارن می‌شود.</li>
+<li>std برابر 31.29 است، ولی MAD خام فقط 10 است (و ضرب‌شده در 1.4826 می‌شود 14.83)؛ چند نظر خیلی طولانی std را باد کرده‌اند ولی MAD را نه. p99 برابر 150 یعنی فقط 1٪ نظرها از 150 کلمه بلندترند. trimmed mean (20.28) هم نسبت به mean (25.77) به median نزدیک‌تر است.</li>
+<li>در آزمایش breakdown، یک مقدار 100000 میانگین را از 10.2 به 8342.7 و std را از 1.8 به 28864.6 رساند؛ median فقط از 10.0 به 10.5 رفت.</li>
+<li>تعداد <code>!</code> در هر نظر: mean برابر 0.148 ولی variance برابر 0.623 است. یک نمونه‌ی Poisson واقعی با همان mean تقریباً همان variance را دارد، پس این داده overdispersed است.</li>
+<li>Pearson روی منحنی یکنوا 0.821 است ولی Spearman دقیقاً 1.000. با یک نقطه‌ی خراب، Pearson به 0.269 می‌افتد و Spearman هنوز 0.806 است.</li>
+<li>طول متن و <a href="12-glossary.html#term-label" class="term">برچسب</a>: نظرهای خنثی از همه بلندترند (میانگین 28.90 کلمه) و نظرهای مثبت از همه کوتاه‌تر (22.71). تفاوت میانگین‌ها (حدود 6 کلمه) در برابر std برابر 31 کوچک است؛ پس طول متن یک ویژگی ضعیف اما غیرصفر است. (برچسب‌ها: 0 منفی، 1 مثبت، 2 خنثی.)</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-2"></a></p>
+<h2 id="بخش-ب-احتمال-bayes-و-sigmoid">بخش ب: احتمال، Bayes و sigmoid</h2>
+<p><a id="probability"></a></p>
+<h3 id="احتمال-احتمال-شرطی-و-independence">احتمال، احتمال شرطی و independence</h3>
+<p><strong>احتمال</strong> یک رویداد (event) یعنی نسبتی از موارد که آن رویداد اتفاق می‌افتد: <code>P(spam)</code> یعنی چند درصد پیامک‌ها <a href="12-glossary.html#term-spam-ham" class="term">spam</a> (پیام تبلیغاتی ناخواسته) هستند و بقیه، یعنی پیام‌های عادی، ham نام دارند. <strong><a href="12-glossary.html#term-probability" class="term">احتمال شرطی</a></strong> <code>P(A | B)</code> یعنی «احتمال A، به شرط اینکه B را دیده باشیم» و با <code>P(A and B) / P(B)</code> حساب می‌شود (یعنی از میان موردهایی که B دارند، چند درصدشان A هم دارند). دو رویداد <strong>مستقل</strong> (independent) هستند اگر دانستن یکی چیزی درباره‌ی دیگری نگوید: <code>P(A and B) = P(A) * P(B)</code>.</p>
+<p><a id="bayes"></a></p>
+<h3 id="قضیهی-bayes">قضیه‌ی Bayes</h3>
+<p>معمولاً <code>P(word | spam)</code> را (یعنی «چند درصد پیام‌های spam این کلمه را دارند») می‌شود از داده شمرد، ولی چیزی که واقعاً می‌خواهیم <code>P(spam | word)</code> است («پیامی که این کلمه را دارد، با چه احتمالی spam است؟»). قضیه‌ی Bayes این دو را به هم وصل می‌کند:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam | word) = P(word | spam) * P(spam) / P(word)
+</code></pre>
+<div dir="rtl">
+<p>نکته‌ی مهم <strong><a href="12-glossary.html#term-prior" class="term">prior</a></strong> است، یعنی همان <code>P(spam)</code> پیش از دیدن کلمه. اگر سهم spam در ترافیک تو بیشتر باشد، پیامی که آن کلمه را دارد با احتمال بیشتری spam است؛ یعنی احتمال نهایی بزرگ‌تر می‌شود (در اجرای پایین می‌بینی). (Naive Bayes نام روشی است که فرض می‌کند کلمه‌ها از هم مستقل‌اند؛ این فرض درست نیست، ولی غالباً نتیجه‌ی خوبی می‌دهد.)</p>
+<p><a id="sigmoid"></a></p>
+<h3 id="تابع-sigmoid-و-log-odds">تابع sigmoid و log-odds</h3>
+<p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> یک «نمره» می‌سازد: برای هر ورودی (feature) یک وزن دارد، حاصل‌ضرب‌ها را جمع می‌کند و یک مقدار ثابت (<a href="12-glossary.html#term-weight" class="term">bias</a>) به آن می‌افزاید (bias نمره‌ی شروع است، وقتی هیچ ویژگی‌ای فعال نیست). این نمره می‌تواند هر عددی بین منفی بی‌نهایت و مثبت بی‌نهایت باشد، ولی ما احتمالی بین 0 و 1 می‌خواهیم. <strong>sigmoid</strong> (تابع logistic) نمره را به احتمال تبدیل می‌کند. در فرمول زیر <code>e</code> عدد ثابت 2.718 است و <code>ln</code> لگاریتم طبیعی (معکوس <code>e^x</code>)؛ لازم نیست حفظشان کنی، فقط ببین خروجی همیشه بین 0 و 1 است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sigmoid(z) = 1 / (1 + e^(-z))
+odds       = p / (1 - p)
+log-odds   = ln(odds)  = z      (sigmoid is the inverse of log-odds)
+</code></pre>
+<div dir="rtl">
+<p><strong><a href="12-glossary.html#term-log-odds" class="term">odds</a></strong> یعنی «شانس»: <code>p=0.9</code> یعنی 9 به 1. <strong>log-odds</strong> لگاریتم همین شانس است و روی کل محور اعداد حقیقی تعریف می‌شود. مدل <strong><a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a></strong> دقیقاً همین است: ابتدا <code>z = bias + w1*x1 + w2*x2 + ...</code> و بعد <code>sigmoid(z)</code>. هر وزنِ مثبت یعنی «این ویژگی احتمال را بالا می‌برد». بزرگی وزن هم مهم است: نمره‌ی z را به‌اندازه‌ی وزن بالا می‌برد و sigmoid آن را به احتمال تبدیل می‌کند. این مدل کوچک و قابل‌توضیح، قلب <a href="02-text-classification.html">فصل 2</a> و <a href="08-calibration.html">فصل 8</a> است.</p>
+<p>sigmoid برای دو گزینه (مثبت یا منفی) است. وقتی گزینه‌ها بیشتر از دو تا باشند (مثلاً ورزشی، سیاسی یا اقتصادی)، مدل برای هر گزینه یک نمره می‌سازد و تابعی به نام <strong><a href="12-glossary.html#term-softmax" class="term">softmax</a></strong> همه‌ی نمره‌ها را یک‌جا به احتمال‌هایی تبدیل می‌کند که هرکدام بین 0 و 1 است و جمعشان دقیقاً 1 می‌شود؛ نمره‌ی بزرگ‌تر، احتمال بزرگ‌تر. مثال: نمره‌های <bdi><code>[2, 1, 0]</code></bdi> می‌شوند حدود <bdi><code>[0.67, 0.24, 0.09]</code></bdi>. softmax همان sigmoid است که برای چند گزینه تعمیم یافته؛ در <a href="10-capstone.html">فصل 10</a> از آن استفاده می‌کنیم.</p>
+<h3 id="اجرا-کن-بخش-ب">اجرا کن: بخش ب</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part B: probability, Bayes on SMS spam, sigmoid and log-odds, n-grams.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">from</span> ch01_common <span class="hljs-keyword">import</span> load_sms
+
+sms = load_sms()
+n = <span class="hljs-built_in">len</span>(sms)
+spam = sms[<span class="hljs-string">&quot;y&quot;</span>] == <span class="hljs-number">1</span>
+free = sms[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.contains(<span class="hljs-string">&quot;free&quot;</span>, <span class="hljs-keyword">case</span>=<span class="hljs-literal">False</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;--- events and probability ---&quot;</span>)
+p_spam = spam.mean()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;messages=<span class="hljs-subst">{n}</span>  P(spam)=<span class="hljs-subst">{p_spam:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+p_free = free.mean()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(contains &#x27;free&#x27;)=<span class="hljs-subst">{p_free:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- conditional probability: P(A | B) = P(A and B) / P(B) ---&quot;</span>)
+p_free_given_spam = (free &amp; spam).<span class="hljs-built_in">sum</span>() / spam.<span class="hljs-built_in">sum</span>()
+p_free_given_ham = (free &amp; ~spam).<span class="hljs-built_in">sum</span>() / (~spam).<span class="hljs-built_in">sum</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(free | spam)=<span class="hljs-subst">{p_free_given_spam:<span class="hljs-number">.4</span>f}</span>   P(free | ham)=<span class="hljs-subst">{p_free_given_ham:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+direct = (free &amp; spam).<span class="hljs-built_in">sum</span>() / free.<span class="hljs-built_in">sum</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(spam | free) counted directly = <span class="hljs-subst">{direct:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- Bayes: flip the condition ---&quot;</span>)
+bayes = p_free_given_spam * p_spam / p_free
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(spam | free) = P(free|spam) * P(spam) / P(free) = <span class="hljs-subst">{bayes:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;with a bigger prior (half of traffic is spam), the same word means more:&quot;</span>)
+prior2 = <span class="hljs-number">0.5</span>
+post2 = p_free_given_spam * prior2 / (p_free_given_spam * prior2 + p_free_given_ham * (<span class="hljs-number">1</span> - prior2))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(spam | free, prior=0.5) = <span class="hljs-subst">{post2:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- independence: P(A and B) == P(A) * P(B) ? ---&quot;</span>)
+call = sms[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.contains(<span class="hljs-string">&quot;call&quot;</span>, <span class="hljs-keyword">case</span>=<span class="hljs-literal">False</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(free and call)=<span class="hljs-subst">{(free &amp; call).mean():<span class="hljs-number">.4</span>f}</span> vs P(free)*P(call)=<span class="hljs-subst">{free.mean() * call.mean():<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;(not equal -&gt; the two words are not independent; Naive Bayes pretends they are)&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- sigmoid and log-odds ---&quot;</span>)
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sigmoid</span>(<span class="hljs-params">z</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1.0</span> / (<span class="hljs-number">1.0</span> + np.exp(-z))
+
+<span class="hljs-keyword">for</span> z <span class="hljs-keyword">in</span> [-<span class="hljs-number">6</span>, -<span class="hljs-number">2</span>, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">6</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;z=<span class="hljs-subst">{z:&gt;<span class="hljs-number">3</span>}</span>  sigmoid=<span class="hljs-subst">{sigmoid(z):<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> [<span class="hljs-number">0.01</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.99</span>]:
+    odds = p / (<span class="hljs-number">1</span> - p)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;p=<span class="hljs-subst">{p:&lt;<span class="hljs-number">5</span>}</span> odds=<span class="hljs-subst">{odds:<span class="hljs-number">8.3</span>f}</span> log-odds=<span class="hljs-subst">{np.log(odds):<span class="hljs-number">7.3</span>f}</span>  back=<span class="hljs-subst">{sigmoid(np.log(odds)):<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- a logistic model by hand: score = bias + sum(weight * feature) ---&quot;</span>)
+w = {<span class="hljs-string">&quot;free&quot;</span>: <span class="hljs-number">2.5</span>, <span class="hljs-string">&quot;call&quot;</span>: <span class="hljs-number">0.8</span>}
+bias = -<span class="hljs-number">3.0</span>
+<span class="hljs-keyword">for</span> has_free, has_call <span class="hljs-keyword">in</span> [(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>), (<span class="hljs-number">1</span>, <span class="hljs-number">0</span>), (<span class="hljs-number">1</span>, <span class="hljs-number">1</span>)]:
+    z = bias + w[<span class="hljs-string">&quot;free&quot;</span>] * has_free + w[<span class="hljs-string">&quot;call&quot;</span>] * has_call
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;free=<span class="hljs-subst">{has_free}</span> call=<span class="hljs-subst">{has_call}</span> -&gt; z=<span class="hljs-subst">{z:+<span class="hljs-number">.1</span>f}</span> -&gt; P(spam)=<span class="hljs-subst">{sigmoid(z):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">--- events and probability ---
+messages=5574  P(spam)=0.1340
+P(contains &#x27;free&#x27;)=0.0475
+
+--- conditional probability: P(A | B) = P(A and B) / P(B) ---
+P(free | spam)=0.2664   P(free | ham)=0.0137
+P(spam | free) counted directly = 0.7509
+
+--- Bayes: flip the condition ---
+P(spam | free) = P(free|spam) * P(spam) / P(free) = 0.7509
+with a bigger prior (half of traffic is spam), the same word means more:
+P(spam | free, prior=0.5) = 0.9512
+
+--- independence: P(A and B) == P(A) * P(B) ? ---
+P(free and call)=0.0165 vs P(free)*P(call)=0.0054
+(not equal -&gt; the two words are not independent; Naive Bayes pretends they are)
+
+--- sigmoid and log-odds ---
+z= -6  sigmoid=0.0025
+z= -2  sigmoid=0.1192
+z=  0  sigmoid=0.5000
+z=  2  sigmoid=0.8808
+z=  6  sigmoid=0.9975
+p=0.01  odds=   0.010 log-odds= -4.595  back=0.01
+p=0.5   odds=   1.000 log-odds=  0.000  back=0.50
+p=0.9   odds=   9.000 log-odds=  2.197  back=0.90
+p=0.99  odds=  99.000 log-odds=  4.595  back=0.99
+
+--- a logistic model by hand: score = bias + sum(weight * feature) ---
+free=0 call=0 -&gt; z=-3.0 -&gt; P(spam)=0.047
+free=1 call=0 -&gt; z=-0.5 -&gt; P(spam)=0.378
+free=1 call=1 -&gt; z=+0.3 -&gt; P(spam)=0.574
+</code></pre>
+<div dir="rtl">
+<p><strong>چه می‌بینیم:</strong></p>
+<ul>
+<li>در SMS Spam Collection (پیامک‌های انگلیسی؛ 5574 پیام) <code>P(spam)</code> برابر 0.1340 است و کلمه‌ی <code>free</code> در 4.75٪ پیام‌ها هست. (این جستجو بر اساس زیررشته است، پس <code>freemsg</code> را هم می‌گیرد؛ ham هم یعنی پیام عادی و غیر spam.)</li>
+<li><code>P(free | spam)</code> برابر 0.2664 است ولی <code>P(free | ham)</code> فقط 0.0137. با Bayes به <code>P(spam | free) = 0.7509</code> می‌رسیم و شمارش مستقیم همان عدد را می‌دهد.</li>
+<li>اگر نصف ترافیک spam بود، همان کلمه ما را به 0.9512 می‌رساند: prior مهم است. (در کد، <code>P(free)</code> با prior تازه دوباره حساب می‌شود: <code>P(free|spam)*prior + P(free|ham)*(1-prior)</code>، چون سهم spam عوض شده است.)</li>
+<li><code>free</code> و <code>call</code> مستقل نیستند: <code>P(free and call) = 0.0165</code> ولی حاصل‌ضرب احتمال‌ها 0.0054 می‌شود.</li>
+<li>جدول sigmoid: z=0 یعنی 0.5 و z=6 یعنی 0.9975. در مدل دستی، <code>free</code> به‌تنهایی z=-0.5 و احتمال 0.378 می‌دهد و با <code>call</code> هم 0.574 می‌شود. وزن‌ها اینجا ساختگی‌اند و فقط سازوکار را نشان می‌دهند (bias منفی یعنی بدون هیچ نشانه‌ای، پیام احتمالاً spam نیست: sigmoid(-3) = 0.047)؛ مدل واقعی آن‌ها را از داده یاد می‌گیرد.</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-3"></a></p>
+<h2 id="بخش-ج-n-gram-متن-را-عدد-کنیم">بخش ج: n-gram، متن را عدد کنیم</h2>
+<p><a id="vocabulary"></a></p>
+<h3 id="واژگان-ml-model-feature-label-parameter-hyperparameter">واژگان ML: model، feature، label، parameter، hyperparameter</h3>
+<p>مدل یادگیری ماشین تابعی است که از <strong>featureها</strong> (ورودی‌های عددی، مثلاً تعداد <code>!</code> در یک پیام یا مدت مشتری‌بودن یک مشتری که در مجموعه‌داده‌ی Telco با نام <code>tenure</code> آمده) یک خروجی می‌سازد. در <strong><a href="12-glossary.html#term-supervised" class="term">supervised</a> learning</strong> (یادگیری با ناظر) برای هر نمونه یک <strong>label</strong> (برچسب، یعنی پاسخ درست؛ مثل spam یا ham) داریم و مدل یاد می‌گیرد پاسخ را حدس بزند. در <strong>unsupervised learning</strong> برچسب نداریم و به‌دنبال ساختار در داده می‌گردیم (مثل خوشه‌بندی یا تشخیص <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a>). <strong><a href="12-glossary.html#term-parameter" class="term">Parameter</a></strong> (پارامتر) چیزی است که مدل از داده یاد می‌گیرد، یعنی وزن‌ها و bias. <strong><a href="12-glossary.html#term-hyperparameter" class="term">Hyperparameter</a></strong> چیزی است که تو پیش از آموزش تنظیم می‌کنی (مثل <code>max_depth</code>، یعنی بیشینه‌ی عمق یک درخت تصمیم، یا <code>C</code>، یعنی قدرت تنظیم logistic regression) و باید با <a href="12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب شود. <strong>Training</strong> (آموزش) یعنی پیدا کردن parameterها از روی داده؛ <strong>inference</strong> (استنتاج) یعنی استفاده از مدل آموزش‌دیده برای پیش‌بینی روی داده‌های تازه.</p>
+<p><a id="ngram"></a></p>
+<h3 id="n-gram">n-gram</h3>
+<p>مدل فقط عدد می‌فهمد، پس متن را به شمارش تکه‌هایش تبدیل می‌کنیم. <strong>n-gram</strong> یعنی n تکه‌ی پشت‌سرهم از متن. مقدار n را خودمان انتخاب می‌کنیم: n=1 یعنی تک‌تک تکه‌ها (unigram)، n=2 یعنی جفت‌های کنار هم (bigram) و n=3 سه‌تایی‌های کنار هم (trigram). اگر تکه‌ها کلمه باشند، <strong>word n-gram</strong> داریم: از «این کتاب خوب است»، 2-gramهای کلمه‌ای «این کتاب»، «کتاب خوب» و «خوب است» ساخته می‌شوند. اگر تکه‌ها نویسه باشند، <strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> داریم: 3-gramهای «کتاب» دو تا هستند، «کتا» و «تاب». char n-gram روی فارسی خوب کار می‌کند: غلط املایی، جمع (<code>کتاب‌ها</code>)، پیشوند و پسوند فقط چند تکه را عوض می‌کنند و بقیه سر جایشان می‌مانند. بعداً این تکه‌ها را با ابزارهایی مثل <code>CountVectorizer</code>، <code>TfidfVectorizer</code> یا <code>HashingVectorizer</code> شمارش می‌کنیم و به بردار عددی تبدیل می‌کنیم: جدولی که هر سطرش یک متن و هر ستونش یک تکه (n-gram) است و خانه‌ها شمارش‌اند. (فعلاً فقط از <code>CountVectorizer</code> در انتهای اسکریپت زیر استفاده می‌کنیم؛ لازم نیست جزئیات خطِ <code>shared = ...</code> را بفهمی، فقط می‌شمارد چند ستون در هر دو متن غیرصفر است.)</p>
+<p><a id="zwnj"></a></p>
+<h3 id="فارسی-zwnj-و-نرمالسازی">فارسی، ZWNJ و نرمال‌سازی</h3>
+<p><strong><a href="12-glossary.html#term-zwnj" class="term">ZWNJ</a></strong> (نیم‌فاصله، <code>U+200C</code>) نویسه‌ای نامرئی است (هر نویسه در یونیکد یک شماره‌ی کد دارد که به شکل <code>U+200C</code> نوشته می‌شود) که دو حرف را بدون چسباندن کنار هم نگه می‌دارد (مثل «می‌خواهم»). پایتون آن را فاصله حساب نمی‌کند، پس <code>split()</code> متن را در آن نقطه نمی‌شکند. بنابراین باید تصمیم بگیری که آن را به فاصله تبدیل کنی یا حذفش کنی. کارهای دیگری که پیش از مدل برای یکدست‌کردن متن (<a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a>) انجام می‌دهیم: تبدیل <code>ي</code> عربی به <code>ی</code> و <code>ك</code> عربی به <code>ک</code>، تبدیل رقم‌های فارسی و عربی (<code>۱۲۳</code> و <code>١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a>، و حذف اعراب و کشیده. پیاده‌سازی کامل در <a href="02-text-classification.html">فصل 2</a> است.</p>
+<h3 id="اجرا-کن-بخش-ج">اجرا کن: بخش ج</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part C: word and character n-grams, with Persian and ZWNJ.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> CountVectorizer
+
+<span class="hljs-keyword">import</span> ch01_common  <span class="hljs-comment"># noqa: F401  (configures UTF-8 stdout)</span>
+
+ZWNJ = <span class="hljs-string">&quot;\u200c&quot;</span>  <span class="hljs-comment"># the invisible zero-width non-joiner character</span>
+text = <span class="hljs-string">&quot;می&quot;</span> + ZWNJ + <span class="hljs-string">&quot;خواهم کتاب&quot;</span>  <span class="hljs-comment"># &quot;mi-khaham ketab&quot; (I want a book), written with a ZWNJ</span>
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;text:&quot;</span>, text, <span class="hljs-string">&quot;| length in code points:&quot;</span>, <span class="hljs-built_in">len</span>(text))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;code points:&quot;</span>, [<span class="hljs-string">f&quot;U+<span class="hljs-subst">{<span class="hljs-built_in">ord</span>(c):04X}</span>&quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> text[:<span class="hljs-number">3</span>]])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;split() tokens:&quot;</span>, text.split(), <span class="hljs-string">&quot;&lt;- ZWNJ is NOT whitespace, so the verb stays one token&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;with ZWNJ -&gt; space:&quot;</span>, text.replace(ZWNJ, <span class="hljs-string">&quot; &quot;</span>).split())
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ngrams</span>(<span class="hljs-params">s: <span class="hljs-built_in">str</span>, n: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-keyword">return</span> [s[i:i + n] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(s) - n + <span class="hljs-number">1</span>)]
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- char 3-grams of a short word ---&quot;</span>)
+<span class="hljs-built_in">print</span>(ngrams(<span class="hljs-string">&quot;کتاب&quot;</span>, <span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;--- word bigrams ---&quot;</span>)
+words = <span class="hljs-string">&quot;این کتاب خیلی خوب است&quot;</span>.split()
+<span class="hljs-built_in">print</span>([<span class="hljs-string">&quot; &quot;</span>.join(words[i:i + <span class="hljs-number">2</span>]) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(words) - <span class="hljs-number">1</span>)])
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- why char n-grams like typos and inflection ---&quot;</span>)
+a, b = <span class="hljs-string">&quot;کتابها&quot;</span>, <span class="hljs-string">&quot;کتابهای&quot;</span>   <span class="hljs-comment"># &#x27;books&#x27; vs &#x27;books of&#x27;</span>
+va = <span class="hljs-built_in">set</span>(ngrams(<span class="hljs-string">f&quot; <span class="hljs-subst">{a}</span> &quot;</span>, <span class="hljs-number">3</span>))
+vb = <span class="hljs-built_in">set</span>(ngrams(<span class="hljs-string">f&quot; <span class="hljs-subst">{b}</span> &quot;</span>, <span class="hljs-number">3</span>))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;word-level overlap:&quot;</span>, <span class="hljs-built_in">len</span>({a} &amp; {b}))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;char 3-gram Jaccard: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(va &amp; vb) / <span class="hljs-built_in">len</span>(va | vb):<span class="hljs-number">.2</span>f}</span> (<span class="hljs-subst">{<span class="hljs-built_in">len</span>(va &amp; vb)}</span> shared of <span class="hljs-subst">{<span class="hljs-built_in">len</span>(va | vb)}</span>)&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- the same with scikit-learn ---&quot;</span>)
+docs = [<span class="hljs-string">&quot;کتاب خوب&quot;</span>, <span class="hljs-string">&quot;کتابهای خوب&quot;</span>]
+<span class="hljs-keyword">for</span> analyzer, rng <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;word&quot;</span>, (<span class="hljs-number">1</span>, <span class="hljs-number">1</span>)), (<span class="hljs-string">&quot;char_wb&quot;</span>, (<span class="hljs-number">3</span>, <span class="hljs-number">3</span>))]:
+    cv = CountVectorizer(analyzer=analyzer, ngram_range=rng)
+    m = cv.fit_transform(docs)
+    shared = <span class="hljs-built_in">int</span>(((m[<span class="hljs-number">0</span>] &gt; <span class="hljs-number">0</span>).multiply(m[<span class="hljs-number">1</span>] &gt; <span class="hljs-number">0</span>)).<span class="hljs-built_in">sum</span>())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{analyzer:8s}</span> features=<span class="hljs-subst">{m.shape[<span class="hljs-number">1</span>]:2d}</span> shared by both docs=<span class="hljs-subst">{shared}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">text: می‌خواهم کتاب | length in code points: 13
+code points: [&#x27;U+0645&#x27;, &#x27;U+06CC&#x27;, &#x27;U+200C&#x27;]
+split() tokens: [&#x27;می\u200cخواهم&#x27;, &#x27;کتاب&#x27;] &lt;- ZWNJ is NOT whitespace, so the verb stays one token
+with ZWNJ -&gt; space: [&#x27;می&#x27;, &#x27;خواهم&#x27;, &#x27;کتاب&#x27;]
+
+--- char 3-grams of a short word ---
+[&#x27;کتا&#x27;, &#x27;تاب&#x27;]
+--- word bigrams ---
+[&#x27;این کتاب&#x27;, &#x27;کتاب خیلی&#x27;, &#x27;خیلی خوب&#x27;, &#x27;خوب است&#x27;]
+
+--- why char n-grams like typos and inflection ---
+word-level overlap: 0
+char 3-gram Jaccard: 0.62 (5 shared of 8)
+
+--- the same with scikit-learn ---
+word     features= 3 shared by both docs=1
+char_wb  features=11 shared by both docs=6
+</code></pre>
+<div dir="rtl">
+<p><strong>چه می‌بینیم:</strong> وقتی فهرست توکن‌ها را چاپ می‌کنیم، ZWNJ به‌صورت <code>\u200c</code> دیده می‌شود؛ همان نویسه‌ی نامرئی است. طول رشته 13 نویسه است و <code>split()</code> فعل را یک توکن (تکه‌ی جداشده) نگه می‌دارد. دو کلمه‌ی <code>کتابها</code> و <code>کتابهای</code> در سطح کلمه هیچ اشتراکی ندارند، ولی با char 3-gram (که دور هر کلمه یک فاصله می‌گذاریم تا ابتدا و انتهای کلمه هم به چشم بیاید) از 8 تکه‌ی متفاوت، 5 تکه مشترک است. معیار شباهتی که این‌جا حساب کردیم <strong><a href="12-glossary.html#term-jaccard" class="term">Jaccard</a></strong> است: تعداد تکه‌های مشترک تقسیم بر تعداد کل تکه‌های متفاوت، یعنی 5/8 = 0.625 که با دو رقم اعشار 0.62 چاپ می‌شود (در <a href="03-fuzzy-matching.html">فصل 3</a> بیشتر با آن کار می‌کنیم). در <code>scikit-learn</code> هم دو سند «کتاب خوب» و «کتابهای خوب» با <code>analyzer=&quot;word&quot;</code> فقط یک feature مشترک دارند، ولی با <code>char_wb</code> (n-gramهای نویسه‌ای که از مرز کلمه‌ها رد نمی‌شوند) شش feature مشترک.</p>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-4"></a></p>
+<h2 id="بخش-د-split-leakage-overfitting-cross-validation">بخش د: Split، leakage، overfitting، cross-validation</h2>
+<p><a id="train-val-test"></a></p>
+<h3 id="train--validation--test">train / validation / test</h3>
+<p>اگر مدل را روی همان داده‌ای امتحان کنی که با آن آموزش دیده، مثل این است که سؤال‌های امتحان را قبلاً به دانش‌آموز داده باشی؛ نمره‌اش خوب می‌شود ولی چیزی را ثابت نمی‌کند. پس داده را سه قسمت می‌کنیم:</p>
+<ul>
+<li><strong>train</strong>: مدل از این بخش یاد می‌گیرد (مثلاً 60٪ داده).</li>
+<li><strong>validation</strong>: برای انتخاب hyperparameter و <a href="12-glossary.html#term-threshold" class="term">threshold</a> استفاده می‌شود (20٪). (threshold یعنی آستانه‌ی تصمیم؛ در بخش «هـ» همین فصل توضیح داده می‌شود.)</li>
+<li><strong>test</strong>: فقط یک بار و در پایان کار، برای عدد نهایی صادقانه (20٪). اگر چندبار روی نتیجه‌ی test تصمیم بگیری، دیگر test نیست.</li>
+</ul>
+<p>وقتی برچسب‌ها <a href="12-glossary.html#term-class-imbalance" class="term">نامتوازن</a>‌اند (مثلاً 13٪ spam و 87٪ ham) از split طبقه‌ای (<strong><a href="12-glossary.html#term-stratified" class="term">stratified</a></strong>، با <code>stratify=y</code>) استفاده کن، تا نسبت کلاس‌ها در هر قسمت یکسان بماند. همیشه <code>random_state</code> را به یک عدد دلخواه ثابت کن (در کدها <code>SEED</code>) تا تقسیم تصادفی هر بار یکسان باشد و نتیجه تکرارپذیر.</p>
+<p><a id="temporal-split"></a></p>
+<h3 id="split-زمانی">Split زمانی</h3>
+<p>وقتی داده زمان دارد (فروش، لاگ، رفتار کاربر)، آینده‌ای که پیش‌بینی می‌کنی همیشه بعد از گذشته است. پس باید train را از قدیمی‌ترین داده‌ها و test را از جدیدترین‌ها بسازی. split تصادفی روزهای همسایه را بین train و test پخش می‌کند (مدل فردا را می‌بیند و دیروز را «پیش‌بینی» می‌کند) و خطا را کمتر از واقعیت نشان می‌دهد. <code>TimeSeriesSplit</code> همین کار را در قالب چند پنجره‌ی پیاپی انجام می‌دهد.</p>
+<p><a id="leakage"></a></p>
+<h3 id="data-leakage">Data leakage</h3>
+<p><strong><a href="12-glossary.html#term-leakage" class="term">Leakage</a></strong> (نشت داده) یعنی اطلاعاتی از test یا از آینده ناخواسته وارد آموزش شود. انواع رایج آن: انتخاب ویژگی یا مقیاس‌بندی (scaling؛ یکسان‌کردن بازه‌ی عددی ستون‌ها) روی کل داده پیش از split، ردیف‌های تکراری که هم در train هستند و هم در test، و ویژگی‌ای که بعد از رخ‌دادن اتفاق ساخته شده (مثلاً «تاریخ لغو اشتراک» برای پیش‌بینی لغو اشتراک). قاعده این است که هر مرحله‌ای که از داده چیزی یاد می‌گیرد (scaler، انتخاب ویژگی، vectorizer) باید داخل یک <a href="12-glossary.html#term-pipeline" class="term">pipeline</a> باشد؛ <code>Pipeline</code>، ابزاری در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که چند مرحله را پشت‌سرهم می‌چیند و تضمین می‌کند آن مرحله‌ها در هر دور آموزش فقط روی بخش train آموزش ببینند (به آموزش دادن یک مرحله fit می‌گویند). در کد پایین، 2000 ستون نویز و برچسب‌های تصادفی می‌سازیم؛ چون هیچ الگویی وجود ندارد، هیچ روش درستی نباید <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> بیشتر از حدود 50٪ بگیرد.</p>
+<p><a id="overfitting"></a></p>
+<h3 id="overfitting-و-underfitting">Overfitting و underfitting</h3>
+<ul>
+<li><strong>Underfitting</strong>: مدل آن‌قدر ساده است که الگو را نمی‌گیرد؛ خطا هم در train بالاست و هم در validation.</li>
+<li><strong>Overfitting</strong>: مدل به‌جای الگو، نویز train را حفظ می‌کند؛ روی train عالی است و روی validation بد.</li>
+</ul>
+<p>این همان تعادل <strong><a href="12-glossary.html#term-bias-variance" class="term">bias-variance</a></strong> است (این bias غیر از مقدار ثابتِ مدل خطی در بخش «ب» است؛ اینجا یعنی «خطای سیستماتیک ناشی از سادگی بیش از حد»): مدل ساده bias بالا دارد (همیشه کمی اشتباه می‌کند) و مدل پیچیده variance بالا (با عوض‌شدن داده آموزشی، خیلی تغییر می‌کند). هدف، نقطه‌ی میانی است. برای اندازه‌گیری «خطا» در مثال‌های این بخش از دو معیار ساده استفاده می‌کنیم که در بخش «هـ» کامل تعریف می‌شوند: accuracy (درصد پیش‌بینی‌های درست در طبقه‌بندی) و <a href="12-glossary.html#term-mae" class="term">MAE</a> (میانگینِ فاصله‌ی پیش‌بینی از مقدار واقعی در پیش‌بینی عددی). تصویر زیر یک منحنی sin را با 20 نقطه‌ی نویزی و سه مدل چندجمله‌ای نشان می‌دهد (<code>code/ch01_f_figure.py</code>):</p>
+</div>
+<p><img src="figures/ch01_bias_variance.png" alt="bias variance" loading="lazy"></p>
+<div dir="rtl">
+<p><a id="cross-validation"></a></p>
+<h3 id="cross-validation">Cross-validation</h3>
+<p>اگر فقط یک بار داده را تقسیم کنیم، عددی که به دست می‌آید به شانسِ همان تقسیم بستگی دارد. در <strong>k-fold cross-validation</strong> داده را به k قسمت (<a href="12-glossary.html#term-fold" class="term">fold</a>) می‌شکنیم، k بار مدل را آموزش می‌دهیم و هر بار یکی از قسمت‌ها را برای امتحان کنار می‌گذاریم، و در پایان میانگین و پراکندگی نمره‌ها را می‌گیریم. انواع رایج: <code>KFold</code> (تقسیم تصادفی)، <code>StratifiedKFold</code> (حفظ نسبت کلاس‌ها) و <code>TimeSeriesSplit</code> (برای داده‌های زمانی؛ همیشه train قبل از test است). cross-validation برای <strong>مقایسه‌ی مدل‌ها</strong> و <strong>انتخاب hyperparameter</strong> است؛ عدد نهایی را همچنان روی test جدا گزارش کن.</p>
+<h3 id="اجرا-کن-بخش-د">اجرا کن: بخش د</h3>
+<p>کد این بخش از چند مدل آماده استفاده می‌کند: درخت تصمیم (DecisionTree)، جنگل تصادفی (RandomForest، مجموعه‌ای از درخت‌ها)، رگرسیون خطی و logistic regression. جزئیات درونی این مدل‌ها در این فصل مهم نیست؛ فقط به این نگاه کن که چطور آن‌ها را درست ارزیابی می‌کنیم. چند نکته برای خواندن کد: <code>X</code> جدول ویژگی‌ها و <code>y</code> برچسب است؛ <code>.fit(X, y)</code> یعنی آموزش دادن و <code>.score(X, y)</code> یعنی accuracy؛ <code>.fillna(0.0)</code> جای خالی را با 0 پر می‌کند (در Telco فقط 11 مشتری تازه‌وارد با <code>tenure</code> صفر <code>TotalCharges</code> خالی دارند). split 60/20/20 در دو مرحله انجام می‌شود: اول 20٪ برای test کنار می‌رود، بعد از 80٪ باقی‌مانده، یک‌چهارم (<code>test_size=0.25</code>) می‌شود validation، یعنی 20٪ کل. ستون <code>instant</code> در داده‌ی دوچرخه شماره‌ی روز است (1 تا 731)؛ <code>hum</code> رطوبت و <code>windspeed</code> سرعت باد است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part D: splits, leakage, overfitting, cross-validation.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.ensemble <span class="hljs-keyword">import</span> RandomForestRegressor
+<span class="hljs-keyword">from</span> sklearn.feature_selection <span class="hljs-keyword">import</span> SelectKBest, f_classif
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> mean_absolute_error
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> (KFold, StratifiedKFold, TimeSeriesSplit,
+                                     cross_val_score, train_test_split)
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+<span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> PolynomialFeatures, StandardScaler
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LinearRegression
+<span class="hljs-keyword">from</span> sklearn.tree <span class="hljs-keyword">import</span> DecisionTreeClassifier
+
+<span class="hljs-keyword">from</span> ch01_common <span class="hljs-keyword">import</span> SEED, load_bike_day, load_telco
+
+telco = load_telco()
+num_cols = [<span class="hljs-string">&quot;tenure&quot;</span>, <span class="hljs-string">&quot;MonthlyCharges&quot;</span>, <span class="hljs-string">&quot;TotalCharges&quot;</span>, <span class="hljs-string">&quot;SeniorCitizen&quot;</span>]
+X = telco[num_cols].fillna(<span class="hljs-number">0.0</span>)
+y = (telco[<span class="hljs-string">&quot;Churn&quot;</span>] == <span class="hljs-string">&quot;Yes&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;telco rows=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(X)}</span>  churn rate=<span class="hljs-subst">{y.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- train / validation / test (60/20/20), stratified ---&quot;</span>)
+X_tmp, X_test, y_tmp, y_test = train_test_split(X, y, test_size=<span class="hljs-number">0.2</span>, stratify=y, random_state=SEED)
+X_train, X_val, y_train, y_val = train_test_split(X_tmp, y_tmp, test_size=<span class="hljs-number">0.25</span>, stratify=y_tmp, random_state=SEED)
+<span class="hljs-keyword">for</span> name, part <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;train&quot;</span>, y_train), (<span class="hljs-string">&quot;val&quot;</span>, y_val), (<span class="hljs-string">&quot;test&quot;</span>, y_test)]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:5s}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(part):4d}</span> churn rate=<span class="hljs-subst">{part.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- overfitting: tree depth vs accuracy ---&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;depth  train_acc  val_acc&quot;</span>)
+<span class="hljs-keyword">for</span> depth <span class="hljs-keyword">in</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>, <span class="hljs-number">16</span>, <span class="hljs-literal">None</span>]:
+    tree = DecisionTreeClassifier(max_depth=depth, random_state=SEED).fit(X_train, y_train)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">str</span>(depth):&gt;<span class="hljs-number">5</span>}</span>  <span class="hljs-subst">{tree.score(X_train, y_train):<span class="hljs-number">9.3</span>f}</span>  <span class="hljs-subst">{tree.score(X_val, y_val):<span class="hljs-number">7.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- overfitting, polynomial version: 20 noisy points of a sine ---&quot;</span>)
+rng = np.random.default_rng(SEED)
+xs = np.sort(rng.uniform(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">20</span>))[:, <span class="hljs-literal">None</span>]
+ys = np.sin(<span class="hljs-number">2</span> * np.pi * xs[:, <span class="hljs-number">0</span>]) + rng.normal(<span class="hljs-number">0</span>, <span class="hljs-number">0.25</span>, <span class="hljs-number">20</span>)
+xv = np.linspace(<span class="hljs-number">0.02</span>, <span class="hljs-number">0.98</span>, <span class="hljs-number">200</span>)[:, <span class="hljs-literal">None</span>]
+yv = np.sin(<span class="hljs-number">2</span> * np.pi * xv[:, <span class="hljs-number">0</span>])  <span class="hljs-comment"># the noise-free truth</span>
+<span class="hljs-keyword">for</span> degree <span class="hljs-keyword">in</span> [<span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">15</span>]:
+    m = make_pipeline(PolynomialFeatures(degree), StandardScaler(), LinearRegression()).fit(xs, ys)
+    tr = mean_absolute_error(ys, m.predict(xs))
+    va = mean_absolute_error(yv, m.predict(xv))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;degree=<span class="hljs-subst">{degree:2d}</span> train MAE=<span class="hljs-subst">{tr:<span class="hljs-number">.3</span>f}</span>  error vs truth=<span class="hljs-subst">{va:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- cross-validation: 5 folds ---&quot;</span>)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=<span class="hljs-number">1000</span>))
+<span class="hljs-keyword">for</span> name, cv <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;KFold&quot;</span>, KFold(<span class="hljs-number">5</span>, shuffle=<span class="hljs-literal">True</span>, random_state=SEED)),
+                 (<span class="hljs-string">&quot;StratifiedKFold&quot;</span>, StratifiedKFold(<span class="hljs-number">5</span>, shuffle=<span class="hljs-literal">True</span>, random_state=SEED))]:
+    scores = cross_val_score(model, X, y, cv=cv, scoring=<span class="hljs-string">&quot;accuracy&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:16s}</span> folds=<span class="hljs-subst">{np.<span class="hljs-built_in">round</span>(scores, <span class="hljs-number">3</span>)}</span> mean=<span class="hljs-subst">{scores.mean():<span class="hljs-number">.3</span>f}</span> std=<span class="hljs-subst">{scores.std():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- leakage: choosing features on ALL data before splitting ---&quot;</span>)
+Xn = rng.normal(size=(<span class="hljs-number">100</span>, <span class="hljs-number">2000</span>))     <span class="hljs-comment"># 2000 columns of pure noise</span>
+yn = rng.integers(<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">100</span>)           <span class="hljs-comment"># random labels: nothing can be learned</span>
+cv = StratifiedKFold(<span class="hljs-number">5</span>, shuffle=<span class="hljs-literal">True</span>, random_state=SEED)
+lm = LogisticRegression(max_iter=<span class="hljs-number">1000</span>)
+Xsel = SelectKBest(f_classif, k=<span class="hljs-number">20</span>).fit_transform(Xn, yn)   <span class="hljs-comment"># WRONG: sees the labels of every fold</span>
+wrong = cross_val_score(lm, Xsel, yn, cv=cv).mean()
+right = cross_val_score(make_pipeline(SelectKBest(f_classif, k=<span class="hljs-number">20</span>), lm), Xn, yn, cv=cv).mean()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;leaky selection accuracy=<span class="hljs-subst">{wrong:<span class="hljs-number">.3</span>f}</span>  honest pipeline accuracy=<span class="hljs-subst">{right:<span class="hljs-number">.3</span>f}</span>  (truth: 0.5)&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- temporal split on a time series (daily bike rentals) ---&quot;</span>)
+bike = load_bike_day()
+feats = [<span class="hljs-string">&quot;instant&quot;</span>, <span class="hljs-string">&quot;temp&quot;</span>, <span class="hljs-string">&quot;hum&quot;</span>, <span class="hljs-string">&quot;windspeed&quot;</span>, <span class="hljs-string">&quot;weekday&quot;</span>, <span class="hljs-string">&quot;workingday&quot;</span>]
+Xb, yb = bike[feats], bike[<span class="hljs-string">&quot;cnt&quot;</span>]
+rf = RandomForestRegressor(n_estimators=<span class="hljs-number">200</span>, random_state=SEED, n_jobs=<span class="hljs-number">1</span>)
+shuffled = cross_val_score(rf, Xb, yb, cv=KFold(<span class="hljs-number">5</span>, shuffle=<span class="hljs-literal">True</span>, random_state=SEED),
+                           scoring=<span class="hljs-string">&quot;neg_mean_absolute_error&quot;</span>)
+ts = cross_val_score(rf, Xb, yb, cv=TimeSeriesSplit(<span class="hljs-number">5</span>), scoring=<span class="hljs-string">&quot;neg_mean_absolute_error&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;random KFold MAE=<span class="hljs-subst">{-shuffled.mean():<span class="hljs-number">.0</span>f}</span>   TimeSeriesSplit MAE=<span class="hljs-subst">{-ts.mean():<span class="hljs-number">.0</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;TimeSeriesSplit folds (train rows -&gt; test rows):&quot;</span>)
+<span class="hljs-keyword">for</span> tr, te <span class="hljs-keyword">in</span> TimeSeriesSplit(<span class="hljs-number">5</span>).split(Xb):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  train 0..<span class="hljs-subst">{tr[-<span class="hljs-number">1</span>]:3d}</span> -&gt; test <span class="hljs-subst">{te[<span class="hljs-number">0</span>]}</span>..<span class="hljs-subst">{te[-<span class="hljs-number">1</span>]}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">telco rows=7043  churn rate=0.265
+
+--- train / validation / test (60/20/20), stratified ---
+train n=4225 churn rate=0.265
+val   n=1409 churn rate=0.265
+test  n=1409 churn rate=0.265
+
+--- overfitting: tree depth vs accuracy ---
+depth  train_acc  val_acc
+    1      0.735    0.735
+    2      0.782    0.783
+    4      0.793    0.784
+    8      0.833    0.761
+   16      0.958    0.725
+ None      0.992    0.708
+
+--- overfitting, polynomial version: 20 noisy points of a sine ---
+degree= 1 train MAE=0.361  error vs truth=0.369
+degree= 3 train MAE=0.141  error vs truth=0.063
+degree=15 train MAE=0.128  error vs truth=0.117
+
+--- cross-validation: 5 folds ---
+KFold            folds=[0.806 0.795 0.781 0.785 0.788] mean=0.791 std=0.009
+StratifiedKFold  folds=[0.809 0.785 0.803 0.773 0.778] mean=0.790 std=0.014
+
+--- leakage: choosing features on ALL data before splitting ---
+leaky selection accuracy=0.870  honest pipeline accuracy=0.480  (truth: 0.5)
+
+--- temporal split on a time series (daily bike rentals) ---
+random KFold MAE=466   TimeSeriesSplit MAE=957
+TimeSeriesSplit folds (train rows -&gt; test rows):
+  train 0..125 -&gt; test 126..246
+  train 0..246 -&gt; test 247..367
+  train 0..367 -&gt; test 368..488
+  train 0..488 -&gt; test 489..609
+  train 0..609 -&gt; test 610..730
+</code></pre>
+<div dir="rtl">
+<p><strong>چه می‌بینیم</strong> (مجموعه‌داده‌ی Telco <a href="12-glossary.html#term-churn" class="term">churn</a> شامل 7043 مشتری یک شرکت مخابراتی؛ churn یعنی مشتری ریزش کرده و سرویس را قطع کرده است. نرخ churn برابر 0.265 است):</p>
+<ul>
+<li>هر سه قسمت نرخ churn برابر 0.265 دارند، یعنی stratify کار کرده است.</li>
+<li>با افزایش عمق درخت تصمیم، accuracy روی train تا 0.992 بالا می‌رود ولی روی validation از 0.784 (عمق 4) به 0.708 می‌افتد: overfitting. عمق 1 هم با 0.735 زیر بهترین نتیجه است: underfitting (این عدد دقیقاً همان accuracy «همیشه نه بگو» است، چون <bdi>1 - 0.265 = 0.735</bdi>). <code>None</code> یعنی درخت بدون محدودیت عمق رشد می‌کند و تقریباً همه‌ی train را حفظ می‌کند.</li>
+<li>در چندجمله‌ای (درجه‌ی 1 یک خط راست است، 3 یک منحنی ملایم و 15 منحنی‌ای بسیار پیچ‌وتاب؛ «train MAE» خطا روی همان 20 نقطه‌ی نویزی است و «error vs truth» خطا نسبت به منحنی sin بدون نویز): درجه‌ی 1 خطای 0.369 دارد (underfit)، درجه‌ی 3 خطای 0.063 و درجه‌ی 15 خطای واقعی 0.117، در حالی که خطای train درجه‌ی 15 از درجه‌ی 3 هم کمتر است (0.128 در برابر 0.141).</li>
+<li>cross-validation پنج‌تایی: میانگین حدود 0.79 با std حدود 0.01 است. یعنی تفاوت‌های زیر 1 درصد معمولاً نویزند.</li>
+<li>leakage: انتخاب ویژگی روی کل داده accuracy برابر 0.870 داد، آن هم روی داده‌ای که هیچ الگویی ندارد؛ pipeline صادقانه 0.480 گرفت (نزدیک 0.5 درست همان چیزی است که برای داده‌ی بی‌الگو انتظار داریم). دلیل عدد بالا: از میان 2000 ستون نویز، 20 ستونی که به‌طور اتفاقی بیشتر با برچسب‌ها هم‌خوانند را انتخاب کردیم و برای این انتخاب برچسب‌های همه‌ی ردیف‌ها، از جمله fold‌های امتحان، را دیده بودیم.</li>
+<li>روی داده‌ی دوچرخه (bike sharing) با random KFold مقدار MAE برابر 466 شد ولی با <code>TimeSeriesSplit</code> برابر 957: split تصادفی خطا را نصف نشان داد. دلیل اصلی: در split تصادفی، روزهای همسایه‌ی هر روز آزمون داخل train هستند. (دلیل دوم: در <code>TimeSeriesSplit</code> داده‌ی آموزشی کمتر است و رشد سال 2012 را مدل درختی از گذشته نمی‌تواند حدس بزند.) هر fold حدود 121 ردیف (<bdi><code>731 // 6</code></bdi>) آزمون دارد و train همیشه از ردیف 0 تا قبل از آن ادامه دارد.</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-5"></a></p>
+<h2 id="بخش-هـ-معیارهای-ارزیابی-baseline-و-seasonality">بخش هـ: معیارهای ارزیابی، baseline و seasonality</h2>
+<p><a id="confusion-matrix"></a></p>
+<h3 id="ماتریس-درهمریختگی-confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</h3>
+<p>در طبقه‌بندی دودویی (دو کلاس) هر پیش‌بینی یکی از چهار حالت است: <strong>TP</strong> (spam بود و spam گفتیم)، <strong><a href="12-glossary.html#term-false-positive" class="term">FP</a></strong> (ham بود و اشتباهاً spam گفتیم)، <strong>FN</strong> (spam بود و آن را از دست دادیم)، <strong>TN</strong> (ham بود و ham گفتیم). معیارهای طبقه‌بندی (accuracy، precision، recall، F1) از همین چهار عدد ساخته می‌شوند. (در <code>sklearn</code> ترتیبِ <code>confusion_matrix(...).ravel()</code> همین است: <code>tn, fp, fn, tp</code>.)</p>
+<p><a id="accuracy"></a></p>
+<h3 id="accuracy-و-چرا-گاهی-دروغ-میگوید">Accuracy و چرا گاهی دروغ می‌گوید</h3>
+<p><strong>Accuracy</strong> یعنی درصد پیش‌بینی‌های درست. وقتی 87٪ پیام‌ها ham هستند، مدلی که همیشه «ham» می‌گوید accuracy برابر 0.866 دارد و هیچ spam را نمی‌گیرد. پس وقتی کلاس‌ها نامتوازن‌اند، accuracy به‌تنهایی کافی نیست.</p>
+<p><a id="precision-recall"></a></p>
+<h3 id="precision-recall-و-f1">Precision، recall و F1</h3>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">precision = TP / (TP + FP)   # of everything we flagged, how much was really positive
+recall    = TP / (TP + FN)   # of everything really positive, how much did we find
+F1        = 2 * P * R / (P + R)   # harmonic mean: both P and R must be high
+</code></pre>
+<div dir="rtl">
+<p><strong><a href="12-glossary.html#term-precision" class="term">Precision</a></strong> یعنی از میان چیزهایی که «مثبت» اعلام کردیم، چند درصد واقعاً مثبت بودند. <strong><a href="12-glossary.html#term-recall" class="term">Recall</a></strong> یعنی از میان همه‌ی مثبت‌های واقعی، چند درصد را پیدا کردیم. <strong><a href="12-glossary.html#term-f1" class="term">F1</a></strong> میانگین هماهنگ این دو است و فقط وقتی بالاست که هر دو بالا باشند (مثلاً precision برابر 1 و recall برابر 0.01 فقط F1 حدود 0.02 می‌دهد، نه میانگین 0.5). Precision وقتی مهم‌تر است که «هشدار اشتباه» گران تمام شود (مثلاً مسدودکردن یک کاربر بی‌گناه)، و recall وقتی که «از دست دادن» گران باشد. این دو با هم در تضادند: اگر <strong>threshold</strong> (آستانه‌ی تصمیم) را پایین بیاوری، recall بالا می‌رود و precision معمولاً پایین می‌آید.</p>
+<p><a id="roc-pr"></a></p>
+<h3 id="threshold-roc-auc-و-pr-auc">Threshold، ROC-AUC و PR-AUC</h3>
+<p>بیشتر مدل‌ها (از جمله logistic regression) برای هر نمونه یک احتمال، یعنی عددی بین 0 و 1، می‌دهند. <strong>Threshold</strong> تصمیم می‌گیرد از چه عددی به بعد بگوییم «مثبت». <strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a></strong> کیفیت رتبه‌بندی نمونه‌ها را مستقل از threshold می‌سنجد. معنایش این است: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به نمونه‌ی مثبت نمره‌ی بالاتری می‌دهد؟ مقدار 0.5 یعنی شانسی و 1 یعنی کامل. <strong>PR-AUC</strong> (که <code>average_precision_score</code> آن را تخمین می‌زند) خلاصه‌ای از رابطه‌ی precision و recall در همه‌ی thresholdهاست و وقتی کلاس مثبت کمیاب است آموزنده‌تر است؛ مقدار پایه‌ی آن برابر نرخ کلاس مثبت است.</p>
+<p><a id="regression-metrics"></a></p>
+<h3 id="خطای-پیشبینی-عددی-mae-rmse-mape-wape-mase">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</h3>
+<p>برای چهار عدد <code>actual = [100, 120, 80, 110]</code> و <code>forecast = [90, 130, 85, 100]</code> خطاها <bdi><code>[-10, 10, 5, -10]</code></bdi> می‌شوند:</p>
+<ul>
+<li><strong>MAE</strong> = میانگین قدرمطلق خطا = 8.75. همان واحد داده.</li>
+<li><strong>RMSE</strong> = جذر میانگین مربع خطا = 9.01. خطاها را اول به توان دو می‌رساند، پس خطاهای بزرگ را بیشتر جریمه می‌کند.</li>
+<li><strong>MAPE</strong> = میانگین خطای درصدی = 8.42٪. مشکل: اگر مقدار واقعی نزدیک صفر باشد منفجر می‌شود.</li>
+<li><strong><a href="12-glossary.html#term-mase" class="term">WAPE</a></strong> = مجموع قدرمطلق خطا / مجموع مقدار واقعی = 8.54٪. نسخه‌ی پایدار MAPE.</li>
+<li><strong>MASE</strong> = MAE تقسیم بر MAE روش <a href="12-glossary.html#term-naive" class="term">naive</a> (تکرار مقدار قبلی؛ همان baseline ساده‌ای که در بخش بعد می‌گوییم، و معمولاً روی داده‌های آموزشی حساب می‌شود). کمتر از 1 یعنی از naive بهتری. برای همان چهار عدد، naive به‌جای 120 و 80 و 110 مقدار قبلی، یعنی 100 و 120 و 80، را می‌گوید؛ خطاها 20 و 40 و 30 می‌شوند و MAE روش naive برابر 30 است، پس <bdi>MASE = 8.75 / 30 = 0.29</bdi>. MASE واحد ندارد و برای مقایسه‌ی سری‌های مختلف عالی است.</li>
+</ul>
+<p><a id="baseline"></a></p>
+<h3 id="baseline-هر-پروژه-از-اینجا-شروع-میشود">Baseline: هر پروژه از اینجا شروع می‌شود</h3>
+<p><strong>Baseline</strong> ساده‌ترین روش معقول است: برای طبقه‌بندی، «همیشه کلاس اکثریت را بگو»؛ و برای سری زمانی، <strong>naive</strong> (مقدار دیروز) یا <strong>seasonal naive</strong> (مقدار همان روز هفته‌ی پیش). اگر مدل پیچیده‌ات baseline را نبرد، به درد نمی‌خورد؛ و اگر ببرد، حالا می‌دانی دقیقاً چقدر ارزش دارد. این ایده در <a href="05-forecasting.html">فصل 5</a> به «<a href="12-glossary.html#term-forecast-gate" class="term">forecast gate</a>» تبدیل می‌شود، یعنی قاعده‌ای که پیش‌بینی را فقط وقتی نشان می‌دهد که از baseline بهتر باشد.</p>
+<p><a id="seasonality"></a></p>
+<h3 id="seasonality-و-trend">Seasonality و trend</h3>
+<p><strong><a href="12-glossary.html#term-seasonality" class="term">Trend</a></strong> (روند) جهت بلندمدت داده است، یعنی رشد یا افت. <strong>Seasonality</strong> (فصلی‌بودن) الگوی تکرارشونده با دوره‌ی ثابت است، مثل الگوی هفتگی یا سالانه. ساده‌ترین راه دیدنشان این است که داده را با <code>groupby</code> بر اساس روز هفته یا ماه گروه کنی و میانگین بگیری. در کد پایین هر دو را روی داده‌های دوچرخه می‌بینیم.</p>
+<h3 id="اجرا-کن-بخش-هـ">اجرا کن: بخش هـ</h3>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 01, part E: classification and regression metrics, baselines, seasonality.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> sklearn.dummy <span class="hljs-keyword">import</span> DummyClassifier
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> (average_precision_score, confusion_matrix, f1_score,
+                             mean_absolute_error, precision_score, recall_score,
+                             roc_auc_score, root_mean_squared_error)
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+<span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> StandardScaler
+
+<span class="hljs-keyword">from</span> ch01_common <span class="hljs-keyword">import</span> SEED, load_bike_day, load_sms, load_telco
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;--- accuracy lies under imbalance (SMS spam) ---&quot;</span>)
+sms = load_sms()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;spam share=<span class="hljs-subst">{sms.y.mean():<span class="hljs-number">.3</span>f}</span>; &#x27;always say ham&#x27; accuracy=<span class="hljs-subst">{(sms.y == <span class="hljs-number">0</span>).mean():<span class="hljs-number">.3</span>f}</span>, spam found=0&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- a tiny confusion matrix, by hand and by sklearn ---&quot;</span>)
+y_true = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>])
+y_pred = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>])
+tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;TP=<span class="hljs-subst">{tp}</span> FP=<span class="hljs-subst">{fp}</span> FN=<span class="hljs-subst">{fn}</span> TN=<span class="hljs-subst">{tn}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;precision = TP/(TP+FP) = <span class="hljs-subst">{tp}</span>/<span class="hljs-subst">{tp + fp}</span> = <span class="hljs-subst">{tp / (tp + fp):<span class="hljs-number">.3</span>f}</span>   (sklearn <span class="hljs-subst">{precision_score(y_true, y_pred):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;recall    = TP/(TP+FN) = <span class="hljs-subst">{tp}</span>/<span class="hljs-subst">{tp + fn}</span> = <span class="hljs-subst">{tp / (tp + fn):<span class="hljs-number">.3</span>f}</span>   (sklearn <span class="hljs-subst">{recall_score(y_true, y_pred):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+p, r = tp / (tp + fp), tp / (tp + fn)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 = 2PR/(P+R) = <span class="hljs-subst">{<span class="hljs-number">2</span> * p * r / (p + r):<span class="hljs-number">.3</span>f}</span>   (sklearn <span class="hljs-subst">{f1_score(y_true, y_pred):<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- Telco churn: baseline vs logistic regression ---&quot;</span>)
+telco = load_telco()
+X = telco[[<span class="hljs-string">&quot;tenure&quot;</span>, <span class="hljs-string">&quot;MonthlyCharges&quot;</span>, <span class="hljs-string">&quot;TotalCharges&quot;</span>, <span class="hljs-string">&quot;SeniorCitizen&quot;</span>]].fillna(<span class="hljs-number">0.0</span>)
+y = (telco[<span class="hljs-string">&quot;Churn&quot;</span>] == <span class="hljs-string">&quot;Yes&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=<span class="hljs-number">0.25</span>, stratify=y, random_state=SEED)
+base = DummyClassifier(strategy=<span class="hljs-string">&quot;most_frequent&quot;</span>).fit(Xtr, ytr)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;majority-class baseline: accuracy=<span class="hljs-subst">{base.score(Xte, yte):<span class="hljs-number">.3</span>f}</span> recall=<span class="hljs-subst">{recall_score(yte, base.predict(Xte)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=<span class="hljs-number">1000</span>)).fit(Xtr, ytr)
+proba = model.predict_proba(Xte)[:, <span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;ROC-AUC=<span class="hljs-subst">{roc_auc_score(yte, proba):<span class="hljs-number">.3</span>f}</span>  PR-AUC(average precision)=<span class="hljs-subst">{average_precision_score(yte, proba):<span class="hljs-number">.3</span>f}</span>  &quot;</span>
+      <span class="hljs-string">f&quot;(PR-AUC of a random model = churn rate = <span class="hljs-subst">{yte.mean():<span class="hljs-number">.3</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;threshold  precision  recall   F1   flagged&quot;</span>)
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> [<span class="hljs-number">0.2</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>]:
+    pred = (proba &gt;= t).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{t:<span class="hljs-number">9.1</span>f}</span>  <span class="hljs-subst">{precision_score(yte, pred):<span class="hljs-number">9.3</span>f}</span>  <span class="hljs-subst">{recall_score(yte, pred):<span class="hljs-number">6.3</span>f}</span>  &quot;</span>
+          <span class="hljs-string">f&quot;<span class="hljs-subst">{f1_score(yte, pred):<span class="hljs-number">.3</span>f}</span>  <span class="hljs-subst">{pred.<span class="hljs-built_in">sum</span>():6d}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- regression metrics on 4 numbers, by hand ---&quot;</span>)
+actual = np.array([<span class="hljs-number">100.0</span>, <span class="hljs-number">120.0</span>, <span class="hljs-number">80.0</span>, <span class="hljs-number">110.0</span>])
+forecast = np.array([<span class="hljs-number">90.0</span>, <span class="hljs-number">130.0</span>, <span class="hljs-number">85.0</span>, <span class="hljs-number">100.0</span>])
+err = forecast - actual
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;errors:&quot;</span>, err)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;MAE  = mean|e|          = <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(err).mean():<span class="hljs-number">.2</span>f}</span>  (sklearn <span class="hljs-subst">{mean_absolute_error(actual, forecast):<span class="hljs-number">.2</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;RMSE = sqrt(mean(e^2))  = <span class="hljs-subst">{np.sqrt((err ** <span class="hljs-number">2</span>).mean()):<span class="hljs-number">.2</span>f}</span>  (sklearn <span class="hljs-subst">{root_mean_squared_error(actual, forecast):<span class="hljs-number">.2</span>f}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;MAPE = mean(|e|/actual) = <span class="hljs-subst">{(np.<span class="hljs-built_in">abs</span>(err) / actual).mean() * <span class="hljs-number">100</span>:<span class="hljs-number">.2</span>f}</span>%&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;WAPE = sum|e|/sum(actual) = <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(err).<span class="hljs-built_in">sum</span>() / actual.<span class="hljs-built_in">sum</span>() * <span class="hljs-number">100</span>:<span class="hljs-number">.2</span>f}</span>%&quot;</span>)
+naive_scale = np.<span class="hljs-built_in">abs</span>(np.diff(actual)).mean()  <span class="hljs-comment"># in-sample error of &#x27;repeat the previous value&#x27;</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;MASE = MAE / naive MAE = <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(err).mean():<span class="hljs-number">.2</span>f}</span> / <span class="hljs-subst">{naive_scale:<span class="hljs-number">.2</span>f}</span> = <span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(err).mean() / naive_scale:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;MAPE trap: actual=1, forecast=11 gives&quot;</span>, <span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">abs</span>(<span class="hljs-number">11</span> - <span class="hljs-number">1</span>) / <span class="hljs-number">1</span> * <span class="hljs-number">100</span>:<span class="hljs-number">.0</span>f}</span>% while actual=1000, forecast=1010 gives <span class="hljs-subst">{<span class="hljs-built_in">abs</span>(<span class="hljs-number">1010</span> - <span class="hljs-number">1000</span>) / <span class="hljs-number">1000</span> * <span class="hljs-number">100</span>:<span class="hljs-number">.0</span>f}</span>%&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- baselines for a time series (daily bike rentals, last 60 days as test) ---&quot;</span>)
+bike = load_bike_day()
+y_all = bike[<span class="hljs-string">&quot;cnt&quot;</span>].to_numpy(dtype=<span class="hljs-built_in">float</span>)
+train, test = y_all[:-<span class="hljs-number">60</span>], y_all[-<span class="hljs-number">60</span>:]
+history = np.concatenate([train, test])
+naive = history[<span class="hljs-built_in">len</span>(train) - <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>]       <span class="hljs-comment"># one-day-ahead: yesterday&#x27;s value</span>
+seasonal = history[<span class="hljs-built_in">len</span>(train) - <span class="hljs-number">7</span>:-<span class="hljs-number">7</span>]    <span class="hljs-comment"># one-day-ahead: same weekday last week</span>
+scale = np.<span class="hljs-built_in">abs</span>(np.diff(train)).mean()
+<span class="hljs-keyword">for</span> name, f <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;naive (yesterday)&quot;</span>, naive), (<span class="hljs-string">&quot;seasonal naive (7 days ago)&quot;</span>, seasonal)]:
+    mae = mean_absolute_error(test, f)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:28s}</span> MAE=<span class="hljs-subst">{mae:<span class="hljs-number">7.1</span>f}</span> WAPE=<span class="hljs-subst">{np.<span class="hljs-built_in">abs</span>(test - f).<span class="hljs-built_in">sum</span>() / test.<span class="hljs-built_in">sum</span>():<span class="hljs-number">.3</span>f}</span> MASE=<span class="hljs-subst">{mae / scale:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n--- seasonality and trend ---&quot;</span>)
+bike[<span class="hljs-string">&quot;weekday_name&quot;</span>] = bike[<span class="hljs-string">&quot;dteday&quot;</span>].dt.day_name()
+order = [<span class="hljs-string">&quot;Monday&quot;</span>, <span class="hljs-string">&quot;Tuesday&quot;</span>, <span class="hljs-string">&quot;Wednesday&quot;</span>, <span class="hljs-string">&quot;Thursday&quot;</span>, <span class="hljs-string">&quot;Friday&quot;</span>, <span class="hljs-string">&quot;Saturday&quot;</span>, <span class="hljs-string">&quot;Sunday&quot;</span>]
+wk = bike.groupby(<span class="hljs-string">&quot;weekday_name&quot;</span>)[<span class="hljs-string">&quot;cnt&quot;</span>].mean().reindex(order).<span class="hljs-built_in">round</span>(<span class="hljs-number">0</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mean rentals by weekday:\n&quot;</span> + wk.to_string())
+by_year = bike.groupby(bike[<span class="hljs-string">&quot;dteday&quot;</span>].dt.year)[<span class="hljs-string">&quot;cnt&quot;</span>].mean().<span class="hljs-built_in">round</span>(<span class="hljs-number">0</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mean rentals by year:\n&quot;</span> + by_year.to_string())
+by_month = bike.groupby(bike[<span class="hljs-string">&quot;dteday&quot;</span>].dt.month)[<span class="hljs-string">&quot;cnt&quot;</span>].mean().<span class="hljs-built_in">round</span>(<span class="hljs-number">0</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;mean rentals by month:&quot;</span>, by_month.astype(<span class="hljs-built_in">int</span>).tolist())
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">--- accuracy lies under imbalance (SMS spam) ---
+spam share=0.134; &#x27;always say ham&#x27; accuracy=0.866, spam found=0
+
+--- a tiny confusion matrix, by hand and by sklearn ---
+TP=2 FP=1 FN=2 TN=5
+precision = TP/(TP+FP) = 2/3 = 0.667   (sklearn 0.667)
+recall    = TP/(TP+FN) = 2/4 = 0.500   (sklearn 0.500)
+F1 = 2PR/(P+R) = 0.571   (sklearn 0.571)
+
+--- Telco churn: baseline vs logistic regression ---
+majority-class baseline: accuracy=0.735 recall=0.000
+ROC-AUC=0.820  PR-AUC(average precision)=0.600  (PR-AUC of a random model = churn rate = 0.265)
+threshold  precision  recall   F1   flagged
+      0.2      0.449   0.876  0.594     910
+      0.3      0.514   0.709  0.596     644
+      0.5      0.643   0.452  0.531     328
+      0.7      0.792   0.122  0.212      72
+
+--- regression metrics on 4 numbers, by hand ---
+errors: [-10.  10.   5. -10.]
+MAE  = mean|e|          = 8.75  (sklearn 8.75)
+RMSE = sqrt(mean(e^2))  = 9.01  (sklearn 9.01)
+MAPE = mean(|e|/actual) = 8.42%
+WAPE = sum|e|/sum(actual) = 8.54%
+MASE = MAE / naive MAE = 8.75 / 30.00 = 0.292
+MAPE trap: actual=1, forecast=11 gives 1000% while actual=1000, forecast=1010 gives 1%
+
+--- baselines for a time series (daily bike rentals, last 60 days as test) ---
+naive (yesterday)            MAE=  789.6 WAPE=0.175 MASE=1.090
+seasonal naive (7 days ago)  MAE= 1488.6 WAPE=0.330 MASE=2.055
+
+--- seasonality and trend ---
+mean rentals by weekday:
+weekday_name
+Monday       4338.0
+Tuesday      4511.0
+Wednesday    4549.0
+Thursday     4667.0
+Friday       4690.0
+Saturday     4551.0
+Sunday       4229.0
+mean rentals by year:
+dteday
+2011    3406.0
+2012    5600.0
+mean rentals by month: [2176, 2655, 3692, 4485, 5350, 5772, 5564, 5664, 5767, 5199, 4247, 3404]
+</code></pre>
+<div dir="rtl">
+<p><strong>چه می‌بینیم:</strong></p>
+<ul>
+<li>مثال کوچک: TP=2، FP=1، FN=2، TN=5؛ precision برابر 0.667، recall برابر 0.500 و F1 برابر 0.571 است و دقیقاً با sklearn یکی است.</li>
+<li>Telco: baseline اکثریت accuracy برابر 0.735 دارد ولی recall صفر (هیچ مشتری ریزشی را پیدا نمی‌کند). مدل logistic روی چهار ویژگی عددی ROC-AUC برابر 0.820 و PR-AUC برابر 0.600 دارد (مقدار پایه برای مدل شانسی 0.265 است).</li>
+<li>جدول threshold (ستون flagged تعداد مشتری‌هایی است که با آن آستانه «ریزشی» علامت می‌خورند؛ در test جمعاً 1761 نفر هستند): از 0.2 تا 0.7، precision از 0.449 به 0.792 می‌رسد و recall از 0.876 به 0.122 می‌افتد. بهترین F1 حوالی 0.2 تا 0.3 است. هیچ threshold «درست» مطلقی وجود ندارد؛ انتخابش به هزینه‌ی خطاها بستگی دارد (در <a href="08-calibration.html">فصل 8</a>).</li>
+<li>در MAPE: خطای 10 روی مقدار 1 می‌شود 1000٪، ولی همان خطای 10 روی مقدار 1000 فقط 1٪ می‌شود.</li>
+<li><a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> (60 روز آخر دوچرخه): naive با MAE برابر 789.6 و MASE برابر 1.090 از seasonal naive (MAE برابر 1488.6) بهتر درآمد. در این داده‌ی روزانه الگوی هفتگی ضعیف است (میانگین روزهای هفته بین 4229 و 4690)؛ احتمالاً آب‌وهوا اثر بیشتری دارد، ولی این فرض را آزمایش نکرده‌ایم. نتیجه‌ی مهم این است که seasonal naive همیشه برنده نیست؛ برای همین هر دو baseline را حساب می‌کنیم. (MASE خودِ naive دقیقاً 1 نیست، چون مقیاس MASE از دوره‌ی train حساب شده و دوره‌ی test نوسان بیشتری دارد.)</li>
+<li>trend و seasonality: میانگین سال 2011 برابر 3406 و سال 2012 برابر 5600 است (رشد)، و میانگین ماهانه از 2176 در ژانویه تا 5772 در ژوئن می‌رود (فصلی‌بودن).</li>
+</ul>
+</div>
+<hr>
+<div dir="rtl">
+<p><a id="sec-6"></a></p>
+<h2 id="اشتباههای-رایج">اشتباه‌های رایج</h2>
+<ol>
+<li>گزارش accuracy روی داده‌ی نامتوازن، بدون baseline و بدون recall.</li>
+<li>انتخاب threshold یا hyperparameter روی test. test فقط برای عدد نهایی است.</li>
+<li>split تصادفی روی داده‌ی زمان‌دار، یا آموزش دادن scaler و انتخاب ویژگی پیش از split.</li>
+<li>ردیف‌های تکراری بین train و test. (در همین مجموعه‌داده‌ی فارسی، <a href="02-text-classification.html">فصل 2</a> نشان می‌دهد که چنین چیزی واقعاً رخ داده است.)</li>
+<li>استفاده از میانگین و std روی داده‌ی کج و پر از outlier، به‌جای median و MAD.</li>
+<li>باور اینکه correlation بالا یعنی علت.</li>
+<li>تفسیر تفاوت‌های کوچک بین دو مدل، بدون در نظر گرفتن پراکندگی نتیجه‌های cross-validation.</li>
+<li>فراموش کردن <code>ddof</code> در variance و std.</li>
+</ol>
+<p><a id="sec-7"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p>راه‌حل هر تمرین بخشی از فایل <code>code/ch01_g_exercises.py</code> است. اول خودت امتحان کن، بعد راه‌حل را باز کن یا کل فایل را اجرا کن: <code>uv run python code/ch01_g_exercises.py</code>.</p>
+<p><strong>تمرین 1.</strong> طول نظرها را به‌جای کلمه با نویسه (<code>chars</code>) بسنج و برای هر برچسب mean، median و MAD را حساب کن. کدام برچسب بلندترین median را دارد؟ چرا mean و median با هم فرق دارند؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># excerpt from code/ch01_g_exercises.py (imports at the top of that file)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=== Exercise 1: review length (chars) per label ===&quot;</span>)
+df = load_dksf_train()
+df[<span class="hljs-string">&quot;chars&quot;</span>] = df[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()
+names = {<span class="hljs-number">0</span>: <span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-number">1</span>: <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-number">2</span>: <span class="hljs-string">&quot;neutral&quot;</span>}
+<span class="hljs-keyword">for</span> label, g <span class="hljs-keyword">in</span> df.groupby(<span class="hljs-string">&quot;label&quot;</span>):
+    v = g[<span class="hljs-string">&quot;chars&quot;</span>].to_numpy()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{names[label]:9s}</span> n=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(v):5d}</span> mean=<span class="hljs-subst">{v.mean():<span class="hljs-number">6.1</span>f}</span> median=<span class="hljs-subst">{np.median(v):<span class="hljs-number">5.1</span>f}</span> &quot;</span>
+          <span class="hljs-string">f&quot;MAD=<span class="hljs-subst">{stats.median_abs_deviation(v):<span class="hljs-number">5.1</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">=== Exercise 1: review length (chars) per label ===
+negative  n=10206 mean= 126.3 median= 96.0 MAD= 51.0
+positive  n= 9587 mean= 110.2 median= 71.0 MAD= 40.0
+neutral   n= 8809 mean= 141.2 median= 83.0 MAD= 57.0
+</code></pre>
+<div dir="rtl">
+<p>برچسب negative بلندترین median را دارد (96) و در هر سه برچسب mean از median بزرگ‌تر است (توزیع دُم‌بلند). neutral بیشترین mean (141.2) را دارد ولی median آن از negative کمتر است (83): چند نظر خیلی طولانی mean را بالا برده‌اند. فاصله‌ی mean و median خودش نشانه‌ی کجی توزیع است.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 2.</strong> با Bayes و شمارش، <code>P(spam | urgent)</code> را در SMS حساب کن. آیا با شمارش مستقیم یکی است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># excerpt from code/ch01_g_exercises.py (imports at the top of that file)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== Exercise 2: Bayes for the word &#x27;urgent&#x27; in SMS ===&quot;</span>)
+sms = load_sms()
+has = sms[<span class="hljs-string">&quot;text&quot;</span>].<span class="hljs-built_in">str</span>.contains(<span class="hljs-string">&quot;urgent&quot;</span>, <span class="hljs-keyword">case</span>=<span class="hljs-literal">False</span>)
+spam = sms[<span class="hljs-string">&quot;y&quot;</span>] == <span class="hljs-number">1</span>
+prior = spam.mean()
+like_spam = (has &amp; spam).<span class="hljs-built_in">sum</span>() / spam.<span class="hljs-built_in">sum</span>()
+like_ham = (has &amp; ~spam).<span class="hljs-built_in">sum</span>() / (~spam).<span class="hljs-built_in">sum</span>()
+post = like_spam * prior / (like_spam * prior + like_ham * (<span class="hljs-number">1</span> - prior))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(urgent|spam)=<span class="hljs-subst">{like_spam:<span class="hljs-number">.4</span>f}</span> P(urgent|ham)=<span class="hljs-subst">{like_ham:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Bayes P(spam|urgent)=<span class="hljs-subst">{post:<span class="hljs-number">.4</span>f}</span>  direct count=<span class="hljs-subst">{(has &amp; spam).<span class="hljs-built_in">sum</span>() / has.<span class="hljs-built_in">sum</span>():<span class="hljs-number">.4</span>f}</span>  (n with &#x27;urgent&#x27;=<span class="hljs-subst">{has.<span class="hljs-built_in">sum</span>()}</span>)&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">=== Exercise 2: Bayes for the word &#x27;urgent&#x27; in SMS ===
+P(urgent|spam)=0.0830 P(urgent|ham)=0.0015
+Bayes P(spam|urgent)=0.8986  direct count=0.8986  (n with &#x27;urgent&#x27;=69)
+</code></pre>
+<div dir="rtl">
+<p>هر دو راه 0.8986 می‌دهند، چون فرمول Bayes فقط بازآرایی همان شمارش است. توجه: فقط 69 پیام این کلمه را دارند، پس عدد نسبتاً نامطمئن است.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 3.</strong> در Telco، پایین‌ترین threshold را (با گام 0.05، از 0.30 به بالا) پیدا کن که precision آن دست‌کم 0.70 باشد. آیا precision همیشه با بالا رفتن threshold بالا می‌رود؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># excerpt from code/ch01_g_exercises.py (imports at the top of that file)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== Exercise 3: the lowest threshold with precision &gt;= 0.70 (Telco) ===&quot;</span>)
+telco = load_telco()
+X = telco[[<span class="hljs-string">&quot;tenure&quot;</span>, <span class="hljs-string">&quot;MonthlyCharges&quot;</span>, <span class="hljs-string">&quot;TotalCharges&quot;</span>, <span class="hljs-string">&quot;SeniorCitizen&quot;</span>]].fillna(<span class="hljs-number">0.0</span>)
+y = (telco[<span class="hljs-string">&quot;Churn&quot;</span>] == <span class="hljs-string">&quot;Yes&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=<span class="hljs-number">0.25</span>, stratify=y, random_state=SEED)
+proba = make_pipeline(StandardScaler(), LogisticRegression(max_iter=<span class="hljs-number">1000</span>)).fit(Xtr, ytr).predict_proba(Xte)[:, <span class="hljs-number">1</span>]
+<span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> np.arange(<span class="hljs-number">0.30</span>, <span class="hljs-number">0.801</span>, <span class="hljs-number">0.05</span>):
+    pred = (proba &gt;= t).astype(<span class="hljs-built_in">int</span>)
+    p = precision_score(yte, pred, zero_division=<span class="hljs-number">0</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;t=<span class="hljs-subst">{t:<span class="hljs-number">.2</span>f}</span> precision=<span class="hljs-subst">{p:<span class="hljs-number">.3</span>f}</span> flagged=<span class="hljs-subst">{pred.<span class="hljs-built_in">sum</span>()}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> p &gt;= <span class="hljs-number">0.70</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;-&gt; first threshold on this grid with precision &gt;= 0.70: <span class="hljs-subst">{t:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
+        <span class="hljs-keyword">break</span>
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">=== Exercise 3: the lowest threshold with precision &gt;= 0.70 (Telco) ===
+t=0.30 precision=0.514 flagged=644
+t=0.35 precision=0.532 flagged=577
+t=0.40 precision=0.563 flagged=487
+t=0.45 precision=0.606 flagged=398
+t=0.50 precision=0.643 flagged=328
+t=0.55 precision=0.682 flagged=267
+t=0.60 precision=0.694 flagged=183
+t=0.65 precision=0.680 flagged=122
+t=0.70 precision=0.792 flagged=72
+-&gt; first threshold on this grid with precision &gt;= 0.70: 0.70
+</code></pre>
+<div dir="rtl">
+<p>روی این جدول گام‌به‌گام، اولین threshold که precision آن دست‌کم 0.70 است همان 0.70 است (precision برابر 0.792 و 72 مشتری علامت‌خورده). precision یکنوا نیست: از threshold برابر 0.60 (precision برابر 0.694) به 0.65 (برابر 0.680) پایین آمد. احتمالاً دلیلش این است که با بالا رفتن threshold تعداد نمونه‌های باقی‌مانده کم می‌شود و precision نوسان بیشتری پیدا می‌کند. به همین دلیل threshold را باید روی یک validation به‌اندازه‌ی کافی بزرگ انتخاب کرد.</p>
+</div>
+</details>
+<div dir="rtl">
+<p><strong>تمرین 4.</strong> یک baseline سوم بساز: میانگین 7 روز گذشته. آیا از naive بهتر است؟</p>
+</div>
+<details>
+<summary dir="rtl">راه‌حل</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># excerpt from code/ch01_g_exercises.py (imports at the top of that file)</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== Exercise 4: a third baseline, mean of the last 7 days (bike, last 60 days) ===&quot;</span>)
+bike = load_bike_day()
+y_all = bike[<span class="hljs-string">&quot;cnt&quot;</span>].to_numpy(dtype=<span class="hljs-built_in">float</span>)
+train, test = y_all[:-<span class="hljs-number">60</span>], y_all[-<span class="hljs-number">60</span>:]
+hist = np.concatenate([train, test])
+avg7 = np.array([hist[i - <span class="hljs-number">7</span>:i].mean() <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(hist))])
+naive = hist[<span class="hljs-built_in">len</span>(train) - <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>]
+scale = np.<span class="hljs-built_in">abs</span>(np.diff(train)).mean()
+<span class="hljs-keyword">for</span> name, f <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;naive&quot;</span>, naive), (<span class="hljs-string">&quot;mean of last 7 days&quot;</span>, avg7)]:
+    mae = mean_absolute_error(test, f)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:20s}</span> MAE=<span class="hljs-subst">{mae:<span class="hljs-number">7.1</span>f}</span> MASE=<span class="hljs-subst">{mae / scale:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">=== Exercise 4: a third baseline, mean of the last 7 days (bike, last 60 days) ===
+naive                MAE=  789.6 MASE=1.090
+mean of last 7 days  MAE=  961.6 MASE=1.327
+</code></pre>
+<div dir="rtl">
+<p>نه: MASE برابر 1.327 است در برابر 1.090 برای naive. در این پنجره‌ی 60 روزه، «دیروز» از «میانگین هفته‌ی گذشته» بهتر است. نتیجه به همین پنجره وابسته است؛ برای نتیجه‌گیری قطعی باید چند پنجره‌ی آزمون پیاپی (<a href="12-glossary.html#term-backtest" class="term">backtest</a>) بگیری (<a href="05-forecasting.html">فصل 5</a>).</p>
+</div>
+</details>
+<div dir="rtl">
+<p><a id="sec-8"></a></p>
+<h2 id="چکلیست-قبل-از-رفتن-به-فصل-بعد">چک‌لیست قبل از رفتن به فصل بعد</h2>
+<ul>
+<li>می‌دانم چرا median و MAD از mean و std مقاوم‌ترند.</li>
+<li>می‌توانم <code>P(A | B)</code> را بشمارم و با Bayes برگردانم.</li>
+<li>می‌دانم sigmoid چه می‌کند و log-odds چیست.</li>
+<li>فرق train، validation و test را می‌دانم و می‌دانم چرا به pipeline نیاز داریم.</li>
+<li>precision، recall، F1 و MASE را روی چهار عدد با دست حساب می‌کنم.</li>
+<li>هر پروژه را با یک baseline شروع می‌کنم.</li>
+</ul>
+<p>فصل بعد: <a href="02-text-classification.html">فصل 2: طبقه‌بندی متن</a>. واژه‌های این فصل در <a href="12-glossary.html">فصل 12: واژه‌نامه</a> هم جمع شده‌اند.</p>
+<p><a id="sec-9"></a></p>
+<h2 id="منابع">منابع</h2>
+</div>
+<ul>
+<li>scikit-learn, Cross-validation: <a href="https://scikit-learn.org/stable/modules/cross_validation.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/cross_validation.html</a></li>
+<li>scikit-learn, Metrics and scoring: <a href="https://scikit-learn.org/stable/modules/model_evaluation.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/model_evaluation.html</a></li>
+<li>scikit-learn, <code>TimeSeriesSplit</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html</a></li>
+<li>scikit-learn, <code>StratifiedKFold</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html</a></li>
+<li>scikit-learn, <code>root_mean_squared_error</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html</a></li>
+<li>scikit-learn, <code>average_precision_score</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html</a></li>
+<li>scikit-learn, <code>DummyClassifier</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html</a></li>
+<li>scikit-learn, <code>CountVectorizer</code>: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html</a></li>
+<li>scikit-learn, Common pitfalls (leakage, pipelines): <a href="https://scikit-learn.org/stable/common_pitfalls.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/common_pitfalls.html</a></li>
+<li>scikit-learn, Underfitting vs overfitting example: <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html" target="_blank" rel="noopener">https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html</a></li>
+<li>SciPy, <code>median_abs_deviation</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html</a></li>
+<li>SciPy, <code>trim_mean</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.trim_mean.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.trim_mean.html</a></li>
+<li>SciPy, <code>spearmanr</code>: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html" target="_blank" rel="noopener">https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html</a></li>
+<li>NumPy, <code>percentile</code>: <a href="https://numpy.org/doc/stable/reference/generated/numpy.percentile.html" target="_blank" rel="noopener">https://numpy.org/doc/stable/reference/generated/numpy.percentile.html</a></li>
+<li>Hyndman and Athanasopoulos, Forecasting: Principles and Practice, forecast accuracy (MAE, MAPE, MASE): <a href="https://otexts.com/fpp3/accuracy.html" target="_blank" rel="noopener">https://otexts.com/fpp3/accuracy.html</a></li>
+<li>Unicode General Punctuation chart (U+200C ZWNJ): <a href="https://www.unicode.org/charts/PDF/U2000.pdf" target="_blank" rel="noopener">https://www.unicode.org/charts/PDF/U2000.pdf</a></li>
+<li>Datasets: SMS Spam Collection (CC BY 4.0) <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a>; Bike Sharing (CC BY 4.0) <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset" target="_blank" rel="noopener">https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset</a>; Digikala/SnappFood comments (no licence stated, educational use) <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">https://huggingface.co/datasets/hezarai/sentiment-dksf</a>; Telco churn (IBM repo, data licence not stated) <a href="https://github.com/IBM/telco-customer-churn-on-icp4d" target="_blank" rel="noopener">https://github.com/IBM/telco-customer-churn-on-icp4d</a></li>
+</ul>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="00a-python-for-data.html"><span>قبلی</span>فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a><a class="pager-next" href="02-text-classification.html"><span>بعدی</span>فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/01-stats-ml-fundamentals.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l3"><a href="#فایل-کمکی-مشترک-ch01_commonpy">فایل کمکی مشترک: ch01_common.py</a></li><li class="l2"><a href="#بخش-الف-توصیف-داده-با-آمار">بخش الف: توصیف داده با آمار</a></li><li class="l3"><a href="#میانگین-در-برابر-median">میانگین در برابر median</a></li><li class="l3"><a href="#variance-و-standard-deviation">Variance و standard deviation</a></li><li class="l3"><a href="#percentile-و-quantile">Percentile و quantile</a></li><li class="l3"><a href="#آمار-robust-mad-iqr-trimmed-mean-و-breakdown-point">آمار robust: MAD، IQR، trimmed mean و breakdown point</a></li><li class="l3"><a href="#توزیعها-و-histogram">توزیع‌ها و histogram</a></li><li class="l3"><a href="#همبستگی-correlation">همبستگی (correlation)</a></li><li class="l3"><a href="#اجرا-کن-بخش-الف">اجرا کن: بخش الف</a></li><li class="l2"><a href="#بخش-ب-احتمال-bayes-و-sigmoid">بخش ب: احتمال، Bayes و sigmoid</a></li><li class="l3"><a href="#احتمال-احتمال-شرطی-و-independence">احتمال، احتمال شرطی و independence</a></li><li class="l3"><a href="#قضیهی-bayes">قضیه‌ی Bayes</a></li><li class="l3"><a href="#تابع-sigmoid-و-log-odds">تابع sigmoid و log-odds</a></li><li class="l3"><a href="#اجرا-کن-بخش-ب">اجرا کن: بخش ب</a></li><li class="l2"><a href="#بخش-ج-n-gram-متن-را-عدد-کنیم">بخش ج: n-gram، متن را عدد کنیم</a></li><li class="l3"><a href="#واژگان-ml-model-feature-label-parameter-hyperparameter">واژگان ML: model، feature، label، parameter، hyperparameter</a></li><li class="l3"><a href="#n-gram">n-gram</a></li><li class="l3"><a href="#فارسی-zwnj-و-نرمالسازی">فارسی، ZWNJ و نرمال‌سازی</a></li><li class="l3"><a href="#اجرا-کن-بخش-ج">اجرا کن: بخش ج</a></li><li class="l2"><a href="#بخش-د-split-leakage-overfitting-cross-validation">بخش د: Split، leakage، overfitting، cross-validation</a></li><li class="l3"><a href="#train--validation--test">train / validation / test</a></li><li class="l3"><a href="#split-زمانی">Split زمانی</a></li><li class="l3"><a href="#data-leakage">Data leakage</a></li><li class="l3"><a href="#overfitting-و-underfitting">Overfitting و underfitting</a></li><li class="l3"><a href="#cross-validation">Cross-validation</a></li><li class="l3"><a href="#اجرا-کن-بخش-د">اجرا کن: بخش د</a></li><li class="l2"><a href="#بخش-هـ-معیارهای-ارزیابی-baseline-و-seasonality">بخش هـ: معیارهای ارزیابی، baseline و seasonality</a></li><li class="l3"><a href="#ماتریس-درهمریختگی-confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</a></li><li class="l3"><a href="#accuracy-و-چرا-گاهی-دروغ-میگوید">Accuracy و چرا گاهی دروغ می‌گوید</a></li><li class="l3"><a href="#precision-recall-و-f1">Precision، recall و F1</a></li><li class="l3"><a href="#threshold-roc-auc-و-pr-auc">Threshold، ROC-AUC و PR-AUC</a></li><li class="l3"><a href="#خطای-پیشبینی-عددی-mae-rmse-mape-wape-mase">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</a></li><li class="l3"><a href="#baseline-هر-پروژه-از-اینجا-شروع-میشود">Baseline: هر پروژه از اینجا شروع می‌شود</a></li><li class="l3"><a href="#seasonality-و-trend">Seasonality و trend</a></li><li class="l3"><a href="#اجرا-کن-بخش-هـ">اجرا کن: بخش هـ</a></li><li class="l2"><a href="#اشتباههای-رایج">اشتباه‌های رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#چکلیست-قبل-از-رفتن-به-فصل-بعد">چک‌لیست قبل از رفتن به فصل بعد</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

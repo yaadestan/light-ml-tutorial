@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش 1 — داده‌ی خام همیشه کثیف است · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="آموزش یادگیری ماشین سبک از صفر تا صد به فارسی، با پروژه‌ی واقعی و داده‌های فارسی">
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها"><p class="nav-group">شروع</p><ul><li><a href="../index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="../00-introduction.html">فصل 0 (مقدمه): این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="../00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="../00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="../01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="../02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="../03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="../04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="../05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="../06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="../07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="../08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="../09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="../10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="../11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="01-messy-data.html" class="active" aria-current="page">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="../12-glossary.html">واژه‌نامه</a></li></ul></nav>
+  <main class="main">
+    <article class="content"><div dir="rtl">
+<h1 id="چالش-1--دادهی-خام-همیشه-کثیف-است">چالش 1 — داده‌ی خام همیشه کثیف است</h1>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>هدف:</strong> پیش از آموزش هر مدل، فایل خام را «بازجویی» کنیم: چه نوع خطاهایی دارد، هر خطا چند ردیف را خراب می‌کند و بعد از پاک‌سازی چند ردیف برایمان می‌ماند. خروجی این فصل یک فایل تمیز است که همه‌ی فصل‌های بعدی از آن استفاده می‌کنند.</p>
+</blockquote>
+<p><a href="index.html">برگشت به نقشه‌ی پروژه</a></p>
+<p><a id="sec-1"></a></p>
+<h2 id="ماجرا">ماجرا</h2>
+<p>دوشنبه صبح است. تیم پشتیبانی یک شرکت سفارش غذا می‌گوید: «روزی هزاران نظر منفی می‌آید و ما فقط چند ده تایش را می‌خوانیم. یک نفر یا چیزی باید نظرهای ناراضی را جدا کند و بفرستد برای ما.» داده‌ای که داریم، یک فایل <code>comments.csv</code> با حدود 1.3 میلیون نظر واقعی کاربران است، از اکتبر 2015 تا ژانویه‌ی 2025 (حدود 1394 تا 1403 شمسی). تاریخ‌های فایل میلادی‌اند، پس از اینجا به بعد سال‌ها را میلادی می‌نویسیم.</p>
+<p>وسوسه‌ی اول این است که فایل را باز کنیم و مستقیم مدل بسازیم. ولی هر فایل واقعی چند خطای پنهان دارد، و هر خطا بی‌سروصدا عدد نهایی را خراب می‌کند. در این فصل فقط بازجویی می‌کنیم و برای هر خطا سه چیز می‌نویسیم: <strong>علامت</strong> (چه دیدیم)، <strong>علت</strong> و <strong>اصلاح</strong>.</p>
+<p><a id="sec-2"></a></p>
+<h2 id="مفاهیم-این-فصل">مفاهیم این فصل</h2>
+<ul>
+<li><strong>نوع داده (<a href="../12-glossary.html#term-dtype" class="term">dtype</a>):</strong> هر ستون یک نوع دارد، مثل عدد، متن یا تاریخ. اگر در ستونی که باید عدد باشد یک تکه متن بیفتد، کتابخانه‌ی خواندن فایل کل ستون را «متن» فرض می‌کند و محاسبات بعدی خراب می‌شوند. آشنایی بیشتر: <a href="../00a-python-for-data.html">فصل 0a</a>.</li>
+<li><strong>مقدار گمشده (missing):</strong> سلولی که خالی است. در <a href="../12-glossary.html#term-pandas" class="term">pandas</a> با <code>NaN</code> یا <code>NA</code> نشان داده می‌شود.</li>
+<li><strong>تکراری (duplicate):</strong> ردیف‌هایی که متنشان عیناً مثل ردیف دیگری است. مثال: «عالی» را 47,314 بار کاربران مختلف نوشته‌اند.</li>
+<li><strong><a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> (normalization):</strong> یکدست‌کردن شکل نوشتن. مثلاً «كيفيت» (با ي و ك عربی) و «کیفیت» (با ی و ک فارسی) برای چشم یکی هستند ولی برای کامپیوتر دو کلمه‌ی متفاوت‌اند. «نیم‌فاصله» (<a href="../12-glossary.html#term-zwnj" class="term">ZWNJ</a>) نویسه‌ی نامرئی‌ای است که حرف‌ها را بدون چسباندن از هم جدا می‌کند، مثل فاصله‌ی وسط «می‌روم». جزئیات این کار در <a href="../01-stats-ml-fundamentals.html#zwnj">مبانی، بخش ZWNJ و نرمال‌سازی</a> آمده است.</li>
+<li><strong><a href="../12-glossary.html#term-parquet" class="term">Parquet</a>:</strong> یک فرمت فایل ستونی و فشرده. خواندن آن معمولاً از <a href="../12-glossary.html#term-csv" class="term">CSV</a> سریع‌تر است و نوع ستون‌ها را هم نگه می‌دارد (عدد، متن و تاریخ دوباره حدس زده نمی‌شوند).</li>
+<li><strong><a href="../12-glossary.html#term-hash" class="term">hash</a>:</strong> تابعی که هر متن را به یک رشته‌ی کوتاه و ثابت تبدیل می‌کند و برگرداندنش به متن اصلی مستقیم ممکن نیست. مثال: یک شناسه‌ی عددی (مثلاً 3311560) همیشه به همان رشته‌ی 12 حرفی می‌رسد، ولی از آن رشته نمی‌شود شناسه را بازسازی کرد. توجه: چون شناسه‌ها عددهای کوتاه‌اند، کسی که salt (رشته‌ی ثابتی که پیش از hash به ورودی اضافه می‌کنیم) را بداند می‌تواند همه‌ی شناسه‌های ممکن را امتحان کند. پس این کار «نام مستعارسازی» (<a href="../12-glossary.html#term-pseudonymization" class="term">pseudonymization</a>) است و نه ناشناس‌سازی کامل؛ برای محافظت جدی‌تر salt را باید مخفی نگه داشت.</li>
+<li><strong><a href="../12-glossary.html#term-seed" class="term">seed</a>:</strong> عدد ثابتی که انتخاب‌های تصادفی را تکرارپذیر می‌کند. وقتی از «نمونه‌ی تصادفی» حرف می‌زنیم، با seed ثابت همیشه همان ردیف‌ها انتخاب می‌شوند (در این آموزش همه‌جا 42).</li>
+<li><strong>حریم خصوصی و <a href="../12-glossary.html#term-pii" class="term">PII</a>:</strong> اطلاعاتی که بتواند یک آدم را مشخص کند (PII) باید محافظت شود. ستون <code>sender</code> نام کوچک مشتری است و <code>customerId</code> شناسه‌ی او. ما <code>sender</code> را اصلاً نمی‌خوانیم و <code>customerId</code> را بلافاصله با یک hash یک‌طرفه به «نام مستعار» تبدیل می‌کنیم. هیچ‌جای این پروژه شناسه‌ی اصلی چاپ نمی‌شود.</li>
+</ul>
+</div>
+<!-- data-box: snappfood-comments -->
+<div dir="rtl">
+<p><strong>داده‌ها.</strong> دانلود و بررسی <a href="../12-glossary.html#term-sha-256" class="term">SHA-256</a> با یک دستور انجام می‌شود (اسکریپت‌ها خودشان هم در صورت نبودن داده آن را می‌گیرند). جزئیات هر مجموعه‌داده:</p>
+</div>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><code>snappfood-comments</code></th>
+<th>SnappFood comments and vendors (fa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source page</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Direct file URL</td>
+<td><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/comments.csv</a><br><a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors/resolve/main/vendors.csv</a></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Apache-2.0 (per Hugging Face card metadata) - <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors</a></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>476.3 MB download, 476.3 MB on disk (LARGE)</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>uv run python code/get_data.py snappfood-comments</code></td>
+</tr>
+<tr>
+<td>Manual download</td>
+<td>save as <code>data/snappfood-comments/comments.csv</code><br>save as <code>data/snappfood-comments/vendors.csv</code></td>
+</tr>
+<tr>
+<td>Offline copy</td>
+<td>none (the licence does not clearly allow redistribution, so the data is only downloaded)</td>
+</tr>
+</tbody>
+</table></div><div dir="rtl">
+<p>اگر دانلود خودکار جواب نداد (فیلتر، proxy، آفلاین)، فایل‌ها را با مرورگر از «Direct file URL» بگیر و دقیقاً در مسیر <code>data/&lt;name&gt;/</code> بگذار؛ بعد <code>uv run python code/get_data.py --verify</code> را اجرا کن تا هش فایل‌ها چک شود.</p>
+</div>
+<!-- /data-box -->
+<div dir="rtl">
+<p><a id="pii-hash"></a></p>
+<h2 id="قدم-صفر-خواندن-فایل-و-پنهانکردن-اطلاعات-شخصی">قدم صفر: خواندن فایل و پنهان‌کردن اطلاعات شخصی</h2>
+<p>اجرا (از ریشه‌ی پروژه، بعد از دانلود داده): <code>uv run python code/project/p00_prepare.py</code>. این اسکریپت فقط ستون‌های لازم را از CSV می‌خواند، شناسه‌ی مشتری را به یک نام مستعار 12 حرفی تبدیل می‌کند و نتیجه را در <code>outputs/project/reviews_raw.parquet</code> می‌نویسد. نوشتن به‌صورت اتمیک است: ابتدا در فایل موقت <code>.part</code> می‌نویسیم و بعد با <code>os.replace</code> نامش را عوض می‌کنیم؛ پس اگر اسکریپت وسط کار قطع شود، فایل نیمه‌کاره‌ای باقی نمی‌ماند که بعداً کسی آن را «سالم» فرض کند.</p>
+<p>یک نکته‌ی کوچک ولی واقعی: بار اول که فایل را خواندیم، pandas هشدار داد که ستون <code>commentId</code> «انواع مختلف دارد». دلیلش این است که همین ستون در دو ردیف به‌جای عدد متن دارد (پایین‌تر می‌بینیم). برای همین نوعش را صریحاً <code>string</code> گذاشتیم.</p>
+<p>چرا فقط 12 حرف از hash؟ 12 حرف در مبنای 16 یعنی 48 بیت. فایل حدود 318 هزار مشتری متمایز دارد و با این طول احتمال اینکه دو مشتری مختلف تصادفاً یک نام مستعار بگیرند حدود 0.02٪ است؛ برای گروه‌بندی مشتری‌ها کافی است و در هر ردیف رشته‌ی کوتاه‌تری ذخیره می‌شود. (اگر کار به شمارش دقیق هویت‌ها می‌رسید، رشته‌ی بلندتر می‌گذاشتیم.)</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project step 0: load the raw SnappFood comments once, drop/hash personal fields, cache a compact parquet.
+
+Run: uv run python code/project/p00_prepare.py
+Output: outputs/project/reviews_raw.parquet  (atomic write; later scripts reuse it)
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> hashlib
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent.parent))  <span class="hljs-comment"># make `import common` work</span>
+<span class="hljs-keyword">import</span> common  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+
+USE = [<span class="hljs-string">&quot;commentId&quot;</span>, <span class="hljs-string">&quot;createdDate&quot;</span>, <span class="hljs-string">&quot;customerId&quot;</span>, <span class="hljs-string">&quot;commentText&quot;</span>, <span class="hljs-string">&quot;rating&quot;</span>, <span class="hljs-string">&quot;rate&quot;</span>, <span class="hljs-string">&quot;feeling&quot;</span>, <span class="hljs-string">&quot;status&quot;</span>,
+       <span class="hljs-string">&quot;expeditionType&quot;</span>, <span class="hljs-string">&quot;code&quot;</span>]
+SALT = <span class="hljs-string">&quot;light-ml-tutorial&quot;</span>  <span class="hljs-comment"># a fixed salt: the hash only has to be stable, not secret</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">pseudonym</span>(<span class="hljs-params">x</span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Stable pseudonym of a customer id. The raw id never leaves this function.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> pd.isna(x):
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> hashlib.sha256(<span class="hljs-string">f&quot;<span class="hljs-subst">{SALT}</span>:<span class="hljs-subst">{<span class="hljs-built_in">int</span>(x)}</span>&quot;</span>.encode()).hexdigest()[:<span class="hljs-number">12</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; Path:
+    out = common.out_dir() / <span class="hljs-string">&quot;project&quot;</span>
+    out.mkdir(exist_ok=<span class="hljs-literal">True</span>)
+    dest = out / <span class="hljs-string">&quot;reviews_raw.parquet&quot;</span>
+    <span class="hljs-keyword">if</span> dest.exists():
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;cached: <span class="hljs-subst">{dest.name}</span> (<span class="hljs-subst">{dest.stat().st_size / <span class="hljs-number">1e6</span>:<span class="hljs-number">.0</span>f}</span> MB)&quot;</span>)
+        <span class="hljs-keyword">return</span> dest
+    src = common.dataset_file(<span class="hljs-string">&quot;snappfood-comments&quot;</span>, <span class="hljs-string">&quot;comments.csv&quot;</span>)
+    <span class="hljs-comment"># Only the columns we need; `sender` (a first name) is never read at all.</span>
+    df = pd.read_csv(src, usecols=USE, dtype={<span class="hljs-string">&quot;commentId&quot;</span>: <span class="hljs-string">&quot;string&quot;</span>, <span class="hljs-string">&quot;commentText&quot;</span>: <span class="hljs-string">&quot;string&quot;</span>, <span class="hljs-string">&quot;feeling&quot;</span>: <span class="hljs-string">&quot;string&quot;</span>,
+                                              <span class="hljs-string">&quot;expeditionType&quot;</span>: <span class="hljs-string">&quot;string&quot;</span>, <span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;string&quot;</span>})
+    df[<span class="hljs-string">&quot;customer&quot;</span>] = df.pop(<span class="hljs-string">&quot;customerId&quot;</span>).<span class="hljs-built_in">map</span>(pseudonym)       <span class="hljs-comment"># hash, then the raw id is gone</span>
+    df[<span class="hljs-string">&quot;createdDate&quot;</span>] = pd.to_datetime(df[<span class="hljs-string">&quot;createdDate&quot;</span>], errors=<span class="hljs-string">&quot;coerce&quot;</span>)
+    tmp = dest.with_suffix(<span class="hljs-string">&quot;.parquet.part&quot;</span>)
+    df.to_parquet(tmp, index=<span class="hljs-literal">False</span>)
+    os.replace(tmp, dest)                                         <span class="hljs-comment"># atomic: no half-written cache</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;rows: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(df)}</span>  columns: <span class="hljs-subst">{<span class="hljs-built_in">list</span>(df.columns)}</span>  -&gt; <span class="hljs-subst">{dest.name}</span> (<span class="hljs-subst">{dest.stat().st_size / <span class="hljs-number">1e6</span>:<span class="hljs-number">.0</span>f}</span> MB)&quot;</span>)
+    <span class="hljs-keyword">return</span> dest
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre>
+<div dir="rtl">
+<p>کد را خط‌به‌خط لازم نیست حفظ کنی؛ سه چیز را بدان: <code>usecols</code> یعنی فقط همین ستون‌ها را بخوان و <code>dtype</code> یعنی نوع این ستون‌ها را خودم تعیین می‌کنم؛ <code>.map(pseudonym)</code> تابع <code>pseudonym</code> را روی هر شناسه‌ی ستون اجرا می‌کند؛ و <code>hexdigest()[:12]</code> فقط 12 حرف اول رشته‌ی hash را نگه می‌دارد. دو خط <code>sys.path.insert</code> و <code>import common</code> فقط برای این‌اند که پایتون فایل کمکی <code>code/common.py</code> را پیدا کند (مسیر پوشه‌ی داده و خروجی را می‌دهد).</p>
+<p>خروجی:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rows: 1290549  columns: [&#x27;commentId&#x27;, &#x27;createdDate&#x27;, &#x27;commentText&#x27;, &#x27;rating&#x27;, &#x27;rate&#x27;, &#x27;feeling&#x27;, &#x27;status&#x27;, &#x27;expeditionType&#x27;, &#x27;code&#x27;, &#x27;customer&#x27;]  -&gt; reviews_raw.parquet (94 MB)
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-4"></a></p>
+<h2 id="قدم-اول-بازجویی-و-پاکسازی">قدم اول: بازجویی و پاک‌سازی</h2>
+<p>اجرا: <code>uv run python code/project/p01_clean.py</code>. اسکریپت ابتدا یک مثال کوچک نشان می‌دهد که نرمال‌سازی چه می‌کند، بعد خطاها را می‌شمارد و در آخر یک «آبشار ردیف‌ها» (waterfall) چاپ می‌کند: بعد از هر مرحله‌ی پاک‌سازی چند ردیف باقی می‌ماند. این جدول مهم‌ترین ابزار شفافیت است؛ اگر کسی بپرسد «چرا فقط 1.16 میلیون ردیف از 1.29 میلیون ردیف خام را به‌کار بردید؟»، جوابش در همین جدول است. (در چالش‌های بعد برای سرعت از یک نمونه‌ی تصادفی همین فایل تمیز آموزش می‌دهیم؛ ولی منبع نمونه همیشه همین 1.16 میلیون ردیف است.)</p>
+<p>در کد بارها <code>plib.prepare(...)</code> می‌بینی. <code>plib.py</code> فایل کمکی مشترک پروژه است (<code>code/project/plib.py</code>؛ در <a href="02-labels-and-leakage.html#plib">چالش 2</a> کامل چاپ شده و بخش به بخش توضیح داده شده است) و <code>prepare</code> «خط لوله‌ی متن» ما است که هر نظر را به ترتیب این مراحل می‌گذراند:</p>
+<ol>
+<li>ارقام فارسی و عربی (۱۲۳، ١٢٣) را به ارقام لاتین (123) تبدیل می‌کند و حرف‌های لاتین را کوچک می‌کند؛</li>
+<li>«ي» و «ى» عربی را به «ی» و «ك» عربی را به «ک» فارسی تبدیل می‌کند؛</li>
+<li>نیم‌فاصله را به فاصله‌ی معمولی تبدیل می‌کند («می‌روم» می‌شود «می روم»)، و اعراب و کشیده (ـ) را حذف می‌کند؛</li>
+<li>هر چیزی که حرف یا رقم نیست (علامت نگارشی، ایموجی، ...) را به فاصله تبدیل می‌کند و فاصله‌های پشت‌سرهم را یکی می‌کند؛</li>
+<li>حرفی را که 3 بار یا بیشتر پشت‌سرهم آمده به 2 بار کاهش می‌دهد («عاااالیییی» به «عاالیی»)؛</li>
+<li>متن را به 400 نویسه می‌برد.</li>
+</ol>
+<p>نتیجه‌ی این مراحل را ستون <code>norm</code> (متن نرمال‌شده) می‌نامیم. مثال کوچکش همان <code>before/after</code> اول خروجی پایین است.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 1: messy raw data. Audit the raw file, then clean it step by step (with a row waterfall).
+
+Run: uv run python code/project/p01_clean.py     (needs p00_prepare.py first; it runs it if missing)
+Output: outputs/project/clean.parquet
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).resolve().parent))
+<span class="hljs-keyword">import</span> plib  <span class="hljs-comment"># noqa: E402</span>
+<span class="hljs-keyword">import</span> p00_prepare  <span class="hljs-comment"># noqa: E402</span>
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+raw = pd.read_parquet(p00_prepare.main())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;raw rows: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(raw)}</span>&quot;</span>)
+
+<span class="hljs-comment"># A tiny worked example of the text pipeline used everywhere in this project:</span>
+demo = <span class="hljs-string">&quot;كيفيت غذا ۱۲۳ عاااالیییی بود!!&quot;</span>      <span class="hljs-comment"># Arabic yeh/kaf, Persian digits, stretched letters, punctuation</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;before:&quot;</span>, <span class="hljs-built_in">repr</span>(demo))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after: &quot;</span>, <span class="hljs-built_in">repr</span>(plib.prepare(demo)))
+
+<span class="hljs-comment"># ---- 1) wrong types: ids that are not numbers, timestamps that do not parse --------------------</span>
+bad_id = pd.to_numeric(raw.commentId, errors=<span class="hljs-string">&quot;coerce&quot;</span>).isna()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[types] commentId that is not a number: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(bad_id.<span class="hljs-built_in">sum</span>())}</span> rows (the id column contains a piece of comment text)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[types] createdDate that failed to parse: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(raw.createdDate.isna().<span class="hljs-built_in">sum</span>())}</span> rows | rating missing: <span class="hljs-subst">{<span class="hljs-built_in">int</span>(raw.rating.isna().<span class="hljs-built_in">sum</span>())}</span>&quot;</span>)
+
+<span class="hljs-comment"># ---- 2) letters, ZWNJ, digits: how inconsistent is the writing? ------------------------------</span>
+t = raw.commentText.dropna()
+share = <span class="hljs-keyword">lambda</span> pat: <span class="hljs-built_in">float</span>(t.<span class="hljs-built_in">str</span>.contains(pat, regex=<span class="hljs-literal">True</span>).mean())
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[writing] share of comments containing ...&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  Arabic yeh (ي)  <span class="hljs-subst">{share(<span class="hljs-string">&#x27;ي&#x27;</span>):<span class="hljs-number">.3</span>f}</span> | Arabic kaf (ك) <span class="hljs-subst">{share(<span class="hljs-string">&#x27;ك&#x27;</span>):<span class="hljs-number">.3</span>f}</span> | ZWNJ <span class="hljs-subst">{share(<span class="hljs-built_in">chr</span>(<span class="hljs-number">0x200c</span>)):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  Persian digits  <span class="hljs-subst">{share(<span class="hljs-string">&#x27;[۰-۹]&#x27;</span>):<span class="hljs-number">.3</span>f}</span> | Arabic digits   <span class="hljs-subst">{share(<span class="hljs-string">&#x27;[٠-٩]&#x27;</span>):<span class="hljs-number">.3</span>f}</span> | ASCII digits <span class="hljs-subst">{share(<span class="hljs-string">&#x27;[0-9]&#x27;</span>):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+sample = t.sample(<span class="hljs-number">300_000</span>, random_state=plib.SEED)
+vocab_raw = <span class="hljs-built_in">len</span>({w <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> sample <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> s.split()})
+vocab_norm = <span class="hljs-built_in">len</span>({w <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> sample <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> plib.normalize(s).split()})
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[writing] distinct words in a 300000-comment sample: raw <span class="hljs-subst">{vocab_raw}</span> -&gt; normalized <span class="hljs-subst">{vocab_norm}</span> &quot;</span>
+      <span class="hljs-string">f&quot;(<span class="hljs-subst">{<span class="hljs-number">1</span> - vocab_norm / vocab_raw:<span class="hljs-number">.1</span>%}</span> fewer)&quot;</span>)
+
+<span class="hljs-comment"># ---- 3) missing, empty, extreme lengths -------------------------------------------------------</span>
+n_miss = <span class="hljs-built_in">int</span>(raw.commentText.isna().<span class="hljs-built_in">sum</span>())
+n_blank = <span class="hljs-built_in">int</span>((raw.commentText.fillna(<span class="hljs-string">&quot;x&quot;</span>).<span class="hljs-built_in">str</span>.strip() == <span class="hljs-string">&quot;&quot;</span>).<span class="hljs-built_in">sum</span>())
+ln = t.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[text] missing <span class="hljs-subst">{n_miss}</span> (<span class="hljs-subst">{n_miss / <span class="hljs-built_in">len</span>(raw):<span class="hljs-number">.1</span>%}</span>), blank <span class="hljs-subst">{n_blank}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[text] length: median <span class="hljs-subst">{<span class="hljs-built_in">int</span>(ln.median())}</span>, p99 <span class="hljs-subst">{<span class="hljs-built_in">int</span>(ln.quantile(<span class="hljs-number">.99</span>))}</span>, p99.9 <span class="hljs-subst">{<span class="hljs-built_in">int</span>(ln.quantile(<span class="hljs-number">.999</span>))}</span>, max <span class="hljs-subst">{<span class="hljs-built_in">int</span>(ln.<span class="hljs-built_in">max</span>())}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[text] one or two characters only: <span class="hljs-subst">{<span class="hljs-built_in">int</span>((ln &lt;= <span class="hljs-number">2</span>).<span class="hljs-built_in">sum</span>())}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;[text] missing share by year:&quot;</span>, {<span class="hljs-built_in">int</span>(y): <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(g.commentText.isna().mean()), <span class="hljs-number">3</span>)
+                                         <span class="hljs-keyword">for</span> y, g <span class="hljs-keyword">in</span> raw.groupby(raw.createdDate.dt.year) <span class="hljs-keyword">if</span> y &gt;= <span class="hljs-number">2020</span>})
+
+<span class="hljs-comment"># ---- 4) duplicates and repeats ------------------------------------------------------------------</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[dups] comment texts that already appeared earlier (exact): <span class="hljs-subst">{<span class="hljs-built_in">int</span>(t.duplicated().<span class="hljs-built_in">sum</span>())}</span> (<span class="hljs-subst">{t.duplicated().mean():<span class="hljs-number">.1</span>%}</span>)&quot;</span>)
+top = t.value_counts().head(<span class="hljs-number">3</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;[dups] most frequent texts:&quot;</span>, [(k, <span class="hljs-built_in">int</span>(v)) <span class="hljs-keyword">for</span> k, v <span class="hljs-keyword">in</span> top.items()])
+rep = raw.dropna(subset=[<span class="hljs-string">&quot;commentText&quot;</span>]).groupby([<span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;commentText&quot;</span>]).size()
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;[dups] one customer sending the same text 3+ times: <span class="hljs-subst">{<span class="hljs-built_in">int</span>((rep &gt;= <span class="hljs-number">3</span>).<span class="hljs-built_in">sum</span>())}</span> (customer, text) pairs, max <span class="hljs-subst">{<span class="hljs-built_in">int</span>(rep.<span class="hljs-built_in">max</span>())}</span> times&quot;</span>)
+
+<span class="hljs-comment"># ---- 5) the scale of `rating` changed (this decides which years we can use) ----------------</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[scale] rating values by year (share of rows):&quot;</span>)
+tab = pd.crosstab(raw.createdDate.dt.year, raw.rating, normalize=<span class="hljs-string">&quot;index&quot;</span>).<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>)
+<span class="hljs-built_in">print</span>(tab.loc[<span class="hljs-number">2018</span>:<span class="hljs-number">2024</span>].to_string())
+
+<span class="hljs-comment"># ---- 6) the cleaning pipeline with a waterfall ----------------------------------------------------</span>
+steps = [(<span class="hljs-string">&quot;raw&quot;</span>, <span class="hljs-built_in">len</span>(raw))]
+df = raw[~bad_id &amp; raw.createdDate.notna()].copy()
+steps.append((<span class="hljs-string">&quot;drop broken rows (type errors)&quot;</span>, <span class="hljs-built_in">len</span>(df)))
+df = df[df.commentText.notna()]
+steps.append((<span class="hljs-string">&quot;drop missing text&quot;</span>, <span class="hljs-built_in">len</span>(df)))
+df = df[df.feeling.isin([<span class="hljs-string">&quot;HAPPY&quot;</span>, <span class="hljs-string">&quot;SAD&quot;</span>])]
+steps.append((<span class="hljs-string">&quot;keep only HAPPY / SAD labels&quot;</span>, <span class="hljs-built_in">len</span>(df)))
+df = df[df.createdDate &gt;= <span class="hljs-string">&quot;2020-01-01&quot;</span>]
+steps.append((<span class="hljs-string">&quot;keep 2020-01-01 onward (stable rating scale)&quot;</span>, <span class="hljs-built_in">len</span>(df)))
+df[<span class="hljs-string">&quot;norm&quot;</span>] = [plib.prepare(s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> df.commentText]
+df = df[df.norm.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>() &gt;= <span class="hljs-number">2</span>]
+steps.append((<span class="hljs-string">&quot;drop texts that are empty after normalization&quot;</span>, <span class="hljs-built_in">len</span>(df)))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n[waterfall]&quot;</span>)
+prev = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> name, n <span class="hljs-keyword">in</span> steps:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name:48s}</span> <span class="hljs-subst">{n:8d}</span>&quot;</span> + (<span class="hljs-string">&quot;&quot;</span> <span class="hljs-keyword">if</span> prev <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-string">f&quot;  (<span class="hljs-subst">{n - prev:+d}</span>)&quot;</span>))
+    prev = n
+
+df = df.rename(columns={<span class="hljs-string">&quot;createdDate&quot;</span>: <span class="hljs-string">&quot;ts&quot;</span>, <span class="hljs-string">&quot;commentText&quot;</span>: <span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;vendor&quot;</span>})
+df[<span class="hljs-string">&quot;y&quot;</span>] = (df.feeling == <span class="hljs-string">&quot;SAD&quot;</span>).astype(<span class="hljs-string">&quot;int8&quot;</span>)            <span class="hljs-comment"># 1 = negative review (what support wants)</span>
+df[<span class="hljs-string">&quot;year&quot;</span>] = df.ts.dt.year.astype(<span class="hljs-string">&quot;int16&quot;</span>)
+df = df.sort_values(<span class="hljs-string">&quot;ts&quot;</span>, kind=<span class="hljs-string">&quot;stable&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+df[<span class="hljs-string">&quot;seen_before&quot;</span>] = df.duplicated(<span class="hljs-string">&quot;norm&quot;</span>).astype(<span class="hljs-string">&quot;int8&quot;</span>)      <span class="hljs-comment"># same normalized text appeared earlier</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n[clean] rows <span class="hljs-subst">{<span class="hljs-built_in">len</span>(df)}</span> | negative share <span class="hljs-subst">{df.y.mean():<span class="hljs-number">.3</span>f}</span> | unique normalized texts <span class="hljs-subst">{df.norm.nunique()}</span> &quot;</span>
+      <span class="hljs-string">f&quot;| rows whose text already appeared before <span class="hljs-subst">{<span class="hljs-built_in">int</span>(df.seen_before.<span class="hljs-built_in">sum</span>())}</span> (<span class="hljs-subst">{df.seen_before.mean():<span class="hljs-number">.1</span>%}</span>)&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;[clean] negative share by year:&quot;</span>, {<span class="hljs-built_in">int</span>(y): <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(v), <span class="hljs-number">3</span>) <span class="hljs-keyword">for</span> y, v <span class="hljs-keyword">in</span> df.groupby(<span class="hljs-string">&quot;year&quot;</span>).y.mean().items()})
+
+cols = [<span class="hljs-string">&quot;commentId&quot;</span>, <span class="hljs-string">&quot;ts&quot;</span>, <span class="hljs-string">&quot;year&quot;</span>, <span class="hljs-string">&quot;customer&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-string">&quot;norm&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-string">&quot;rating&quot;</span>, <span class="hljs-string">&quot;rate&quot;</span>, <span class="hljs-string">&quot;status&quot;</span>, <span class="hljs-string">&quot;vendor&quot;</span>, <span class="hljs-string">&quot;seen_before&quot;</span>]
+dest = plib.OUT / <span class="hljs-string">&quot;clean.parquet&quot;</span>
+tmp = dest.with_suffix(<span class="hljs-string">&quot;.parquet.part&quot;</span>)
+df[cols].to_parquet(tmp, index=<span class="hljs-literal">False</span>)
+os.replace(tmp, dest)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;saved&quot;</span>, dest.name)
+</code></pre>
+<div dir="rtl">
+<p>در کد چند ابزار هست که در فصل 0a نیامده‌اند؛ هر کدام یک خط: <code>raw[mask]</code> فقط ردیف‌هایی را نگه می‌دارد که <code>mask</code> برایشان درست است و <code>~mask</code> معکوس آن است؛ <code>.dt.year</code> سالِ یک ستون تاریخ را می‌دهد؛ <code>.astype(&quot;int8&quot;)</code> نوع ستون را عوض می‌کند؛ <code>rename(columns={...})</code> اسم ستون‌ها را عوض می‌کند؛ <code>{w for s in ... for w in ...}</code> یک «مجموعه» (set) می‌سازد که هر کلمه را فقط یک بار نگه می‌دارد، پس <code>len</code> آن تعداد کلمه‌های متمایز است؛ <code>isna()</code> یعنی «خالی است؟»؛ <code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> یعنی «به عدد تبدیل کن و هرچه نشد را خالی بگذار»؛ <code>value_counts()</code> می‌شمارد هر مقدار چند بار آمده؛ <code>duplicated()</code> برای هر ردیف می‌گوید «این مقدار قبلاً در یک ردیف بالاتر آمده؟»؛ <a href="../12-glossary.html#term-groupby" class="term"><code>groupby</code></a><code>(...).size()</code> ردیف‌ها را گروه‌گروه می‌شمارد؛ <code>pd.crosstab(a, b)</code> جدول شمارش «هر مقدار a با هر مقدار b» را می‌سازد (<code>normalize=&quot;index&quot;</code> شمارش را به سهم هر سطر تبدیل می‌کند)؛ <code>isin([...])</code> می‌پرسد «مقدار در این فهرست هست؟». <code>lambda s: ...</code> تابع کوچک بی‌نام است (<code>share = lambda pat: ...</code> یعنی <code>share</code> تابعی است که یک الگو می‌گیرد). <code>p99</code> یعنی مقداری که 99٪ نظرها از آن کوتاه‌ترند (به آن <a href="../12-glossary.html#term-percentile" class="term">صدک</a> نود و نهم هم می‌گویند).</p>
+<p>خروجی کامل:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">cached: reviews_raw.parquet (94 MB)
+raw rows: 1290549
+before: &#x27;كيفيت غذا ۱۲۳ عاااالیییی بود!!&#x27;
+after:  &#x27;کیفیت غذا 123 عاالیی بود&#x27;
+
+[types] commentId that is not a number: 2 rows (the id column contains a piece of comment text)
+[types] createdDate that failed to parse: 2 rows | rating missing: 2
+
+[writing] share of comments containing ...
+  Arabic yeh (ي)  0.077 | Arabic kaf (ك) 0.046 | ZWNJ 0.050
+  Persian digits  0.031 | Arabic digits   0.004 | ASCII digits 0.006
+[writing] distinct words in a 300000-comment sample: raw 94430 -&gt; normalized 45763 (51.5% fewer)
+
+[text] missing 39624 (3.1%), blank 9
+[text] length: median 38, p99 276, p99.9 481, max 1736
+[text] one or two characters only: 484
+[text] missing share by year: {2020: 0.0, 2021: 0.007, 2022: 0.04, 2023: 0.041, 2024: 0.039, 2025: 0.035}
+
+[dups] comment texts that already appeared earlier (exact): 322447 (25.8%)
+[dups] most frequent texts: [(&#x27;عالی&#x27;, 47314), (&#x27;عالی بود&#x27;, 17354), (&#x27;مثل همیشه عالی&#x27;, 14993)]
+[dups] one customer sending the same text 3+ times: 10999 (customer, text) pairs, max 289 times
+
+[scale] rating values by year (share of rows):
+rating       0.0   1.0   2.0   3.0   4.0   5.0   6.0   8.0   9.0   10.0
+createdDate                                                            
+2018.0       1.00   0.0  0.00   0.0  0.00   0.0  0.00  0.00   0.0  0.00
+2019.0       0.49   0.0  0.09   0.0  0.04   0.0  0.06  0.09   0.0  0.22
+2020.0       0.08   0.0  0.17   0.0  0.07   0.0  0.11  0.14   0.0  0.44
+2021.0       0.03   0.0  0.14   0.0  0.06   0.0  0.10  0.14   0.0  0.53
+2022.0       0.00   0.0  0.12   0.0  0.06   0.0  0.11  0.14   0.0  0.57
+2023.0       0.00   0.0  0.14   0.0  0.06   0.0  0.12  0.12   0.0  0.55
+2024.0       0.00   0.0  0.14   0.0  0.06   0.0  0.12  0.11   0.0  0.57
+
+[waterfall]
+  raw                                               1290549
+  drop broken rows (type errors)                    1290547  (-2)
+  drop missing text                                 1250925  (-39622)
+  keep only HAPPY / SAD labels                      1248236  (-2689)
+  keep 2020-01-01 onward (stable rating scale)      1162308  (-85928)
+  drop texts that are empty after normalization     1162150  (-158)
+
+[clean] rows 1162150 | negative share 0.184 | unique normalized texts 818638 | rows whose text already appeared before 343512 (29.6%)
+[clean] negative share by year: {2020: 0.258, 2021: 0.21, 2022: 0.162, 2023: 0.182, 2024: 0.177, 2025: 0.143}
+saved clean.parquet
+</code></pre>
+<div dir="rtl">
+<p><a id="sec-5"></a></p>
+<h2 id="خواندن-خروجی-هفت-یافته">خواندن خروجی: هفت یافته</h2>
+<p><strong>1. نوع داده خراب است (2 ردیف).</strong> در دو ردیف، ستون <code>commentId</code> به‌جای عدد یک تکه متن فارسی دارد، و تاریخ هم در دو ردیف خوانده نمی‌شود. این‌ها ردیف‌های شکسته‌ی خود فایل‌اند. اصلاح: این دو ردیف را کنار می‌گذاریم، چون قابل اعتماد نیستند. تعدادشان ناچیز است، ولی اگر کدی فرض کند <code>commentId</code> همیشه عدد است، روی همین دو ردیف می‌ترکد.</p>
+<p><strong>2. حدود 3٪ نظرها متن ندارند (39,624 ردیف).</strong> نکته‌ی جالب این است که این مشکل ثابت نیست: تا سال 2020 تقریباً صفر بود (2021 هم کمتر از 1٪) و از 2022 به حدود 4٪ رسید. احتمالاً از زمانی که کاربر می‌تواند فقط امتیاز بدهد و نظر ننویسد. این فقط یک فرضیه است و در داده راهی برای تأییدش نداریم. چیزی که می‌دانیم: مدل متنی این ردیف‌ها را نمی‌تواند ببیند و باید حذفشان کنیم.</p>
+<p><strong>3. نوشتن فارسی یکدست نیست.</strong> حدود 7.7٪ نظرها «ي» عربی دارند، 4.6٪ «ك» عربی، 5٪ نیم‌فاصله (ZWNJ) و ارقام هم سه شکل دارند: فارسی، عربی و لاتین. اثرش را اندازه گرفتیم: در یک نمونه‌ی 300,000 نظری، تعداد کلمه‌های متمایز از 94,430 به 45,763 می‌رسد، یعنی بعد از نرمال‌سازی 51.5٪ کمتر. یعنی نیمی از «کلمه‌های متفاوت» فقط املای متفاوت یک کلمه بودند. هر املای جدید برای مدل یک <a href="../12-glossary.html#term-feature" class="term">ویژگی</a> (feature) جداست که باید از صفر یاد بگیرد.</p>
+<p><strong>4. طول‌ها دم بلند دارند.</strong> <a href="../12-glossary.html#term-median" class="term">میانه</a>‌ی طول 38 نویسه است (نیمی از نظرها کوتاه‌تر از 38 نویسه‌اند) ولی طولانی‌ترین نظر 1,736 نویسه دارد؛ p99 برابر 276 یعنی فقط 1٪ نظرها از 276 نویسه بلندترند. 484 نظر فقط یک یا دو نویسه‌اند. برای جلوگیری از کندشدن، متن نرمال‌شده را به 400 نویسه می‌بریم (این برش دقیقاً در <a href="../12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم تکرار می‌شود). 99.9٪ نظرها کوتاه‌تر از 481 نویسه‌اند و پس از نرمال‌سازی فقط حدود 0.2٪ ردیف‌ها از 400 نویسه بلندترند، پس تقریباً چیزی از دست نمی‌دهیم.</p>
+<p><strong>5. تکراری‌ها بسیارند: 25.8٪ ردیف‌ها.</strong> «عالی» به‌تنهایی 47,314 بار آمده است. بعد از نرمال‌سازی و حذف ردیف‌های خالی، 29.6٪ ردیف‌ها متنی دارند که قبلاً هم دیده شده است. این تکراری‌ها قضاوت ما را در فصل بعد خراب می‌کنند (<a href="../12-glossary.html#term-leakage" class="term">نشت داده</a> از طریق متن تکراری). فعلاً فقط ستون <code>seen_before</code> را می‌سازیم تا بعداً بشود با آن کار کرد.</p>
+<p><strong>6. یک مشتری گاهی یک جمله را بارها می‌فرستد.</strong> 10,999 جفت (مشتری، متن) وجود دارد که سه بار یا بیشتر تکرار شده است، و بیشترینش 289 بار. این لزوماً هرزنامه نیست؛ بسیاری از مشتری‌های ثابت هر بار همان «متشکرم» را می‌نویسند. ما این ردیف‌ها را حذف نمی‌کنیم، ولی بعداً که داده را تقسیم می‌کنیم، به آن‌ها حواس داریم.</p>
+<p><strong>7. مقیاس امتیاز در سال 2019 عوض شده است.</strong> (ستون <code>rating</code> را از این پس «امتیاز» یا «ستاره» می‌نامیم. مقدارهای بعد از 2019 فقط 2، 4، 6، 8 و 10 هستند؛ احتمالاً یک مقیاس پنج‌ستاره‌ی دوبرابرشده، که فرضیه‌ی ماست و مستندی برایش نداریم.) جدول «scale» نشان می‌دهد تا 2018 همه‌ی امتیازها صفرند (یعنی ثبت نشده)، در 2019 نیمی صفر و نیمی از مقیاس جدید (2، 4، 6، 8، 10) است، و از 2020 به بعد تقریباً همه‌چیز در مقیاس جدید است («تقریباً»، چون در 2020 هنوز 8٪ و در 2021 حدود 3٪ ردیف‌ها امتیاز صفر دارند). اگر نظرهای 2018 را هم نگه می‌داشتیم، <a href="../12-glossary.html#term-label" class="term">برچسب</a>‌هایی با معنای دیگر وارد آموزش می‌شدند. پس فقط از 1 ژانویه‌ی 2020 به بعد را نگه می‌داریم. ردیف‌های امتیاز صفر بعد از 2020 را (11,299 ردیف در فایل تمیز) حذف نمی‌کنیم؛ در چالش 2 می‌بینیم که این امتیاز چیزی درباره‌ی برچسب نمی‌گوید.</p>
+<p><a id="sec-6"></a></p>
+<h2 id="نتیجه-آبشار-ردیفها">نتیجه: آبشار ردیف‌ها</h2>
+<p>از 1,290,549 ردیف خام به 1,162,150 ردیف تمیز رسیدیم. بزرگ‌ترین کاهش‌ها از حذف نظرهای بدون متن (39,622 ردیف) و حذف سال‌های قبل از 2020 (85,928 ردیف) آمد. سهم نظرهای منفی 0.184 است، یعنی حدود هر پنجمین نظر؛ این عدد در فصل‌های بعد مهم می‌شود («عدم توازن کلاس‌ها»).</p>
+<p>برچسب هر ردیف (ستون <code>y</code>) را از ستون <code>feeling</code> ساختیم: 1 یعنی <code>SAD</code> (نظر منفی) و 0 یعنی <code>HAPPY</code>. ردیف‌های <code>NOTHING</code> (1,893 ردیف، همه بدون امتیاز و مربوط به 2016 تا 2018) و ردیف‌هایی را که <code>feeling</code> ندارند (798 ردیف) کنار گذاشتیم، چون نه مثبت‌اند نه منفی؛ این دو گروه با هم 2,691 ردیف‌اند و 2 ردیف از آن‌ها پیشتر در مرحله‌های قبلی آبشار حذف شده بود؛ پس کاهش این مرحله 2,689 ردیف است. آخرین مرحله‌ی آبشار (158 ردیف) نظرهایی را کنار می‌گذارد که بعد از نرمال‌سازی کمتر از 2 نویسه می‌مانند، مثلاً نظری که فقط «ا»، یک رقم، چند نقطه یا یک ایموجی بوده است؛ برای مدل متنی چیزی در آن‌ها نیست.</p>
+<p><a id="sec-7"></a></p>
+<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<ul>
+<li><strong>حذف ردیف‌ها بدون ثبت تعداد.</strong> اگر آبشار ردیف‌ها را ننویسی، بعد از دو هفته خودت هم یادت نمی‌آید چرا عدد با فایل خام نمی‌خواند.</li>
+<li><strong>فرض‌کردن نوع ستون.</strong> <code>commentId</code> در نگاه اول عدد است، ولی دو ردیف آن متن‌اند. همیشه نوع را صریح بگذار یا بشمار که چند ردیف تبدیل‌شدنی نیستند.</li>
+<li><strong>نرمال‌سازی فقط برای مدل، نه برای سرویس.</strong> نرمال‌سازی بخشی از مدل است. اگر سرویس نظر را بدون همین مراحل بگیرد، مدل ورودی‌ای می‌بیند که هرگز در آموزش ندیده است.</li>
+<li><strong>چاپ شناسه‌ی مشتری برای دیباگ.</strong> نام مستعار کافی است؛ شناسه‌ی اصلی را حتی در لاگ هم ننویس.</li>
+</ul>
+<p><a id="sec-8"></a></p>
+<h2 id="تمرینها">تمرین‌ها</h2>
+<p><strong>تمرین 1.</strong> سهم نظرهای منفی را در دو گروه حساب کن: ردیف‌هایی که متنشان قبلاً دیده شده (<code>seen_before = 1</code>) و ردیف‌هایی که نه. به نظرت چرا این دو سهم با هم فرق دارند؟</p>
+<details>
+<summary dir="rtl">حل</summary>
+<div dir="ltr">
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+clean = pd.read_parquet(<span class="hljs-string">&quot;outputs/project/clean.parquet&quot;</span>)
+<span class="hljs-keyword">for</span> flag, g <span class="hljs-keyword">in</span> clean.groupby(<span class="hljs-string">&quot;seen_before&quot;</span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;seen_before=<span class="hljs-subst">{flag}</span>: rows <span class="hljs-subst">{<span class="hljs-built_in">len</span>(g):7d}</span>, negative share <span class="hljs-subst">{g.y.mean():<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">seen_before=0: rows  818638, negative share 0.240
+seen_before=1: rows  343512, negative share 0.053
+</code></pre>
+</div>
+<p>(همین کد، همراه با جواب بقیه‌ی تمرین‌ها، در <code>code/project/p09_exercises.py</code> هم هست.)</p>
+<p>نظرهای تکراری بیشتر عبارت‌های کوتاه و مثبت‌اند («عالی»، «خوب بود»)؛ شکایت‌ها معمولاً جزئیات خاص خودشان را دارند و کمتر عیناً تکرار می‌شوند. بنابراین ردیف‌های تکراری سهم منفی کمتری دارند.</p>
+</details>
+<p><strong>تمرین 2.</strong> در <code>plib.py</code> تابع <code>prepare</code> را پیدا کن (همان که <code>[:400]</code> دارد) و طول برش را از 400 به 100 نویسه کاهش بده؛ بعد <code>p01_clean.py</code> را دوباره اجرا کن (فایل <code>clean.parquet</code> را دوباره می‌نویسد؛ آخر کار برش را به 400 برگردان و دوباره اجرا کن). فکر می‌کنی چه تغییری در سهم ردیف‌های حذف‌شده می‌بینی؟ (راهنما: برش، ردیفی را حذف نمی‌کند؛ فقط متن را کوتاه می‌کند. پس آبشار ردیف‌ها عوض نمی‌شود، ولی ویژگی‌های ساخته‌شده برای نظرهای بلند عوض می‌شوند.)</p>
+<details>
+<summary dir="rtl">حل</summary>
+<p>با برش 100 نویسه، آبشار ردیف‌ها همان می‌ماند، چون برش فقط ستون <code>norm</code> را کوتاه می‌کند و ردیفی را حذف نمی‌کند (ردیف خالی‌شده‌ی آخر آبشار هم عوض نمی‌شود، چون هیچ متنی با برش کوتاه‌تر از 2 نویسه نمی‌شود). ولی محتوای ستون <code>norm</code> عوض می‌شود: حدود 13.7٪ ردیف‌ها بلندتر از 100 نویسه‌اند و بقیه‌ی متنشان بریده می‌شود. چون <code>seen_before</code> هم از روی <code>norm</code> ساخته می‌شود، شمار «تکراری‌ها» هم بالاتر می‌رود (دو نظر بلند که فقط در ادامه‌شان فرق دارند یکی حساب می‌شوند). اثرش روی کیفیت مدل را باید در فصل‌های بعد با اندازه‌گیری دید، نه با حدس.</p>
+</details>
+</div>
+<p><a id="sec-9"></a></p>
+<div dir="rtl">
+<h2 id="منابع">منابع</h2>
+</div>
+<div dir="rtl">
+<ul>
+<li>pandas — <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html" target="_blank" rel="noopener"><code>read_csv</code></a> و <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html" target="_blank" rel="noopener"><code>to_parquet</code></a></li>
+<li>Python — <a href="https://docs.python.org/3/library/hashlib.html" target="_blank" rel="noopener"><code>hashlib</code></a> و <a href="https://docs.python.org/3/library/os.html#os.replace" target="_blank" rel="noopener"><code>os.replace</code></a></li>
+<li>داده: <a href="https://huggingface.co/datasets/fibonacciai/SnappFood-comments-vendors" target="_blank" rel="noopener">SnappFood comments and vendors</a> (مجوز Apache-2.0 طبق کارت مجموعه‌داده)</li>
+</ul>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a> · <a href="../index.html">فهرست دوره</a> · بعدی: <a href="02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></p>
+<p><sub><a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="index.html"><span>قبلی</span>پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a><a class="pager-next" href="02-labels-and-leakage.html"><span>بعدی</span>چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></nav>
+    <footer class="foot">
+      این آموزش متعلق به <a href="https://yaadestan.com" target="_blank" rel="noopener">یادستان</a> است ·
+      <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/project/01-messy-data.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل">مفاهیم این فصل</a></li><li class="l2"><a href="#قدم-صفر-خواندن-فایل-و-پنهانکردن-اطلاعات-شخصی">قدم صفر: خواندن فایل و پنهان‌کردن اطلاعات شخصی</a></li><li class="l2"><a href="#قدم-اول-بازجویی-و-پاکسازی">قدم اول: بازجویی و پاک‌سازی</a></li><li class="l2"><a href="#خواندن-خروجی-هفت-یافته">خواندن خروجی: هفت یافته</a></li><li class="l2"><a href="#نتیجه-آبشار-ردیفها">نتیجه: آبشار ردیف‌ها</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+</div>
+<div class="scrim" hidden></div>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>
