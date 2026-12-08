@@ -401,7 +401,7 @@ for (const [i, p] of pages.entries()) {
     .replace('{{pager}}', () => link(pages[i - 1]) + link(pages[i + 1]))
     .replace('{{source}}', REPO + p.src)
     .replace(/\{\{yd:([^|}]*)\|([^}]*)\}\}/g, (_, path, place) => yd(path, place, pageKey(p.src)))
-    .replace('{{mermaid}}', () => p.text.includes('```mermaid') ? `<script src="${up}assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});</script>` : '');
+    .replace('{{mermaid}}', () => p.text.includes('```mermaid') ? `<script src="${up}assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:false,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});mermaid.run({querySelector:'pre.mermaid'}).finally(function(){document.dispatchEvent(new Event('lmt:diagrams'))});</script>` : '');
   const file = join(OUT, p.out);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);

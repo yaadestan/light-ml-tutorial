@@ -225,6 +225,97 @@
     }
   }
 
+  // Diagrams: zoom and pan. Buttons zoom, dragging pans, two fingers pinch, Ctrl/⌘ + wheel zooms
+  // at the cursor (a plain wheel keeps scrolling the page), double-click resets, and the full-screen
+  // button opens the diagram over the page.
+  document.addEventListener('lmt:diagrams', function () {
+    document.querySelectorAll('pre.mermaid').forEach(function (pre) {
+      var svg = pre.querySelector('svg');
+      if (!svg || pre.closest('.dg')) return;
+      var box = document.createElement('figure');
+      box.className = 'dg';
+      box.innerHTML = '<div class="dg-bar" role="toolbar" aria-label="بزرگ‌نمایی نمودار">' +
+        '<button type="button" data-z="in" aria-label="بزرگ‌تر">+</button>' +
+        '<button type="button" data-z="out" aria-label="کوچک‌تر">−</button>' +
+        '<button type="button" data-z="fit" aria-label="اندازه‌ی اول">⟲</button>' +
+        '<button type="button" data-z="full" aria-label="تمام‌صفحه">⛶</button></div>' +
+        '<div class="dg-view"></div><figcaption class="dg-hint">برای جابه‌جایی بکشید · Ctrl + چرخ موس یا دو انگشت برای زوم</figcaption>';
+      pre.parentNode.insertBefore(box, pre);
+      var view = box.querySelector('.dg-view');
+      view.appendChild(pre);
+      var s = 1, x = 0, y = 0;
+      var apply = function () {
+        svg.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+        box.classList.toggle('zoomed', s !== 1 || x !== 0 || y !== 0);
+      };
+      // Zooms by factor k around point (px, py) in view coordinates, keeping that point still.
+      var zoom = function (k, px, py) {
+        var r = view.getBoundingClientRect();
+        if (px === undefined) { px = r.width / 2; py = r.height / 2; }
+        var ns = Math.min(8, Math.max(0.5, s * k));
+        var o = svg.getBoundingClientRect();
+        var ox = o.left - r.left - x, oy = o.top - r.top - y; // the svg's untransformed offset
+        x = px - ox - (px - ox - x) * (ns / s);
+        y = py - oy - (py - oy - y) * (ns / s);
+        s = ns;
+        apply();
+      };
+      var fit = function () { s = 1; x = 0; y = 0; apply(); };
+      svg.style.transformOrigin = '0 0';
+      box.querySelector('.dg-bar').addEventListener('click', function (e) {
+        var z = e.target.closest('button') && e.target.closest('button').dataset.z;
+        if (z === 'in') zoom(1.3);
+        else if (z === 'out') zoom(1 / 1.3);
+        else if (z === 'fit') fit();
+        else if (z === 'full') {
+          if (document.fullscreenElement === box) document.exitFullscreen();
+          else if (box.requestFullscreen) box.requestFullscreen().catch(function () { box.classList.toggle('dg-full'); });
+          else box.classList.toggle('dg-full');
+          fit();
+        }
+      });
+      document.addEventListener('fullscreenchange', fit);
+      view.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement && !box.classList.contains('dg-full')) return;
+        e.preventDefault();
+        var r = view.getBoundingClientRect();
+        zoom(Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      view.addEventListener('dblclick', fit);
+      var pts = new Map(), last = null;
+      var spread = function () {
+        var p = Array.from(pts.values());
+        return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
+      };
+      view.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        view.setPointerCapture(e.pointerId);
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        last = pts.size === 2 ? spread() : null;
+        box.classList.add('grab');
+      });
+      view.addEventListener('pointermove', function (e) {
+        var p = pts.get(e.pointerId);
+        if (!p) return;
+        if (pts.size === 1) { x += e.clientX - p.x; y += e.clientY - p.y; apply(); }
+        p.x = e.clientX; p.y = e.clientY;
+        if (pts.size === 2 && last) {
+          var now = spread(), r = view.getBoundingClientRect();
+          x += now.cx - last.cx; y += now.cy - last.cy;
+          zoom(now.d / last.d, now.cx - r.left, now.cy - r.top);
+          last = now;
+        }
+      });
+      var up = function (e) {
+        pts.delete(e.pointerId);
+        last = pts.size === 2 ? spread() : null;
+        if (!pts.size) box.classList.remove('grab');
+      };
+      view.addEventListener('pointerup', up);
+      view.addEventListener('pointercancel', up);
+    });
+  });
+
   // Opening a link to an anchor inside a closed <details> opens it.
   function openTarget() {
     if (!location.hash) return;
