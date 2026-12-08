@@ -398,7 +398,7 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 </table></div><p>(یک نکته‌ی صادقانه: ردیف‌های validation هم جزو ردیف‌های 2023 این جدول‌اند و هم مرجع PSI، پس PSI سال 2023 تقریباً از قبل صفر است؛ ردیف‌های 2024 و بعد از آن مقایسه‌ی واقعی‌اند.) در این داده <a href="../12-glossary.html#term-drift" class="term">drift</a> قابل‌توجهی نمی‌بینیم: PSI تا 2024H2 حداکثر 0.004 است، OOV ثابت (حدود 0.01) و F1 بین 0.856 و 0.869. تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است، که میانگین امتیاز مدل هم دقیقاً آن را دنبال می‌کند. آخرین ردیف (1,046 نظر، فقط ژانویه‌ی 2025 که تا آن‌جا داده داریم) کم است و PSI برابر 0.037 هنوز زیر 0.1 است؛ F1 برابر 0.832 با این تعداد نمونه تغییر معناداری نیست.</p>
 <p><strong>نتیجه‌ی مهم:</strong> <a href="../12-glossary.html#term-retrain" class="term">retrain</a> «چون شش ماه گذشته» لازم نیست. در <a href="07-promotion-and-monitoring.html">چالش 7</a> یک قاعده‌ی روشن برای تصمیم‌گیری می‌نویسیم و نشان می‌دهیم اگر drift واقعی رخ بدهد (مثلاً یک تغییر املای شبیه‌سازی‌شده)، هشدار چطور کار می‌کند.</p>
 <p><a id="sec-4"></a></p>
-<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
 <li><strong>قضاوت فقط با یک عدد کلی.</strong> F1 برابر 0.861 همین‌قدر می‌تواند از 0.78 در یک دسته و 0.90 در دسته‌ی دیگر ساخته شده باشد.</li>
 <li><strong>«false alarm» را به‌طور خودکار «خطای مدل» دانستن.</strong> وقتی <a href="../12-glossary.html#term-label-noise" class="term">برچسب نویزی</a> است، گاهی مدل درست می‌گوید و برچسب غلط است. حداقل چند ده نمونه را با چشم بخوان.</li>
@@ -437,7 +437,7 @@ fp = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.p &gt;= T)]
 </div>
 <p><a id="sec-6"></a></p>
 <div dir="rtl">
-<h2 id="منابع">منابع</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="منابع">منابع</h2>
 </div>
 <div dir="rtl">
 <ul>

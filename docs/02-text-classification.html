@@ -334,7 +334,7 @@ P(class) = 1 / (1 + exp(-score))
 </div>
 <p><a id="normalize-fa"></a></p>
 <div dir="rtl">
-<h2 id="2-نرمالسازی-متن-فارسی">2. نرمال‌سازی متن فارسی</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="2-نرمالسازی-متن-فارسی">2. نرمال‌سازی متن فارسی</h2>
 </div>
 <div dir="rtl">
 <p>فارسی چند دام دارد که n-gramها را خراب می‌کند. «ک» و «ی» فارسی با «ك» و «ي» عربی دو نویسه‌ی مختلف در <a href="12-glossary.html#term-unicode" class="term">Unicode</a> هستند، ولی چشم فرقشان را نمی‌بیند. اگر کاربر با کیبورد عربی تایپ کند، <code>کتاب</code> و <code>كتاب</code> برای مدل دو کلمه‌ی کاملاً متفاوت‌اند. جدول زیر مهم‌ترین موردها را نشان می‌دهد:</p>
@@ -544,7 +544,7 @@ _SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string
 </div>
 <p><a id="pnsummary"></a></p>
 <div dir="rtl">
-<h2 id="3-دادهی-اصلی-عنوان-خبرهای-فارسی-pnsummary">3. داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s09-persian-text" target="_blank" rel="noopener">دادهٔ متنیِ فارسی</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h2 id="3-دادهی-اصلی-عنوان-خبرهای-فارسی-pnsummary">3. داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)</h2>
 </div>
 <div dir="rtl">
 <p><strong>داده.</strong> <code>PnSummary</code> خبرهای شش خبرگزاری فارسی را با عنوان، متن، خلاصه و دسته (category) دارد. ما فقط دو ستون <code>title</code> و <code>category</code> را لازم داریم. split رسمی آن سه بخش دارد: train با حدود 82 هزار، <a href="12-glossary.html#term-dev" class="term">dev</a> با 5.6 هزار و test با 5.6 هزار عنوان (بعد از حذف یک دسته که پایین می‌گوییم، در خروجی train را 81291 می‌بینی). بخش dev همان <strong>validation</strong> ماست: داده‌ای که برای انتخاب تنظیمات مدل استفاده می‌شود و test را برای گزارش نهایی دست‌نخورده نگه می‌دارد (به <a href="01-stats-ml-fundamentals.html#train-val-test">train/validation/test</a> نگاه کن). این فایل تاریخ ندارد، پس نمی‌توانیم <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> بسازیم و از split رسمی استفاده می‌کنیم.</p>
@@ -1052,7 +1052,7 @@ threshold  coverage  accuracy-on-answered   (test)
 </div>
 <p><a id="sec-6"></a></p>
 <div dir="rtl">
-<h2 id="6-مثال-انگلیسی-sms-spam-دو-کلاس-و-class-imbalance">6. مثال انگلیسی: SMS Spam، دو کلاس و class imbalance</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="6-مثال-انگلیسی-sms-spam-دو-کلاس-و-class-imbalance">6. مثال انگلیسی: SMS Spam، دو کلاس و class imbalance</h2>
 </div>
 <div dir="rtl">
 <p>حالا یک مسئله‌ی دو‌کلاسه می‌گیریم تا precision و recall را روشن‌تر ببینیم. <code>SMS Spam Collection</code> از UCI (5574 پیام انگلیسی با برچسب <code>ham</code> یا <code>spam</code>) با مجوز CC BY 4.0 منتشر شده.</p>
@@ -1065,7 +1065,7 @@ threshold  coverage  accuracy-on-answered   (test)
 </div>
 <p><a id="imbalance-dedupe"></a></p>
 <div dir="rtl">
-<h3 id="61-baseline-و-دو-دام-تکراریها-و-class-imbalance">6.1. baseline و دو دام: تکراری‌ها و class imbalance</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t2/s07-sampling-balance" target="_blank" rel="noopener">نمونه‌گیری و توازن، بدونِ نشتی</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="61-baseline-و-دو-دام-تکراریها-و-class-imbalance">6.1. baseline و دو دام: تکراری‌ها و class imbalance</h3>
 </div>
 <div dir="rtl">
 <p>دام اول: پیام‌های تکراری. اگر قبل از split تکراری‌ها را حذف نکنیم (حذف تکراری‌ها را <a href="12-glossary.html#term-dedupe" class="term">dedupe</a> می‌نامند)، یک پیام هم در train و هم در test می‌افتد. دام دوم: فقط 13.4 درصد پیام‌ها spam است، پس accuracy گول می‌زند و باید به precision و recall نگاه کنیم. <code>AP</code> (<a href="12-glossary.html#term-pr-auc" class="term">average precision</a>) هم یک عدد است که کل منحنی precision-recall را خلاصه می‌کند و به آستانه بستگی ندارد (<a href="01-stats-ml-fundamentals.html#roc-pr">توضیح منحنی</a>). در کد، <code>predict_proba(...)[:, 1]</code> یعنی ستون کلاس 1 (spam) از جدول احتمال‌ها.</p>
@@ -1167,7 +1167,7 @@ hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
 </ul>
 </div>
 <div dir="rtl">
-<h3 id="62-threshold-و-ناحیهی-review">6.2. threshold و ناحیه‌ی review</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="62-threshold-و-ناحیهی-review">6.2. threshold و ناحیه‌ی review</h3>
 </div>
 <div dir="rtl">
 <p>همان ایده‌ی بخش 4، این بار برای precision. سه کار می‌کنیم:</p>
@@ -1427,7 +1427,7 @@ test disagreements: 28 messages; examples:
 </div>
 <p><a id="sec-9"></a></p>
 <div dir="rtl">
-<h2 id="9-تمرینها">9. تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="9-تمرینها">9. تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>هر تمرین را اول خودت امتحان کن (کد درس‌های بالا را کپی و تغییر بده)، بعد جواب را باز کن. کد کامل همه‌ی جواب‌ها با خروجی‌شان در انتهای این بخش و در <code>code/ch02_h_exercises.py</code> هست و تمرین‌های خبری (1 و 4) چند دقیقه طول می‌کشند.</p>

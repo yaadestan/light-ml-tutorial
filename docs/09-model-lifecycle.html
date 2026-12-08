@@ -207,7 +207,7 @@ node code/ch09_score.ts
 <h2 id="1-نسخهبندی-داده-shardهای-immutable-manifest-و-checksum">1. نسخه‌بندی داده: shard‌های immutable، manifest و checksum</h2>
 </div>
 <div dir="rtl">
-<h3 id="شهود">شهود</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t3/s06-model-registry" target="_blank" rel="noopener">مدل به‌عنوان محصول: رجیستری</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="شهود">شهود</h3>
 <p>فرض کن دو هفته پیش مدلی ساختی و حالا کسی می‌پرسد «با چه داده‌ای؟». اگر داده یک فایل <code>train.csv</code> است که هر کس گاهی یک ردیف به آن اضافه یا اصلاح می‌کند، جواب نداری. راه‌حل شبیه کاری است که Git و Docker می‌کنند:</p>
 <ul>
 <li>داده را به <strong>shard</strong> (تکه‌های کوچک فایل) می‌شکنیم و هر shard بعد از نوشته‌شدن <strong>هرگز تغییر نمی‌کند</strong> (immutable). داده‌ی جدید یعنی shard جدید.</li>
@@ -220,7 +220,7 @@ node code/ch09_score.ts
 <p>در SMS پیام‌های دقیقاً تکراری زیادی هست. اگر یکی در <a href="12-glossary.html#term-train-val-test" class="term">train</a> و نسخه‌ی عیناً مشابهش در test باشد، به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم؛ به این اتفاق <a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) می‌گویند (<a href="01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>). پس در <code>load_sms</code> تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).</p>
 </div>
 <div dir="rtl">
-<h3 id="کد-توابع-مشترک">کد: توابع مشترک</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s04-split-leakage" target="_blank" rel="noopener">نشتیِ داده: چرا عددت دروغ می‌گوید</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="کد-توابع-مشترک">کد: توابع مشترک</h3>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 helpers: SMS data loading, immutable shards, manifest + checksums.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
@@ -656,7 +656,7 @@ on disagreements -&gt; champion correct: 5 | challenger correct: 1 | of 6
 <hr>
 <p><a id="drift"></a></p>
 <div dir="rtl">
-<h2 id="5-مانیتورینگ-drift">5. مانیتورینگ drift</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t4/s09-project-deploy" target="_blank" rel="noopener">پروژه: استقرار با طرحِ برگشت</a><span class="more-course">از دوره‌ی داربست</span></p><h2 id="5-مانیتورینگ-drift">5. مانیتورینگ drift</h2>
 </div>
 <div dir="rtl">
 <p><strong>Drift (رانش داده)</strong> یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، <a href="12-glossary.html#term-concept-drift" class="term">concept drift</a>. مدل خراب نمی‌شود؛ دنیا عوض می‌شود. چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و <strong>امتیاز (score)</strong> مدل.</p>
@@ -747,7 +747,7 @@ river prequential on train stream: Accuracy: 88.85% Recall: 22.30%
 river accuracy on frozen test: 0.936
 </code></pre>
 <div dir="rtl">
-<h3 id="تفسیر-و-محدودیتها">تفسیر و محدودیت‌ها</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t5/s02-drift" target="_blank" rel="noopener">رانشِ داده و رانشِ مفهوم</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="تفسیر-و-محدودیتها">تفسیر و محدودیت‌ها</h3>
 <ul>
 <li>روی split‌های واقعی تفاوت کوچک است (PSI حدود 0.01 تا 0.03)؛ پس رانش بزرگی نداریم. توجه کن که امتیاز مرجع را از <strong>val</strong> گرفتیم نه train، چون مدل روی train آموزش دیده و امتیازهایش بیش‌ازحد مطمئن است.</li>
 <li>KS برای طول پیام train در برابر val، مقدار p برابر 0.0376 داد (زیر 0.05، یعنی «تفاوت معنادار») در حالی که PSI فقط 0.025 و خودِ آماره‌ی KS فقط 0.054 است: p-value با بزرگ‌شدن نمونه زودتر کوچک می‌شود، حتی وقتی تفاوت عملاً ناچیز است؛ برای همین کنار آن اندازه‌ی اثر را هم می‌خوانیم.</li>
@@ -834,7 +834,7 @@ examples of single-user tokens (would be dropped): [&#x27;000pes&#x27;, &#x27;07
 <hr>
 <p><a id="ts-serving"></a></p>
 <div dir="rtl">
-<h2 id="7-فرستادن-مدل-به-یک-سرویس-typescript">7. فرستادن مدل به یک سرویس TypeScript</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t2/s08-privacy-in-pipeline" target="_blank" rel="noopener">حریمِ خصوصی در مسیرِ داده</a><span class="more-course">از دوره‌ی داربست</span></p><h2 id="7-فرستادن-مدل-به-یک-سرویس-typescript">7. فرستادن مدل به یک سرویس TypeScript</h2>
 </div>
 <div dir="rtl">
 <p>دو راه داریم و هر دو را اجرا کردیم:</p>
@@ -1098,7 +1098,7 @@ samples: 300, max |onnx-node - python| = 1.40e-7
 </div>
 <p><a id="sec-11"></a></p>
 <div dir="rtl">
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>حل‌ها در <code>code/ch09_exercises.py</code> هست و خروجی زیر از اجرای واقعی آن است:</p>

@@ -658,7 +658,7 @@ wrong links: 37; three of them:
 </div>
 <p><a id="dedupe-clustering"></a></p>
 <div dir="rtl">
-<h2 id="5-گام-سوم-dedupe-یک-ستون-کثیف-خوشهبندی">5. گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="5-گام-سوم-dedupe-یک-ستون-کثیف-خوشهبندی">5. گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</h2>
 </div>
 <div dir="rtl">
 <p>حالا فرض کن فهرست master نداریم و فقط یک ستون با 2200 اسم کثیف داریم. می‌خواهیم اسم‌هایی که یک entity هستند در یک <strong><a href="12-glossary.html#term-clustering" class="term">cluster</a></strong> (خوشه) قرار بگیرند. دو الگوریتم ساده:</p>
@@ -774,7 +774,7 @@ clusters from &#x27;token_sort&#x27; (average linkage, threshold 0.75); three cl
       - اجلاس خبرگان ربری
 </code></pre>
 <div dir="rtl">
-<h3 id="خواندن-نتیجه-2">خواندن نتیجه</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s05-dirty-data" target="_blank" rel="noopener">دادهٔ کثیف: کارِ واقعی از اینجا شروع می‌شود</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h3 id="خواندن-نتیجه-2">خواندن نتیجه</h3>
 <ul>
 <li>بهترین ترکیب (انتخاب‌شده روی dev): شباهت <code>token_sort</code>، متن normalize‌شده و average linkage با threshold برابر 0.75. روی test: precision برابر 0.784، recall برابر 0.837 و F1 برابر 0.809، با 1274 خوشه در برابر 1200 entity واقعی.</li>
 <li>normalization باز هم مهم است: با همین روش F1 از 0.747 (متن خام) به 0.809 رسید. cosine روی TF-IDF در این benchmark ضعیف‌تر است (بهترین F1 برابر 0.599).</li>
@@ -989,7 +989,7 @@ blocking + cosine + code boost: threshold(dev)=32  test precision=0.904 recall=0
 </ul>
 </div>
 <div dir="rtl">
-<h3 id="63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/bonyad/lessons/t1/s07-big-o" target="_blank" rel="noopener">Big-O: یک پیش‌بینی، نه یک برچسب</a><span class="more-course">از دوره‌ی بنیاد</span><span class="more-free">رایگان</span></p><h3 id="63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</h3>
 </div>
 <div dir="rtl">
 <p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. ground truth، مؤلفه‌های همبند گراف جفت‌های درست است (1076 entity). علاوه بر دو الگوریتم بخش 5 یک <strong>قانون veto</strong> (حق وتو: یک شرط قطعی که شباهت را صفر می‌کند) هم داریم: دو رکوردی که هر دو کد مدل دارند ولی هیچ کد مشترکی ندارند (مثلاً <code>LN46A850</code> و <code>LN46A860</code>) محصول متفاوت‌اند، هر قدر هم بقیه‌ی اسمشان شبیه باشد.</p>
@@ -1147,7 +1147,7 @@ cluster 11: canonical = &#x27;LG Electronics LG WSTK1 Washer/Dryer Stacking Kit:
 </div>
 <p><a id="sec-8"></a></p>
 <div dir="rtl">
-<h2 id="8-تمرینها">8. تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="8-تمرینها">8. تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>حل تمرین‌ها در <code>code/ch03_g_exercises.py</code> اجرا شده و کدش بعد از تمرین‌ها (بخش «کد حل‌ها») آمده است. اول خودت امتحان کن، بعد جواب را باز کن.</p>

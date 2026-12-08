@@ -152,7 +152,7 @@ uv run python code/get_data.py --verify                <span class="hljs-comment
 <div dir="rtl">
 <p>لازم نیست از قبل چیزی بگیری: هر اسکریپت اگر داده را نیابد، خودش دانلودش می‌کند. هر فصل هم یک جعبه‌ی «داده‌ها» دارد که آدرس دقیق و روش دانلود دستی را می‌گوید. با <code>LIGHTML_OFFLINE=1</code> شبکه کاملاً غیرفعال می‌شود و فقط از <code>data/</code> و <code>datasets/</code> خوانده می‌شود.</p>
 <p><a id="run"></a></p>
-<h2 id="کد-هر-فصل-را-چطور-اجرا-کنم">کد هر فصل را چطور اجرا کنم؟</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 73 درس · 24 درس رایگان</span><p class="ad-title">ریشه — خودآموز ریاضی از چهار عمل تا هوش مصنوعی</p><p class="ad-pitch">هیچ ایدهٔ پیشرفته‌ای در ریاضی از هوا نیامده؛ هر کدام ریشه‌ای در چیزی ساده دارد که همین حالا بلدی.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/risheh/lessons/t1/s01-what-is-number" target="_blank" rel="noopener">درس رایگان: عدد یعنی چه؟</a></div></div></aside><h2 id="کد-هر-فصل-را-چطور-اجرا-کنم">کد هر فصل را چطور اجرا کنم؟</h2>
 <p>کدهای فصل N در <code>code/chNN_*.py</code> هستند و داخل متن فصل هم کامل چاپ شده‌اند. اسکریپت‌های پروژه‌ی واقعی در <code>code/project/</code> هستند (<code>uv run python code/project/p00_prepare.py</code>). بعضی اسکریپت‌ها در اجرای اول چند دقیقه طول می‌کشند (خواندن فایل بزرگ یا آموزش مدل)؛ نتیجه در <code>data/</code> یا <code>outputs/</code> کش می‌شود و اجراهای بعدی سریع‌اند. تست‌های بخش TypeScript:</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment"># first run the Python steps that create outputs/project/model.json</span>
@@ -397,7 +397,7 @@ node --<span class="hljs-built_in">test</span>
 <li>اگر از داده‌ها در کار خودت استفاده می‌کنی، مجوز و ارجاع هر منبع را خودت بخوان.</li>
 </ul>
 <p><a id="trouble"></a></p>
-<h2 id="عیبیابی">عیب‌یابی</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="عیبیابی">عیب‌یابی</h2>
 <ul>
 <li><strong>MemoryError یا «paging file is too small»:</strong> فایل‌های بزرگ (SnappFood، Online Retail II) حافظه‌ی زیادی می‌خواهند. برنامه‌های دیگر را ببند و دوباره اجرا کن؛ اجرای دوم معمولاً از کش سریع‌تر و سبک‌تر است. اسکریپت‌ها فقط ستون‌های لازم را می‌خوانند.</li>
 <li><strong>خطای certificate هنگام دانلود:</strong> ابزار دانلود اگر <code>truststore</code> نصب باشد از گواهی‌های سیستم‌عامل استفاده می‌کند (در <code>uv sync</code> نصب می‌شود). پشت proxy شرکتی یا VPN هم دانلود دستی را امتحان کن.</li>

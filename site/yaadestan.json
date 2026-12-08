@@ -1,0 +1,1953 @@
+{
+ "courses": {
+  "bonyad": {
+   "title": "بنیاد",
+   "full": "بنیاد — الگوریتم، ساختار داده و پیچیدگی، با معیار",
+   "pitch": "کدت درست کار می‌کند و روی دادهٔ واقعی غیرقابلِ استفاده است. این دوره می‌گوید چرا — و مهم‌تر، چطور قبل از اجرا پیش‌بینی‌اش کنی: اندازه‌گیریِ صادقانهٔ زمان، Big-O به‌عنوان یک پیش‌بینی که آزمون می‌دهد، list و hash و درخت و گراف، مرتب‌سازی و جست‌وجو، و یک قاعدهٔ سخت — هیچ ادعای پیچیدگی بدونِ جدولِ اندازه‌گیری. همه در Google Colab، فقط روی CPU و فقط با کتابخانهٔ استاندارد.",
+   "lessons": 49,
+   "free": 15,
+   "firstFree": {
+    "path": "/courses/bonyad/lessons/t1/s01-works-but-unusable",
+    "title": "کدی که درست کار می‌کند و غیرقابلِ استفاده است"
+   }
+  },
+  "avand": {
+   "title": "آوند",
+   "full": "آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم",
+   "pitch": "از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد. SQL از صفر، JOIN و تجمیع و تابع‌های پنجره‌ای، مدل‌سازی اسکیمایی که با تغییر نمی‌پوسد، کارایی‌ای که با EXPLAIN QUERY PLAN اندازه می‌گیری — و ترم آخر، تبدیل یک عدد به تصمیمی که کسی رویش کار می‌کند. همه‌چیز در Google Colab با sqlite3، بدون سرور و بدون نصب.",
+   "lessons": 51,
+   "free": 13,
+   "firstFree": {
+    "path": "/courses/avand/lessons/t1/s01-why-sql",
+    "title": "چرا SQL، وقتی pandas را بلدی"
+   }
+  },
+  "darbast": {
+   "title": "داربست",
+   "full": "داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)",
+   "pitch": "مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران. تست و بسته‌بندی، مسیرِ داده، نسخه‌بندی، استقرار، پایش و رانش، بازآموزی، هزینه و اتکاپذیری. همه در Google Colab و با اندازه‌گیری، نه ادعا.",
+   "lessons": 50,
+   "free": 14,
+   "firstFree": {
+    "path": "/courses/darbast/lessons/t1/s01-notebook-to-module",
+    "title": "از نوت‌بوک به ماژول"
+   }
+  },
+  "zharfa": {
+   "title": "ژرفا",
+   "full": "ژرفا — خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)",
+   "pitch": "زیر سطحِ ابزارهایی که تا حالا فقط استفاده می‌کردی. با PyTorch شبکه می‌سازی و آموزش می‌دهی، transformer را بلوک‌به‌بلوک می‌فهمی، مدل آماده را fine-tune می‌کنی، و یک سامانهٔ LLM با eval واقعی می‌سازی — همه در Google Colab.",
+   "lessons": 51,
+   "free": 21,
+   "firstFree": {
+    "path": "/courses/zharfa/lessons/t1/s01-tensors",
+    "title": "tensor: چرا یک آرایهٔ دیگر لازم شد"
+   }
+  },
+  "sarnakh": {
+   "title": "سرنخ",
+   "full": "سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)",
+   "pitch": "از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده. داده را می‌بینی، مدل می‌سازی، و مهم‌تر از همه یاد می‌گیری چطور صادقانه اندازه بگیری که واقعاً کار می‌کند. همه‌چیز در Google Colab — بدون نصب، بدون سخت‌افزار خاص.",
+   "lessons": 49,
+   "free": 24,
+   "firstFree": {
+    "path": "/courses/sarnakh/lessons/t1/s01-first-cell",
+    "title": "اولین سلول: پایتون در مرورگر"
+   }
+  },
+  "risheh": {
+   "title": "ریشه",
+   "full": "ریشه — خودآموز ریاضی از چهار عمل تا هوش مصنوعی",
+   "pitch": "هیچ ایدهٔ پیشرفته‌ای در ریاضی از هوا نیامده؛ هر کدام ریشه‌ای در چیزی ساده دارد که همین حالا بلدی. از «عدد یعنی چه» شروع می‌کنیم و به همان ریاضی‌ای می‌رسیم که هوش مصنوعی با آن آموزش می‌بیند — بدون حفظ‌کردنِ بی‌دلیل و بدون فرضِ اینکه قبلاً چیزی بلد بوده‌ای.",
+   "lessons": 73,
+   "free": 24,
+   "firstFree": {
+    "path": "/courses/risheh/lessons/t1/s01-what-is-number",
+    "title": "عدد یعنی چه؟"
+   }
+  },
+  "hamhoosh": {
+   "title": "هم‌هوش",
+   "full": "هم‌هوش — خودآموز هوش مصنوعی",
+   "pitch": "از «هوش مصنوعی واقعاً چیست» تا ساختن ابزار واقعی با آن — بدون دیوار ریاضی و بدون پیش‌نیاز برنامه‌نویسی. هوش مصنوعی همکارِ هوشمندی است که وارسی‌اش می‌کنی، نه اوراکلی که چشم‌بسته باور کنی.",
+   "lessons": 51,
+   "free": 21,
+   "firstFree": {
+    "path": "/courses/hamhoosh/lessons/t1/s01-first-conversation",
+    "title": "با چه چیزی حرف می‌زنی؟ اولین گفت‌وگو"
+   }
+  }
+ },
+ "lessons": {
+  "bonyad/t1-s01-works-but-unusable": {
+   "path": "/courses/bonyad/lessons/t1/s01-works-but-unusable",
+   "title": "کدی که درست کار می‌کند و غیرقابلِ استفاده است",
+   "free": true
+  },
+  "bonyad/t1-s02-honest-clock": {
+   "path": "/courses/bonyad/lessons/t1/s02-honest-clock",
+   "title": "ساعتِ صادق: تکرار، کمینه، گرم‌کردن",
+   "free": true
+  },
+  "bonyad/t1-s03-noise": {
+   "path": "/courses/bonyad/lessons/t1/s03-noise",
+   "title": "نویز: چرا همان کد دو بارِ پشتِ‌هم دو عدد می‌دهد",
+   "free": true
+  },
+  "bonyad/t1-s04-count-operations": {
+   "path": "/courses/bonyad/lessons/t1/s04-count-operations",
+   "title": "عمل بشمار، نه ثانیه",
+   "free": true
+  },
+  "bonyad/t1-s05-doubling-table": {
+   "path": "/courses/bonyad/lessons/t1/s05-doubling-table",
+   "title": "جدولِ دوبرابری: n را دو برابر کن و نگاه کن",
+   "free": true
+  },
+  "bonyad/t1-s06-orders-of-growth": {
+   "path": "/courses/bonyad/lessons/t1/s06-orders-of-growth",
+   "title": "شش منحنی که تقریباً همه‌چیز را توضیح می‌دهند",
+   "free": true
+  },
+  "bonyad/t1-s07-big-o": {
+   "path": "/courses/bonyad/lessons/t1/s07-big-o",
+   "title": "Big-O: یک پیش‌بینی، نه یک برچسب",
+   "free": true
+  },
+  "bonyad/t1-s08-fit-and-predict": {
+   "path": "/courses/bonyad/lessons/t1/s08-fit-and-predict",
+   "title": "برازش کن، پیش‌بینی کن، اجرا کن، خطا را گزارش کن",
+   "free": true
+  },
+  "bonyad/t1-s09-worse-wins": {
+   "path": "/courses/bonyad/lessons/t1/s09-worse-wins",
+   "title": "الگوریتمِ بدتری که در اندازهٔ واقعیِ تو برنده است",
+   "free": true
+  },
+  "bonyad/t1-s10-project-order": {
+   "path": "/courses/bonyad/lessons/t1/s10-project-order",
+   "title": "پروژه: مرتبهٔ یک کدِ ناشناس را اعلام کن",
+   "free": true
+  },
+  "bonyad/t2-s01-contiguous-memory": {
+   "path": "/courses/bonyad/lessons/t2/s01-contiguous-memory",
+   "title": "آرایه: چرا رفتن به خانهٔ هزارم گران‌تر از خانهٔ دوم نیست",
+   "free": true
+  },
+  "bonyad/t2-s02-dynamic-array": {
+   "path": "/courses/bonyad/lessons/t2/s02-dynamic-array",
+   "title": "list پایتون یک آرایهٔ پویاست",
+   "free": false
+  },
+  "bonyad/t2-s03-amortised": {
+   "path": "/courses/bonyad/lessons/t2/s03-amortised",
+   "title": "هزینهٔ amortised: عملی که گاهی گران است و همیشه ارزان",
+   "free": false
+  },
+  "bonyad/t2-s04-insert-delete": {
+   "path": "/courses/bonyad/lessons/t2/s04-insert-delete",
+   "title": "list.insert(0, x) یک تله است",
+   "free": false
+  },
+  "bonyad/t2-s05-accidental-quadratic": {
+   "path": "/courses/bonyad/lessons/t2/s05-accidental-quadratic",
+   "title": "O(n²)ی که در یک حلقهٔ بی‌گناه پنهان است",
+   "free": false
+  },
+  "bonyad/t2-s06-linked-list": {
+   "path": "/courses/bonyad/lessons/t2/s06-linked-list",
+   "title": "پیوند به‌جای پیوستگی: linked list",
+   "free": false
+  },
+  "bonyad/t2-s07-stack-queue": {
+   "path": "/courses/bonyad/lessons/t2/s07-stack-queue",
+   "title": "stack و queue: دو انضباط روی یک داده",
+   "free": false
+  },
+  "bonyad/t2-s08-choosing-a-sequence": {
+   "path": "/courses/bonyad/lessons/t2/s08-choosing-a-sequence",
+   "title": "کدام ظرفِ ترتیبی، برای کدام الگوی دسترسی",
+   "free": false
+  },
+  "bonyad/t2-s09-project-log-stream": {
+   "path": "/courses/bonyad/lessons/t2/s09-project-log-stream",
+   "title": "پروژه: یک سیاههٔ بزرگ، دو بار",
+   "free": false
+  },
+  "bonyad/t3-s01-lookup-cost": {
+   "path": "/courses/bonyad/lessons/t3/s01-lookup-cost",
+   "title": "پرسشِ «هست یا نه؟» چقدر خرج دارد",
+   "free": true
+  },
+  "bonyad/t3-s02-hash-function": {
+   "path": "/courses/bonyad/lessons/t3/s02-hash-function",
+   "title": "hash: از کلید تا شمارهٔ خانه",
+   "free": false
+  },
+  "bonyad/t3-s03-hash-table-by-hand": {
+   "path": "/courses/bonyad/lessons/t3/s03-hash-table-by-hand",
+   "title": "hash table را خودت بساز",
+   "free": false
+  },
+  "bonyad/t3-s04-worst-average-actual": {
+   "path": "/courses/bonyad/lessons/t3/s04-worst-average-actual",
+   "title": "بدترین حالت، حالتِ متوسط، و حالتی که واقعاً داری",
+   "free": false
+  },
+  "bonyad/t3-s05-set-and-dict": {
+   "path": "/courses/bonyad/lessons/t3/s05-set-and-dict",
+   "title": "set و dict در عمل",
+   "free": false
+  },
+  "bonyad/t3-s06-what-can-be-a-key": {
+   "path": "/courses/bonyad/lessons/t3/s06-what-can-be-a-key",
+   "title": "چه چیزی می‌تواند کلید باشد — و چرا",
+   "free": false
+  },
+  "bonyad/t3-s07-project-dedup": {
+   "path": "/courses/bonyad/lessons/t3/s07-project-dedup",
+   "title": "پروژه: تکراری‌ها در یک پیکرهٔ بزرگ",
+   "free": false
+  },
+  "bonyad/t4-s01-recursion": {
+   "path": "/courses/bonyad/lessons/t4/s01-recursion",
+   "title": "recursion: تابعی که خودش را صدا می‌زند",
+   "free": true
+  },
+  "bonyad/t4-s02-recursion-cost": {
+   "path": "/courses/bonyad/lessons/t4/s02-recursion-cost",
+   "title": "هزینهٔ recursion: درختِ فراخوانی و کاری که دوباره انجام می‌شود",
+   "free": false
+  },
+  "bonyad/t4-s03-quadratic-sorts": {
+   "path": "/courses/bonyad/lessons/t4/s03-quadratic-sorts",
+   "title": "دو مرتب‌سازیِ O(n²) که باید یک بار با دست انجامشان بدهی",
+   "free": false
+  },
+  "bonyad/t4-s04-merge-sort": {
+   "path": "/courses/bonyad/lessons/t4/s04-merge-sort",
+   "title": "تقسیم و حل: merge sort",
+   "free": false
+  },
+  "bonyad/t4-s05-quicksort": {
+   "path": "/courses/bonyad/lessons/t4/s05-quicksort",
+   "title": "quicksort و انتخابِ pivot",
+   "free": false
+  },
+  "bonyad/t4-s06-sorting-lower-bound": {
+   "path": "/courses/bonyad/lessons/t4/s06-sorting-lower-bound",
+   "title": "چرا هیچ مرتب‌سازیِ مقایسه‌ای بهتر از n log n نیست — و کِی این حرف باطل است",
+   "free": false
+  },
+  "bonyad/t4-s07-binary-search": {
+   "path": "/courses/bonyad/lessons/t4/s07-binary-search",
+   "title": "binary search، و مرزهایی که همه غلط می‌نویسند",
+   "free": false
+  },
+  "bonyad/t4-s08-sorting-in-practice": {
+   "path": "/courses/bonyad/lessons/t4/s08-sorting-in-practice",
+   "title": "sorted واقعی: key، پایداری، و چرا از هر چیزی که بنویسی سریع‌تر است",
+   "free": false
+  },
+  "bonyad/t4-s09-project-search": {
+   "path": "/courses/bonyad/lessons/t4/s09-project-search",
+   "title": "پروژه: از جست‌وجوی خطی تا ساختارِ درست",
+   "free": false
+  },
+  "bonyad/t5-s01-tree": {
+   "path": "/courses/bonyad/lessons/t5/s01-tree",
+   "title": "درخت: وقتی رابطه سلسله‌مراتبی است",
+   "free": true
+  },
+  "bonyad/t5-s02-tree-traversal": {
+   "path": "/courses/bonyad/lessons/t5/s02-tree-traversal",
+   "title": "پیمایشِ درخت، با recursion و بدونش",
+   "free": false
+  },
+  "bonyad/t5-s03-bst": {
+   "path": "/courses/bonyad/lessons/t5/s03-bst",
+   "title": "binary search tree: log nی که می‌تواند n شود",
+   "free": false
+  },
+  "bonyad/t5-s04-heap": {
+   "path": "/courses/bonyad/lessons/t5/s04-heap",
+   "title": "heap و priority queue",
+   "free": false
+  },
+  "bonyad/t5-s05-graph": {
+   "path": "/courses/bonyad/lessons/t5/s05-graph",
+   "title": "گراف: مدلِ رابطه، و دو نمایش",
+   "free": false
+  },
+  "bonyad/t5-s06-bfs-dfs": {
+   "path": "/courses/bonyad/lessons/t5/s06-bfs-dfs",
+   "title": "BFS و DFS: کدام چه چیزی پیدا می‌کند",
+   "free": false
+  },
+  "bonyad/t5-s07-graph-explodes": {
+   "path": "/courses/bonyad/lessons/t5/s07-graph-explodes",
+   "title": "گرافی که منفجر می‌شود",
+   "free": false
+  },
+  "bonyad/t5-s08-project-graph": {
+   "path": "/courses/bonyad/lessons/t5/s08-project-graph",
+   "title": "پروژه: یک شبکهٔ واقعی را پیمایش کن",
+   "free": false
+  },
+  "bonyad/t6-s01-shape-of-the-problem": {
+   "path": "/courses/bonyad/lessons/t6/s01-shape-of-the-problem",
+   "title": "شکلِ مسئله را قبل از انتخابِ ساختار بنویس",
+   "free": true
+  },
+  "bonyad/t6-s02-decision-table": {
+   "path": "/courses/bonyad/lessons/t6/s02-decision-table",
+   "title": "جدولِ تصمیم: هزینهٔ هر عملیات در هر ساختار",
+   "free": false
+  },
+  "bonyad/t6-s03-space-time": {
+   "path": "/courses/bonyad/lessons/t6/s03-space-time",
+   "title": "معاملهٔ حافظه و زمان",
+   "free": false
+  },
+  "bonyad/t6-s04-when-to-stop": {
+   "path": "/courses/bonyad/lessons/t6/s04-when-to-stop",
+   "title": "کِی بس کنی",
+   "free": false
+  },
+  "bonyad/t6-s05-defending-a-choice": {
+   "path": "/courses/bonyad/lessons/t6/s05-defending-a-choice",
+   "title": "دفاع از یک انتخاب: گزارشی که دیگری می‌تواند ردش کند",
+   "free": false
+  },
+  "bonyad/t6-s06-capstone": {
+   "path": "/courses/bonyad/lessons/t6/s06-capstone",
+   "title": "پروژهٔ نهایی: یک مسئلهٔ واقعی، دو ساختار، یک تصمیمِ مستند",
+   "free": false
+  },
+  "avand/t1-s01-why-sql": {
+   "path": "/courses/avand/lessons/t1/s01-why-sql",
+   "title": "چرا SQL، وقتی pandas را بلدی",
+   "free": true
+  },
+  "avand/t1-s02-first-select": {
+   "path": "/courses/avand/lessons/t1/s02-first-select",
+   "title": "اولین SELECT",
+   "free": true
+  },
+  "avand/t1-s03-where": {
+   "path": "/courses/avand/lessons/t1/s03-where",
+   "title": "WHERE: کدام سطرها",
+   "free": true
+  },
+  "avand/t1-s04-order-distinct": {
+   "path": "/courses/avand/lessons/t1/s04-order-distinct",
+   "title": "مرتب‌سازی، یکتا، صفحه‌بندی",
+   "free": true
+  },
+  "avand/t1-s05-types-and-expressions": {
+   "path": "/courses/avand/lessons/t1/s05-types-and-expressions",
+   "title": "نوع، عبارت، و تاریخی که متن است",
+   "free": true
+  },
+  "avand/t1-s06-null": {
+   "path": "/courses/avand/lessons/t1/s06-null",
+   "title": "⚠️ NULL: نه صفر است، نه رشتهٔ خالی",
+   "free": true
+  },
+  "avand/t1-s07-loading-data": {
+   "path": "/courses/avand/lessons/t1/s07-loading-data",
+   "title": "دادهٔ واقعی را وارد کن",
+   "free": true
+  },
+  "avand/t1-s08-project-first-answers": {
+   "path": "/courses/avand/lessons/t1/s08-project-first-answers",
+   "title": "پروژه: سه پاسخ از یک محمولهٔ خام",
+   "free": true
+  },
+  "avand/t2-s01-aggregate-functions": {
+   "path": "/courses/avand/lessons/t2/s01-aggregate-functions",
+   "title": "شمردن، جمع زدن، کمینه و بیشینه",
+   "free": true
+  },
+  "avand/t2-s02-group-by-and-having": {
+   "path": "/courses/avand/lessons/t2/s02-group-by-and-having",
+   "title": "GROUP BY، HAVING، و ترتیبی که واقعاً اجرا می‌شود",
+   "free": false
+  },
+  "avand/t2-s03-average-lies": {
+   "path": "/courses/avand/lessons/t2/s03-average-lies",
+   "title": "میانگین چه چیزی را پنهان می‌کند",
+   "free": false
+  },
+  "avand/t2-s04-percent-and-rate": {
+   "path": "/courses/avand/lessons/t2/s04-percent-and-rate",
+   "title": "درصد، نرخ، و تقسیمی که صفر می‌شود",
+   "free": false
+  },
+  "avand/t2-s05-buckets-and-distribution": {
+   "path": "/courses/avand/lessons/t2/s05-buckets-and-distribution",
+   "title": "توزیع را با SQL ببین",
+   "free": false
+  },
+  "avand/t2-s06-window-basics": {
+   "path": "/courses/avand/lessons/t2/s06-window-basics",
+   "title": "تابعِ پنجره: تجمیع بدونِ از دست دادنِ سطر",
+   "free": false
+  },
+  "avand/t2-s07-window-ranking": {
+   "path": "/courses/avand/lessons/t2/s07-window-ranking",
+   "title": "رتبه و «N تای اولِ هر گروه»",
+   "free": false
+  },
+  "avand/t2-s08-window-frames": {
+   "path": "/courses/avand/lessons/t2/s08-window-frames",
+   "title": "قابِ پنجره: جمعِ رونده و میانگینِ متحرک",
+   "free": false
+  },
+  "avand/t2-s09-project-report": {
+   "path": "/courses/avand/lessons/t2/s09-project-report",
+   "title": "پروژه: یک گزارشِ گروهیِ واقعی",
+   "free": false
+  },
+  "avand/t3-s01-inner-join": {
+   "path": "/courses/avand/lessons/t3/s01-inner-join",
+   "title": "چرا داده در یک جدول نمی‌ماند، و اولین JOIN",
+   "free": true
+  },
+  "avand/t3-s02-left-join": {
+   "path": "/courses/avand/lessons/t3/s02-left-join",
+   "title": "LEFT JOIN و سطرهایی که جفت ندارند",
+   "free": false
+  },
+  "avand/t3-s03-fan-out": {
+   "path": "/courses/avand/lessons/t3/s03-fan-out",
+   "title": "⚠️ پیوندی که بی‌صدا سطرها را تکثیر می‌کند",
+   "free": false
+  },
+  "avand/t3-s04-self-and-cross-join": {
+   "path": "/courses/avand/lessons/t3/s04-self-and-cross-join",
+   "title": "پیوندِ جدول با خودش، و CROSS JOIN",
+   "free": false
+  },
+  "avand/t3-s05-sets": {
+   "path": "/courses/avand/lessons/t3/s05-sets",
+   "title": "UNION، INTERSECT، EXCEPT",
+   "free": false
+  },
+  "avand/t3-s06-subqueries": {
+   "path": "/courses/avand/lessons/t3/s06-subqueries",
+   "title": "پرسش داخلِ پرسش",
+   "free": false
+  },
+  "avand/t3-s07-cte": {
+   "path": "/courses/avand/lessons/t3/s07-cte",
+   "title": "WITH: پرسشِ بلند را خوانا کن",
+   "free": false
+  },
+  "avand/t3-s08-project-join": {
+   "path": "/courses/avand/lessons/t3/s08-project-join",
+   "title": "پروژه: یک پاسخ از سه جدول",
+   "free": false
+  },
+  "avand/t4-s01-grain": {
+   "path": "/courses/avand/lessons/t4/s01-grain",
+   "title": "از پرسش تا جدول: دانه‌بندی",
+   "free": true
+  },
+  "avand/t4-s02-keys": {
+   "path": "/courses/avand/lessons/t4/s02-keys",
+   "title": "کلید: چه چیزی یک سطر را یکتا می‌کند",
+   "free": false
+  },
+  "avand/t4-s03-foreign-keys": {
+   "path": "/courses/avand/lessons/t4/s03-foreign-keys",
+   "title": "کلیدِ خارجی و سطرِ یتیم",
+   "free": false
+  },
+  "avand/t4-s04-normalization": {
+   "path": "/courses/avand/lessons/t4/s04-normalization",
+   "title": "هر واقعیت فقط یک جا",
+   "free": false
+  },
+  "avand/t4-s05-denormalization": {
+   "path": "/courses/avand/lessons/t4/s05-denormalization",
+   "title": "کِی عمداً تکرار می‌کنیم",
+   "free": false
+  },
+  "avand/t4-s06-constraints": {
+   "path": "/courses/avand/lessons/t4/s06-constraints",
+   "title": "قانونی که پایگاه داده خودش اجرا می‌کند",
+   "free": false
+  },
+  "avand/t4-s07-time-in-data": {
+   "path": "/courses/avand/lessons/t4/s07-time-in-data",
+   "title": "زمان را چطور ذخیره کنیم",
+   "free": false
+  },
+  "avand/t4-s08-migrations": {
+   "path": "/courses/avand/lessons/t4/s08-migrations",
+   "title": "اسکیما عوض می‌شود",
+   "free": false
+  },
+  "avand/t4-s09-project-schema": {
+   "path": "/courses/avand/lessons/t4/s09-project-schema",
+   "title": "پروژه: یک CSV کثیف را به اسکیمای درست تبدیل کن",
+   "free": false
+  },
+  "avand/t5-s01-measure-first": {
+   "path": "/courses/avand/lessons/t5/s01-measure-first",
+   "title": "اول اندازه بگیر",
+   "free": true
+  },
+  "avand/t5-s02-explain": {
+   "path": "/courses/avand/lessons/t5/s02-explain",
+   "title": "EXPLAIN QUERY PLAN: ذره‌بینِ دوره",
+   "free": false
+  },
+  "avand/t5-s03-index": {
+   "path": "/courses/avand/lessons/t5/s03-index",
+   "title": "index: چه چیزی را سریع می‌کند، و به چه قیمتی",
+   "free": false
+  },
+  "avand/t5-s04-when-index-does-nothing": {
+   "path": "/courses/avand/lessons/t5/s04-when-index-does-nothing",
+   "title": "⚠️ indexی که کار نمی‌کند",
+   "free": false
+  },
+  "avand/t5-s05-writes-and-transactions": {
+   "path": "/courses/avand/lessons/t5/s05-writes-and-transactions",
+   "title": "نوشتن، تراکنش، و سرعت",
+   "free": false
+  },
+  "avand/t5-s06-rewriting-queries": {
+   "path": "/courses/avand/lessons/t5/s06-rewriting-queries",
+   "title": "همان پاسخ، پرسشِ سریع‌تر",
+   "free": false
+  },
+  "avand/t5-s07-limits-of-sqlite": {
+   "path": "/courses/avand/lessons/t5/s07-limits-of-sqlite",
+   "title": "مرزها: کِی sqlite3 بس نیست",
+   "free": false
+  },
+  "avand/t5-s08-project-tuning": {
+   "path": "/courses/avand/lessons/t5/s08-project-tuning",
+   "title": "پروژه: یک پرسشِ کند را با عدد سریع کن",
+   "free": false
+  },
+  "avand/t6-s01-reading-someone-elses-query": {
+   "path": "/courses/avand/lessons/t6/s01-reading-someone-elses-query",
+   "title": "خواندنِ پرسشی که کسِ دیگری نوشته",
+   "free": true
+  },
+  "avand/t6-s02-defining-a-metric": {
+   "path": "/courses/avand/lessons/t6/s02-defining-a-metric",
+   "title": "تعریفِ سنجه: قبل از اینکه بشماری",
+   "free": false
+  },
+  "avand/t6-s03-a-query-that-lies": {
+   "path": "/courses/avand/lessons/t6/s03-a-query-that-lies",
+   "title": "⚠️ پرسشی که دروغ می‌گوید",
+   "free": false
+  },
+  "avand/t6-s04-fair-comparison": {
+   "path": "/courses/avand/lessons/t6/s04-fair-comparison",
+   "title": "مقایسهٔ منصفانه",
+   "free": false
+  },
+  "avand/t6-s05-is-this-difference-real": {
+   "path": "/courses/avand/lessons/t6/s05-is-this-difference-real",
+   "title": "آیا این اختلاف واقعی است؟",
+   "free": false
+  },
+  "avand/t6-s06-number-vs-decision": {
+   "path": "/courses/avand/lessons/t6/s06-number-vs-decision",
+   "title": "تفاوتِ یک عدد و یک تصمیم",
+   "free": false
+  },
+  "avand/t6-s07-reporting": {
+   "path": "/courses/avand/lessons/t6/s07-reporting",
+   "title": "گزارشی که کسی می‌خواند",
+   "free": false
+  },
+  "avand/t6-s08-repeatable-analysis": {
+   "path": "/courses/avand/lessons/t6/s08-repeatable-analysis",
+   "title": "تحلیلی که فردا هم همان است",
+   "free": false
+  },
+  "avand/t6-s09-capstone": {
+   "path": "/courses/avand/lessons/t6/s09-capstone",
+   "title": "پروژهٔ نهایی: از یک پرسشِ واقعی تا یک توصیهٔ قابلِ اجرا",
+   "free": false
+  },
+  "darbast/t1-s01-notebook-to-module": {
+   "path": "/courses/darbast/lessons/t1/s01-notebook-to-module",
+   "title": "از نوت‌بوک به ماژول",
+   "free": true
+  },
+  "darbast/t1-s02-first-tests": {
+   "path": "/courses/darbast/lessons/t1/s02-first-tests",
+   "title": "اولین تست، برای کدی که داده می‌خورد",
+   "free": true
+  },
+  "darbast/t1-s03-testing-ml": {
+   "path": "/courses/darbast/lessons/t1/s03-testing-ml",
+   "title": "چرا تستِ کدِ یادگیری ماشین فرق دارد",
+   "free": true
+  },
+  "darbast/t1-s04-contracts": {
+   "path": "/courses/darbast/lessons/t1/s04-contracts",
+   "title": "قرارداد: تایپ و اعتبارسنجی",
+   "free": true
+  },
+  "darbast/t1-s05-debugging": {
+   "path": "/courses/darbast/lessons/t1/s05-debugging",
+   "title": "اشکال‌یابیِ روشمند",
+   "free": true
+  },
+  "darbast/t1-s06-profiling": {
+   "path": "/courses/darbast/lessons/t1/s06-profiling",
+   "title": "اول اندازه بگیر، بعد سریع کن",
+   "free": true
+  },
+  "darbast/t1-s07-faster-python": {
+   "path": "/courses/darbast/lessons/t1/s07-faster-python",
+   "title": "سریع‌تر، بدونِ GPU",
+   "free": true
+  },
+  "darbast/t1-s08-concurrency": {
+   "path": "/courses/darbast/lessons/t1/s08-concurrency",
+   "title": "هم‌زمانی برای کارِ داده",
+   "free": true
+  },
+  "darbast/t1-s09-project-package": {
+   "path": "/courses/darbast/lessons/t1/s09-project-package",
+   "title": "پروژه: یک نوت‌بوکِ یادگیری ماشین را بسته کن",
+   "free": true
+  },
+  "darbast/t2-s01-pipeline-shape": {
+   "path": "/courses/darbast/lessons/t2/s01-pipeline-shape",
+   "title": "مسیرِ داده: از منبع تا ویژگی",
+   "free": true
+  },
+  "darbast/t2-s02-storage-formats": {
+   "path": "/courses/darbast/lessons/t2/s02-storage-formats",
+   "title": "قالبِ ذخیره، با عدد",
+   "free": false
+  },
+  "darbast/t2-s03-data-validation": {
+   "path": "/courses/darbast/lessons/t2/s03-data-validation",
+   "title": "اعتبارسنجیِ داده و قراردادِ اسکیما",
+   "free": false
+  },
+  "darbast/t2-s04-versioning-data": {
+   "path": "/courses/darbast/lessons/t2/s04-versioning-data",
+   "title": "نسخه‌بندیِ داده",
+   "free": false
+  },
+  "darbast/t2-s05-labeling": {
+   "path": "/courses/darbast/lessons/t2/s05-labeling",
+   "title": "برچسب: کیفیت، توافق، هزینه",
+   "free": false
+  },
+  "darbast/t2-s06-persian-text-pipeline": {
+   "path": "/courses/darbast/lessons/t2/s06-persian-text-pipeline",
+   "title": "مسیرِ متنِ فارسی در مقیاس",
+   "free": false
+  },
+  "darbast/t2-s07-sampling-balance": {
+   "path": "/courses/darbast/lessons/t2/s07-sampling-balance",
+   "title": "نمونه‌گیری و توازن، بدونِ نشتی",
+   "free": false
+  },
+  "darbast/t2-s08-privacy-in-pipeline": {
+   "path": "/courses/darbast/lessons/t2/s08-privacy-in-pipeline",
+   "title": "حریمِ خصوصی در مسیرِ داده",
+   "free": false
+  },
+  "darbast/t2-s09-project-pipeline": {
+   "path": "/courses/darbast/lessons/t2/s09-project-pipeline",
+   "title": "پروژه: یک مسیرِ دادهٔ بازتولیدپذیر",
+   "free": false
+  },
+  "darbast/t3-s01-experiment-unit": {
+   "path": "/courses/darbast/lessons/t3/s01-experiment-unit",
+   "title": "آزمایش، به‌عنوان واحدِ کار",
+   "free": true
+  },
+  "darbast/t3-s02-tracking": {
+   "path": "/courses/darbast/lessons/t3/s02-tracking",
+   "title": "ردیابِ آزمایش، از صفر",
+   "free": false
+  },
+  "darbast/t3-s03-reproducibility": {
+   "path": "/courses/darbast/lessons/t3/s03-reproducibility",
+   "title": "بازتولیدپذیریِ واقعی",
+   "free": false
+  },
+  "darbast/t3-s04-hyperparameter-budget": {
+   "path": "/courses/darbast/lessons/t3/s04-hyperparameter-budget",
+   "title": "جست‌وجوی ابرپارامتر با بودجه",
+   "free": false
+  },
+  "darbast/t3-s05-honest-comparison": {
+   "path": "/courses/darbast/lessons/t3/s05-honest-comparison",
+   "title": "مقایسهٔ صادقانه",
+   "free": false
+  },
+  "darbast/t3-s06-model-registry": {
+   "path": "/courses/darbast/lessons/t3/s06-model-registry",
+   "title": "مدل به‌عنوان محصول: رجیستری",
+   "free": false
+  },
+  "darbast/t3-s07-offline-online-gap": {
+   "path": "/courses/darbast/lessons/t3/s07-offline-online-gap",
+   "title": "ارزیابیِ آفلاین دروغ می‌گوید",
+   "free": false
+  },
+  "darbast/t3-s08-project-lab-notebook": {
+   "path": "/courses/darbast/lessons/t3/s08-project-lab-notebook",
+   "title": "پروژه: دفترِ آزمایشِ یک مدل",
+   "free": false
+  },
+  "darbast/t4-s01-packaging-runtime": {
+   "path": "/courses/darbast/lessons/t4/s01-packaging-runtime",
+   "title": "بسته‌بندی برای اجرا",
+   "free": true
+  },
+  "darbast/t4-s02-service-design": {
+   "path": "/courses/darbast/lessons/t4/s02-service-design",
+   "title": "از تابع تا سرویس",
+   "free": false
+  },
+  "darbast/t4-s03-boundary-and-limits": {
+   "path": "/courses/darbast/lessons/t4/s03-boundary-and-limits",
+   "title": "مرزِ سرویس: کی، چقدر، و با چه کلیدی",
+   "free": false
+  },
+  "darbast/t4-s04-batch-and-queue": {
+   "path": "/courses/darbast/lessons/t4/s04-batch-and-queue",
+   "title": "کارِ دسته‌ای و صف",
+   "free": false
+  },
+  "darbast/t4-s05-caching": {
+   "path": "/courses/darbast/lessons/t4/s05-caching",
+   "title": "cache و پیش‌محاسبه",
+   "free": false
+  },
+  "darbast/t4-s06-progressive-release": {
+   "path": "/courses/darbast/lessons/t4/s06-progressive-release",
+   "title": "انتشارِ تدریجی",
+   "free": false
+  },
+  "darbast/t4-s07-failure-design": {
+   "path": "/courses/darbast/lessons/t4/s07-failure-design",
+   "title": "طرحِ شکست",
+   "free": false
+  },
+  "darbast/t4-s08-cost-in-production": {
+   "path": "/courses/darbast/lessons/t4/s08-cost-in-production",
+   "title": "هزینه در تولید",
+   "free": false
+  },
+  "darbast/t4-s09-project-deploy": {
+   "path": "/courses/darbast/lessons/t4/s09-project-deploy",
+   "title": "پروژه: استقرار با طرحِ برگشت",
+   "free": false
+  },
+  "darbast/t5-s01-what-to-watch": {
+   "path": "/courses/darbast/lessons/t5/s01-what-to-watch",
+   "title": "پایش: چه چیزی را باید دید",
+   "free": true
+  },
+  "darbast/t5-s02-drift": {
+   "path": "/courses/darbast/lessons/t5/s02-drift",
+   "title": "رانشِ داده و رانشِ مفهوم",
+   "free": false
+  },
+  "darbast/t5-s03-quality-without-labels": {
+   "path": "/courses/darbast/lessons/t5/s03-quality-without-labels",
+   "title": "کیفیت وقتی برچسب نداری",
+   "free": false
+  },
+  "darbast/t5-s04-alerting": {
+   "path": "/courses/darbast/lessons/t5/s04-alerting",
+   "title": "هشدار بدونِ خستگی",
+   "free": false
+  },
+  "darbast/t5-s05-feedback-loops": {
+   "path": "/courses/darbast/lessons/t5/s05-feedback-loops",
+   "title": "بازخوردِ کاربر به‌عنوان داده",
+   "free": false
+  },
+  "darbast/t5-s06-retraining": {
+   "path": "/courses/darbast/lessons/t5/s06-retraining",
+   "title": "بازآموزی: کِی و چطور",
+   "free": false
+  },
+  "darbast/t5-s07-incidents": {
+   "path": "/courses/darbast/lessons/t5/s07-incidents",
+   "title": "حادثه: تشخیص، مهار، گزارش",
+   "free": false
+  },
+  "darbast/t5-s08-project-monitor": {
+   "path": "/courses/darbast/lessons/t5/s08-project-monitor",
+   "title": "پروژه: پایش و بازآموزی",
+   "free": false
+  },
+  "darbast/t6-s01-repo-and-review": {
+   "path": "/courses/darbast/lessons/t6/s01-repo-and-review",
+   "title": "مخزن، شاخه، بازبینی",
+   "free": true
+  },
+  "darbast/t6-s02-ci-for-data-code": {
+   "path": "/courses/darbast/lessons/t6/s02-ci-for-data-code",
+   "title": "CI برای کدِ داده‌محور",
+   "free": false
+  },
+  "darbast/t6-s03-docs-that-survive": {
+   "path": "/courses/darbast/lessons/t6/s03-docs-that-survive",
+   "title": "مستنداتی که کهنه نمی‌شود",
+   "free": false
+  },
+  "darbast/t6-s04-risk-and-audit": {
+   "path": "/courses/darbast/lessons/t6/s04-risk-and-audit",
+   "title": "ریسک، ممیزی، ردِ تصمیم",
+   "free": false
+  },
+  "darbast/t6-s05-non-technical-stakeholders": {
+   "path": "/courses/darbast/lessons/t6/s05-non-technical-stakeholders",
+   "title": "کارِ با ذی‌نفعِ غیرفنی",
+   "free": false
+  },
+  "darbast/t6-s06-build-or-buy": {
+   "path": "/courses/darbast/lessons/t6/s06-build-or-buy",
+   "title": "بساز یا بخر",
+   "free": false
+  },
+  "darbast/t6-s07-capstone": {
+   "path": "/courses/darbast/lessons/t6/s07-capstone",
+   "title": "پروژهٔ نهایی: یک سامانهٔ کاملِ نگه‌داشتنی",
+   "free": false
+  },
+  "zharfa/t1-s01-tensors": {
+   "path": "/courses/zharfa/lessons/t1/s01-tensors",
+   "title": "tensor: چرا یک آرایهٔ دیگر لازم شد",
+   "free": true
+  },
+  "zharfa/t1-s02-autograd": {
+   "path": "/courses/zharfa/lessons/t1/s02-autograd",
+   "title": "autograd: مشتق را ماشین حساب می‌کند",
+   "free": true
+  },
+  "zharfa/t1-s03-gradient-descent": {
+   "path": "/courses/zharfa/lessons/t1/s03-gradient-descent",
+   "title": "gradient descent با دست",
+   "free": true
+  },
+  "zharfa/t1-s04-first-network": {
+   "path": "/courses/zharfa/lessons/t1/s04-first-network",
+   "title": "اولین شبکه: از یک خط تا یک لایه",
+   "free": true
+  },
+  "zharfa/t1-s05-activation": {
+   "path": "/courses/zharfa/lessons/t1/s05-activation",
+   "title": "بدونِ تابعِ فعال‌سازی، شبکه فقط یک خط است",
+   "free": true
+  },
+  "zharfa/t1-s06-loss-optimizer": {
+   "path": "/courses/zharfa/lessons/t1/s06-loss-optimizer",
+   "title": "loss و optimizer",
+   "free": true
+  },
+  "zharfa/t1-s07-training-loop": {
+   "path": "/courses/zharfa/lessons/t1/s07-training-loop",
+   "title": "حلقهٔ آموزشِ کامل",
+   "free": true
+  },
+  "zharfa/t1-s08-training-fails": {
+   "path": "/courses/zharfa/lessons/t1/s08-training-fails",
+   "title": "loss پایین نمی‌آید: چک‌لیستِ واقعی",
+   "free": true
+  },
+  "zharfa/t1-s09-project-first-net": {
+   "path": "/courses/zharfa/lessons/t1/s09-project-first-net",
+   "title": "پروژه: یک شبکهٔ کامل روی دادهٔ واقعی",
+   "free": true
+  },
+  "zharfa/t2-s01-see-overfitting": {
+   "path": "/courses/zharfa/lessons/t2/s01-see-overfitting",
+   "title": "overfitting را با چشم ببین",
+   "free": true
+  },
+  "zharfa/t2-s02-regularization": {
+   "path": "/courses/zharfa/lessons/t2/s02-regularization",
+   "title": "جلوگیری از حفظ‌کردن",
+   "free": true
+  },
+  "zharfa/t2-s03-normalization": {
+   "path": "/courses/zharfa/lessons/t2/s03-normalization",
+   "title": "چرا شبکهٔ عمیق بدونِ این‌ها آموزش نمی‌بیند",
+   "free": true
+  },
+  "zharfa/t2-s04-learning-rate": {
+   "path": "/courses/zharfa/lessons/t2/s04-learning-rate",
+   "title": "مهم‌ترین hyperparameter",
+   "free": true
+  },
+  "zharfa/t2-s05-augmentation": {
+   "path": "/courses/zharfa/lessons/t2/s05-augmentation",
+   "title": "وقتی داده کم است",
+   "free": true
+  },
+  "zharfa/t2-s06-reproducibility": {
+   "path": "/courses/zharfa/lessons/t2/s06-reproducibility",
+   "title": "نتیجه‌ای که فردا هم همان است",
+   "free": true
+  },
+  "zharfa/t2-s07-experiments": {
+   "path": "/courses/zharfa/lessons/t2/s07-experiments",
+   "title": "آزمایشِ منظم: یک تغییر در هر بار",
+   "free": true
+  },
+  "zharfa/t2-s08-project-improve": {
+   "path": "/courses/zharfa/lessons/t2/s08-project-improve",
+   "title": "پروژه: بهبودِ مستند با پنج آزمایش",
+   "free": true
+  },
+  "zharfa/t3-s01-image-tensor": {
+   "path": "/courses/zharfa/lessons/t3/s01-image-tensor",
+   "title": "تصویر یعنی عدد",
+   "free": true
+  },
+  "zharfa/t3-s02-convolution": {
+   "path": "/courses/zharfa/lessons/t3/s02-convolution",
+   "title": "convolution: چرا لایهٔ تمام‌متصل جواب نمی‌دهد",
+   "free": false
+  },
+  "zharfa/t3-s03-cnn-architecture": {
+   "path": "/courses/zharfa/lessons/t3/s03-cnn-architecture",
+   "title": "معماریِ یک CNN",
+   "free": false
+  },
+  "zharfa/t3-s04-transfer-learning": {
+   "path": "/courses/zharfa/lessons/t3/s04-transfer-learning",
+   "title": "مدلِ آماده روی دادهٔ خودت",
+   "free": false
+  },
+  "zharfa/t3-s05-finetune-vs-freeze": {
+   "path": "/courses/zharfa/lessons/t3/s05-finetune-vs-freeze",
+   "title": "fine-tuning در برابرِ feature extraction",
+   "free": false
+  },
+  "zharfa/t3-s06-vision-pitfalls": {
+   "path": "/courses/zharfa/lessons/t3/s06-vision-pitfalls",
+   "title": "دام‌های دادهٔ تصویری",
+   "free": false
+  },
+  "zharfa/t3-s07-interpretability": {
+   "path": "/courses/zharfa/lessons/t3/s07-interpretability",
+   "title": "مدل به چه نگاه می‌کند",
+   "free": false
+  },
+  "zharfa/t3-s08-project-classifier": {
+   "path": "/courses/zharfa/lessons/t3/s08-project-classifier",
+   "title": "پروژه: طبقه‌بندِ تصویر روی دادهٔ خودت",
+   "free": false
+  },
+  "zharfa/t4-s01-text-to-numbers": {
+   "path": "/courses/zharfa/lessons/t4/s01-text-to-numbers",
+   "title": "متن به عدد",
+   "free": true
+  },
+  "zharfa/t4-s02-embedding-space": {
+   "path": "/courses/zharfa/lessons/t4/s02-embedding-space",
+   "title": "فضای embedding: معنا و سوگیری",
+   "free": false
+  },
+  "zharfa/t4-s03-sequence": {
+   "path": "/courses/zharfa/lessons/t4/s03-sequence",
+   "title": "ترتیب مهم است",
+   "free": false
+  },
+  "zharfa/t4-s04-attention": {
+   "path": "/courses/zharfa/lessons/t4/s04-attention",
+   "title": "attention: قلبِ ماجرا",
+   "free": false
+  },
+  "zharfa/t4-s05-transformer": {
+   "path": "/courses/zharfa/lessons/t4/s05-transformer",
+   "title": "بلوکِ transformer، تکه‌تکه",
+   "free": false
+  },
+  "zharfa/t4-s06-tokenizer": {
+   "path": "/courses/zharfa/lessons/t4/s06-tokenizer",
+   "title": "tokenizer: چرا فارسی گران است",
+   "free": false
+  },
+  "zharfa/t4-s07-train-tiny-lm": {
+   "path": "/courses/zharfa/lessons/t4/s07-train-tiny-lm",
+   "title": "یک مدلِ زبانیِ خیلی کوچک را خودت آموزش بده",
+   "free": false
+  },
+  "zharfa/t4-s08-finetune-text": {
+   "path": "/courses/zharfa/lessons/t4/s08-finetune-text",
+   "title": "fine-tune یک مدلِ آمادهٔ فارسی",
+   "free": false
+  },
+  "zharfa/t4-s09-project-text-model": {
+   "path": "/courses/zharfa/lessons/t4/s09-project-text-model",
+   "title": "پروژه: مدلِ متنِ فارسیِ خودت",
+   "free": false
+  },
+  "zharfa/t5-s01-llm-api": {
+   "path": "/courses/zharfa/lessons/t5/s01-llm-api",
+   "title": "API یک مدلِ بزرگ، از پایتون",
+   "free": true
+  },
+  "zharfa/t5-s02-structured-validated": {
+   "path": "/courses/zharfa/lessons/t5/s02-structured-validated",
+   "title": "خروجیِ ساختارمند و اعتبارسنجی‌شده",
+   "free": false
+  },
+  "zharfa/t5-s03-tool-calling": {
+   "path": "/courses/zharfa/lessons/t5/s03-tool-calling",
+   "title": "tool calling: مدل تابعِ تو را صدا می‌زند",
+   "free": false
+  },
+  "zharfa/t5-s04-rag-from-scratch": {
+   "path": "/courses/zharfa/lessons/t5/s04-rag-from-scratch",
+   "title": "RAG از صفر، بدونِ framework",
+   "free": false
+  },
+  "zharfa/t5-s05-rag-fails": {
+   "path": "/courses/zharfa/lessons/t5/s05-rag-fails",
+   "title": "RAG خراب می‌شود — کجا و چرا",
+   "free": false
+  },
+  "zharfa/t5-s06-evals": {
+   "path": "/courses/zharfa/lessons/t5/s06-evals",
+   "title": "eval: مهم‌ترین فصلِ این ترم",
+   "free": false
+  },
+  "zharfa/t5-s07-agents": {
+   "path": "/courses/zharfa/lessons/t5/s07-agents",
+   "title": "عامل: حلقهٔ فکر و عمل",
+   "free": false
+  },
+  "zharfa/t5-s08-cost-latency": {
+   "path": "/courses/zharfa/lessons/t5/s08-cost-latency",
+   "title": "هزینه، تأخیر، cache",
+   "free": false
+  },
+  "zharfa/t5-s09-safety": {
+   "path": "/courses/zharfa/lessons/t5/s09-safety",
+   "title": "ایمنی: prompt injection و دادهٔ حساس",
+   "free": false
+  },
+  "zharfa/t5-s10-project-rag": {
+   "path": "/courses/zharfa/lessons/t5/s10-project-rag",
+   "title": "پروژه: سامانهٔ RAG فارسی با eval",
+   "free": false
+  },
+  "zharfa/t6-s01-lora": {
+   "path": "/courses/zharfa/lessons/t6/s01-lora",
+   "title": "fine-tuning کارآمد: LoRA",
+   "free": true
+  },
+  "zharfa/t6-s02-quantization": {
+   "path": "/courses/zharfa/lessons/t6/s02-quantization",
+   "title": "quantization و مدلِ محلی",
+   "free": false
+  },
+  "zharfa/t6-s03-multimodal": {
+   "path": "/courses/zharfa/lessons/t6/s03-multimodal",
+   "title": "مدلِ چندوجهی در عمل",
+   "free": false
+  },
+  "zharfa/t6-s04-diffusion": {
+   "path": "/courses/zharfa/lessons/t6/s04-diffusion",
+   "title": "تولیدِ تصویر: diffusion",
+   "free": false
+  },
+  "zharfa/t6-s05-serving": {
+   "path": "/courses/zharfa/lessons/t6/s05-serving",
+   "title": "سرو کردنِ مدل",
+   "free": false
+  },
+  "zharfa/t6-s06-responsibility": {
+   "path": "/courses/zharfa/lessons/t6/s06-responsibility",
+   "title": "مسئولیتِ مهندس",
+   "free": false
+  },
+  "zharfa/t6-s07-capstone": {
+   "path": "/courses/zharfa/lessons/t6/s07-capstone",
+   "title": "پروژهٔ نهایی: یک سامانهٔ کامل",
+   "free": false
+  },
+  "sarnakh/t1-s01-first-cell": {
+   "path": "/courses/sarnakh/lessons/t1/s01-first-cell",
+   "title": "اولین سلول: پایتون در مرورگر",
+   "free": true
+  },
+  "sarnakh/t1-s02-values-variables": {
+   "path": "/courses/sarnakh/lessons/t1/s02-values-variables",
+   "title": "مقدار، متغیر، نوع",
+   "free": true
+  },
+  "sarnakh/t1-s03-lists": {
+   "path": "/courses/sarnakh/lessons/t1/s03-lists",
+   "title": "فهرست: وقتی یک مقدار کافی نیست",
+   "free": true
+  },
+  "sarnakh/t1-s04-dict": {
+   "path": "/courses/sarnakh/lessons/t1/s04-dict",
+   "title": "دیکشنری: داده‌ای که اسم دارد",
+   "free": true
+  },
+  "sarnakh/t1-s05-conditions": {
+   "path": "/courses/sarnakh/lessons/t1/s05-conditions",
+   "title": "شرط: کد تصمیم می‌گیرد",
+   "free": true
+  },
+  "sarnakh/t1-s06-loops": {
+   "path": "/courses/sarnakh/lessons/t1/s06-loops",
+   "title": "حلقه: کد تکرار می‌کند",
+   "free": true
+  },
+  "sarnakh/t1-s07-functions": {
+   "path": "/courses/sarnakh/lessons/t1/s07-functions",
+   "title": "تابع: به کدت اسم بده",
+   "free": true
+  },
+  "sarnakh/t1-s08-errors": {
+   "path": "/courses/sarnakh/lessons/t1/s08-errors",
+   "title": "خطا دشمن نیست: خواندنِ traceback",
+   "free": true
+  },
+  "sarnakh/t1-s09-ai-assistant": {
+   "path": "/courses/sarnakh/lessons/t1/s09-ai-assistant",
+   "title": "دستیارِ هوش مصنوعی: همکار، نه جایگزین",
+   "free": true
+  },
+  "sarnakh/t1-s10-notebook-truth": {
+   "path": "/courses/sarnakh/lessons/t1/s10-notebook-truth",
+   "title": "چرا نوت‌بوک دروغ می‌گوید",
+   "free": true
+  },
+  "sarnakh/t1-s11-project-text-tool": {
+   "path": "/courses/sarnakh/lessons/t1/s11-project-text-tool",
+   "title": "پروژه: یک ابزارِ متنیِ واقعی",
+   "free": true
+  },
+  "sarnakh/t2-s01-numpy": {
+   "path": "/courses/sarnakh/lessons/t2/s01-numpy",
+   "title": "چرا آرایه: اولین قدمِ کارِ داده",
+   "free": true
+  },
+  "sarnakh/t2-s02-vectorized": {
+   "path": "/courses/sarnakh/lessons/t2/s02-vectorized",
+   "title": "کارِ برداری: حلقه ننویس",
+   "free": true
+  },
+  "sarnakh/t2-s03-pandas": {
+   "path": "/courses/sarnakh/lessons/t2/s03-pandas",
+   "title": "DataFrame: جدولِ واقعی در پایتون",
+   "free": true
+  },
+  "sarnakh/t2-s04-select-filter": {
+   "path": "/courses/sarnakh/lessons/t2/s04-select-filter",
+   "title": "انتخاب، فیلتر، ستونِ تازه",
+   "free": true
+  },
+  "sarnakh/t2-s05-dirty-data": {
+   "path": "/courses/sarnakh/lessons/t2/s05-dirty-data",
+   "title": "دادهٔ کثیف: کارِ واقعی از اینجا شروع می‌شود",
+   "free": true
+  },
+  "sarnakh/t2-s06-groupby": {
+   "path": "/courses/sarnakh/lessons/t2/s06-groupby",
+   "title": "گروه‌بندی: از ردیف به بینش",
+   "free": true
+  },
+  "sarnakh/t2-s07-plot": {
+   "path": "/courses/sarnakh/lessons/t2/s07-plot",
+   "title": "نمودار: کدام شکل برای کدام سؤال",
+   "free": true
+  },
+  "sarnakh/t2-s08-eda": {
+   "path": "/courses/sarnakh/lessons/t2/s08-eda",
+   "title": "«اول داده را ببین»: تحلیلِ اکتشافی",
+   "free": true
+  },
+  "sarnakh/t2-s09-persian-text": {
+   "path": "/courses/sarnakh/lessons/t2/s09-persian-text",
+   "title": "دادهٔ متنیِ فارسی",
+   "free": true
+  },
+  "sarnakh/t2-s10-project-dataset": {
+   "path": "/courses/sarnakh/lessons/t2/s10-project-dataset",
+   "title": "پروژه: یک دیتاستِ واقعی، از فایلِ خام تا گزارش",
+   "free": true
+  },
+  "sarnakh/t3-s01-what-is-ml": {
+   "path": "/courses/sarnakh/lessons/t3/s01-what-is-ml",
+   "title": "یادگیری ماشین یعنی چه",
+   "free": true
+  },
+  "sarnakh/t3-s02-first-model": {
+   "path": "/courses/sarnakh/lessons/t3/s02-first-model",
+   "title": "اولین مدل: از داده تا پیش‌بینی",
+   "free": false
+  },
+  "sarnakh/t3-s03-baseline": {
+   "path": "/courses/sarnakh/lessons/t3/s03-baseline",
+   "title": "خطِ پایه: قبل از هر مدلی",
+   "free": false
+  },
+  "sarnakh/t3-s04-split-leakage": {
+   "path": "/courses/sarnakh/lessons/t3/s04-split-leakage",
+   "title": "نشتیِ داده: چرا عددت دروغ می‌گوید",
+   "free": false
+  },
+  "sarnakh/t3-s05-classification": {
+   "path": "/courses/sarnakh/lessons/t3/s05-classification",
+   "title": "طبقه‌بندی: جوابِ بله-خیر",
+   "free": false
+  },
+  "sarnakh/t3-s06-metrics": {
+   "path": "/courses/sarnakh/lessons/t3/s06-metrics",
+   "title": "accuracy دروغ می‌گوید",
+   "free": false
+  },
+  "sarnakh/t3-s07-pipeline": {
+   "path": "/courses/sarnakh/lessons/t3/s07-pipeline",
+   "title": "پیش‌پردازش بدونِ نشتی: Pipeline",
+   "free": false
+  },
+  "sarnakh/t3-s08-overfitting": {
+   "path": "/courses/sarnakh/lessons/t3/s08-overfitting",
+   "title": "حفظ‌کردن در برابرِ یادگرفتن: overfitting",
+   "free": false
+  },
+  "sarnakh/t3-s09-tuning": {
+   "path": "/courses/sarnakh/lessons/t3/s09-tuning",
+   "title": "تنظیمِ مدل بدونِ خراب‌کردنِ تست",
+   "free": false
+  },
+  "sarnakh/t3-s10-trees": {
+   "path": "/courses/sarnakh/lessons/t3/s10-trees",
+   "title": "درخت، جنگل، boosting",
+   "free": false
+  },
+  "sarnakh/t3-s11-error-analysis": {
+   "path": "/courses/sarnakh/lessons/t3/s11-error-analysis",
+   "title": "تحلیلِ خطا: به ردیف‌های غلط نگاه کن",
+   "free": false
+  },
+  "sarnakh/t3-s12-project-end-to-end": {
+   "path": "/courses/sarnakh/lessons/t3/s12-project-end-to-end",
+   "title": "پروژه: از سؤال تا مدلِ ارزیابی‌شده",
+   "free": false
+  },
+  "sarnakh/t4-s01-pretrained": {
+   "path": "/courses/sarnakh/lessons/t4/s01-pretrained",
+   "title": "مدلِ آماده یعنی چه",
+   "free": true
+  },
+  "sarnakh/t4-s02-hf-pipeline": {
+   "path": "/courses/sarnakh/lessons/t4/s02-hf-pipeline",
+   "title": "Hugging Face در سه خط",
+   "free": false
+  },
+  "sarnakh/t4-s03-api-key": {
+   "path": "/courses/sarnakh/lessons/t4/s03-api-key",
+   "title": "اولین فراخوانیِ API از پایتون",
+   "free": false
+  },
+  "sarnakh/t4-s04-structured-output": {
+   "path": "/courses/sarnakh/lessons/t4/s04-structured-output",
+   "title": "خروجیِ ساختارمند: از متن به داده",
+   "free": false
+  },
+  "sarnakh/t4-s05-embeddings": {
+   "path": "/courses/sarnakh/lessons/t4/s05-embeddings",
+   "title": "embedding: معنا به زبانِ عدد",
+   "free": false
+  },
+  "sarnakh/t4-s06-semantic-search": {
+   "path": "/courses/sarnakh/lessons/t4/s06-semantic-search",
+   "title": "جست‌وجوی معنایی، از پایه",
+   "free": false
+  },
+  "sarnakh/t4-s07-limits-cost": {
+   "path": "/courses/sarnakh/lessons/t4/s07-limits-cost",
+   "title": "توکن، هزینه، و مرزها",
+   "free": false
+  },
+  "sarnakh/t4-s08-project-ai-tool": {
+   "path": "/courses/sarnakh/lessons/t4/s08-project-ai-tool",
+   "title": "پروژه: یک دستیارِ پرسش‌وپاسخ روی متن‌های خودت",
+   "free": false
+  },
+  "sarnakh/t5-s01-reproducible": {
+   "path": "/courses/sarnakh/lessons/t5/s01-reproducible",
+   "title": "تکرارپذیری: نتیجه‌ای که فردا هم همان است",
+   "free": true
+  },
+  "sarnakh/t5-s02-notebook-to-script": {
+   "path": "/courses/sarnakh/lessons/t5/s02-notebook-to-script",
+   "title": "از نوت‌بوک به فایلِ .py",
+   "free": false
+  },
+  "sarnakh/t5-s03-git": {
+   "path": "/courses/sarnakh/lessons/t5/s03-git",
+   "title": "نسخه‌بندی: git از داخلِ Colab",
+   "free": false
+  },
+  "sarnakh/t5-s04-test": {
+   "path": "/courses/sarnakh/lessons/t5/s04-test",
+   "title": "تست: چرا کدِ داده هم تست می‌خواهد",
+   "free": false
+  },
+  "sarnakh/t5-s05-gradio": {
+   "path": "/courses/sarnakh/lessons/t5/s05-gradio",
+   "title": "رابط: مدلت را قابلِ‌استفاده کن",
+   "free": false
+  },
+  "sarnakh/t5-s06-spaces": {
+   "path": "/courses/sarnakh/lessons/t5/s06-spaces",
+   "title": "انتشار روی Hugging Face Spaces",
+   "free": false
+  },
+  "sarnakh/t5-s07-model-card": {
+   "path": "/courses/sarnakh/lessons/t5/s07-model-card",
+   "title": "صداقت بعد از انتشار",
+   "free": false
+  },
+  "sarnakh/t5-s08-capstone": {
+   "path": "/courses/sarnakh/lessons/t5/s08-capstone",
+   "title": "پروژهٔ پایانی: از سؤال تا اپِ منتشرشده",
+   "free": false
+  },
+  "risheh/t1-s01-what-is-number": {
+   "path": "/courses/risheh/lessons/t1/s01-what-is-number",
+   "title": "عدد یعنی چه؟",
+   "free": true
+  },
+  "risheh/t1-s02-place-value": {
+   "path": "/courses/risheh/lessons/t1/s02-place-value",
+   "title": "چرا ۱۰؟ ارزشِ مکانی",
+   "free": true
+  },
+  "risheh/t1-s03-add-subtract": {
+   "path": "/courses/risheh/lessons/t1/s03-add-subtract",
+   "title": "جمع و تفریق: دو روی یک سکه",
+   "free": true
+  },
+  "risheh/t1-s04-multiply": {
+   "path": "/courses/risheh/lessons/t1/s04-multiply",
+   "title": "ضرب یعنی چند بار",
+   "free": true
+  },
+  "risheh/t1-s05-divide": {
+   "path": "/courses/risheh/lessons/t1/s05-divide",
+   "title": "تقسیم: دو سؤالِ کاملاً متفاوت",
+   "free": true
+  },
+  "risheh/t1-s06-negatives": {
+   "path": "/courses/risheh/lessons/t1/s06-negatives",
+   "title": "آن‌سوی صفر",
+   "free": true
+  },
+  "risheh/t1-s07-order-operations": {
+   "path": "/courses/risheh/lessons/t1/s07-order-operations",
+   "title": "ترتیب عملیات، و اینکه چرا اصلاً لازم است",
+   "free": true
+  },
+  "risheh/t1-s08-powers": {
+   "path": "/courses/risheh/lessons/t1/s08-powers",
+   "title": "توان: ضربِ تکراری",
+   "free": true
+  },
+  "risheh/t1-s09-estimation-project": {
+   "path": "/courses/risheh/lessons/t1/s09-estimation-project",
+   "title": "پروژه: تخمین بزن، بعد بشمار",
+   "free": true
+  },
+  "risheh/t2-s01-fraction-is-number": {
+   "path": "/courses/risheh/lessons/t2/s01-fraction-is-number",
+   "title": "کسر یک عدد است، نه دو عدد",
+   "free": true
+  },
+  "risheh/t2-s02-fraction-add": {
+   "path": "/courses/risheh/lessons/t2/s02-fraction-add",
+   "title": "چرا مخرجِ مشترک؟",
+   "free": true
+  },
+  "risheh/t2-s03-fraction-multiply": {
+   "path": "/courses/risheh/lessons/t2/s03-fraction-multiply",
+   "title": "ضرب و تقسیمِ کسر",
+   "free": true
+  },
+  "risheh/t2-s04-decimals": {
+   "path": "/courses/risheh/lessons/t2/s04-decimals",
+   "title": "اعشار: همان ارزشِ مکانی، ادامه‌اش",
+   "free": true
+  },
+  "risheh/t2-s05-percent": {
+   "path": "/courses/risheh/lessons/t2/s05-percent",
+   "title": "درصد یعنی «از هر صد»",
+   "free": true
+  },
+  "risheh/t2-s06-percent-trap": {
+   "path": "/courses/risheh/lessons/t2/s06-percent-trap",
+   "title": "دامِ درصد: بالا و پایین قرینه نیستند",
+   "free": true
+  },
+  "risheh/t2-s07-ratio": {
+   "path": "/courses/risheh/lessons/t2/s07-ratio",
+   "title": "نسبت و تناسب",
+   "free": true
+  },
+  "risheh/t2-s08-rate-unit": {
+   "path": "/courses/risheh/lessons/t2/s08-rate-unit",
+   "title": "نرخ و واحد",
+   "free": true
+  },
+  "risheh/t2-s09-real-numbers-project": {
+   "path": "/courses/risheh/lessons/t2/s09-real-numbers-project",
+   "title": "پروژه: یک عددِ واقعی را کالبدشکافی کن",
+   "free": true
+  },
+  "risheh/t3-s01-variable": {
+   "path": "/courses/risheh/lessons/t3/s01-variable",
+   "title": "x عددِ مجهول نیست — یک جای خالی است",
+   "free": true
+  },
+  "risheh/t3-s02-equation-balance": {
+   "path": "/courses/risheh/lessons/t3/s02-equation-balance",
+   "title": "معادله یعنی ترازو",
+   "free": false
+  },
+  "risheh/t3-s03-solve-linear": {
+   "path": "/courses/risheh/lessons/t3/s03-solve-linear",
+   "title": "معادلهٔ خطی، قدم‌به‌قدم",
+   "free": false
+  },
+  "risheh/t3-s04-distribute-factor": {
+   "path": "/courses/risheh/lessons/t3/s04-distribute-factor",
+   "title": "باز کردن و فاکتور گرفتن",
+   "free": false
+  },
+  "risheh/t3-s05-inequality": {
+   "path": "/courses/risheh/lessons/t3/s05-inequality",
+   "title": "نامساوی، و آن یک استثنا",
+   "free": false
+  },
+  "risheh/t3-s06-two-unknowns": {
+   "path": "/courses/risheh/lessons/t3/s06-two-unknowns",
+   "title": "دو مجهول، دو معادله",
+   "free": false
+  },
+  "risheh/t3-s07-quadratic-intro": {
+   "path": "/courses/risheh/lessons/t3/s07-quadratic-intro",
+   "title": "وقتی مجهول به توان می‌رسد",
+   "free": false
+  },
+  "risheh/t3-s08-formulas": {
+   "path": "/courses/risheh/lessons/t3/s08-formulas",
+   "title": "فرمول: جبر در طبیعت",
+   "free": false
+  },
+  "risheh/t3-s09-modeling-project": {
+   "path": "/courses/risheh/lessons/t3/s09-modeling-project",
+   "title": "پروژه: یک وضعیتِ واقعی را به معادله ترجمه کن",
+   "free": false
+  },
+  "risheh/t4-s01-function-machine": {
+   "path": "/courses/risheh/lessons/t4/s01-function-machine",
+   "title": "تابع: ماشینِ ورودی-خروجی",
+   "free": true
+  },
+  "risheh/t4-s02-coordinate-plane": {
+   "path": "/courses/risheh/lessons/t4/s02-coordinate-plane",
+   "title": "صفحهٔ مختصات",
+   "free": false
+  },
+  "risheh/t4-s03-linear-function": {
+   "path": "/courses/risheh/lessons/t4/s03-linear-function",
+   "title": "تابعِ خطی: شیب و عرض از مبدأ",
+   "free": false
+  },
+  "risheh/t4-s04-slope-meaning": {
+   "path": "/courses/risheh/lessons/t4/s04-slope-meaning",
+   "title": "شیب یعنی چه، واقعاً",
+   "free": false
+  },
+  "risheh/t4-s05-transformations": {
+   "path": "/courses/risheh/lessons/t4/s05-transformations",
+   "title": "جابه‌جایی، کشیدن، برگرداندن",
+   "free": false
+  },
+  "risheh/t4-s06-quadratic-graph": {
+   "path": "/courses/risheh/lessons/t4/s06-quadratic-graph",
+   "title": "سهمی",
+   "free": false
+  },
+  "risheh/t4-s07-exponential": {
+   "path": "/courses/risheh/lessons/t4/s07-exponential",
+   "title": "رشدِ نمایی، و چرا شهود شکست می‌خورد",
+   "free": false
+  },
+  "risheh/t4-s08-log": {
+   "path": "/courses/risheh/lessons/t4/s08-log",
+   "title": "لگاریتم: توانِ وارونه",
+   "free": false
+  },
+  "risheh/t4-s09-graph-project": {
+   "path": "/courses/risheh/lessons/t4/s09-graph-project",
+   "title": "پروژه: یک دادهٔ واقعی را مدل کن",
+   "free": false
+  },
+  "risheh/t5-s01-angle-line": {
+   "path": "/courses/risheh/lessons/t5/s01-angle-line",
+   "title": "زاویه و خط",
+   "free": true
+  },
+  "risheh/t5-s02-triangle": {
+   "path": "/courses/risheh/lessons/t5/s02-triangle",
+   "title": "مثلث: ساده‌ترین شکلِ صُلب",
+   "free": false
+  },
+  "risheh/t5-s03-pythagoras": {
+   "path": "/courses/risheh/lessons/t5/s03-pythagoras",
+   "title": "فیثاغورس، با اثبات",
+   "free": false
+  },
+  "risheh/t5-s04-distance": {
+   "path": "/courses/risheh/lessons/t5/s04-distance",
+   "title": "فاصله در صفحه",
+   "free": false
+  },
+  "risheh/t5-s05-area-perimeter": {
+   "path": "/courses/risheh/lessons/t5/s05-area-perimeter",
+   "title": "مساحت و محیط",
+   "free": false
+  },
+  "risheh/t5-s06-circle": {
+   "path": "/courses/risheh/lessons/t5/s06-circle",
+   "title": "دایره و π",
+   "free": false
+  },
+  "risheh/t5-s07-trig-intro": {
+   "path": "/courses/risheh/lessons/t5/s07-trig-intro",
+   "title": "مثلثات: نسبت‌های یک مثلثِ قائم",
+   "free": false
+  },
+  "risheh/t5-s08-geometry-project": {
+   "path": "/courses/risheh/lessons/t5/s08-geometry-project",
+   "title": "پروژه: چیزی واقعی را اندازه بگیر",
+   "free": false
+  },
+  "risheh/t6-s01-counting": {
+   "path": "/courses/risheh/lessons/t6/s01-counting",
+   "title": "شمردن، قبل از احتمال",
+   "free": true
+  },
+  "risheh/t6-s02-probability": {
+   "path": "/courses/risheh/lessons/t6/s02-probability",
+   "title": "احتمال یعنی چه",
+   "free": false
+  },
+  "risheh/t6-s03-combine-events": {
+   "path": "/courses/risheh/lessons/t6/s03-combine-events",
+   "title": "«و» و «یا» در احتمال",
+   "free": false
+  },
+  "risheh/t6-s04-conditional": {
+   "path": "/courses/risheh/lessons/t6/s04-conditional",
+   "title": "احتمالِ شرطی، و بزرگ‌ترین دامِ ریاضی",
+   "free": false
+  },
+  "risheh/t6-s05-bayes": {
+   "path": "/courses/risheh/lessons/t6/s05-bayes",
+   "title": "قضیهٔ بیز: باور را به‌روز کن",
+   "free": false
+  },
+  "risheh/t6-s06-center-spread": {
+   "path": "/courses/risheh/lessons/t6/s06-center-spread",
+   "title": "میانگین، میانه، پراکندگی",
+   "free": false
+  },
+  "risheh/t6-s07-distributions": {
+   "path": "/courses/risheh/lessons/t6/s07-distributions",
+   "title": "توزیع: شکلِ داده",
+   "free": false
+  },
+  "risheh/t6-s08-sampling-lies": {
+   "path": "/courses/risheh/lessons/t6/s08-sampling-lies",
+   "title": "نمونه‌گیری، و چطور با آمار دروغ می‌گویند",
+   "free": false
+  },
+  "risheh/t6-s09-data-project": {
+   "path": "/courses/risheh/lessons/t6/s09-data-project",
+   "title": "پروژه: یک ادعای آماری را محاکمه کن",
+   "free": false
+  },
+  "risheh/t7-s01-vector": {
+   "path": "/courses/risheh/lessons/t7/s01-vector",
+   "title": "بردار: عدد که جهت دارد",
+   "free": true
+  },
+  "risheh/t7-s02-scale-norm": {
+   "path": "/courses/risheh/lessons/t7/s02-scale-norm",
+   "title": "طول و مقیاس",
+   "free": false
+  },
+  "risheh/t7-s03-dot-product": {
+   "path": "/courses/risheh/lessons/t7/s03-dot-product",
+   "title": "dot product: شبیه‌بودن، به زبانِ عدد",
+   "free": false
+  },
+  "risheh/t7-s04-matrix": {
+   "path": "/courses/risheh/lessons/t7/s04-matrix",
+   "title": "ماتریس: جدولی که کار می‌کند",
+   "free": false
+  },
+  "risheh/t7-s05-matrix-multiply": {
+   "path": "/courses/risheh/lessons/t7/s05-matrix-multiply",
+   "title": "ضربِ ماتریس، و چرا این‌طوری تعریف شده",
+   "free": false
+  },
+  "risheh/t7-s06-transformation": {
+   "path": "/courses/risheh/lessons/t7/s06-transformation",
+   "title": "ماتریس یعنی تبدیل",
+   "free": false
+  },
+  "risheh/t7-s07-system-matrix": {
+   "path": "/courses/risheh/lessons/t7/s07-system-matrix",
+   "title": "دستگاه معادلات، به زبانِ ماتریس",
+   "free": false
+  },
+  "risheh/t7-s08-eigen": {
+   "path": "/courses/risheh/lessons/t7/s08-eigen",
+   "title": "بردارهایی که جهتشان عوض نمی‌شود",
+   "free": false
+  },
+  "risheh/t7-s09-pca-project": {
+   "path": "/courses/risheh/lessons/t7/s09-pca-project",
+   "title": "پروژه: داده را فشرده کن",
+   "free": false
+  },
+  "risheh/t8-s01-rate-of-change": {
+   "path": "/courses/risheh/lessons/t8/s01-rate-of-change",
+   "title": "نرخِ تغییر، دقیق‌تر",
+   "free": true
+  },
+  "risheh/t8-s02-limit": {
+   "path": "/courses/risheh/lessons/t8/s02-limit",
+   "title": "حد: نزدیک‌شدن بدونِ رسیدن",
+   "free": false
+  },
+  "risheh/t8-s03-derivative": {
+   "path": "/courses/risheh/lessons/t8/s03-derivative",
+   "title": "مشتق: شیب در یک نقطه",
+   "free": false
+  },
+  "risheh/t8-s04-derivative-rules": {
+   "path": "/courses/risheh/lessons/t8/s04-derivative-rules",
+   "title": "قواعدِ مشتق‌گیری",
+   "free": false
+  },
+  "risheh/t8-s05-chain-rule": {
+   "path": "/courses/risheh/lessons/t8/s05-chain-rule",
+   "title": "قاعدهٔ زنجیره‌ای",
+   "free": false
+  },
+  "risheh/t8-s06-min-max": {
+   "path": "/courses/risheh/lessons/t8/s06-min-max",
+   "title": "کمینه و بیشینه",
+   "free": false
+  },
+  "risheh/t8-s07-partial-gradient": {
+   "path": "/courses/risheh/lessons/t8/s07-partial-gradient",
+   "title": "وقتی چند ورودی داری",
+   "free": false
+  },
+  "risheh/t8-s08-gradient-descent": {
+   "path": "/courses/risheh/lessons/t8/s08-gradient-descent",
+   "title": "gradient descent: از تپه سرازیر شو",
+   "free": false
+  },
+  "risheh/t8-s09-loss-function": {
+   "path": "/courses/risheh/lessons/t8/s09-loss-function",
+   "title": "تابعِ هزینه: «چقدر بد» را عدد کن",
+   "free": false
+  },
+  "risheh/t8-s10-entropy-crossentropy": {
+   "path": "/courses/risheh/lessons/t8/s10-entropy-crossentropy",
+   "title": "بی‌نظمی را عدد کن: آنتروپی و cross-entropy",
+   "free": false
+  },
+  "risheh/t8-s11-capstone": {
+   "path": "/courses/risheh/lessons/t8/s11-capstone",
+   "title": "پروژهٔ نهایی: یک مدل را با دست آموزش بده",
+   "free": false
+  },
+  "hamhoosh/t1-s01-first-conversation": {
+   "path": "/courses/hamhoosh/lessons/t1/s01-first-conversation",
+   "title": "با چه چیزی حرف می‌زنی؟ اولین گفت‌وگو",
+   "free": true
+  },
+  "hamhoosh/t1-s02-how-it-learns": {
+   "path": "/courses/hamhoosh/lessons/t1/s02-how-it-learns",
+   "title": "چطور یاد گرفت",
+   "free": true
+  },
+  "hamhoosh/t1-s03-tokens": {
+   "path": "/courses/hamhoosh/lessons/t1/s03-tokens",
+   "title": "توکن: واحدِ کارِ مدل",
+   "free": true
+  },
+  "hamhoosh/t1-s04-hallucination": {
+   "path": "/courses/hamhoosh/lessons/t1/s04-hallucination",
+   "title": "چرا مطمئن ولی غلط: توهم",
+   "free": true
+  },
+  "hamhoosh/t1-s05-limits": {
+   "path": "/courses/hamhoosh/lessons/t1/s05-limits",
+   "title": "مرزها: چه نمی‌داند و چه نباید ازش خواست",
+   "free": true
+  },
+  "hamhoosh/t1-s06-types": {
+   "path": "/courses/hamhoosh/lessons/t1/s06-types",
+   "title": "گونه‌های هوش مصنوعی",
+   "free": true
+  },
+  "hamhoosh/t1-s07-responsible-start": {
+   "path": "/courses/hamhoosh/lessons/t1/s07-responsible-start",
+   "title": "از همین حالا مسئولانه",
+   "free": true
+  },
+  "hamhoosh/t1-s08-interrogate-project": {
+   "path": "/courses/hamhoosh/lessons/t1/s08-interrogate-project",
+   "title": "پروژه: یک مدل را بازجویی کن",
+   "free": true
+  },
+  "hamhoosh/t2-s01-intent": {
+   "path": "/courses/hamhoosh/lessons/t2/s01-intent",
+   "title": "نیت، نه جادو",
+   "free": true
+  },
+  "hamhoosh/t2-s02-context": {
+   "path": "/courses/hamhoosh/lessons/t2/s02-context",
+   "title": "زمینه‌دادن",
+   "free": true
+  },
+  "hamhoosh/t2-s03-iterate": {
+   "path": "/courses/hamhoosh/lessons/t2/s03-iterate",
+   "title": "حلقهٔ تکرار",
+   "free": true
+  },
+  "hamhoosh/t2-s04-verify": {
+   "path": "/courses/hamhoosh/lessons/t2/s04-verify",
+   "title": "وارسی: مهم‌ترین مهارت",
+   "free": true
+  },
+  "hamhoosh/t2-s05-system": {
+   "path": "/courses/hamhoosh/lessons/t2/s05-system",
+   "title": "لحنِ ثابت و دستورِ سیستمی",
+   "free": true
+  },
+  "hamhoosh/t2-s06-tune": {
+   "path": "/courses/hamhoosh/lessons/t2/s06-tune",
+   "title": "کنترلِ خلاقیت، دقت و عمق",
+   "free": true
+  },
+  "hamhoosh/t2-s07-structured": {
+   "path": "/courses/hamhoosh/lessons/t2/s07-structured",
+   "title": "پرامپتِ ساختارمند و قابلِ‌استفادهٔ مجدد",
+   "free": true
+  },
+  "hamhoosh/t2-s08-antipatterns": {
+   "path": "/courses/hamhoosh/lessons/t2/s08-antipatterns",
+   "title": "دام‌ها و افسانه‌ها",
+   "free": true
+  },
+  "hamhoosh/t2-s09-assistant-project": {
+   "path": "/courses/hamhoosh/lessons/t2/s09-assistant-project",
+   "title": "پروژه: یک دستیارِ شخصی بساز",
+   "free": true
+  },
+  "hamhoosh/t3-s01-images": {
+   "path": "/courses/hamhoosh/lessons/t3/s01-images",
+   "title": "ساختِ تصویر با هوش مصنوعی",
+   "free": true
+  },
+  "hamhoosh/t3-s02-image-understanding": {
+   "path": "/courses/hamhoosh/lessons/t3/s02-image-understanding",
+   "title": "فهمِ تصویر",
+   "free": false
+  },
+  "hamhoosh/t3-s03-audio-video": {
+   "path": "/courses/hamhoosh/lessons/t3/s03-audio-video",
+   "title": "صدا و ویدیو",
+   "free": false
+  },
+  "hamhoosh/t3-s04-research": {
+   "path": "/courses/hamhoosh/lessons/t3/s04-research",
+   "title": "پژوهش با هوش مصنوعی",
+   "free": false
+  },
+  "hamhoosh/t3-s05-writing": {
+   "path": "/courses/hamhoosh/lessons/t3/s05-writing",
+   "title": "نوشتن و بازنویسی",
+   "free": false
+  },
+  "hamhoosh/t3-s06-study": {
+   "path": "/courses/hamhoosh/lessons/t3/s06-study",
+   "title": "یادگیری و درس‌خواندن",
+   "free": false
+  },
+  "hamhoosh/t3-s07-work": {
+   "path": "/courses/hamhoosh/lessons/t3/s07-work",
+   "title": "کارِ حرفه‌ای",
+   "free": false
+  },
+  "hamhoosh/t3-s08-coding-help": {
+   "path": "/courses/hamhoosh/lessons/t3/s08-coding-help",
+   "title": "کمکِ کدنویسی (بی‌آنکه برنامه‌نویس باشی)",
+   "free": false
+  },
+  "hamhoosh/t3-s09-workflow-project": {
+   "path": "/courses/hamhoosh/lessons/t3/s09-workflow-project",
+   "title": "پروژه: یک جریانِ کاریِ واقعی",
+   "free": false
+  },
+  "hamhoosh/t4-s01-training-deep": {
+   "path": "/courses/hamhoosh/lessons/t4/s01-training-deep",
+   "title": "آموزش، عمیق‌تر (بدون ریاضی)",
+   "free": true
+  },
+  "hamhoosh/t4-s02-embeddings": {
+   "path": "/courses/hamhoosh/lessons/t4/s02-embeddings",
+   "title": "از توکن تا معنا: embedding",
+   "free": false
+  },
+  "hamhoosh/t4-s03-context-memory": {
+   "path": "/courses/hamhoosh/lessons/t4/s03-context-memory",
+   "title": "حافظه و پنجرهٔ زمینه",
+   "free": false
+  },
+  "hamhoosh/t4-s04-rag": {
+   "path": "/courses/hamhoosh/lessons/t4/s04-rag",
+   "title": "RAG: دادنِ دانشِ تازه به مدل",
+   "free": false
+  },
+  "hamhoosh/t4-s05-agents": {
+   "path": "/courses/hamhoosh/lessons/t4/s05-agents",
+   "title": "عامل‌ها و ابزارها",
+   "free": false
+  },
+  "hamhoosh/t4-s06-local-vs-cloud": {
+   "path": "/courses/hamhoosh/lessons/t4/s06-local-vs-cloud",
+   "title": "مدلِ محلی در برابر ابری",
+   "free": false
+  },
+  "hamhoosh/t4-s07-persian-gap": {
+   "path": "/courses/hamhoosh/lessons/t4/s07-persian-gap",
+   "title": "شکافِ فارسی-انگلیسی",
+   "free": false
+  },
+  "hamhoosh/t4-s08-mental-model-project": {
+   "path": "/courses/hamhoosh/lessons/t4/s08-mental-model-project",
+   "title": "پروژه: نقشهٔ ذهنیِ یک پاسخ",
+   "free": false
+  },
+  "hamhoosh/t5-s01-api-idea": {
+   "path": "/courses/hamhoosh/lessons/t5/s01-api-idea",
+   "title": "API چیست: حرف‌زدنِ برنامه با مدل",
+   "free": true
+  },
+  "hamhoosh/t5-s02-first-call": {
+   "path": "/courses/hamhoosh/lessons/t5/s02-first-call",
+   "title": "اولین فراخوانی",
+   "free": false
+  },
+  "hamhoosh/t5-s03-from-js": {
+   "path": "/courses/hamhoosh/lessons/t5/s03-from-js",
+   "title": "از JavaScript صدا بزن",
+   "free": false
+  },
+  "hamhoosh/t5-s04-system-in-code": {
+   "path": "/courses/hamhoosh/lessons/t5/s04-system-in-code",
+   "title": "نقش و پارامتر در کد",
+   "free": false
+  },
+  "hamhoosh/t5-s05-structured-output": {
+   "path": "/courses/hamhoosh/lessons/t5/s05-structured-output",
+   "title": "خروجیِ ساختارمند",
+   "free": false
+  },
+  "hamhoosh/t5-s06-build-app": {
+   "path": "/courses/hamhoosh/lessons/t5/s06-build-app",
+   "title": "یک وب‌اپِ کوچکِ هوش‌مصنوعی‌دار",
+   "free": false
+  },
+  "hamhoosh/t5-s07-cost-limits": {
+   "path": "/courses/hamhoosh/lessons/t5/s07-cost-limits",
+   "title": "هزینه، سهمیه و مرزها",
+   "free": false
+  },
+  "hamhoosh/t5-s08-ship-project": {
+   "path": "/courses/hamhoosh/lessons/t5/s08-ship-project",
+   "title": "پروژه: ابزارِ هوش‌مصنوعیِ خودت را منتشر کن",
+   "free": false
+  },
+  "hamhoosh/t6-s01-deepfakes": {
+   "path": "/courses/hamhoosh/lessons/t6/s01-deepfakes",
+   "title": "دیپ‌فیک و رسانهٔ جعلی",
+   "free": true
+  },
+  "hamhoosh/t6-s02-misinformation": {
+   "path": "/courses/hamhoosh/lessons/t6/s02-misinformation",
+   "title": "دفاع در برابر بدْاطلاعات",
+   "free": false
+  },
+  "hamhoosh/t6-s03-detection-myth": {
+   "path": "/courses/hamhoosh/lessons/t6/s03-detection-myth",
+   "title": "افسانهٔ «تشخیصِ هوش مصنوعی»",
+   "free": false
+  },
+  "hamhoosh/t6-s04-bias": {
+   "path": "/courses/hamhoosh/lessons/t6/s04-bias",
+   "title": "سوگیری و انصاف",
+   "free": false
+  },
+  "hamhoosh/t6-s05-privacy-data": {
+   "path": "/courses/hamhoosh/lessons/t6/s05-privacy-data",
+   "title": "حریم خصوصی و دادهٔ تو",
+   "free": false
+  },
+  "hamhoosh/t6-s06-ownership": {
+   "path": "/courses/hamhoosh/lessons/t6/s06-ownership",
+   "title": "مالکیت و کپی‌رایتِ خروجی",
+   "free": false
+  },
+  "hamhoosh/t6-s07-work-future": {
+   "path": "/courses/hamhoosh/lessons/t6/s07-work-future",
+   "title": "کار، مهارت و مرزهای سالم",
+   "free": false
+  },
+  "hamhoosh/t6-s08-safety-ethics": {
+   "path": "/courses/hamhoosh/lessons/t6/s08-safety-ethics",
+   "title": "ایمنی و اخلاق، بدونِ موعظه",
+   "free": false
+  },
+  "hamhoosh/t6-s09-capstone": {
+   "path": "/courses/hamhoosh/lessons/t6/s09-capstone",
+   "title": "پروژهٔ نهایی: چیزی مسئولانه بساز و منتشر کن",
+   "free": false
+  }
+ }
+}

@@ -313,7 +313,7 @@ median = sorted -&gt; [10, 11, 12, 13, 500] -&gt; middle = 12
 <div dir="rtl">
 <p>یک مقدار پرت (<a href="12-glossary.html#term-outlier" class="term">outlier</a>، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ در بخش breakdown خروجی همین بخش، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.</p>
 <p><a id="variance-std"></a></p>
-<h3 id="variance-و-standard-deviation">Variance و standard deviation</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="variance-و-standard-deviation">Variance و standard deviation</h3>
 <p>این دو می‌گویند داده‌ها چقدر دور میانگین پخش شده‌اند. <strong><a href="12-glossary.html#term-standard-deviation" class="term">variance</a></strong> (واریانس) میانگین مربعِ فاصله‌ی داده‌ها از mean است و <strong>standard deviation</strong> (std یا انحراف معیار) جذر آن است، که واحدش با خود داده یکی است (اگر داده «کلمه» باشد، std هم «کلمه» است و variance «کلمه به توان دو»):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">values   = [2, 4, 4, 4, 5, 5, 7, 9]      mean = 5
@@ -326,7 +326,7 @@ variance = 32 / 8 = 4                    std  = 2
 <h3 id="percentile-و-quantile">Percentile و quantile</h3>
 <p><strong>Percentile</strong> (صدک) پنجاهم یعنی مقداری که نیمی از داده‌ها از آن کوچک‌ترند؛ p90 یعنی 90٪ داده‌ها کوچک‌تر از آن‌اند. <strong>quantile</strong> همان مفهوم است، با مقیاس 0 تا 1 به‌جای 0 تا 100 (یعنی quantile برابر 0.5 همان median است). مثال: برای ده عدد 1 تا 10، p25 چند است؟ ده عدد دقیقاً روی چارک 25٪ نمی‌افتند، پس باید بین دو عدد درون‌یابی (interpolation) کرد. <code>numpy</code> به‌طور پیش‌فرض درون‌یابی خطی می‌کند: جایگاه p25 (شمارش جایگاه‌ها از صفر شروع می‌شود) می‌شود <bdi><code>0.25 * (10 - 1) = 2.25</code></bdi>، یعنی بین عنصر سوم (جایگاه 2، مقدار 3) و چهارم (جایگاه 3، مقدار 4)، یک‌چهارم راه بعد از 3؛ پس 3.25. روش‌های دیگری هم هست که در <a href="07-quantile-suggestions.html">فصل 7</a> مقایسه شده‌اند. p25 و p50 و p75 را <strong>چارک</strong> (<a href="12-glossary.html#term-quartile" class="term">quartile</a>) می‌گویند (Q1 و Q2 و Q3). <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> فاصله‌ی p75 تا p25 است و نیمه‌ی میانیِ داده‌ها را می‌پوشاند. p90 و p99 برای «دُم» توزیع مهم‌اند؛ مثلاً برای تعیین سقف سرعت یا ظرفیت.</p>
 <p><a id="robust-statistics"></a></p>
-<h3 id="آمار-robust-mad-iqr-trimmed-mean-و-breakdown-point">آمار robust: MAD، IQR، trimmed mean و breakdown point</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s07-distributions" target="_blank" rel="noopener">توزیع: شکلِ داده</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="آمار-robust-mad-iqr-trimmed-mean-و-breakdown-point">آمار robust: MAD، IQR، trimmed mean و breakdown point</h3>
 <p>روشی را <strong>robust</strong> (مقاوم) می‌گوییم که با چند داده‌ی خراب یا پرت زود از کار نیفتد. سه ابزار اصلی:</p>
 <ul>
 <li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> (median absolute deviation): median قدرمطلقِ فاصله‌ی داده‌ها از median. جایگزین robust برای std است. اگر آن را در 1.4826 ضرب کنیم، با std یک توزیع نرمال قابل‌مقایسه می‌شود (در scipy با <code>scale=&quot;normal&quot;</code>). مثال: برای <bdi><code>[1, 2, 3, 4, 100]</code></bdi> median برابر 3 است، فاصله‌ها از آن <bdi><code>[2, 1, 0, 1, 97]</code></bdi> می‌شوند و median این فاصله‌ها، یعنی MAD، برابر 1 است؛ مقدار پرت 100 تقریباً اثری روی آن نگذاشت.</li>
@@ -476,10 +476,10 @@ label
 <p><a id="sec-2"></a></p>
 <h2 id="بخش-ب-احتمال-bayes-و-sigmoid">بخش ب: احتمال، Bayes و sigmoid</h2>
 <p><a id="probability"></a></p>
-<h3 id="احتمال-احتمال-شرطی-و-independence">احتمال، احتمال شرطی و independence</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s04-conditional" target="_blank" rel="noopener">احتمالِ شرطی، و بزرگ‌ترین دامِ ریاضی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="احتمال-احتمال-شرطی-و-independence">احتمال، احتمال شرطی و independence</h3>
 <p><strong>احتمال</strong> یک رویداد (event) یعنی نسبتی از موارد که آن رویداد اتفاق می‌افتد: <code>P(spam)</code> یعنی چند درصد پیامک‌ها <a href="12-glossary.html#term-spam-ham" class="term">spam</a> (پیام تبلیغاتی ناخواسته) هستند و بقیه، یعنی پیام‌های عادی، ham نام دارند. <strong><a href="12-glossary.html#term-probability" class="term">احتمال شرطی</a></strong> <code>P(A | B)</code> یعنی «احتمال A، به شرط اینکه B را دیده باشیم» و با <code>P(A and B) / P(B)</code> حساب می‌شود (یعنی از میان موردهایی که B دارند، چند درصدشان A هم دارند). دو رویداد <strong>مستقل</strong> (independent) هستند اگر دانستن یکی چیزی درباره‌ی دیگری نگوید: <code>P(A and B) = P(A) * P(B)</code>.</p>
 <p><a id="bayes"></a></p>
-<h3 id="قضیهی-bayes">قضیه‌ی Bayes</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="قضیهی-bayes">قضیه‌ی Bayes</h3>
 <p>معمولاً <code>P(word | spam)</code> را (یعنی «چند درصد پیام‌های spam این کلمه را دارند») می‌شود از داده شمرد، ولی چیزی که واقعاً می‌خواهیم <code>P(spam | word)</code> است («پیامی که این کلمه را دارد، با چه احتمالی spam است؟»). قضیه‌ی Bayes این دو را به هم وصل می‌کند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">P(spam | word) = P(word | spam) * P(spam) / P(word)
@@ -600,7 +600,7 @@ free=1 call=1 -&gt; z=+0.3 -&gt; P(spam)=0.574
 <p><a id="sec-3"></a></p>
 <h2 id="بخش-ج-n-gram-متن-را-عدد-کنیم">بخش ج: n-gram، متن را عدد کنیم</h2>
 <p><a id="vocabulary"></a></p>
-<h3 id="واژگان-ml-model-feature-label-parameter-hyperparameter">واژگان ML: model، feature، label، parameter، hyperparameter</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s09-persian-text" target="_blank" rel="noopener">دادهٔ متنیِ فارسی</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h3 id="واژگان-ml-model-feature-label-parameter-hyperparameter">واژگان ML: model، feature، label، parameter، hyperparameter</h3>
 <p>مدل یادگیری ماشین تابعی است که از <strong>featureها</strong> (ورودی‌های عددی، مثلاً تعداد <code>!</code> در یک پیام یا مدت مشتری‌بودن یک مشتری که در مجموعه‌داده‌ی Telco با نام <code>tenure</code> آمده) یک خروجی می‌سازد. در <strong><a href="12-glossary.html#term-supervised" class="term">supervised</a> learning</strong> (یادگیری با ناظر) برای هر نمونه یک <strong>label</strong> (برچسب، یعنی پاسخ درست؛ مثل spam یا ham) داریم و مدل یاد می‌گیرد پاسخ را حدس بزند. در <strong>unsupervised learning</strong> برچسب نداریم و به‌دنبال ساختار در داده می‌گردیم (مثل خوشه‌بندی یا تشخیص <a href="12-glossary.html#term-anomaly-detection" class="term">ناهنجاری</a>). <strong><a href="12-glossary.html#term-parameter" class="term">Parameter</a></strong> (پارامتر) چیزی است که مدل از داده یاد می‌گیرد، یعنی وزن‌ها و bias. <strong><a href="12-glossary.html#term-hyperparameter" class="term">Hyperparameter</a></strong> چیزی است که تو پیش از آموزش تنظیم می‌کنی (مثل <code>max_depth</code>، یعنی بیشینه‌ی عمق یک درخت تصمیم، یا <code>C</code>، یعنی قدرت تنظیم logistic regression) و باید با <a href="12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب شود. <strong>Training</strong> (آموزش) یعنی پیدا کردن parameterها از روی داده؛ <strong>inference</strong> (استنتاج) یعنی استفاده از مدل آموزش‌دیده برای پیش‌بینی روی داده‌های تازه.</p>
 <p><a id="ngram"></a></p>
 <h3 id="n-gram">n-gram</h3>
@@ -829,7 +829,7 @@ TimeSeriesSplit folds (train rows -&gt; test rows):
 <hr>
 <div dir="rtl">
 <p><a id="sec-5"></a></p>
-<h2 id="بخش-هـ-معیارهای-ارزیابی-baseline-و-seasonality">بخش هـ: معیارهای ارزیابی، baseline و seasonality</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="بخش-هـ-معیارهای-ارزیابی-baseline-و-seasonality">بخش هـ: معیارهای ارزیابی، baseline و seasonality</h2>
 <p><a id="confusion-matrix"></a></p>
 <h3 id="ماتریس-درهمریختگی-confusion-matrix">ماتریس درهم‌ریختگی (confusion matrix)</h3>
 <p>در طبقه‌بندی دودویی (دو کلاس) هر پیش‌بینی یکی از چهار حالت است: <strong>TP</strong> (spam بود و spam گفتیم)، <strong><a href="12-glossary.html#term-false-positive" class="term">FP</a></strong> (ham بود و اشتباهاً spam گفتیم)، <strong>FN</strong> (spam بود و آن را از دست دادیم)، <strong>TN</strong> (ham بود و ham گفتیم). معیارهای طبقه‌بندی (accuracy، precision، recall، F1) از همین چهار عدد ساخته می‌شوند. (در <code>sklearn</code> ترتیبِ <code>confusion_matrix(...).ravel()</code> همین است: <code>tn, fp, fn, tp</code>.)</p>
@@ -1133,7 +1133,7 @@ mean of last 7 days  MAE=  961.6 MASE=1.327
 </details>
 <div dir="rtl">
 <p><a id="sec-8"></a></p>
-<h2 id="چکلیست-قبل-از-رفتن-به-فصل-بعد">چک‌لیست قبل از رفتن به فصل بعد</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="چکلیست-قبل-از-رفتن-به-فصل-بعد">چک‌لیست قبل از رفتن به فصل بعد</h2>
 <ul>
 <li>می‌دانم چرا median و MAD از mean و std مقاوم‌ترند.</li>
 <li>می‌توانم <code>P(A | B)</code> را بشمارم و با Bayes برگردانم.</li>

@@ -208,7 +208,7 @@ z = +2  -&gt;  p = 0.881
 <li><strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a>:</strong> احتمال اینکه یک نظر ناراضیِ تصادفی نمره‌ی بالاتری از یک نظر راضیِ تصادفی بگیرد (0.5 یعنی شانسی، 1 یعنی کامل). <strong>PR-AUC</strong> (در scikit-learn: <code>average_precision_score</code>) خلاصه‌ی منحنی precision-recall است و وقتی کلاس مثبت کمیاب است آموزنده‌تر است.</li>
 </ul>
 <p><a id="calibration-methods"></a></p>
-<h3 id="سه-روش-calibration">سه روش calibration</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="سه-روش-calibration">سه روش calibration</h3>
 <p>هر سه یک <strong>نگاشت</strong> از نمره‌ی مدل به احتمال را روی داده‌ای یاد می‌گیرند که مدل با آن آموزش ندیده است:</p>
 <ul>
 <li><code>sigmoid</code> (<a href="12-glossary.html#term-platt" class="term">Platt scaling</a>): یک sigmoid دوپارامتری (یک شیب و یک جابه‌جایی). برای داده‌ی کم مناسب است و رتبه‌بندی را عوض نمی‌کند.</li>
@@ -644,7 +644,7 @@ at the tuned threshold, by star rating on the test slice (share of reviews route
   rating 10 (happy  ) n= 59601  routed share = false positive rate = 0.043
 </code></pre>
 <div dir="rtl">
-<h3 id="تحلیل-نتیجه">تحلیل نتیجه</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t5/s01-what-to-watch" target="_blank" rel="noopener">پایش: چه چیزی را باید دید</a><span class="more-course">از دوره‌ی داربست</span><span class="more-free">رایگان</span></p><h3 id="تحلیل-نتیجه">تحلیل نتیجه</h3>
 <ul>
 <li>آستانه‌ی تنظیم‌شده روی بخش calibration برابر <code>0.141</code> شد، نزدیک آستانه‌ی نظری <code>0.125</code>. وقتی احتمال‌ها calibrated باشند، <strong>هزینه‌ها خودشان آستانه را می‌دهند</strong> و جست‌وجوی پیچیده لازم نیست.</li>
 <li>روی تست (100,000 نظر، 17,536 ناراضی): «هیچ را نفرست» سود صفر دارد و «همه را بفرست» 40,288. آستانه‌ی 0.5 سود 76,999 می‌دهد (precision برابر 0.758 و recall برابر 0.657). آستانه‌ی تنظیم‌شده 101,559 می‌دهد، با precision کمتر (0.535) ولی recall بسیار بالاتر (0.944). یعنی با precision <strong>کمتر</strong> سود بیشتری گرفتیم، چون ارزش خالص رسیدن به یک مشتری ناراضی 7 برابر هزینه‌ی خواندن یک نظر اضافه است. آستانه‌ی نظری (0.125) تقریباً همان سود را می‌دهد (101,550).</li>
@@ -655,7 +655,7 @@ at the tuned threshold, by star rating on the test slice (share of reviews route
 <li><strong>نکته‌ی روش:</strong> مستندات scikit-learn هشدار می‌دهند که برای آموزش مدل و تنظیم آستانه نباید از همان داده استفاده کرد (خطر overfitting)، و برای <code>cv=&quot;prefit&quot;</code> یک مجموعه‌ی اعتبارسنجی جدید لازم است. ما همین کار را کردیم: مدل روی 2021 و 2022 آموزش دید، آستانه روی 2023 تنظیم شد و گزارش روی 2024 آمد. (امتیازی که روی خودِ داده‌ی تنظیم بهینه شده، همیشه خوش‌بینانه است.)</li>
 </ul>
 <p><a id="telco"></a></p>
-<h2 id="دادهی-دوم-جدولی-ریزش-مشتری-مخابرات-telco">داده‌ی دوم (جدولی): ریزش مشتری مخابرات (Telco)</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="دادهی-دوم-جدولی-ریزش-مشتری-مخابرات-telco">داده‌ی دوم (جدولی): ریزش مشتری مخابرات (Telco)</h2>
 <p>برای اینکه ببینیم نتیجه‌ها فقط مخصوص متن نیستند، همین کار را روی یک مجموعه‌داده‌ی جدولی انجام می‌دهیم: <strong>Telco Customer <a href="12-glossary.html#term-churn" class="term">Churn</a></strong> (7043 مشتری یک شرکت مخابراتی نمونه، 19 ویژگی مثل نوع قرارداد و مدت عضویت <code>tenure</code>، و برچسب <code>Churn</code> یعنی مشتری رفته است یا نه). مجوز خودِ داده در مخزن IBM اعلام نشده (مخزن Apache-2.0 است)، پس آن را فقط برای آموزش دانلود می‌کنیم. چون ستون تاریخ ندارد، نمی‌توانیم زمانی تقسیم کنیم و از <a href="12-glossary.html#term-split" class="term">split</a> تصادفی طبقه‌بندی‌شده (<code>stratified</code>: نسبت دو کلاس در هر بخش یکسان می‌ماند) استفاده می‌کنیم: 60٪ آموزش، 20٪ calibration و 20٪ تست. (11 ردیف <code>TotalCharges</code> خالی دارند. همه‌ی آن‌ها <code>tenure = 0</code> هستند، یعنی هنوز صورت‌حسابی صادر نشده؛ پس صفر مقدار درستی است.) این‌بار برای دیدن مشکل calibration از یک <strong><a href="12-glossary.html#term-decision-tree" class="term">random forest</a></strong> با درخت‌های کامل استفاده می‌کنیم (مجموعه‌ای از درخت‌های تصمیم که با هم رأی می‌دهند)، که برخلاف logistic regression معمولاً از قبل calibrated نیست.</p>
 <p>اسکریپت اصلی این بخش (<code>ch08_calibration.py</code>) سه تابع را از فایل کمکی <code>ch08_data.py</code> می‌گیرد، پس اول همان را بخوان. <code>load_telco</code> داده را می‌خواند و برچسب <code>Churn</code> را به 0 و 1 تبدیل می‌کند. <code>split_three</code> داده را طبقه‌بندی‌شده به سه بخش 60 و 20 و 20 درصد می‌شکند و هیچ ردیفی بین بخش‌ها مشترک نیست. <code>make_preprocessor</code> ستون‌های عددی را با <code>StandardScaler</code> مقیاس‌دهی می‌کند (هر ستون به میانگین 0 و انحراف معیار 1 می‌رسد تا ستون‌های بزرگ‌مقیاس مثل <code>TotalCharges</code> بر بقیه غالب نشوند) و ستون‌های دسته‌ای را با <code>OneHotEncoder</code> به چند ستون 0/1 تبدیل می‌کند (مثلاً «نوع قرارداد» با سه مقدار می‌شود سه ستون؛ <code>handle_unknown=&quot;ignore&quot;</code> یعنی اگر در داده‌ی تازه مقداری بیاید که هنگام آموزش نبود، خطا نده و همه‌ی ستون‌هایش را صفر بگذار).</p>
 </div>
@@ -846,7 +846,7 @@ raw forest, 5 quantile bins: mean_predicted -&gt; observed
 <li><strong>استفاده از <code>rating</code> به‌عنوان ویژگی:</strong> نشت.</li>
 </ul>
 <p><a id="sec-9"></a></p>
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 <p><strong>تمرین 1.</strong> فرض کن رسیدن به‌موقع به مشتری ناراضی فقط 3 واحد ارزش دارد (و خواندن نظر همچنان 1 واحد). آستانه‌ی نظری چقدر می‌شود؟</p>
 <details>
 <summary>راه‌حل</summary>

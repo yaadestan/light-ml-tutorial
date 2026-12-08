@@ -294,7 +294,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 </div>
 <div dir="rtl">
 <p><a id="sec-4"></a></p>
-<h2 id="4-نقشهی-گامهای-بعدی">4. نقشه‌ی گام‌های بعدی</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s10-trees" target="_blank" rel="noopener">درخت، جنگل، boosting</a><span class="more-course">از دوره‌ی سرنخ</span></p><h2 id="4-نقشهی-گامهای-بعدی">4. نقشه‌ی گام‌های بعدی</h2>
 <p>هر زیربخش چهار چیز دارد: <strong>چیست</strong>، <strong>کی ارزش دارد</strong>، <strong>چه هزینه‌ای دارد</strong>، و <strong>اولین قدم</strong>.</p>
 <p><a id="embeddings"></a></p>
 <h3 id="41-embedding-و-جستوجوی-نزدیکترین-همسایه">4.1 Embedding و جست‌وجوی نزدیک‌ترین همسایه</h3>
@@ -305,7 +305,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <li><strong>اولین قدم:</strong> یک مدل چندزبانه را بدون هیچ آموزشی روی یک نمونه‌ی کوچک از داده‌ی خودت امتحان کن: با کتابخانه‌ی Sentence Transformers (منابع؛ جزو وابستگی‌های این دوره نیست و PyTorch را هم نصب می‌کند، پس حجمش زیاد است) متن‌ها را به بردار تبدیل کن و شباهت کسینوسی (<a href="12-glossary.html#term-cosine" class="term">cosine</a>) جمله‌های هم‌معنی و غیرهم‌معنی را مقایسه کن. دو مدل چندزبانه که وجودشان را در Hugging Face بررسی کردیم: <code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code> (مجوز Apache-2.0) و <code>intfloat/multilingual-e5-small</code> (مجوز MIT). مجوز را همیشه در صفحه‌ی خود مدل ببین. برای جست‌وجوی سریع در میلیون‌ها بردار، کتابخانه‌ی FAISS هست؛ برای داده‌ی کوچک <code>NearestNeighbors</code> در scikit-learn کافی است.</li>
 </ul>
 <p><a id="transformers"></a></p>
-<h3 id="42-ترنسفورمر-کوچک-و-fine-tuning-برای-فارسی">4.2 ترنسفورمر کوچک و fine-tuning برای فارسی</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t4/s05-embeddings" target="_blank" rel="noopener">embedding: معنا به زبانِ عدد</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="42-ترنسفورمر-کوچک-و-fine-tuning-برای-فارسی">4.2 ترنسفورمر کوچک و fine-tuning برای فارسی</h3>
 <ul>
 <li><strong>چیست:</strong> <strong>ترنسفورمر</strong> (transformer) نوعی شبکه‌ی عصبی است که برای هر کلمه، کل جمله را در نظر می‌گیرد و به همین دلیل معمولاً می‌تواند نفی («اصلاً بد نبود») را بهتر از n-gram یاد بگیرد. <strong><a href="12-glossary.html#term-fine-tuning" class="term">fine-tuning</a></strong> یعنی یک مدل از پیش‌آموزش‌دیده را با داده‌ی برچسب‌خورده‌ی خودت کمی بیشتر آموزش بدهی.</li>
 <li><strong>کی ارزش دارد:</strong> وقتی خطاهای مدل سبک از نوع «فهم جمله» است (نفی، کنایه، ترتیب کلمات) و تحلیل خطا نشان می‌دهد ویژگی بهتری برای مدل سبک وجود ندارد. در <a href="project/05-errors-and-drift.html">پروژه‌ی واقعی</a> نمونه‌اش را دیدی: جمله‌هایی با «ولی» که شکایت‌شان از دست می‌رفت.</li>
@@ -313,14 +313,14 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <li><strong>اولین قدم:</strong> خانواده‌ی ParsBERT از گروه HooshvareLab در Hugging Face موجود است، مثلاً <code>HooshvareLab/bert-base-parsbert-uncased</code> که مقاله‌اش در arXiv با شماره‌ی 2005.12515 است. صفحه‌ی هر مدل را برای مجوز و داده‌ی آموزشی بخوان. قبل از fine-tuning، همان مدل A را به‌عنوان baseline نگه دار: اگر ترنسفورمر روی <strong>همان test</strong> چند نقطه بهتر نشد، نیازی به آن نیست.</li>
 </ul>
 <p><a id="llm-teacher"></a></p>
-<h3 id="43-مدل-زبانی-بزرگ-بهعنوان-برچسبزن-یا-معلم">4.3 مدل زبانی بزرگ به‌عنوان برچسب‌زن یا «معلم»</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t4/s08-finetune-text" target="_blank" rel="noopener">fine-tune یک مدلِ آمادهٔ فارسی</a><span class="more-course">از دوره‌ی ژرفا</span></p><h3 id="43-مدل-زبانی-بزرگ-بهعنوان-برچسبزن-یا-معلم">4.3 مدل زبانی بزرگ به‌عنوان برچسب‌زن یا «معلم»</h3>
 <ul>
 <li><strong>چیست:</strong> یک مدل زبانی بزرگ (LLM) را نه برای سرویس‌دهی، بلکه برای <strong>برچسب‌زدن</strong> استفاده کنی: هزار نظر را به آن می‌دهی تا برچسب بزند، یک نمونه‌ی کوچک را خودت چک می‌کنی، و بعد یک مدل سبک را روی برچسب‌ها آموزش می‌دهی. به این کار در ادبیات <strong>distillation</strong> یا «تقطیر دانش» می‌گویند: معلم بزرگ، شاگرد کوچک.</li>
 <li><strong>کی ارزش دارد:</strong> وقتی داده‌ی برچسب‌خورده نداری ولی داده‌ی بدون برچسب زیاد داری، یا وقتی برچسب‌زدن با دست گران است. این ایده با فلسفه‌ی کل این دوره سازگار است: هوش گران فقط در مرحله‌ی ساخت، مدل کوچک در سرویس.</li>
 <li><strong>هزینه و خطر:</strong> خود برچسب‌ها هم خطا دارند. برچسب‌های LLM را <strong>همیشه</strong> با یک نمونه‌ی انسانی بسنج و ارزیابی نهایی را فقط روی برچسب انسانی انجام بده؛ وگرنه معیار و مدل هر دو از یک منبع خطا می‌خورند. داده‌ی شخصی را هم قبل از فرستادن به هر سرویس بیرونی مخفی (mask) کن (<a href="09-model-lifecycle.html">فصل 9</a>).</li>
 <li><strong>اولین قدم:</strong> 200 نمونه را دستی برچسب بزن، همان‌ها را به LLM بده، و توافق (agreement) را حساب کن (ساده‌ترین شکل: چند درصد موردها برچسب انسان و LLM یکی است). اگر توافق پایین است، مشکل از تعریف برچسب است، نه مدل. ایده‌ی نزدیک به آن، <strong>weak supervision</strong> (نظارت ضعیف) است: ترکیب چندین برچسب‌زن پرخطا (rule، لغت‌نامه، LLM) در یک برچسب بهتر؛ مقاله‌ی Snorkel در منابع هست.</li>
 </ul>
-<h3 id="44-سری-زمانی-مدل-عمیق-یا-آماری">4.4 سری زمانی: مدل عمیق یا آماری؟</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t5/s01-llm-api" target="_blank" rel="noopener">API یک مدلِ بزرگ، از پایتون</a><span class="more-course">از دوره‌ی ژرفا</span><span class="more-free">رایگان</span></p><h3 id="44-سری-زمانی-مدل-عمیق-یا-آماری">4.4 سری زمانی: مدل عمیق یا آماری؟</h3>
 <p>برای <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a> هم همان پله‌ها برقرار است. در <a href="05-forecasting.html">فصل 5</a> روی PM2.5 تهران دیدی که یک مدل سبک (<a href="12-glossary.html#term-ridge" class="term">ridge</a> روی ویژگی‌های تقویمی و سطح اخیر) با <a href="12-glossary.html#term-mase" class="term">WAPE</a> برابر 0.267 از <code>AutoETS</code> (0.330) و از <a href="12-glossary.html#term-naive" class="term">naive</a> (0.319) بهتر بود، و روی داده‌ی دوچرخه‌ها <code>AutoETS</code> برنده شد. یعنی «بهترین روش» به داده بستگی دارد و فقط <a href="12-glossary.html#term-backtest" class="term">backtest</a> می‌تواند تصمیم بگیرد. در مقاله‌ی Zeng و همکاران (&quot;Are Transformers Effective for Time Series Forecasting?&quot;) یک مدل خطی تک‌لایه در پیش‌بینی بلندمدت روی 9 مجموعه‌داده‌ی واقعی از ترنسفورمرهای مقایسه‌شده بهتر بود. این یک نتیجه برای یک خانواده از مسئله‌هاست، نه قانون کلی؛ ولی یادآوری خوبی است که مدل ساده را باید جدی گرفت.</p>
 <p><strong>کی سراغ مدل عمیق بروی:</strong> هزاران سری مرتبط داری، متغیرهای کمکی غنی داری، و backtest منصفانه نشان داده از سبک‌ترین رقیب (naive، <a href="12-glossary.html#term-ets" class="term">ETS</a>، ridge) به‌طور پایدار بهتر است. اگر همه‌ی این‌ها برقرار نیست، همان <code>statsforecast</code> و یک مدل سبک کافی است.</p>
 <p><a id="mlops"></a></p>
@@ -357,7 +357,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 </code></pre>
 <div dir="rtl">
 <p><a id="sec-6"></a></p>
-<h2 id="6-چکلیست-باید-از-مدل-سبک-فراتر-بروم">6. چک‌لیست: «باید از مدل سبک فراتر بروم؟»</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="6-چکلیست-باید-از-مدل-سبک-فراتر-بروم">6. چک‌لیست: «باید از مدل سبک فراتر بروم؟»</h2>
 <p>ردیف‌های 1 تا 4 همان چهار عدد بخش 1‌اند؛ ردیف‌های 5 و 6 آمادگی عملیاتی را می‌سنجند. فقط وقتی «بله» بگو که <strong>همه‌ی</strong> ردیف‌ها برقرار باشند.</p>
 <div class="table-wrap"><table><thead>
 <tr>
@@ -547,7 +547,7 @@ X_train, X_cal, X_test, y_train, y_cal, y_test = split_three(X, y)
 </details>
 <div dir="rtl">
 <p><a id="sec-9"></a></p>
-<h2 id="9-جمعبندی">9. جمع‌بندی</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="9-جمعبندی">9. جمع‌بندی</h2>
 <ul>
 <li>هر پله‌ی بالاتر یک <strong>فرضیه</strong> است که باید روی همان test و همان معیار با پله‌ی قبل مقایسه شود.</li>
 <li>پیش از عوض کردن مدل، <strong>ویژگی‌ها و داده</strong> را بررسی کن؛ در آزمایش ما تغییر ویژگی (فشرده‌سازی با SVD) بیشتر از تغییر مدل اثر داشت.</li>

@@ -281,7 +281,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <p>یک نکته: <a href="../12-glossary.html#term-f1" class="term">F1</a> این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است، چون آن عدد با threshold بهترین F1 (0.43) بود و این‌جا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و <a href="../12-glossary.html#term-precision" class="term">precision</a> را پایین می‌آورد (<a href="04-threshold-and-calibration.html">چالش 4</a>).</p>
 <p>سطر آخر: یک <a href="../12-glossary.html#term-scorer" class="term">scorer</a> پایتونی که <strong>فقط از <code>model.json</code> می‌خواند</strong> دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است. سرعت یک نظر در Python با sklearn حدود 1 میلی‌ثانیه (در اجراهای ما بین 0.5 و 1.2) و با scorer مبتنی بر JSON حدود 0.8 میلی‌ثانیه (در اجراهای ما بین 0.35 و 0.8) است. این اعداد بین ماشین‌ها و اجراها تا حدود دو برابر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی و نسبت دو عدد مهم است.</p>
 <p><a id="sec-4"></a></p>
-<h2 id="قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</h2>
 <p>برای اجرای این بخش Node نسخه‌ی 24 یا بالاتر لازم است (<a href="../00-setup.html">فصل 0</a>). با <code>node --version</code> در ترمینال چک کن؛ باید <code>v24</code> یا بالاتر چاپ شود.</p>
 <p>سه فایل داریم: <code>router.ts</code> (هسته‌ی امتیازدهی)، <code>server.ts</code> (سرویس <a href="../12-glossary.html#term-http" class="term">HTTP</a>) و <code>router.test.ts</code> (تست‌ها). <code>router.ts</code> شش چیز را دقیقاً مثل Python انجام می‌دهد: نرمال‌سازی، کوتاه‌کردن حرف‌های تکراری (collapse؛ «عالیییی» می‌شود «عالیی»)، برش به 400 نویسه، ساخت n-gram‌ها، MurmurHash3 و جمع وزن‌ها.</p>
 <p>اگر TypeScript را می‌شناسی، این جدول را رد کن و مستقیم برو سراغ کد. اگر بیشتر Python بلدی، این جدول برای خواندن TypeScript کافی است؛ لازم نیست هر خط را حفظ کنی، هدف دیدن «همان کار Python با نوشتار دیگر» است.</p>
@@ -727,7 +727,7 @@ memory: rss 84 MB
 <div dir="rtl">
 <p>بارگذاری مدل چند میلی‌ثانیه است، امتیازدهی هر نظر کسری از میلی‌ثانیه (حدود 0.1 میلی‌ثانیه در اجرای ما) و حافظه‌ی کل فرایند (<code>rss</code>) حدود 84 مگابایت که بیشتر مال خود Node است. اعداد زمان بین اجراها تغییر می‌کنند؛ آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.</p>
 <p><a id="sec-5"></a></p>
-<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t6/s05-serving" target="_blank" rel="noopener">سرو کردنِ مدل</a><span class="more-course">از دوره‌ی ژرفا</span></p><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
 <li><strong>پیاده‌سازی تقریباً یکسان.</strong> اگر در normalize فقط یک نویسه فرق کند، یک n-gram به خانه‌ی دیگری می‌رود و جواب‌ها آرام آرام از هم دور می‌شوند. <a href="../12-glossary.html#term-golden-samples" class="term">golden test</a> برای همین است.</li>
 <li><strong>کوانتیزه‌کردن بدون اندازه‌گیری هزینه.</strong> هر مرحله‌ی کوچک‌سازی باید با معیار واقعی (اینجا هزینه) ارزیابی شود، نه با «حس» اینکه اندازه‌ی فایل مهم‌تر است.</li>
@@ -768,7 +768,7 @@ memory: rss 84 MB
 </div>
 <p><a id="sec-7"></a></p>
 <div dir="rtl">
-<h2 id="منابع">منابع</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="منابع">منابع</h2>
 </div>
 <div dir="rtl">
 <ul>

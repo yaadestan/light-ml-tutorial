@@ -158,7 +158,7 @@
 </ol>
 <p><strong><a href="12-glossary.html#term-percentile" class="term">Quantile</a></strong> دقیقاً همین را جواب می‌دهد. <code>P90</code> یعنی عددی که 90٪ مشاهده‌ها کمتر یا برابر آن بوده‌اند. فرمول «<a href="12-glossary.html#term-mean" class="term">میانگین</a> + 2 <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a>» فرض می‌کند داده تقریباً نرمال (زنگوله‌ای و متقارن) است و یک نقطه‌ی پرت آن را خراب می‌کند. Quantile هیچ فرضی درباره‌ی شکل توزیع نمی‌کند.</p>
 <p><a id="quantile-concepts"></a></p>
-<h2 id="چند-مفهوم-قبل-از-شروع">چند مفهوم قبل از شروع</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="چند-مفهوم-قبل-از-شروع">چند مفهوم قبل از شروع</h2>
 <p><strong>Percentile و quantile</strong> دو اسم برای یک چیزند: <code>P80</code> همان quantile با <code>q = 0.8</code> است و <code>P50</code> همان <a href="12-glossary.html#term-median" class="term">median</a>. مثال: ده عدد مصرف هفتگی داریم (هفته‌ی پنجم تعطیلات بود و خانه خالی). این‌ها را مرتب می‌کنیم و <code>P80</code> را حساب می‌کنیم:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">sorted: [ 4, 47, 48, 49, 50, 51, 52, 53, 54, 55 ]   (index 0..9)
@@ -476,7 +476,7 @@ exceed rate with the rounded levels: 0.067   (raw: 0.084)
 <p><strong><a href="12-glossary.html#term-standard-error" class="term">خطای استاندارد</a></strong> (standard error): با 1,434 روز تست، خطای استاندارد یک نرخ 10٪ حدود 0.008 است؛ یعنی نرخ اندازه‌گیری‌شده معمولاً در حدود ±0.01 دور از نرخ واقعی می‌افتد. اما این فرمول روزها را مستقل فرض می‌کند. روزهای پشت‌سرهم آلودگی مشابهی دارند (یک موج آلودگی چند روز می‌ماند)، پس عدم‌قطعیت واقعی بزرگ‌تر است. تفاوت‌های کوچک را جدی نگیر.</p>
 </blockquote>
 <p><a id="sec-5"></a></p>
-<h2 id="دادهی-دوم-انگلیسی-بودجهی-هفتگی-برق-یک-خانوار">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="دادهی-دوم-انگلیسی-بودجهی-هفتگی-برق-یک-خانوار">داده‌ی دوم (انگلیسی): بودجه‌ی هفتگی برق یک خانوار</h2>
 <p>روی داده‌ی فارسی دیدیم که «سطح» و «فصل» هر دو مهم‌اند. حالا همین ایده را روی مجموعه‌داده‌ی دیگری امتحان می‌کنیم تا ببینیم نتیجه تعمیم می‌یابد یا نه: <strong>Individual household electric power consumption</strong> (UCI، مجوز CC BY 4.0). این داده مربوط به یک خانه در فرانسه است، از دسامبر 2006 تا نوامبر 2010، با یک اندازه‌گیری در هر دقیقه (2,075,259 ردیف). سه sub-meter (کنتور فرعی) داریم که مصرف را به وات‌ساعت در دقیقه ثبت می‌کنند: آشپزخانه (<code>kitchen</code>)، رختشویی‌خانه (<code>laundry</code>: ماشین لباسشویی، خشک‌کن و یخچال)، آبگرمکن و تهویه‌ی مطبوع (<code>water_heater_ac</code>)؛ و <code>other</code> که از مصرف کل منهای سه‌تای بالا محاسبه می‌شود. حدود 1.25٪ دقیقه‌ها مقدار ندارند.</p>
 <p>دقیقه‌ها را به <strong>جمع هفتگی بر حسب کیلووات‌ساعت</strong> تبدیل می‌کنیم و یک هفته را فقط وقتی قبول می‌کنیم که دست‌کم 95٪ دقیقه‌هایش اندازه‌گیری شده باشد (چون <code>sum()</code> مقدارهای خالی را نادیده می‌گیرد و هفته‌ی ناقص مصرف کمِ جعلی نشان می‌داد). تاریخچه 2007 تا 2009 (152 هفته) و تست 2010 (42 هفته) است. هدف نرخ عبور 20٪ (<code>P80</code>) است و شش روش را با هم مقایسه می‌کنیم:</p>
 <ul>
@@ -708,7 +708,7 @@ First 5 test weeks, water_heater_ac:
 <li>نادیده‌گرفتن <a href="12-glossary.html#term-seasonality" class="term">seasonality</a> یا تغییر سطح؛ تغییر سطح را فقط پایش مداوم آشکار می‌کند.</li>
 </ul>
 <p><a id="sec-8"></a></p>
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 <p><strong>تمرین 1.</strong> بودجه‌ی <code>P95</code> (هدف نرخ عبور 5٪) را با پنجره‌ی 52 هفته برای برق خانوار بساز. به 5٪ می‌رسد؟</p>
 <details>
 <summary>راه‌حل</summary>

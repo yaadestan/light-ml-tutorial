@@ -223,6 +223,103 @@ function relatedHtml(src) {
   return `<section class="related" aria-label="ادامه‌ی یادگیری در یادستان"><p class="related-title">ادامه‌ی یادگیری در <a href="${yd('/', 'related-title', pageKey(src))}" target="_blank" rel="noopener">یادستان</a></p><div class="rel-grid">${cards}</div></section>`;
 }
 
+
+// Yaadestan catalogue (exported from Yaadestan's content snapshot; refresh it when its courses change).
+const YCAT = JSON.parse(readFileSync(join(SITE, 'yaadestan.json'), 'utf8'));
+
+// "More on this topic": a section whose heading matches a rule gets one link, at its end, to the
+// Yaadestan lesson on the same subject. Rules are tried in order; a lesson is linked once per page.
+const TOPICS = [
+  [/leakage|نشت/i, 'sarnakh/t3-s04-split-leakage'],
+  [/baseline|خط پایه/i, 'sarnakh/t3-s03-baseline'],
+  [/pipeline/i, 'sarnakh/t3-s07-pipeline'],
+  [/imbalance|class weight|توازن/i, 'darbast/t2-s07-sampling-balance'],
+  [/drift|رانش/i, 'darbast/t5-s02-drift'],
+  [/پایش|monitor/i, 'darbast/t5-s01-what-to-watch'],
+  [/registry|رجیستری|نسخه|version/i, 'darbast/t3-s06-model-registry'],
+  [/promotion|rollback|shadow|canary|استقرار|deploy|ارتقا/i, 'darbast/t4-s09-project-deploy'],
+  [/حریم|privacy|pseudonym/i, 'darbast/t2-s08-privacy-in-pipeline'],
+  [/offline|آفلاین/i, 'darbast/t3-s07-offline-online-gap'],
+  [/تست|golden/i, 'darbast/t1-s03-testing-ml'],
+  [/latency|سرعت|profil/i, 'darbast/t1-s06-profiling'],
+  [/blocking|پیچیدگی|big-o/i, 'bonyad/t1-s07-big-o'],
+  [/onnx|serve|سرویس/i, 'zharfa/t6-s05-serving'],
+  [/fine-tun|ترنسفورمر|transformer/i, 'zharfa/t4-s08-finetune-text'],
+  [/embedding/i, 'sarnakh/t4-s05-embeddings'],
+  [/llm|مدل زبانی|مدل‌های بزرگ/i, 'zharfa/t5-s01-llm-api'],
+  [/n-gram|توکن|token|نرمال|normaliz|متن فارسی/i, 'sarnakh/t2-s09-persian-text'],
+  [/کثیف|messy|clean|تمیز|گمشده|missing/i, 'sarnakh/t2-s05-dirty-data'],
+  [/eda|اکتشاف/i, 'sarnakh/t2-s08-eda'],
+  [/درخت|tree|boosting|forest|جنگل/i, 'sarnakh/t3-s10-trees'],
+  [/tuning|hyperparameter|cross-valid|اعتبارسنجی/i, 'sarnakh/t3-s09-tuning'],
+  [/طبقه‌بندی|classif/i, 'sarnakh/t3-s05-classification'],
+  [/شرطی|bayes|بیز/i, 'risheh/t6-s04-conditional'],
+  [/sigmoid|احتمال|probab|calibrat|کالیبر/i, 'risheh/t6-s02-probability'],
+  [/median|میانه|میانگین|mad|z-score|پراکندگی|انحراف/i, 'risheh/t6-s06-center-spread'],
+  [/percentile|quantile|صدک|توزیع|distribution|بازه/i, 'risheh/t6-s07-distributions'],
+  [/sampling|نمونه‌گیری|bootstrap/i, 'risheh/t6-s08-sampling-lies'],
+  [/لگاریتم|log-loss|log /i, 'risheh/t4-s08-log'],
+  [/numpy/i, 'sarnakh/t2-s01-numpy'],
+  [/vector|بردار|cosine|کسینوس|tf-idf|sparse|ماتریس|matrix/i, 'risheh/t7-s01-vector'],
+  [/gradient|گرادیان|مشتق|sgd/i, 'risheh/t8-s03-derivative'],
+  [/rolling|متحرک|window|پنجره/i, 'avand/t2-s08-window-frames'],
+  [/join|ادغام|merge/i, 'avand/t3-s01-inner-join'],
+  [/rule|قاعده/i, 'sarnakh/t3-s01-what-is-ml'],
+];
+const MAX_TOPIC_LINKS = 5;
+
+function topicLink(key, page) {
+  const lesson = YCAT.lessons[key];
+  const course = YCAT.courses[key.split('/')[0]];
+  if (!lesson || !course) return '';
+  const free = lesson.free ? '<span class="more-free">رایگان</span>' : '';
+  return `<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="${yd(lesson.path, 'topic', page)}" target="_blank" rel="noopener">${esc(lesson.title)}</a><span class="more-course">از دوره‌ی ${esc(course.title)}</span>${free}</p>`;
+}
+
+function adHtml(slug, page) {
+  const c = YCAT.courses[slug];
+  if (!c) return '';
+  const pitch = c.pitch.split(/(?<=[.!؟])\s/)[0];
+  const free = c.firstFree
+    ? `<a class="ad-free" href="${yd(c.firstFree.path, 'ad-free', page)}" target="_blank" rel="noopener">درس رایگان: ${esc(c.firstFree.title)}</a>`
+    : '';
+  return `<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · ${c.lessons} درس${c.free ? ` · ${c.free} درس رایگان` : ''}</span><p class="ad-title">${esc(c.full)}</p><p class="ad-pitch">${esc(pitch)}</p><div class="ad-actions"><a class="ad-cta" href="${yd(`/courses/${slug}`, 'ad', page)}" target="_blank" rel="noopener">دیدن دوره</a>${free}</div></div></aside>`;
+}
+
+// Adds the topic links and the mid-page course ads to a rendered page.
+function enrich(html, src) {
+  const page = pageKey(src);
+  const heads = [...html.matchAll(/<h([23]) id="([^"]*)">([\s\S]*?)<\/h\1>/g)].map((m) => ({
+    index: m.index,
+    level: Number(m[1]),
+    text: stripTags(m[3]),
+  }));
+  const inserts = []; // [position, html]
+  const used = new Set();
+  for (const [i, h] of heads.entries()) {
+    if (used.size >= MAX_TOPIC_LINKS) break;
+    const rule = TOPICS.find(([re, key]) => re.test(h.text) && !used.has(key));
+    if (!rule) continue;
+    const next = heads.slice(i + 1).find((n) => n.level <= Math.max(h.level, 3));
+    const end = next ? next.index : html.lastIndexOf('</div>') >= 0 ? html.lastIndexOf('</div>') : html.length;
+    used.add(rule[1]);
+    inserts.push([end, topicLink(rule[1], page)]);
+  }
+  // Mid-page ads: before the h2 at about 45% and 80% of the page's sections.
+  const h2s = heads.filter((h) => h.level === 2);
+  const featured = (RELATED[src] ?? []).find((k) => C[k][0] === 'course');
+  const adCourses = (RELATED[src] ?? []).filter((k) => C[k][0] === 'course' && k !== featured).map((k) => C[k][1]);
+  for (const fallback of ['sarnakh', 'darbast', 'risheh']) if (adCourses.length < 2 && !adCourses.includes(fallback) && C[featured]?.[1] !== fallback) adCourses.push(fallback);
+  const slots = h2s.length >= 5 ? [0.45, 0.8] : h2s.length >= 3 ? [0.6] : [];
+  slots.forEach((f, n) => {
+    const h = h2s[Math.min(h2s.length - 1, Math.max(1, Math.round(h2s.length * f)))];
+    if (h && adCourses[n]) inserts.push([h.index, adHtml(adCourses[n], page)]);
+  });
+  inserts.sort((a, b) => b[0] - a[0]);
+  for (const [at, block] of inserts) html = html.slice(0, at) + block + html.slice(at);
+  return html;
+}
+
 const TEMPLATE = readFileSync(join(SITE, 'template.html'), 'utf8');
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
@@ -234,7 +331,8 @@ for (const [i, p] of pages.entries()) {
   const rendered = md.render(p.text);
   // The featured block goes right before the first section heading, after the page's introduction.
   const at = rendered.indexOf('<h2');
-  const body = at < 0 ? rendered : rendered.slice(0, at) + featureHtml(p.src) + rendered.slice(at);
+  const withFeature = at < 0 ? rendered : rendered.slice(0, at) + featureHtml(p.src) + rendered.slice(at);
+  const body = enrich(withFeature, p.src);
   const base = posix.dirname(p.out);
   const up = base === '.' ? '' : '../';
   const link = (q) => (q ? `<a class="pager-${q === pages[i - 1] ? 'prev' : 'next'}" href="${posix.relative(base, q.out) || posix.basename(q.out)}"><span>${q === pages[i - 1] ? 'قبلی' : 'بعدی'}</span>${esc(q.title)}</a>` : '<span></span>');

@@ -106,7 +106,7 @@
 </div>
 <p><a id="ets"></a></p>
 <div dir="rtl">
-<h3 id="ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="ets-و-holt-winters-در-یک-پاراگراف">ETS و Holt-Winters در یک پاراگراف</h3>
 </div>
 <div dir="rtl">
 <p>مدل‌های <strong>ETS</strong> (سه حرف برای Error، <a href="12-glossary.html#term-seasonality" class="term">Trend</a> و Seasonal) یک «سطح» (level) نگه می‌دارند و آن را با <a href="12-glossary.html#term-mean" class="term">میانگین</a>‌گیری نمایی به‌روز می‌کنند: <code>level_new = α × y_today + (1 - α) × level_old</code>. یعنی سطح جدید ترکیبی از مقدار امروز و سطح قبلی است و <code>α</code> (عددی بین 0 و 1) تعیین می‌کند به مقدار امروز چقدر وزن بدهیم. اگر <code>α = 0.5</code> و مقدارها <code>10, 12, 11</code> باشند، سطح‌ها <code>10</code>، <code>11</code> و <code>11</code> می‌شوند و پیش‌بینی ساده همان آخرین سطح است (11). هرچه <code>α</code> بزرگ‌تر باشد، مدل زودتر به تغییرات واکنش نشان می‌دهد. اگر علاوه بر سطح، یک روند (trend) و یک الگوی فصلی (seasonal، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>) هم اضافه کنیم، به آن <strong>Holt-Winters</strong> می‌گوییم. هر جزء می‌تواند جمعی (A)، ضربی (M) یا غایب (N) باشد؛ پس <code>A,N,A</code> یعنی «خطای جمعی، بدون روند، فصل جمعی». کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند؛ معیارش <a href="12-glossary.html#term-aic" class="term">AIC</a> است (به‌طور دقیق‌تر AICc، نسخه‌ای از AIC که برای نمونه‌ی کم تصحیح شده)، نمره‌ای که کیفیت برازش را با پیچیدگی مدل جریمه می‌کند و هرچه کمتر باشد بهتر است.</p>
@@ -768,7 +768,7 @@ WAPE on Nowruz days (1-13 Farvardin) vs all other days
 </div>
 <p><a id="forecast-gate"></a></p>
 <div dir="rtl">
-<h2 id="5-forecast-gate-فقط-وقتی-نشان-بده-که-میارزد">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="5-forecast-gate-فقط-وقتی-نشان-بده-که-میارزد">5. forecast gate: فقط وقتی نشان بده که می‌ارزد</h2>
 </div>
 <div dir="rtl">
 <p>در یک محصول واقعی، پیش‌بینیِ بد گاهی از نبودِ پیش‌بینی بدتر است. <strong>forecast gate</strong> دروازه‌ای است که پیش‌بینی را فقط وقتی به کاربر نشان می‌دهد که مدل در چند پنجره‌ی اخیر (پنجره‌هایی که نتیجه‌شان کامل معلوم شده) دست‌کم 5 درصد از baseline بهتر بوده باشد. نکته‌ی ظریف: وقتی در origin شماره‌ی <code>j</code> تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه <strong>تمام شده‌اند</strong>. با <code>h = 7</code> و گام 7، پنجره‌ی <code>j-1</code> آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی <code>j</code> برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).</p>
@@ -998,7 +998,7 @@ conformal_recent coverage in Dec-Feb: 0.750  (n=180),  other months: 0.835  (n=5
 </div>
 <p><a id="enbpi"></a></p>
 <div dir="rtl">
-<h3 id="mapie-و-enbpi">MAPIE و EnbPI</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s07-distributions" target="_blank" rel="noopener">توزیع: شکلِ داده</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="mapie-و-enbpi">MAPIE و EnbPI</h3>
 </div>
 <div dir="rtl">
 <p>کتابخانه‌ی <strong>MAPIE</strong> (نسخه‌ی 1.6) روش‌های conformal را آماده دارد. برای سری زمانی از <code>TimeSeriesRegressor</code> با روش <code>enbpi</code> استفاده می‌کنیم. ایده‌ی آن چنین است: چند مدل روی نمونه‌های <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> ساخته می‌شود (bootstrap یعنی چند بار نمونه‌گیری با جایگذاری از داده‌ی آموزش تا چند مدل کمی متفاوت داشته باشیم؛ در سری زمانی نمونه‌ها را به‌صورت بلوک‌های پیوسته برمی‌داریم تا ترتیب زمانی به هم نریزد). خطای هر نقطه از مدل‌هایی گرفته می‌شود که آن نقطه را ندیده‌اند (خطای out-of-sample، یعنی خطا روی داده‌ی دیده‌نشده در آموزش). بازه برابر است با پیش‌بینی ± صدک آن خطاها. دو حالت را می‌سنجیم: یک بار <a href="12-glossary.html#term-calibration" class="term">calibrate</a> کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با <code>update</code> خطاها را جلو ببریم. اینجا پیش‌بینی <strong>یک‌روزه</strong> است و آخرین سال (از اول فروردین 1400) test است. اجرا: <code>uv run python code/ch05_mapie_enbpi.py</code>.</p>
@@ -1252,7 +1252,7 @@ cleaned+factor       0.151          0.375              0.147
 </div>
 <p><a id="sec-13"></a></p>
 <div dir="rtl">
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>کد همه‌ی تمرین‌ها در یک فایل است. بعد از تلاش خودت اجرایش کن: <code>uv run python code/ch05_exercises.py</code>.</p>

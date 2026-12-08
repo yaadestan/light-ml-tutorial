@@ -186,7 +186,7 @@ node code/ch10_score.ts
 </div>
 <p><a id="hashing-trick"></a></p>
 <div dir="rtl">
-<h2 id="2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</h2>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t2/s09-persian-text" target="_blank" rel="noopener">دادهٔ متنیِ فارسی</a><span class="more-course">از دوره‌ی سرنخ</span><span class="more-free">رایگان</span></p><h2 id="2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</h2>
 </div>
 <div dir="rtl">
 <p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> (مدلی که برای هر ویژگی یک وزن دارد و امتیاز را با جمع وزن‌دار می‌سازد؛ <a href="02-text-classification.html">فصل 2</a>) به یک بردار عددی نیاز دارد، نه متن. پس هر نظر را به <strong><a href="12-glossary.html#term-ngram" class="term">n-gram</a></strong> تبدیل می‌کنیم؛ n-gram یعنی تکه‌ی پشت‌سرهم از متن (<a href="01-stats-ml-fundamentals.html#ngram">مبانی</a>):</p>
@@ -292,7 +292,7 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 </code></pre>
 <p><a id="sec-6"></a></p>
 <div dir="rtl">
-<h2 id="3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 21 درس رایگان</span><p class="ad-title">ژرفا — خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</p><p class="ad-pitch">زیر سطحِ ابزارهایی که تا حالا فقط استفاده می‌کردی.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/zharfa/lessons/t1/s01-tensors" target="_blank" rel="noopener">درس رایگان: tensor: چرا یک آرایهٔ دیگر لازم شد</a></div></div></aside><h2 id="3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</h2>
 </div>
 <div dir="rtl">
 <p>قبل از مدل، «فاصله‌ی ما با واقعیت» را در داده صاف می‌کنیم:</p>
@@ -484,7 +484,7 @@ joblib.dump({<span class="hljs-string">&quot;model&quot;</span>: model, <span cl
 </code></pre>
 <div dir="rtl">
 <p>چند ساختار پایتون این فایل که شاید برایت تازه باشد: <code>next((t for t in ... if شرط), 0.99)</code> اولین مقداری را برمی‌گرداند که شرط را برقرار کند و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت). <code>lambda s: ...</code> تابع بی‌نام است (مثل arrow function). <code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است، فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک). <code>X @ W</code> ضرب ماتریسی است و <code>sparse.csr_array</code> ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است). <code>.T</code> ماتریس را ترانهاده می‌کند: ردیف‌ها و ستون‌ها جا عوض می‌کنند.</p>
-<h3 id="خروجی-واقعی">خروجی واقعی</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="خروجی-واقعی">خروجی واقعی</h3>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train rows 28570 | exact duplicates dropped 393 | test rows 2314 | test rows also in train (leak, dropped) 654 | frozen test 1660
 benchmark sha256: 16a837644586e4d5
@@ -727,7 +727,7 @@ golden samples: 205
 </div>
 <p><a id="sec-11"></a></p>
 <div dir="rtl">
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>خروجی اجرای واقعی <code>code/ch10_exercises.py</code> (همه با val، نه test):</p>

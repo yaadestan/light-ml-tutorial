@@ -125,21 +125,21 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 </div>
 <p><a id="seasonal-baseline"></a></p>
 <div dir="rtl">
-<h3 id="baseline-فصلی-یک-مقدار-معمول-برای-هر-سطل">baseline فصلی: یک مقدار معمول برای هر «سطل»</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="baseline-فصلی-یک-مقدار-معمول-برای-هر-سطل">baseline فصلی: یک مقدار معمول برای هر «سطل»</h3>
 </div>
 <div dir="rtl">
 <p>داده‌ی ما رفتار تکرارشونده دارد (به این می‌گوییم <strong><a href="12-glossary.html#term-seasonality" class="term">seasonality</a></strong>، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>): شب‌ها آلوده‌تر از بعدازظهرهاست و زمستان آلوده‌تر از بهار. راه ساده برای احتساب آن، <strong><a href="12-glossary.html#term-bucket" class="term">سطل</a>‌بندی</strong> (bucket) است. نقاط گذشته را بر اساس «ساعت × ماه» (یا «ساعت × روز هفته») دسته می‌کنیم و برای هر سطل یک median و یک MAD می‌گیریم. مثلاً سطل «ژانویه ساعت 18» فقط از نقطه‌های ساعت 18 ماه ژانویه‌ی سال‌های گذشته ساخته می‌شود؛ به چنین سطلی که بر پایه‌ی زمان ساخته شده <a href="12-glossary.html#term-seasonal-bucket" class="term">seasonal bucket</a> می‌گوییم. وقتی نقطه‌ی جدید می‌رسد، سطل خودش را پیدا می‌کنیم و فاصله را با median و MAD <strong>همان سطل</strong> می‌سنجیم. اینکه کدام سطل‌بندی درست است را از داده می‌فهمیم، نه از حدس؛ این همان کاری است که در اولین اسکریپت می‌کنیم.</p>
 </div>
 <p><a id="isolation-forest"></a></p>
 <div dir="rtl">
-<h3 id="isolationforest-در-چند-جمله">IsolationForest در چند جمله</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="isolationforest-در-چند-جمله">IsolationForest در چند جمله</h3>
 </div>
 <div dir="rtl">
 <p><a href="12-glossary.html#term-isolation-forest" class="term"><code>IsolationForest</code></a> از <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> یک مدل «بدون برچسب» است. تعداد زیادی درخت تصادفی می‌سازد که هر کدام داده را با برش‌های تصادفی تکه می‌کنند. نقطه‌ی عجیب با چند برش تنها می‌شود، پس زود جدا می‌شود. نقطه‌ی معمولی میان بقیه گم است و دیرتر جدا می‌شود. میانگین عمق جدا شدن، score را می‌سازد. مدل از مفهوم «ساعت» و «فصل» خبر ندارد مگر خودمان آن‌ها را به‌عنوان <strong><a href="12-glossary.html#term-feature" class="term">ویژگی</a></strong> (<code>feature</code>، یعنی ستون ورودی مدل) بدهیم.</p>
 </div>
 <p><a id="alert-recall"></a></p>
 <div dir="rtl">
-<h3 id="alert-false-alert-و-recall">alert، false alert و recall</h3>
+<p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s10-trees" target="_blank" rel="noopener">درخت، جنگل، boosting</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="alert-false-alert-و-recall">alert، false alert و recall</h3>
 </div>
 <div dir="rtl">
 <p>یک ناهنجاری واقعی معمولاً چند ساعت طول می‌کشد و چند ساعت پشت‌سرهم score بالا می‌دهد. اگر برای هر ساعت جداگانه alert بفرستیم، آدم‌ها را خسته می‌کنیم. پس ساعت‌های flag‌شده (یعنی ساعت‌هایی که score‌شان از آستانه بالاتر رفته) را که حداکثر 3 ساعت از هم فاصله دارند در <strong>یک alert</strong> ادغام می‌کنیم (3 ساعت یعنی یک وقفه‌ی کوتاه وسط یک رویداد را دو alert حساب نمی‌کنیم، ولی دو رویداد جدا را هم یکی نمی‌کنیم). با این تعریف دو عدد را اندازه می‌گیریم:</p>
@@ -717,7 +717,7 @@ Evening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1
 </div>
 <p><a id="sec-7"></a></p>
 <div dir="rtl">
-<h2 id="یک-baseline-برای-هر-entity-ایستگاهها">یک baseline برای هر entity: ایستگاه‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="یک-baseline-برای-هر-entity-ایستگاهها">یک baseline برای هر entity: ایستگاه‌ها</h2>
 </div>
 <div dir="rtl">
 <p>در عمل معمولاً فقط یک سری نداریم، بلکه یک سری <strong>برای هر کاربر، دستگاه یا ایستگاه</strong> داریم. به هر کدام می‌گوییم یک <strong>entity</strong>. سؤال این است: یک baseline مشترک بسازیم یا برای هر entity یکی؟ اینجا 13 ایستگاهی که حداقل 80 درصد ساعت‌هایشان پر است، entity ما هستند. هر ایستگاه 40 تزریق «یک ساعت <bdi>+120</bdi>» می‌گیرد. دو روش را مقایسه می‌کنیم: baseline مشترک (از ادغام همه‌ی ایستگاه‌ها) و baseline مجزا برای هر ایستگاه، با همان detector D. اجرا: <code>uv run python code/ch04_d_stations.py</code>. در جدول، «shared» یعنی baseline مشترک و «own» یعنی baseline مخصوص همان ایستگاه؛ <code>false/week</code> تعداد false alert در هفته و <code>recall</code> سهم تزریق‌هایی است که گرفته شد.</p>
@@ -1125,7 +1125,7 @@ Hard case: machine_temperature (5-min data) - window length x threshold
 </div>
 <p><a id="sec-11"></a></p>
 <div dir="rtl">
-<h2 id="تمرینها">تمرین‌ها</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>کد همه‌ی تمرین‌ها در یک فایل است. می‌توانی بعد از تلاش خودت اجرایش کنی: <code>uv run python code/ch04_exercises.py</code>. (توابع <code>load</code>، <code>split</code>، <code>inject</code> و <code>recall</code> از <code>ch04_b_detectors.py</code> می‌آیند؛ اگر خودت کد می‌نویسی همان‌ها را import کن.)</p>
