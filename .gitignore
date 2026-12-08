@@ -9,7 +9,7 @@
 *.joblib
 *.parquet
 !/datasets/**/*.parquet
-
+practice/
 # python
 .venv/
 __pycache__/

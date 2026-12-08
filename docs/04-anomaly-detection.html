@@ -429,11 +429,25 @@ spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6,
 <li><strong>E:</strong> <code>IsolationForest</code> با featureهای خام (مقدار، ساعت، روز هفته، ماه)</li>
 </ul>
 <p>اجرا: <code>uv run python code/ch04_b_detectors.py</code>. چند خط کد که شاید برایت تازه باشد:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">median_abs_deviation(..., scale=<span class="hljs-string">&quot;normal&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>همان «1.4826 × MAD» است که بالا گفتیم.</p>
 <ul>
-<li><code>median_abs_deviation(..., scale=&quot;normal&quot;)</code> همان «1.4826 × MAD» است که بالا گفتیم.</li>
 <li><code>.clip(lower=1.0)</code> کف MAD هر سطل را 1 میکروگرم می‌کند؛ اگر سطلی تصادفاً تقریباً بدون نوسان باشد، تقسیم بر عددی نزدیک صفر score را بی‌نهایت بزرگ نکند.</li>
-<li><code>-forest.score_samples(...)</code>: <code>IsolationForest</code> برای نقطه‌ی عادی عدد بزرگ‌تر می‌دهد، پس علامتش را برعکس می‌کنیم تا مثل بقیه «بزرگ‌تر = عجیب‌تر» باشد. <code>n_estimators=200</code> تعداد درخت‌هاست و <code>random_state=SEED</code> تصادف را تکرارپذیر می‌کند.</li>
-<li><code>lambda d, k=key, m=bmed, s=bmad: ...</code> در حلقه: <code>k=key</code> و بقیه مقدار همین دور حلقه را «قفل» می‌کنند. بدون آن، هر دو تابع C و D در آخر کار از سطل‌بندی دور آخر استفاده می‌کردند.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">-forest.score_samples(...)
+</code></pre>
+<div dir="rtl">
+<p><code>IsolationForest</code> برای نقطه‌ی عادی عدد بزرگ‌تر می‌دهد، پس علامتش را برعکس می‌کنیم تا مثل بقیه «بزرگ‌تر = عجیب‌تر» باشد. <code>n_estimators=200</code> تعداد درخت‌هاست و <code>random_state=SEED</code> تصادف را تکرارپذیر می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">lambda</span> d, k=key, m=bmed, s=bmad: ...
+</code></pre>
+<div dir="rtl">
+<p>در حلقه: <code>k=key</code> و بقیه مقدار همین دور حلقه را «قفل» می‌کنند. بدون آن، هر دو تابع C و D در آخر کار از سطل‌بندی دور آخر استفاده می‌کردند.</p>
+<ul>
 <li><code>inject(...)</code> به <code>length</code> ساعت پشت‌سرهم در <code>n</code> جای تصادفی (دست‌کم 72 ساعت از هم دور) <code>size</code> میکروگرم اضافه می‌کند و بازه‌های تزریق را برمی‌گرداند. <code>recall(...)</code> می‌شمارد کدام بازه‌ها دست‌کم با یک alert هم‌پوشانی دارند.</li>
 </ul>
 </div>

@@ -247,7 +247,17 @@ P(class) = 1 / (1 + exp(-score))
 دو ابزار برای آموزش این مدل داریم:
 
 - `LogisticRegression`: وزن‌ها را دقیق و قطعی پیدا می‌کند (الگوریتم بهینه‌سازش، یعنی `solver`، به‌طور پیش‌فرض `lbfgs` است). برای داده‌ی کوچک و متوسط عالی است.
-- `SGDClassifier(loss="log_loss")`: همان مدل logistic regression (آرگومان `loss="log_loss"` یعنی تابع زیان یا loss، معیاری که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش آن را کم می‌کند؛ `log_loss` همان معیار logistic regression است) را با stochastic [gradient descent](12-glossary.md#term-gradient-descent) می‌آموزد، یعنی داده را تکه‌تکه می‌بیند و وزن‌ها را کم‌کم اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است و با `partial_fit` یادگیری تدریجی را هم پشتیبانی می‌کند. در مستندات scikit-learn آمده که این کلاس چندکلاسه را به روش one-vs-all حل می‌کند.
+
+</div>
+
+```python
+SGDClassifier(loss="log_loss")
+```
+
+<div dir="rtl">
+
+همان مدل logistic regression (آرگومان `loss="log_loss"` یعنی تابع زیان یا loss، معیاری که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش آن را کم می‌کند؛ `log_loss` همان معیار logistic regression است) را با stochastic [gradient descent](12-glossary.md#term-gradient-descent) می‌آموزد، یعنی داده را تکه‌تکه می‌بیند و وزن‌ها را کم‌کم اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است و با `partial_fit` یادگیری تدریجی را هم پشتیبانی می‌کند. در مستندات scikit-learn آمده که این کلاس چندکلاسه را به روش one-vs-all حل می‌کند.
+
 
 هر دو یک پارامتر **[regularization](12-glossary.md#term-regularization)** دارند. regularization جریمه‌ای است که وزن‌ها را کوچک نگه می‌دارد تا مدل داده‌های آموزش را حفظ نکند (به [overfitting](01-stats-ml-fundamentals.md#overfitting) نگاه کن). در `LogisticRegression` پارامتر `C` است و `C` بزرگ‌تر یعنی مدل آزادتر. در `SGDClassifier` پارامتر `alpha` است و جهتش برعکس است: `alpha` بزرگ‌تر یعنی مدل ساده‌تر. در این فصل برای داده‌ی خبری از `SGDClassifier` استفاده می‌کنیم، چون 80 هزار عنوان دارد.
 
@@ -431,7 +441,17 @@ def precision_recall_at(y_true, proba, threshold: float) -> tuple[float, float, 
 - `alternate_sign=False` یعنی همه‌ی مقدارها نامنفی‌اند و وزن‌ها راحت‌تر خوانده می‌شوند. مقدار پیش‌فرض (`True`) با علامت <bdi>±1</bdi> اثر collision را در [میانگین](12-glossary.md#term-mean) خنثی می‌کند؛ ما سادگی را انتخاب کردیم.
 - `norm="l2"` طول بردار هر متن را 1 می‌کند تا متن‌های بلند فقط به‌خاطر طولشان امتیاز بزرگ نگیرند.
 - `HashingVectorizer` بی‌حالت ([stateless](12-glossary.md#term-stateless)) است: `fit` فقط پارامترها را چک می‌کند و چیزی یاد نمی‌گیرد.
-- `precision_recall_at(y_true, proba, threshold)` برای کلاس مثبت می‌شمارد چند پیام درست مثبت (TP)، مثبت اشتباه (FP) و مثبت‌ازدست‌رفته (FN) شده‌اند و از آن‌ها precision و recall را می‌سازد ([فصل 1](01-stats-ml-fundamentals.md#confusion-matrix)). `proba >= threshold` یعنی «اگر احتمال از آستانه کمتر نبود، مثبت بگو». اگر مخرج صفر شود (مثلاً هیچ پیامی مثبت اعلام نشده)، به‌جای خطا `nan` (یعنی «عدد نامعتبر») برمی‌گرداند.
+
+</div>
+
+```python
+precision_recall_at(y_true, proba, threshold)
+```
+
+<div dir="rtl">
+
+برای کلاس مثبت می‌شمارد چند پیام درست مثبت (TP)، مثبت اشتباه (FP) و مثبت‌ازدست‌رفته (FN) شده‌اند و از آن‌ها precision و recall را می‌سازد ([فصل 1](01-stats-ml-fundamentals.md#confusion-matrix)). `proba >= threshold` یعنی «اگر احتمال از آستانه کمتر نبود، مثبت بگو». اگر مخرج صفر شود (مثلاً هیچ پیامی مثبت اعلام نشده)، به‌جای خطا `nan` (یعنی «عدد نامعتبر») برمی‌گرداند.
+
 
 </div>
 

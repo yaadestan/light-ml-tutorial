@@ -268,10 +268,22 @@ CADENCES = {<span class="hljs-string">&quot;weekly&quot;</span>: <span class="hl
 </code></pre>
 <div dir="rtl">
 <p>اول کد را بخوان:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-meta">@dataclass(<span class="hljs-params">frozen=<span class="hljs-literal">True</span></span>)</span>
+</code></pre>
+<div dir="rtl">
+<p>یک کلاس ساده برای نگه‌داشتن چند مقدار کنار هم می‌سازد (<code>Cadence</code> شش فیلد دارد و بعد از ساخته‌شدن تغییر نمی‌کند). <code>Cadence | None</code> در امضای تابع یعنی «یا یک <code>Cadence</code> برمی‌گردد یا هیچ (<code>None</code>)».</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))
+</code></pre>
+<div dir="rtl">
+<p>تاریخ‌های تکراری را حذف و مرتب می‌کند. <code>toordinal()</code> هر تاریخ را به یک عدد صحیح (شماره‌ی روز) تبدیل می‌کند و <code>np.diff</code> تفاوت هر عدد با عدد قبلی را می‌دهد؛ همان فاصله‌ها (gap) به روز.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">np.<span class="hljs-built_in">abs</span>(gaps - period) &lt;= tol
+</code></pre>
+<div dir="rtl">
+<p>برای هر فاصله <code>True</code> یا <code>False</code> می‌دهد و <code>np.mean</code> روی آن‌ها سهمِ <code>True</code>ها را حساب می‌کند.</p>
 <ul>
-<li><code>@dataclass(frozen=True)</code> یک کلاس ساده برای نگه‌داشتن چند مقدار کنار هم می‌سازد (<code>Cadence</code> شش فیلد دارد و بعد از ساخته‌شدن تغییر نمی‌کند). <code>Cadence | None</code> در امضای تابع یعنی «یا یک <code>Cadence</code> برمی‌گردد یا هیچ (<code>None</code>)».</li>
-<li><code>sorted(set(dates))</code> تاریخ‌های تکراری را حذف و مرتب می‌کند. <code>toordinal()</code> هر تاریخ را به یک عدد صحیح (شماره‌ی روز) تبدیل می‌کند و <code>np.diff</code> تفاوت هر عدد با عدد قبلی را می‌دهد؛ همان فاصله‌ها (gap) به روز.</li>
-<li><code>np.abs(gaps - period) &lt;= tol</code> برای هر فاصله <code>True</code> یا <code>False</code> می‌دهد و <code>np.mean</code> روی آن‌ها سهمِ <code>True</code>ها را حساب می‌کند.</li>
 <li><code>CADENCES</code> اسم‌های آشنا را به روز برمی‌گرداند: 30.4 میانگین طول یک ماه (365.25 ÷ 12) و 91.3 میانگین طول یک فصل (365.25 ÷ 4) است، چون ماه‌ها طول ثابتی ندارند.</li>
 <li><code>label_period</code> دوره را به نزدیک‌ترین اسم آشنا می‌چسباند، اگر فرقشان بیشتر از 15٪ نباشد (مثلاً 31 روز فقط 0.6 روز با 30.4 فرق دارد، پس «monthly» می‌شود؛ 50 روز به هیچ اسمی نمی‌چسبد و می‌شود «every 50 days»).</li>
 <li><code>detect_cadence</code> همان <code>cadence_stats</code> است به‌اضافه‌ی دروازه: اگر <code>share_on_time</code> از 0.6 کمتر باشد <code>None</code> («نه») برمی‌گرداند.</li>

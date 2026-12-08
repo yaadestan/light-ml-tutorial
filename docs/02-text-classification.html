@@ -338,8 +338,12 @@ P(class) = 1 / (1 + exp(-score))
 <p>دو ابزار برای آموزش این مدل داریم:</p>
 <ul>
 <li><code>LogisticRegression</code>: وزن‌ها را دقیق و قطعی پیدا می‌کند (الگوریتم بهینه‌سازش، یعنی <code>solver</code>، به‌طور پیش‌فرض <code>lbfgs</code> است). برای داده‌ی کوچک و متوسط عالی است.</li>
-<li><code>SGDClassifier(loss=&quot;log_loss&quot;)</code>: همان مدل logistic regression (آرگومان <code>loss=&quot;log_loss&quot;</code> یعنی تابع زیان یا loss، معیاری که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش آن را کم می‌کند؛ <code>log_loss</code> همان معیار logistic regression است) را با stochastic <a href="12-glossary.html#term-gradient-descent" class="term">gradient descent</a> می‌آموزد، یعنی داده را تکه‌تکه می‌بیند و وزن‌ها را کم‌کم اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است و با <code>partial_fit</code> یادگیری تدریجی را هم پشتیبانی می‌کند. در مستندات scikit-learn آمده که این کلاس چندکلاسه را به روش one-vs-all حل می‌کند.</li>
 </ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>)
+</code></pre>
+<div dir="rtl">
+<p>همان مدل logistic regression (آرگومان <code>loss=&quot;log_loss&quot;</code> یعنی تابع زیان یا loss، معیاری که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش آن را کم می‌کند؛ <code>log_loss</code> همان معیار logistic regression است) را با stochastic <a href="12-glossary.html#term-gradient-descent" class="term">gradient descent</a> می‌آموزد، یعنی داده را تکه‌تکه می‌بیند و وزن‌ها را کم‌کم اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است و با <code>partial_fit</code> یادگیری تدریجی را هم پشتیبانی می‌کند. در مستندات scikit-learn آمده که این کلاس چندکلاسه را به روش one-vs-all حل می‌کند.</p>
 <p>هر دو یک پارامتر <strong><a href="12-glossary.html#term-regularization" class="term">regularization</a></strong> دارند. regularization جریمه‌ای است که وزن‌ها را کوچک نگه می‌دارد تا مدل داده‌های آموزش را حفظ نکند (به <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a> نگاه کن). در <code>LogisticRegression</code> پارامتر <code>C</code> است و <code>C</code> بزرگ‌تر یعنی مدل آزادتر. در <code>SGDClassifier</code> پارامتر <code>alpha</code> است و جهتش برعکس است: <code>alpha</code> بزرگ‌تر یعنی مدل ساده‌تر. در این فصل برای داده‌ی خبری از <code>SGDClassifier</code> استفاده می‌کنیم، چون 80 هزار عنوان دارد.</p>
 </div>
 <p><a id="normalize-fa"></a></p>
@@ -549,8 +553,12 @@ _SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string
 <li><code>alternate_sign=False</code> یعنی همه‌ی مقدارها نامنفی‌اند و وزن‌ها راحت‌تر خوانده می‌شوند. مقدار پیش‌فرض (<code>True</code>) با علامت <bdi>±1</bdi> اثر collision را در <a href="12-glossary.html#term-mean" class="term">میانگین</a> خنثی می‌کند؛ ما سادگی را انتخاب کردیم.</li>
 <li><code>norm=&quot;l2&quot;</code> طول بردار هر متن را 1 می‌کند تا متن‌های بلند فقط به‌خاطر طولشان امتیاز بزرگ نگیرند.</li>
 <li><code>HashingVectorizer</code> بی‌حالت (<a href="12-glossary.html#term-stateless" class="term">stateless</a>) است: <code>fit</code> فقط پارامترها را چک می‌کند و چیزی یاد نمی‌گیرد.</li>
-<li><code>precision_recall_at(y_true, proba, threshold)</code> برای کلاس مثبت می‌شمارد چند پیام درست مثبت (TP)، مثبت اشتباه (FP) و مثبت‌ازدست‌رفته (FN) شده‌اند و از آن‌ها precision و recall را می‌سازد (<a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). <code>proba &gt;= threshold</code> یعنی «اگر احتمال از آستانه کمتر نبود، مثبت بگو». اگر مخرج صفر شود (مثلاً هیچ پیامی مثبت اعلام نشده)، به‌جای خطا <code>nan</code> (یعنی «عدد نامعتبر») برمی‌گرداند.</li>
 </ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">precision_recall_at(y_true, proba, threshold)
+</code></pre>
+<div dir="rtl">
+<p>برای کلاس مثبت می‌شمارد چند پیام درست مثبت (TP)، مثبت اشتباه (FP) و مثبت‌ازدست‌رفته (FN) شده‌اند و از آن‌ها precision و recall را می‌سازد (<a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). <code>proba &gt;= threshold</code> یعنی «اگر احتمال از آستانه کمتر نبود، مثبت بگو». اگر مخرج صفر شود (مثلاً هیچ پیامی مثبت اعلام نشده)، به‌جای خطا <code>nan</code> (یعنی «عدد نامعتبر») برمی‌گرداند.</p>
 </div>
 <p><a id="pnsummary"></a></p>
 <div dir="rtl">

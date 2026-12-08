@@ -342,8 +342,18 @@ mean: nan | nanmean: 2.0
 <p>توضیح چند خط اسکریپت:</p>
 <ul>
 <li><code>a.mean()</code> میانگین، <code>np.median(a)</code> مقدار وسط و <code>a.std()</code> <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> (معیار پراکندگی داده‌ها دور میانگین) است؛ در فصل 1 دقیق‌تر یاد می‌گیریم.</li>
-<li><code>rng.normal(size=1_000_000)</code> یک میلیون عدد تصادفی از توزیع نرمال (زنگوله‌ای، با میانگین 0 و انحراف معیار 1) می‌سازد؛ <code>_</code> در <code>1_000_000</code> فقط برای خوانایی است. <code>np.dot(x, x)</code> مجموع مربع‌های عنصرها را می‌دهد، و <code>np.isclose</code> دو عدد اعشاری را با تقریب کوچک مقایسه می‌کند.</li>
-<li><code>np.where(شرط, الف, ب)</code> برای هر عنصر، اگر شرط درست بود <code>الف</code> و وگرنه <code>ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">rng.normal(size=<span class="hljs-number">1_000_000</span>)
+</code></pre>
+<div dir="rtl">
+<p>یک میلیون عدد تصادفی از توزیع نرمال (زنگوله‌ای، با میانگین 0 و انحراف معیار 1) می‌سازد؛ <code>_</code> در <code>1_000_000</code> فقط برای خوانایی است. <code>np.dot(x, x)</code> مجموع مربع‌های عنصرها را می‌دهد، و <code>np.isclose</code> دو عدد اعشاری را با تقریب کوچک مقایسه می‌کند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">np.where(شرط, الف, ب)
+</code></pre>
+<div dir="rtl">
+<p>برای هر عنصر، اگر شرط درست بود <code>الف</code> و وگرنه <code>ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</p>
+<ul>
 <li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>): از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <bdi><code>[0 0 0]</code></bdi> و <bdi><code>[1 1 1]</code></bdi>). <code>m.mean(axis=0)</code> شکل <bdi><code>(3,)</code></bdi> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
 <li>در <code>axis</code>، آرایه‌ی <bdi><code>[[1, 2], [3, 4]]</code></bdi> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<bdi><code>1+3</code></bdi> و <bdi><code>2+4</code></bdi> می‌شود <bdi><code>[4 6]</code></bdi>) و با <code>axis=1</code> ردیف‌ها را (<bdi><code>[3 7]</code></bdi>).</li>
 </ul>

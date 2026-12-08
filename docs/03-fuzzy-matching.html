@@ -314,7 +314,13 @@ score_cutoff=99 -&gt; None
 <ul>
 <li><code>Levenshtein.normalized_similarity</code> همان <code>1 - فاصله / طول_بلندتر</code> است (اینجا <bdi>1 − 1/5 = 0.8</bdi>).</li>
 <li><code>set</code> (مجموعه) در پایتون مقدارهای تکراری را نگه نمی‌دارد؛ <code>gx &amp; gy</code> اشتراک دو مجموعه و <code>gx | gy</code> اجتماعشان است. Jaccard همان <code>len(اشتراک) / len(اجتماع)</code> است. هر 3-gram یک تکه‌ی سه‌حرفی است و فاصله‌های دور رشته مرز کلمه را نشان می‌دهند.</li>
-<li><code>TfidfVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(3, 4))</code> یعنی n-gramهای حرفی به طول 3 و 4، فقط داخل هر کلمه (<code>wb</code> = word boundary). <code>.fit(names)</code> فهرست n-gramها و کمیابی هرکدام را از <code>names</code> یاد می‌گیرد و <code>.transform</code> هر نام را به بردار تبدیل می‌کند. <code>m[0] @ m[1].T</code> ضرب داخلی دو بردار است که چون طول هر بردار 1 است همان cosine می‌شود؛ <code>.toarray()[0, 0]</code> عدد تنها را از ماتریس کوچک بیرون می‌کشد.</li>
+</ul>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">TfidfVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">3</span>, <span class="hljs-number">4</span>))
+</code></pre>
+<div dir="rtl">
+<p>یعنی n-gramهای حرفی به طول 3 و 4، فقط داخل هر کلمه (<code>wb</code> = word boundary). <code>.fit(names)</code> فهرست n-gramها و کمیابی هرکدام را از <code>names</code> یاد می‌گیرد و <code>.transform</code> هر نام را به بردار تبدیل می‌کند. <code>m[0] @ m[1].T</code> ضرب داخلی دو بردار است که چون طول هر بردار 1 است همان cosine می‌شود؛ <code>.toarray()[0, 0]</code> عدد تنها را از ماتریس کوچک بیرون می‌کشد.</p>
+<ul>
 <li><code>extractOne</code> یک سه‌تایی برمی‌گرداند: (بهترین کاندید، امتیازش، شماره‌ی آن در فهرست). وقتی <code>scorer</code> نمی‌دهیم، RapidFuzz از <code>WRatio</code> استفاده می‌کند؛ برای همین امتیاز 95.0 است نه 100.</li>
 </ul>
 <h3 id="خواندن-نتیجه">خواندن نتیجه</h3>
