@@ -141,7 +141,7 @@ function sidebar(current) {
     }
     const href = posix.relative(base, p.out) || posix.basename(p.out);
     const cls = p === current ? ' class="active" aria-current="page"' : '';
-    html += `<li><a href="${href}"${cls}>${esc(p.title)}</a></li>`;
+    html += `<li><a href="${href}" data-page="${p.out}"${cls}>${esc(p.title)}</a></li>`;
   }
   return `${html}</ul>`;
 }
@@ -286,6 +286,26 @@ function adHtml(slug, page) {
   return `<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · ${c.lessons} درس${c.free ? ` · ${c.free} درس رایگان` : ''}</span><p class="ad-title">${esc(c.full)}</p><p class="ad-pitch">${esc(pitch)}</p><div class="ad-actions"><a class="ad-cta" href="${yd(`/courses/${slug}`, 'ad', page)}" target="_blank" rel="noopener">دیدن دوره</a>${free}</div></div></aside>`;
 }
 
+// Fixed corner promo: an animated card that cycles through the courses closest to the page
+// (site.js rotates the slides; without JavaScript only the first one shows). The animated mark is
+// Yaadestan's brand mark, inlined so the card costs no extra request.
+const PROMO_ORDER = ['sarnakh', 'risheh', 'hamhoosh', 'darbast', 'zharfa'];
+const MARK = '<svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg>';
+
+function promoHtml(src) {
+  const page = pageKey(src);
+  const near = (RELATED[src] ?? []).filter((k) => C[k][0] === 'course').map((k) => C[k][1]);
+  const slugs = [...new Set([...near, ...PROMO_ORDER])].filter((s) => YCAT.courses[s]).slice(0, 5);
+  const slides = slugs
+    .map((s, n) => {
+      const c = YCAT.courses[s];
+      const line = c.full.split(' — ')[1] ?? c.full;
+      return `<a class="promo-slide${n ? '' : ' on'}" href="${yd(`/courses/${s}`, 'promo', page)}" target="_blank" rel="noopener"${n ? ' aria-hidden="true" tabindex="-1"' : ''}><span class="promo-kicker">${c.free} درس رایگان · ${c.lessons} درس</span><strong>${esc(c.title)}</strong><span class="promo-line">${esc(line)}</span><span class="promo-cta">شروع رایگان</span></a>`;
+    })
+    .join('');
+  return `<aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head">${MARK}<span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides">${slides}</div><div class="promo-dots" aria-hidden="true">${slugs.map((_, n) => `<i${n ? '' : ' class="on"'}></i>`).join('')}</div></aside>`;
+}
+
 // Adds the topic links and the mid-page course ads to a rendered page.
 function enrich(html, src) {
   const page = pageKey(src);
@@ -366,12 +386,14 @@ for (const [i, p] of pages.entries()) {
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\u003c')}</script>`,
   ].join('\n');
   const html = TEMPLATE.replaceAll('{{title}}', () => esc(p.title))
+    .replace('{{page}}', () => p.out)
     .replace('{{head}}', () => head)
     .replaceAll('{{root}}', up)
     .replace('{{sidebar}}', () => sidebar(p))
     .replace('{{toc}}', () => toc ? `<p class="toc-title">در این صفحه</p><ul>${toc}</ul>` : '')
     .replace('{{content}}', () => body)
     .replace('{{related}}', () => relatedHtml(p.src))
+    .replace('{{promo}}', () => promoHtml(p.src))
     .replace('{{pager}}', () => link(pages[i - 1]) + link(pages[i + 1]))
     .replace('{{source}}', REPO + p.src)
     .replace(/\{\{yd:([^|}]*)\|([^}]*)\}\}/g, (_, path, place) => yd(path, place, pageKey(p.src)))

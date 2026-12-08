@@ -70,6 +70,140 @@
     });
   }
 
+  // Reading position, kept only in this browser (localStorage): where the reader stopped on each
+  // page, which page they read last, and which pages they finished. Nothing leaves the device.
+  var page = document.body.dataset.page;
+  var base = document.body.dataset.root || '';
+  var KEY = 'lmt:reading';
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || { pages: {} }; } catch (e) { return { pages: {} }; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or disabled */ }
+  }
+  var heads = Array.prototype.slice.call(document.querySelectorAll('.content h2[id], .content h3[id]'));
+  function position() {
+    var max = document.body.scrollHeight - innerHeight;
+    var ratio = max > 0 ? Math.min(1, scrollY / max) : 1;
+    var at = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top <= 120) at = heads[i]; else break;
+    }
+    return { ratio: ratio, id: at ? at.id : '', section: at ? at.textContent.trim() : '' };
+  }
+  var state = load();
+  var saved = state.pages[page];
+  var timer = 0;
+  function remember() {
+    var pos = position();
+    var s = load();
+    var prev = s.pages[page] || {};
+    s.pages[page] = {
+      ratio: pos.ratio,
+      id: pos.id,
+      section: pos.section,
+      title: document.querySelector('.content h1') ? document.querySelector('.content h1').textContent.trim() : document.title,
+      done: prev.done || pos.ratio > 0.92,
+      at: Date.now(),
+    };
+    s.last = page;
+    save(s);
+  }
+  // Only a page the reader actually scrolled is recorded: opening a page and leaving at once must
+  // not overwrite where they really stopped.
+  var moved = false;
+  addEventListener('scroll', function () {
+    if (scrollY > 200) moved = true;
+    if (!moved) return;
+    clearTimeout(timer);
+    timer = setTimeout(remember, 400);
+  }, { passive: true });
+  addEventListener('pagehide', function () { if (moved) remember(); });
+
+  // Finished pages get a tick in the chapter list; pages in progress show how far.
+  document.querySelectorAll('.sidebar a[data-page]').forEach(function (a) {
+    var p = state.pages[a.dataset.page];
+    if (!p) return;
+    if (p.done) a.classList.add('read');
+    else if (p.ratio > 0.05) a.style.setProperty('--read', Math.round(p.ratio * 100) + '%'), a.classList.add('reading');
+  });
+
+  // "Continue where you left off" on this page (only when no anchor was asked for).
+  var here = document.querySelector('.resume-here');
+  if (saved && !location.hash && saved.ratio > 0.08 && !saved.done) {
+    here.innerHTML = '<span>آخرین بار تا <strong></strong> خوانده بودی.</span><button type="button" class="resume-go">ادامه از همان‌جا</button><button type="button" class="resume-x" aria-label="بستن">×</button>';
+    here.querySelector('strong').textContent = saved.section || Math.round(saved.ratio * 100) + '٪ این صفحه';
+    here.hidden = false;
+    here.querySelector('.resume-go').addEventListener('click', function () {
+      var target = saved.id && document.getElementById(saved.id);
+      if (target) target.scrollIntoView(); else scrollTo(0, saved.ratio * (document.body.scrollHeight - innerHeight));
+      here.hidden = true;
+    });
+    here.querySelector('.resume-x').addEventListener('click', function () { here.hidden = true; });
+  }
+
+  // "Continue reading" link to the last page read, shown on the other pages.
+  var last = state.last && state.last !== page ? state.pages[state.last] : null;
+  var resume = document.querySelector('.resume');
+  if (last && !last.done) {
+    resume.href = base + state.last + (last.id ? '#' + encodeURIComponent(last.id) : '');
+    resume.innerHTML = '<span>ادامه‌ی خواندن</span><strong></strong><small></small>';
+    resume.querySelector('strong').textContent = last.title;
+    resume.querySelector('small').textContent = last.section || '';
+    resume.hidden = false;
+  }
+
+  // Fixed corner promo: appears once the reader is a quarter into the page, cycles through the
+  // course slides, steps aside while an in-page ad or the footer is on screen, and stays closed
+  // for three days after the reader closes it.
+  var promo = document.querySelector('.promo');
+  var PROMO_KEY = 'lmt:promo-closed';
+  var closedAt = 0;
+  try { closedAt = Number(localStorage.getItem(PROMO_KEY)) || 0; } catch (e) { /* storage disabled */ }
+  if (promo && Date.now() - closedAt > 3 * 864e5) {
+    var slides = promo.querySelectorAll('.promo-slide');
+    var dots = promo.querySelectorAll('.promo-dots i');
+    var current = 0, paused = false, timer = 0, shown = false;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var go = function (n) {
+      slides[current].classList.remove('on');
+      slides[current].setAttribute('aria-hidden', 'true');
+      slides[current].tabIndex = -1;
+      dots[current].classList.remove('on');
+      current = n % slides.length;
+      slides[current].classList.add('on');
+      slides[current].removeAttribute('aria-hidden');
+      slides[current].removeAttribute('tabindex');
+      dots[current].classList.add('on');
+    };
+    var check = function () {
+      var max = document.documentElement.scrollHeight - innerHeight;
+      if (shown || !(max < 400 || scrollY / max > 0.25)) return;
+      shown = true;
+      removeEventListener('scroll', check);
+      promo.hidden = false;
+      requestAnimationFrame(function () { promo.classList.add('in'); });
+      if (!still && slides.length > 1) timer = setInterval(function () { if (!paused && !document.hidden) go(current + 1); }, 6000);
+    };
+    addEventListener('scroll', check, { passive: true });
+    setTimeout(check, 1500);
+    ['mouseenter', 'focusin'].forEach(function (e) { promo.addEventListener(e, function () { paused = true; promo.classList.add('hold'); }); });
+    ['mouseleave', 'focusout'].forEach(function (e) { promo.addEventListener(e, function () { paused = false; promo.classList.remove('hold'); }); });
+    promo.querySelector('.promo-x').addEventListener('click', function () {
+      clearInterval(timer);
+      promo.remove();
+      try { localStorage.setItem(PROMO_KEY, String(Date.now())); } catch (e) { /* storage disabled */ }
+    });
+    if ('IntersectionObserver' in window) {
+      var onScreen = new Set();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) onScreen.add(en.target); else onScreen.delete(en.target); });
+        promo.classList.toggle('away', onScreen.size > 0);
+      });
+      document.querySelectorAll('.ad, .feature, .related, .foot').forEach(function (el) { io.observe(el); });
+    }
+  }
+
   // Opening a link to an anchor inside a closed <details> opens it.
   function openTarget() {
     if (!location.hash) return;
