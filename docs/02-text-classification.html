@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=17a6eff7d0">
+<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
 </head>
 <body data-page="02-text-classification.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -319,9 +319,9 @@ score +4 -&gt; probability 0.982
 <div dir="rtl">
 <h3 id="خواندن-خروجی">خواندن خروجی</h3>
 <ul>
-<li>«کتاب» چهار تکه‌ی سه‌حرفی دارد: <code>_کت</code> و <code>اب_</code> تکه‌های مرزی‌اند و <code>کتا</code> و <code>تاب</code> تکه‌های داخلی.</li>
+<li>«کتاب» چهار تکه‌ی سه‌حرفی دارد: <code class="fa">_کت</code> و <code class="fa">اب_</code> تکه‌های مرزی‌اند و <code class="fa">کتا</code> و <code class="fa">تاب</code> تکه‌های داخلی.</li>
 <li>«کتاب» و «کتاب‌ها» با Jaccard برابر 0.38 و «کتاب» و «کتابی» با 0.50 شباهت دارند، ولی «کتاب» و «دفتر» هیچ تکه‌ی مشترکی ندارند (0.00). در سطح کلمه، هر سه جفت کاملاً متفاوت دیده می‌شدند.</li>
-<li>نیم‌فاصله (ZWNJ، یعنی نویسه‌ی نامرئی U+200C که بین دو بخش یک کلمه می‌آید): <code>split()</code> کلمه‌ی <code>می‌خواهم</code> را یکی نگه می‌دارد ولی عبارت منظم <code>\w+</code> آن را سر نیم‌فاصله می‌شکند. پس رفتار <a href="12-glossary.html#term-tokenize" class="term">tokenizer</a> به انتخاب ما بستگی دارد و باید ثابت باشد.</li>
+<li>نیم‌فاصله (ZWNJ، یعنی نویسه‌ی نامرئی U+200C که بین دو بخش یک کلمه می‌آید): <code>split()</code> کلمه‌ی <code class="fa">می‌خواهم</code> را یکی نگه می‌دارد ولی عبارت منظم <code>\w+</code> آن را سر نیم‌فاصله می‌شکند. پس رفتار <a href="12-glossary.html#term-tokenize" class="term">tokenizer</a> به انتخاب ما بستگی دارد و باید ثابت باشد.</li>
 <li>کیبورد عربی: اگر کسی «کتاب فارسی» را با کیبورد عربی بنویسد، به چشم همان است ولی نویسه‌ها فرق دارند و Jaccard از 1.00 به 0.38 می‌افتد. بعد از normalization دوباره 1.00 می‌شود. تابع normalize را در بخش 2 می‌نویسیم.</li>
 <li><strong>hashing trick:</strong> معمولاً برای هر n-gram یک ستون در یک vocabulary (فهرست ثابت n-gramها) می‌سازند. این فهرست باید ذخیره شود و با داده‌ی جدید بزرگ می‌شود. به‌جای آن، هر n-gram را با یک <strong>تابع <a href="12-glossary.html#term-hash" class="term">hash</a></strong> به یک عدد بین 0 و <code>n_features - 1</code> تبدیل می‌کنیم؛ تابع hash هر رشته را به عددی ثابت می‌نگارد (ورودی یکسان همیشه همان عدد را می‌دهد). این عدد شماره‌ی ستون یا همان <strong>bucket</strong> است. در خروجی دیدی که bucketهای <code>HashingVectorizer</code> با محاسبه‌ی دستی <code>abs(murmurhash3_32(gram)) % n_features</code> دقیقاً یکی است (<a href="12-glossary.html#term-murmurhash" class="term"><code>murmurhash3_32</code></a> نام تابع hash مورد استفاده‌ی scikit-learn است؛ <code>%</code> باقی‌مانده‌ی تقسیم است و عدد را در بازه‌ی 0 تا <code>n_features - 1</code> نگه می‌دارد؛ <code>alternate_sign</code> و <code>norm</code> را در بخش 2 توضیح می‌دهیم؛ <code>norm=None</code> یعنی مقدارها را همان‌طور که شمرده شده‌اند نگه دار). ابزاری که در scikit-learn این کار را می‌کند <code>HashingVectorizer</code> نام دارد؛ در برابرش <code>CountVectorizer</code> قرار دارد که vocabulary می‌سازد و می‌شمارد. مزیت: vocabulary نداریم، حافظه ثابت است و بدون fit کردن روی داده‌ی جدید هم کار می‌کند. هزینه: دو n-gram مختلف ممکن است در یک bucket بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>) و از روی bucket نمی‌شود n-gram را برگرداند. اگر <code>n_features</code> به‌اندازه‌ی کافی بزرگ باشد، collision تقریباً اثری روی دقت ندارد و اگر خیلی کوچک باشد دقت افت می‌کند؛ تمرین 1 این را اندازه می‌گیرد.</li>
 </ul>
@@ -351,7 +351,7 @@ P(class) = 1 / (1 + exp(-score))
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="2-نرمالسازی-متن-فارسی">2. نرمال‌سازی متن فارسی</h2>
 </div>
 <div dir="rtl">
-<p>فارسی چند دام دارد که n-gramها را خراب می‌کند. «ک» و «ی» فارسی با «ك» و «ي» عربی دو نویسه‌ی مختلف در <a href="12-glossary.html#term-unicode" class="term">Unicode</a> هستند، ولی چشم فرقشان را نمی‌بیند. اگر کاربر با کیبورد عربی تایپ کند، <code>کتاب</code> و <code>كتاب</code> برای مدل دو کلمه‌ی کاملاً متفاوت‌اند. جدول زیر مهم‌ترین موردها را نشان می‌دهد:</p>
+<p>فارسی چند دام دارد که n-gramها را خراب می‌کند. «ک» و «ی» فارسی با «ك» و «ي» عربی دو نویسه‌ی مختلف در <a href="12-glossary.html#term-unicode" class="term">Unicode</a> هستند، ولی چشم فرقشان را نمی‌بیند. اگر کاربر با کیبورد عربی تایپ کند، <code class="fa">کتاب</code> و <code class="fa">كتاب</code> برای مدل دو کلمه‌ی کاملاً متفاوت‌اند. جدول زیر مهم‌ترین موردها را نشان می‌دهد:</p>
 </div>
 <div dir="rtl">
 <div class="table-wrap"><table><thead>
@@ -365,43 +365,43 @@ P(class) = 1 / (1 + exp(-score))
 <tbody>
 <tr>
 <td>ي عربی به جای ی</td>
-<td><code>ي</code></td>
+<td><code class="fa">ي</code></td>
 <td>U+064A</td>
 <td>تبدیل به U+06CC</td>
 </tr>
 <tr>
 <td>ك عربی به جای ک</td>
-<td><code>ك</code></td>
+<td><code class="fa">ك</code></td>
 <td>U+0643</td>
 <td>تبدیل به U+06A9</td>
 </tr>
 <tr>
 <td>الف مقصوره</td>
-<td><code>ى</code></td>
+<td><code class="fa">ى</code></td>
 <td>U+0649</td>
 <td>تبدیل به U+06CC</td>
 </tr>
 <tr>
 <td>همزه‌ی عربی روی الف و واو و تای مربوطه</td>
-<td><code>أ</code>، <code>إ</code>، <code>ؤ</code>، <code>ة</code></td>
+<td><code class="fa">أ</code>، <code class="fa">إ</code>، <code class="fa">ؤ</code>، <code class="fa">ة</code></td>
 <td>U+0623، U+0625، U+0624، U+0629</td>
-<td>تبدیل به <code>ا</code>، <code>ا</code>، <code>و</code>، <code>ه</code></td>
+<td>تبدیل به <code class="fa">ا</code>، <code class="fa">ا</code>، <code class="fa">و</code>، <code class="fa">ه</code></td>
 </tr>
 <tr>
 <td>ZWNJ (نیم‌فاصله)</td>
-<td><code>می‌خواهم</code></td>
+<td><code class="fa">می‌خواهم</code></td>
 <td>U+200C</td>
 <td>تبدیل به فاصله</td>
 </tr>
 <tr>
 <td>ارقام فارسی و عربی</td>
-<td><code>۱۲۳</code> و <code>١٢٣</code></td>
+<td><code class="fa">۱۲۳</code> و <code class="fa">١٢٣</code></td>
 <td>U+06F0 تا U+06F9 و U+0660 تا U+0669</td>
 <td>تبدیل به <a href="12-glossary.html#term-ascii" class="term">ASCII</a> (<code>123</code>)</td>
 </tr>
 <tr>
 <td>تطویل و اعراب</td>
-<td><code>جـالب</code>، <code>ً</code></td>
+<td><code class="fa">جـالب</code>، <code class="fa">ً</code></td>
 <td>U+0640، U+064B تا U+065F</td>
 <td>حذف</td>
 </tr>
@@ -414,9 +414,9 @@ P(class) = 1 / (1 + exp(-score))
 </tbody>
 </table></div></div>
 <div dir="rtl">
-<p>چرا ZWNJ را به فاصله تبدیل می‌کنیم و حذفش نمی‌کنیم؟ در متن واقعی گاهی نیم‌فاصله و گاهی فاصله‌ی معمولی می‌زنند و می‌خواهیم <code>می‌خواهم</code> و <code>می خواهم</code> یک شکل شوند. تمرین 3 هر دو انتخاب را روی داده‌ی واقعی مقایسه می‌کند و می‌بینی که در آن داده فرقی ندارد؛ مهم این است که انتخاب ثابت و مستند باشد.</p>
+<p>چرا ZWNJ را به فاصله تبدیل می‌کنیم و حذفش نمی‌کنیم؟ در متن واقعی گاهی نیم‌فاصله و گاهی فاصله‌ی معمولی می‌زنند و می‌خواهیم <code class="fa">می‌خواهم</code> و <code class="fa">می خواهم</code> یک شکل شوند. تمرین 3 هر دو انتخاب را روی داده‌ی واقعی مقایسه می‌کند و می‌بینی که در آن داده فرقی ندارد؛ مهم این است که انتخاب ثابت و مستند باشد.</p>
 <p>قانون ساده: <strong>همان normalization که روی داده‌ی آموزش اجرا می‌کنی باید در <a href="12-glossary.html#term-production" class="term">production</a> هم روی ورودی اجرا شود.</strong> بهتر است آن را یک تابع واحد و تست‌شده کنی و در <a href="12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم عیناً بازنویسی و با همان نمونه‌ها تست کنی (در <a href="09-model-lifecycle.html">فصل 9</a> می‌بینی).</p>
-<p>اگر ابزار آماده می‌خواهی، کتابخانه‌ی <code>hazm</code> یک <code>Normalizer</code> دارد. در آزمایشی جدا، <code>hazm</code> نسخه‌ی 0.12.1 روی Python 3.14 نصب شد و <code>ك</code> و <code>ي</code> را درست اصلاح کرد و نیم‌فاصله را نگه داشت، ولی ارقام را فارسی (<code>۱۲۳</code>) کرد، در حالی که ما <a href="12-glossary.html#term-ascii" class="term">ASCII</a> می‌خواهیم. چون می‌خواهیم کنترل دقیق داشته باشیم و بدون وابستگی اضافه کار کنیم، در این آموزش normalization را با Python ساده می‌نویسیم و <code>hazm</code> را به پروژه اضافه نمی‌کنیم.</p>
+<p>اگر ابزار آماده می‌خواهی، کتابخانه‌ی <code>hazm</code> یک <code>Normalizer</code> دارد. در آزمایشی جدا، <code>hazm</code> نسخه‌ی 0.12.1 روی Python 3.14 نصب شد و <code class="fa">ك</code> و <code class="fa">ي</code> را درست اصلاح کرد و نیم‌فاصله را نگه داشت، ولی ارقام را فارسی (<code class="fa">۱۲۳</code>) کرد، در حالی که ما <a href="12-glossary.html#term-ascii" class="term">ASCII</a> می‌خواهیم. چون می‌خواهیم کنترل دقیق داشته باشیم و بدون وابستگی اضافه کار کنیم، در این آموزش normalization را با Python ساده می‌نویسیم و <code>hazm</code> را به پروژه اضافه نمی‌کنیم.</p>
 <p>حالا فایل مشترک فصل را ببین. load کردن داده، normalization و ساخت feature را یک‌جا نگه می‌دارد تا کد تکراری نداشته باشیم. تابع <code>load_news</code> سه ستون خام را فقط یک بار می‌خواند و یک فایل <a href="12-glossary.html#term-parquet" class="term">parquet</a> کوچک در <code>outputs/</code> کش می‌کند (نوشتن با فایل موقت و <code>replace</code> انجام می‌شود تا اگر دو اجرا هم‌زمان باشند، فایل نیمه‌کاره نماند).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared helpers for chapter 02: data loading, Persian normalization, the hashed feature pipeline.&quot;&quot;&quot;</span>
@@ -574,7 +574,7 @@ _SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string
 <li>دسته‌ی <code>Banking-Insurance</code> را حذف می‌کنیم تا این آموزش از موضوع‌های بانکی دور بماند.</li>
 </ul>
 <p>اسکریپت زیر این کارها را می‌کند. اول baseline را حساب می‌کند. دوم نشت داده را بررسی می‌کند: اگر یک عنوان هم در train و هم در dev یا test باشد، مدل آن را «حفظ» کرده و نمره‌ی ما خوش‌بینانه می‌شود (به <a href="01-stats-ml-fundamentals.html#leakage">leakage</a> نگاه کن). سوم <code>alpha</code> را روی dev انتخاب می‌کند. چهارم یک <strong><a href="12-glossary.html#term-ablation" class="term">ablation</a></strong> می‌کند، یعنی ویژگی‌ها را یکی‌یکی کم و زیاد می‌کند تا ببیند هرکدام چقدر اثر دارد: فقط word، فقط char و هر دو؛ با normalization و بدون آن. سه <strong><a href="12-glossary.html#term-stress-test" class="term">stress test</a></strong> هم اجرا می‌کنیم، یعنی ورودی را عمداً خراب می‌کنیم تا ببینیم مدل کجا می‌شکند: تایپ با کیبورد عربی، حذف یک حرف از 30 درصد کلمه‌ها (غلط تایپی) و حذف نیم‌فاصله.</p>
-<p>چند نکته برای خواندن کدِ scikit-learn: <code>make_pipeline(a, b)</code> مرحله‌ها را پشت‌سرهم می‌چیند (اینجا اول متن را به بردار تبدیل می‌کند و بعد بردار را به مدل می‌دهد)؛ <code>.fit(متن‌ها, برچسب‌ها)</code> آموزش می‌دهد؛ <code>.predict(...)</code> برچسب پیش‌بینی‌شده را برمی‌گرداند؛ <code>.predict_proba(...)</code> جدولی با یک ردیف برای هر متن و یک ستون برای هر کلاس می‌دهد که احتمال آن کلاس است (ترتیب ستون‌ها در <code>model.classes_</code> است). در کد پایین <code>SGDClassifier(..., max_iter=20, tol=None, random_state=SEED)</code> یعنی: حداکثر 20 بار کل داده را مرور کن (<code>max_iter</code>)، به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو (<code>tol=None</code>)، و برای تکرارپذیری نتیجه تصادف را با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت کن (<code>random_state</code>).</p>
+<p>چند نکته برای خواندن کدِ scikit-learn: <code>make_pipeline(a, b)</code> مرحله‌ها را پشت‌سرهم می‌چیند (اینجا اول متن را به بردار تبدیل می‌کند و بعد بردار را به مدل می‌دهد)؛ <code>.fit(<bdi>متن‌ها</bdi>, <bdi>برچسب‌ها</bdi>)</code> آموزش می‌دهد؛ <code>.predict(...)</code> برچسب پیش‌بینی‌شده را برمی‌گرداند؛ <code>.predict_proba(...)</code> جدولی با یک ردیف برای هر متن و یک ستون برای هر کلاس می‌دهد که احتمال آن کلاس است (ترتیب ستون‌ها در <code>model.classes_</code> است). در کد پایین <code>SGDClassifier(..., max_iter=20, tol=None, random_state=SEED)</code> یعنی: حداکثر 20 بار کل داده را مرور کن (<code>max_iter</code>)، به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو (<code>tol=None</code>)، و برای تکرارپذیری نتیجه تصادف را با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت کن (<code>random_state</code>).</p>
 <p>معیار مقایسه <strong><a href="12-glossary.html#term-f1" class="term">macro-F1</a></strong> است. F1 برای هر کلاس میانگین هماهنگ (harmonic mean، میانگینی که به عدد کوچک‌تر نزدیک‌تر است) precision و recall آن کلاس است (<code>F1 = 2·P·R / (P+R)</code>؛ مثلاً P برابر 0.9 و R برابر 0.1 فقط F1 برابر 0.18 می‌دهد) و <a href="12-glossary.html#term-macro-f1" class="term">macro-F1</a> میانگین ساده‌ی F1 همه‌ی کلاس‌هاست، پس کلاس کوچک به‌اندازه‌ی کلاس بزرگ وزن دارد (<a href="01-stats-ml-fundamentals.html#precision-recall">precision و recall</a>). برای داده‌ی نامتوازن بهتر از accuracy است.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part B: Persian news titles (PnSummary), hashed n-grams, ablation study on the dev split.&quot;&quot;&quot;</span>
@@ -749,7 +749,7 @@ Sports                0.915
 <li><strong>نشت داده:</strong> در split رسمی این مجموعه‌داده مشکل کمی هست: 39 عنوان تکراری درون train و 6 عنوان dev و 5 عنوان test که در train هم هستند. این‌ها را حذف کردیم. در مجموعه‌داده‌ی بعدی (نظرهای فارسی) وضع خیلی بدتر است، پس همیشه چک کن.</li>
 <li><strong>alpha:</strong> (<code>1e-6</code> نماد علمی و یعنی 0.000001؛ برای پارامتر regularization معمولاً چند توان 10 را امتحان می‌کنند و بعد در اطراف بهترینشان دقیق‌تر می‌شوند.) از سه مقدار، <code>1e-06</code> روی dev بهترین macro-F1 را داد (0.690). این انتخاب را فقط با dev کردیم، نه با test.</li>
 <li><strong>ablation:</strong> روی عنوان‌های تمیز، تفاوت‌ها کوچک‌اند: word only برابر 0.680، char only برابر 0.673 و هر دو با هم 0.690. یعنی ترکیب کمی بهتر است (حدود 0.01 یا «یک امتیاز») و normalization روی داده‌ی تمیز اثری ندارد (0.689 در برابر 0.690). این را صادقانه بپذیر: char n-gram جادو نیست.</li>
-<li><strong>کیبورد عربی:</strong> وقتی همان عنوان‌ها با <code>ي</code> و <code>ك</code> تایپ شوند، مدلی که روی متن خام آموزش دیده به 0.564 می‌افتد و مدل normalize‌شده روی 0.690 می‌ماند. normalization یک <strong>بیمه</strong> است، نه یک بهبود خودبه‌خود.</li>
+<li><strong>کیبورد عربی:</strong> وقتی همان عنوان‌ها با <code class="fa">ي</code> و <code class="fa">ك</code> تایپ شوند، مدلی که روی متن خام آموزش دیده به 0.564 می‌افتد و مدل normalize‌شده روی 0.690 می‌ماند. normalization یک <strong>بیمه</strong> است، نه یک بهبود خودبه‌خود.</li>
 <li><strong>غلط تایپی و نیم‌فاصله:</strong> با حذف یک حرف از 30 درصد کلمه‌ها، macro-F1 مدل word-only از 0.680 به 0.611 (افت 0.069) و مدل char-only از 0.673 به 0.619 (افت 0.054) می‌رسد. ترکیب هر دو با 0.633 بهترین است. اگر نیم‌فاصله حذف شود، افت‌ها کوچک‌ترند: 0.664 و 0.667 و 0.678. پس char n-gram در برابر نویز کمی مقاوم‌تر است، ولی تفاوتش فقط یکی دو امتیاز است.</li>
 <li><strong>کلاس‌های سخت:</strong> <code>Sports</code> (0.915) و <code>Oil-Energy</code> (0.846) راحت‌اند، چون واژگانشان مشخص است. <code>other</code> (0.480) سخت‌ترین است، چون مخلوطی از هشت موضوع است. کل accuracy فقط حدود 0.70 است. دلیلش به احتمال زیاد این است که عنوان‌ها کوتاه‌اند (میانگین حدود 50 نویسه) و دسته‌ها هم‌پوشانی دارند (مثلاً <code>Local</code> و <code>Society</code>). این توضیح یک فرضیه است و ما آن را جداگانه آزمایش نکرده‌ایم.</li>
 </ul>
@@ -1631,7 +1631,7 @@ Exercise 4: char n-gram range vs macro-F1 (news titles, dev, 20k training titles
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=17a6eff7d0"></script>
+<script src="assets/site.js?v=41a5f146d9"></script>
 
 </body>
 </html>

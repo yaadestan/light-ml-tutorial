@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=17a6eff7d0">
+<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
 </head>
 <body data-page="10-capstone.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -172,9 +172,9 @@ node code/ch10_score.ts
 <div dir="rtl">
 <p>یک کلمه در متن فارسی اینترنتی چند شکل دارد. اگر مدل این شکل‌ها را «چند کلمه‌ی مختلف» ببیند، یادگیری سخت‌تر می‌شود، چون داده‌ی هر شکل کمتر است. پس قبل از هر چیز یک شکل استاندارد می‌سازیم:</p>
 <ul>
-<li><strong>ی و ک عربی در برابر فارسی:</strong> <code>ي</code> (U+064A) و <code>ى</code> به <code>ی</code> (U+06CC)، و <code>ك</code> (U+0643) به <code>ک</code> (U+06A9). روی صفحه‌کلیدهای عربی این حروف رایج‌اند ولی با کدهای متفاوت.</li>
+<li><strong>ی و ک عربی در برابر فارسی:</strong> <code class="fa">ي</code> (U+064A) و <code class="fa">ى</code> به <code class="fa">ی</code> (U+06CC)، و <code class="fa">ك</code> (U+0643) به <code class="fa">ک</code> (U+06A9). روی صفحه‌کلیدهای عربی این حروف رایج‌اند ولی با کدهای متفاوت.</li>
 <li><strong><a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> (ZWNJ، U+200C):</strong> مردم «می‌خوام» (با نیم‌فاصله) و «می خوام» (با فاصله) را قاطی می‌نویسند. ما نیم‌فاصله را به فاصله تبدیل می‌کنیم تا هر دو یکی شوند (<a href="01-stats-ml-fundamentals.html#zwnj">مبانی، ZWNJ</a>).</li>
-<li><strong>ارقام:</strong> ارقام فارسی (<code>۱۲۳</code>) و عربی (<code>١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a>.</li>
+<li><strong>ارقام:</strong> ارقام فارسی (<code class="fa">۱۲۳</code>) و عربی (<code class="fa">١٢٣</code>) به <a href="12-glossary.html#term-ascii" class="term">ASCII</a>.</li>
 <li><strong>اعراب و کشیده (tatweel):</strong> حذف.</li>
 <li><strong>هر چیز دیگر</strong> (علائم، ایموجی): فاصله. حروف لاتین کوچک می‌شوند.</li>
 </ul>
@@ -198,7 +198,7 @@ node code/ch10_score.ts
 <div dir="rtl">
 <p><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> (مدلی که برای هر ویژگی یک وزن دارد و امتیاز را با جمع وزن‌دار می‌سازد؛ <a href="02-text-classification.html">فصل 2</a>) به یک بردار عددی نیاز دارد، نه متن. پس هر نظر را به <strong><a href="12-glossary.html#term-ngram" class="term">n-gram</a></strong> تبدیل می‌کنیم؛ n-gram یعنی تکه‌ی پشت‌سرهم از متن (<a href="01-stats-ml-fundamentals.html#ngram">مبانی</a>):</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> با طول 2 تا 4 داخل مرز هر کلمه (با فاصله‌ی padding دو طرف)، مثلاً «عالی» → <code>&quot; ع&quot;</code>, <code>&quot;عا&quot;</code>, <code>&quot;ال&quot;</code>, <code>&quot;لی&quot;</code>, <code>&quot;ی &quot;</code>, ... این‌ها غلط املایی و ریشه‌ی کلمه (مثل «خوب‌تر» ≈ «خوب») را تحمل می‌کنند.</li>
+<li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> با طول 2 تا 4 داخل مرز هر کلمه (با فاصله‌ی padding دو طرف)، مثلاً «عالی» → <code class="fa">&quot; ع&quot;</code>, <code class="fa">&quot;عا&quot;</code>, <code class="fa">&quot;ال&quot;</code>, <code class="fa">&quot;لی&quot;</code>, <code class="fa">&quot;ی &quot;</code>, ... این‌ها غلط املایی و ریشه‌ی کلمه (مثل «خوب‌تر» ≈ «خوب») را تحمل می‌کنند.</li>
 <li><strong>کلمه‌ی منفرد و جفت‌کلمه</strong> (word unigram و bigram) برای عبارت‌هایی مثل «اصلاً خوب نبود».</li>
 </ul>
 <p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash (تابعی که هر متن را به یک عدد ثابت تبدیل می‌کند) به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم؛ به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند. هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>) که با اندازه‌ی کافی سطل‌ها بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد). از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (±1) از مثبت یا منفی بودن همان عدد hash می‌آید تا collision‌ها به‌طور متوسط همدیگر را خنثی کنند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
@@ -304,7 +304,7 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <div dir="rtl">
 <p>قبل از مدل، «فاصله‌ی ما با واقعیت» را در داده صاف می‌کنیم:</p>
 <ol>
-<li><strong>نظرهای خالی:</strong> بعد از normalize بعضی نظرها چیزی نمی‌مانند (مثلاً فقط <code>....</code> یا <code>،</code> نوشته شده بود): 32 نظر از 28602 نظر train و 1 نظر از 2315 نظر test. این‌ها حذف می‌شوند و 28570 و 2314 نظر می‌مانند (اعداد خط اول خروجی بخش بعد).</li>
+<li><strong>نظرهای خالی:</strong> بعد از normalize بعضی نظرها چیزی نمی‌مانند (مثلاً فقط <code>....</code> یا <code class="fa">،</code> نوشته شده بود): 32 نظر از 28602 نظر train و 1 نظر از 2315 نظر test. این‌ها حذف می‌شوند و 28570 و 2314 نظر می‌مانند (اعداد خط اول خروجی بخش بعد).</li>
 <li><strong>تکراری‌ها:</strong> بعد از normalize، 393 نظر train تکراری دقیق بود (اولی می‌ماند).</li>
 <li><strong>نشت train ← test:</strong> 654 نظر از test (از 2314 نظر باقی‌مانده بعد از normalize) عیناً در train هم بود. اگر نگه می‌داشتیم، مدل کافی بود نظر را حفظ کند. این‌ها را از test حذف کردیم: <a href="12-glossary.html#term-frozen-benchmark" class="term">benchmark منجمد</a> <strong>1660</strong> نظر شد و hash آن ثبت می‌شود (<code>16a837644586e4d5</code>؛ اگر روزی این عدد فرق کرد، یعنی test عوض شده و مقایسه‌ها معتبر نیستند). در این مجموعه‌داده، چون زمان نداریم، <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> ممکن نیست. به‌جایش val را با hash متن می‌سازیم (یک پنجم train): پایدار است و یک متن هرگز در دو طرف نمی‌افتد.</li>
 <li><strong>یک کشف مهم:</strong> از 175 نظر neutral در فایل test خام، پس از حذف نشت فقط <strong>1</strong> نظر ماند. یعنی تقریباً کل کلاس neutral در test تکرار train بود. نتیجه: روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> تمیز نمی‌توانیم neutral را ارزیابی کنیم (و باید در گزارش بنویسیم). اگر نشت را کنترل نکرده بودی، <a href="12-glossary.html#term-recall" class="term">recall</a> روی neutral را «عالی» می‌دیدی، و آن عدد قطعاً گمراه‌کننده بود.</li>
@@ -490,7 +490,7 @@ joblib.dump({<span class="hljs-string">&quot;model&quot;</span>: model, <span cl
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;golden samples:&quot;</span>, <span class="hljs-built_in">len</span>(golden))
 </code></pre>
 <div dir="rtl">
-<p>چند ساختار پایتون این فایل که شاید برایت تازه باشد: <code>next((t for t in ... if شرط), 0.99)</code> اولین مقداری را برمی‌گرداند که شرط را برقرار کند و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت). <code>lambda s: ...</code> تابع بی‌نام است (مثل arrow function). <code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است، فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک). <code>X @ W</code> ضرب ماتریسی است و <code>sparse.csr_array</code> ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است). <code>.T</code> ماتریس را ترانهاده می‌کند: ردیف‌ها و ستون‌ها جا عوض می‌کنند.</p>
+<p>چند ساختار پایتون این فایل که شاید برایت تازه باشد: <code>next((t for t in ... if <bdi>شرط</bdi>), 0.99)</code> اولین مقداری را برمی‌گرداند که شرط را برقرار کند و اگر هیچ‌کدام نکرد، مقدار پیش‌فرض <code>0.99</code> را (مثل <code>arr.find(...) ?? 0.99</code> در جاوااسکریپت). <code>lambda s: ...</code> تابع بی‌نام است (مثل arrow function). <code>X_val[half]</code> که <code>half</code> آرایه‌ای از <code>True/False</code> است، فقط ردیف‌های <code>True</code> را برمی‌دارد (مثل <code>filter</code> با ماسک). <code>X @ W</code> ضرب ماتریسی است و <code>sparse.csr_array</code> ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است). <code>.T</code> ماتریس را ترانهاده می‌کند: ردیف‌ها و ستون‌ها جا عوض می‌کنند.</p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="خروجی-واقعی">خروجی واقعی</h3>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">train rows 28570 | exact duplicates dropped 393 | test rows 2314 | test rows also in train (leak, dropped) 654 | frozen test 1660
@@ -842,7 +842,7 @@ fit, val, _, _ = load_splits()
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=17a6eff7d0"></script>
+<script src="assets/site.js?v=41a5f146d9"></script>
 
 </body>
 </html>

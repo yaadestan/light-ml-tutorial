@@ -111,6 +111,18 @@ md.renderer.rules.image = (tokens, idx) => {
   return `<img src="${esc(src)}" alt="${esc(t.content)}" loading="lazy">`;
 };
 // Tables scroll inside their own box on narrow screens.
+// Inline code with Persian letters. If its first letter is Persian (e.g. `عالی.`) it is a Persian sample:
+// right to left, body font. Otherwise it is code with Persian words inside (e.g. `np.where(شرط, الف, ب)`):
+// it stays left to right and each Persian run is isolated, so it cannot pull the brackets around it.
+const FA_RUN = /[؀-ۿ‌]+(?:[ _‌]+[؀-ۿ]+)*/g;
+const FIRST_STRONG = /[A-Za-z؀-ۿ]/;
+md.renderer.rules.code_inline = (tokens, idx) => {
+  const text = tokens[idx].content;
+  const first = text.match(FIRST_STRONG)?.[0];
+  if (!first || !/[؀-ۿ]/.test(text)) return `<code>${md.utils.escapeHtml(text)}</code>`;
+  if (/[؀-ۿ]/.test(first)) return `<code class="fa">${md.utils.escapeHtml(text)}</code>`;
+  return `<code>${md.utils.escapeHtml(text).replace(FA_RUN, (run) => `<bdi>${run}</bdi>`)}</code>`;
+};
 md.renderer.rules.table_open = () => '<div class="table-wrap"><table>';
 md.renderer.rules.table_close = () => '</table></div>';
 

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=17a6eff7d0">
+<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
 </head>
 <body data-page="12-glossary.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -137,7 +137,7 @@
 <h3 id="ascii">ASCII</h3>
 <div dir="rtl">
 <p>کدگذاری ساده‌ی 128 نویسه (حروف لاتین، رقم‌ها، علامت‌ها)؛ رقم‌های 0 تا 9 فارسی و عربی ASCII نیستند.</p>
-<p>مثال: <code>123</code> ASCII است؛ <code>۱۲۳</code> نیست.</p>
+<p>مثال: <code>123</code> ASCII است؛ <code class="fa">۱۲۳</code> نیست.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#zwnj">نیم‌فاصله و نرمال‌سازی</a></p>
 </div>
 <p><a id="letter-b"></a></p>
@@ -361,7 +361,7 @@
 <h3 id="csv">CSV</h3>
 <div dir="rtl">
 <p>قالب متنی ساده‌ی جدول: هر سطر یک ردیف است و ستون‌ها با کاما از هم جدا می‌شوند. تقریباً هر ابزار داده آن را می‌خواند، ولی نوع ستون‌ها را ذخیره نمی‌کند.</p>
-<p>مثال: خط <code>id,text,rating</code> و زیر آن <code>1,عالی بود,10</code>؛ هر خط یک ردیف است.</p>
+<p>مثال: خط <code>id,text,rating</code> و زیر آن <code class="fa">1,عالی بود,10</code>؛ هر خط یک ردیف است.</p>
 <p>آموزش کامل: <a href="00a-python-for-data.html#dataframe">DataFrame: pandas و polars کنار هم</a></p>
 </div>
 <p><a id="term-curl"></a></p>
@@ -682,7 +682,7 @@
 <h3 id="hash-collision">hash collision</h3>
 <div dir="rtl">
 <p>وقتی دو n-gram مختلف با hash به یک ستون می‌افتند و وزن را به اشتراک می‌گذارند.</p>
-<p>مثال: اگر ویژگی‌های <code>w:سرد</code> و <code>w:دیر</code> هر دو به ستون 1203 بیفتند، مدل یک وزن مشترک برایشان یاد می‌گیرد.</p>
+<p>مثال: اگر ویژگی‌های <code>w:<bdi>سرد</bdi></code> و <code>w:<bdi>دیر</bdi></code> هر دو به ستون 1203 بیفتند، مدل یک وزن مشترک برایشان یاد می‌گیرد.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#text-to-numbers">شهود: متن چطور عدد می‌شود؟</a></p>
 </div>
 <p><a id="term-hashing-trick"></a></p>
@@ -696,7 +696,7 @@
 <h3 id="hashingvectorizer">HashingVectorizer</h3>
 <div dir="rtl">
 <p>کلاس sklearn که متن را با hashing trick به بردار عددی ثابت‌اندازه تبدیل می‌کند، بدون اینکه vocabulary بسازد یا چیزی ذخیره کند.</p>
-<p>مثال: <code>HashingVectorizer(n_features=2**18).transform(['عالی بود'])</code> یک ماتریس 1×262144 می‌دهد.</p>
+<p>مثال: <code>HashingVectorizer(n_features=2**18).transform(['<bdi>عالی بود</bdi>'])</code> یک ماتریس 1×262144 می‌دهد.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#text-to-numbers">شهود: متن چطور عدد می‌شود؟</a></p>
 </div>
 <p><a id="term-held-out"></a></p>
@@ -813,7 +813,7 @@
 <h3 id="json">JSON</h3>
 <div dir="rtl">
 <p>قالب متنی ساده برای داده؛ مدل خطی کوچک را می‌شود در یک فایل JSON ذخیره کرد.</p>
-<p>مثال: <code>{&quot;text&quot;: &quot;عالی بود&quot;}</code> یک شیء JSON است.</p>
+<p>مثال: <code>{&quot;text&quot;: &quot;<bdi>عالی بود</bdi>&quot;}</code> یک شیء JSON است.</p>
 <p>آموزش کامل: <a href="09-model-lifecycle.html#ts-serving">فرستادن مدل به یک سرویس TypeScript</a></p>
 </div>
 <p><a id="letter-k"></a></p>
@@ -938,14 +938,14 @@
 <h3 id="mae--rmse--mape">MAE / RMSE / MAPE</h3>
 <div dir="rtl">
 <p>معیارهای خطای عددی: میانگین خطای مطلق، ریشه‌ی میانگین مربع خطا و درصد خطا.</p>
-<p>مثال: پیش‌بینی‌های 10 و 20 در برابر مقدارهای واقعی 12 و 17: خطاهای مطلق 2 و 3 است، پس MAE برابر 2.5؛ RMSE برابر <code>√((4+9)/2) ≈ 2.55</code>؛ MAPE برابر <code>(2/12 + 3/17)/2 ≈ 17٪</code>.</p>
+<p>مثال: پیش‌بینی‌های 10 و 20 در برابر مقدارهای واقعی 12 و 17: خطاهای مطلق 2 و 3 است، پس MAE برابر 2.5؛ RMSE برابر <code>√((4+9)/2) ≈ 2.55</code>؛ MAPE برابر <code class="fa">(2/12 + 3/17)/2 ≈ 17٪</code>.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#regression-metrics">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</a></p>
 </div>
 <p><a id="term-manifest"></a></p>
 <h3 id="manifest">manifest</h3>
 <div dir="rtl">
 <p>فهرستی که اسم، اندازه و hash هر فایل یا تکه‌ی داده را ثبت می‌کند تا بشود فهمید چیزی گم یا عوض شده است.</p>
-<p>مثال: یک سطر manifest: <code>shard-0001.parquet | 50000 ردیف | sha256=...</code>.</p>
+<p>مثال: یک سطر manifest: <code>shard-0001.parquet | 50000 <bdi>ردیف</bdi> | sha256=...</code>.</p>
 <p>آموزش کامل: <a href="09-model-lifecycle.html#versioning">نسخه‌بندی داده: shard‌های immutable، manifest و checksum</a></p>
 </div>
 <p><a id="term-mapie"></a></p>
@@ -1328,7 +1328,7 @@
 <h3 id="rapidfuzz">RapidFuzz</h3>
 <div dir="rtl">
 <p>کتابخانه‌ی پایتون برای مقایسه‌ی سریع رشته‌ها (ratio، token_sort_ratio، edit distance و غیره).</p>
-<p>مثال: <code>fuzz.ratio('تهران', 'طهران')</code> برابر 80 است (در مقیاس 0 تا 100).</p>
+<p>مثال: <code>fuzz.ratio('<bdi>تهران</bdi>', '<bdi>طهران</bdi>')</code> برابر 80 است (در مقیاس 0 تا 100).</p>
 <p>آموزش کامل: <a href="03-fuzzy-matching.html#similarity-measures">گام اول: معیارهای شباهت روی مثال‌های کوچک فارسی</a></p>
 </div>
 <p><a id="term-recall"></a></p>
@@ -1674,7 +1674,7 @@
 <h3 id="variance--standard-deviation">variance / standard deviation</h3>
 <div dir="rtl">
 <p>معیارهای پراکندگی: میانگین مربع فاصله از میانگین (variance) و ریشه‌ی آن (standard deviation).</p>
-<p>مثال: برای <code>[10, 12, 14]</code> میانگین 12 است؛ فاصله‌ها <code>-2، 0، +2</code>؛ variance برابر <code>(4+0+4)/3 ≈ 2.67</code> و standard deviation حدود 1.63 است (با مخرج n).</p>
+<p>مثال: برای <code>[10, 12, 14]</code> میانگین 12 است؛ فاصله‌ها <code class="fa">-2، 0، +2</code>؛ variance برابر <code>(4+0+4)/3 ≈ 2.67</code> و standard deviation حدود 1.63 است (با مخرج n).</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#variance-std">Variance و standard deviation</a></p>
 </div>
 <p><a id="term-vectorization"></a></p>
@@ -1703,7 +1703,7 @@
 <p><a id="term-weight"></a></p>
 <h3 id="weight--bias">weight / bias</h3>
 <div dir="rtl">
-<p>وزن ضریبی است که مدل خطی به هر ویژگی می‌دهد و bias (عدد ثابت) به نمره اضافه می‌شود: <code>نمره = bias + مجموع (وزن × ویژگی)</code>. وزن‌ها و bias همان parameterهای مدل‌اند. به bias گاهی intercept هم می‌گویند.</p>
+<p>وزن ضریبی است که مدل خطی به هر ویژگی می‌دهد و bias (عدد ثابت) به نمره اضافه می‌شود: <code class="fa">نمره = bias + مجموع (وزن × ویژگی)</code>. وزن‌ها و bias همان parameterهای مدل‌اند. به bias گاهی intercept هم می‌گویند.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#sigmoid">تابع sigmoid و log-odds</a></p>
 </div>
 <p><a id="term-winsorized"></a></p>
@@ -1850,7 +1850,7 @@
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=17a6eff7d0"></script>
+<script src="assets/site.js?v=41a5f146d9"></script>
 
 </body>
 </html>

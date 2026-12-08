@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=17a6eff7d0">
+<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
 </head>
 <body data-page="00a-python-for-data.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -352,7 +352,7 @@ mean: nan | nanmean: 2.0
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">np.where(شرط, الف, ب)
 </code></pre>
 <div dir="rtl">
-<p>برای هر عنصر، اگر شرط درست بود <code>الف</code> و وگرنه <code>ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</p>
+<p>برای هر عنصر، اگر شرط درست بود <code class="fa">الف</code> و وگرنه <code class="fa">ب</code> را برمی‌دارد؛ اینجا دمای بالای 35 را روی 35 نگه می‌دارد.</p>
 <ul>
 <li>بخش 5 اسکریپت <strong>استانداردسازی</strong> است (<a href="12-glossary.html#term-z-score" class="term">z-score</a>): از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی <bdi><code>[0 0 0]</code></bdi> و <bdi><code>[1 1 1]</code></bdi>). <code>m.mean(axis=0)</code> شکل <bdi><code>(3,)</code></bdi> دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).</li>
 <li>در <code>axis</code>، آرایه‌ی <bdi><code>[[1, 2], [3, 4]]</code></bdi> با <code>axis=0</code> ستون‌ها را جمع می‌کند (<bdi><code>1+3</code></bdi> و <bdi><code>2+4</code></bdi> می‌شود <bdi><code>[4 6]</code></bdi>) و با <code>axis=1</code> ردیف‌ها را (<bdi><code>[3 7]</code></bdi>).</li>
@@ -607,7 +607,7 @@ shape: (2, 2)
 <li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم، و در فصل‌های بعد با آن کار می‌کنیم.</li>
 <li><code>import common</code> ماژول کمکی <code>code/common.py</code> است: فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند (<code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است). تابع <code>common.out_dir()</code> پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.</li>
 <li>ستون <code>label_name</code> با <code>map(LABELS)</code> از روی عدد برچسب ساخته شد. <code>agg(n=(&quot;text&quot;, &quot;size&quot;), ...)</code> یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام <code>n</code> بده». در polars <code>pl.len()</code> همان شمارش است و نوع <code>u32</code> یعنی عدد صحیح بدون علامت.</li>
-<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها <bdi><code>10206 + 9587 + 2 × 8809 = 37411</code></bdi> است، چون فقط برچسب خنثی وزن 2 دارد. در بخش گمشده‌ها، میانه‌ی <code>3، 1، 5</code> برابر 3 است، برای همین هر دو جای خالی با 3 پر شدند.</li>
+<li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها <bdi><code>10206 + 9587 + 2 × 8809 = 37411</code></bdi> است، چون فقط برچسب خنثی وزن 2 دارد. در بخش گمشده‌ها، میانه‌ی <code class="fa">3، 1، 5</code> برابر 3 است، برای همین هر دو جای خالی با 3 پر شدند.</li>
 <li><code>rolling(7)</code> در 6 سطر اول <code>NaN</code> دارد، چون پنجره هنوز پر نشده است.</li>
 <li><code>resample(&quot;MS&quot;)</code> در pandas و <code>group_by_dynamic(every=&quot;1mo&quot;)</code> در polars هر دو جمع ماهانه‌ی یکسان تولید کردند (assert در کد این را بررسی می‌کند).</li>
 <li>در polars، <code>scan_parquet</code> فقط «برنامه» می‌سازد و <code>.collect()</code> آن را اجرا می‌کند؛ برای فایل‌های بزرگ فقط ستون‌ها و ردیف‌هایی خوانده می‌شوند که لازم‌اند.</li>
@@ -750,7 +750,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=17a6eff7d0"></script>
+<script src="assets/site.js?v=41a5f146d9"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=17a6eff7d0">
+<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
 </head>
 <body data-page="00-setup.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -173,7 +173,7 @@ uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(s
 </tbody>
 </table></div><div dir="rtl">
 <h3 id="اجرای-یک-اسکریپت">اجرای یک اسکریپت</h3>
-<p>همیشه از <strong>ریشه‌ی پروژه</strong> اجرا کن، با دستور <code>uv run python code/&lt;نام فایل&gt;.py</code>. اسکریپت‌ها داخل پوشه‌ی <code>code/</code> هستند. همه‌ی اسکریپت‌ها فایل کمکی <code>common.py</code> (دانلود داده و <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت) را با <code>import common</code> می‌خوانند. چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند، هیچ تنظیم اضافه‌ای لازم نیست.</p>
+<p>همیشه از <strong>ریشه‌ی پروژه</strong> اجرا کن، با دستور <code>uv run python code/&lt;<bdi>نام فایل</bdi>&gt;.py</code>. اسکریپت‌ها داخل پوشه‌ی <code>code/</code> هستند. همه‌ی اسکریپت‌ها فایل کمکی <code>common.py</code> (دانلود داده و <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت) را با <code>import common</code> می‌خوانند. چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند، هیچ تنظیم اضافه‌ای لازم نیست.</p>
 <p><strong>نکته‌ی ویندوز:</strong> کنسول ویندوز گاهی متن فارسی را خراب نشان می‌دهد یا خطای encoding می‌دهد. اسکریپت‌های ما خودشان <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> را اجرا می‌کنند، و برای اطمینان بیشتر می‌توانی متغیر محیطی <code>PYTHONUTF8=1</code> را هم تنظیم کنی (در PowerShell: <code>$env:PYTHONUTF8=1</code>؛ در Git Bash: <code>export PYTHONUTF8=1</code>؛ این تنظیم فقط برای همان پنجره‌ی ترمینال می‌ماند).</p>
 </div>
 <div dir="rtl">
@@ -280,17 +280,17 @@ uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(s
 </thead>
 <tbody>
 <tr>
-<td><code>افتضاح بود</code></td>
+<td><code class="fa">افتضاح بود</code></td>
 <td>negative</td>
 <td>correct</td>
 </tr>
 <tr>
-<td><code>عالی بود</code></td>
+<td><code class="fa">عالی بود</code></td>
 <td>positive (no match, so the default)</td>
 <td>correct</td>
 </tr>
 <tr>
-<td><code>اصلا افتضاح نبود، عالی بود</code></td>
+<td><code class="fa">اصلا افتضاح نبود، عالی بود</code></td>
 <td>negative</td>
 <td><strong>wrong</strong> (<a href="12-glossary.html#term-negation" class="term">negation</a>)</td>
 </tr>
@@ -312,7 +312,7 @@ uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(s
 <p><strong>مجموعه‌داده:</strong> نظرهای کاربران دیجی‌کالا و اسنپ‌فود (<code>hezarai/sentiment-dksf</code> روی <bdi>Hugging Face</bdi>، سایتی که مجموعه‌داده‌ها و مدل‌های عمومی را میزبانی می‌کند)، حدود 28 هزار نظر آموزشی با سه برچسب: منفی، مثبت و خنثی. دستور <code>get_data.py dksf-sentiment</code> (یا خود اسکریپت) فایل‌های <bdi><a href="12-glossary.html#term-parquet" class="term">parquet</a></bdi> را می‌گیرد (parquet یک فرمت فشرده‌ی ستونی برای جدول‌هاست؛ در <a href="00a-python-for-data.html">فصل 0a</a> بیشتر می‌بینی). جزئیات در کادر «داده‌ها» پایین‌تر آمده است. <strong>مجوز:</strong> صفحه‌ی مجموعه‌داده مجوزی اعلام نکرده است، بنابراین از آن فقط برای یادگیری استفاده کن و آن را جای دیگری منتشر نکن.</p>
 <p>برای ساده ماندن، فعلاً فقط <strong>منفی در برابر مثبت</strong> را بررسی می‌کنیم و برچسب خنثی را کنار می‌گذاریم. مثل هر آزمایش ML، داده را دو بخش می‌کنیم: بخش <strong><a href="12-glossary.html#term-train-val-test" class="term">train</a></strong> که روش‌ها از آن یاد می‌گیرند یا تنظیم می‌شوند، و بخش <strong>test</strong> که فقط برای امتحان نهایی روی نظرهایی است که روش قبلاً ندیده. سه روش را مقایسه می‌کنیم:</p>
 <ol>
-<li><strong>Rule:</strong> هفت کلمه‌ی منفی و پنج کلمه‌ی مثبت که خودمان نوشته‌ایم. هر طرف که کلمه‌ی بیشتری در متن داشته باشد برنده است؛ اگر مساوی بود (از جمله وقتی هیچ‌کدام نیامده)، جواب «منفی» است. جست‌وجو به‌صورت «تکه‌ای از متن» است، پس <code>بد</code> در «بدتر» هم پیدا می‌شود.</li>
+<li><strong>Rule:</strong> هفت کلمه‌ی منفی و پنج کلمه‌ی مثبت که خودمان نوشته‌ایم. هر طرف که کلمه‌ی بیشتری در متن داشته باشد برنده است؛ اگر مساوی بود (از جمله وقتی هیچ‌کدام نیامده)، جواب «منفی» است. جست‌وجو به‌صورت «تکه‌ای از متن» است، پس <code class="fa">بد</code> در «بدتر» هم پیدا می‌شود.</li>
 <li><strong>آمار (<a href="12-glossary.html#term-lexicon" class="term">lexicon</a>):</strong> برای هر کلمه یک نمره می‌سازیم که فقط از شمارش به دست می‌آید. (به هر تکه‌ای که متن را به آن می‌شکنیم، معمولاً یک کلمه، <a href="12-glossary.html#term-token" class="term">token</a> می‌گویند و خودِ شکستن متن به این تکه‌ها را <a href="12-glossary.html#term-tokenize" class="term">tokenize</a> کردن؛ مثلاً «این کتاب عالی بود» می‌شود چهار token: «این»، «کتاب»، «عالی» و «بود».) فرض کن (عددها فقط برای مثال‌اند) کلمه‌ی «عالی» در 90٪ نظرهای مثبت اما فقط در 3٪ نظرهای منفی آمده باشد، نمره‌اش مثبت و بزرگ است؛ برای «افتضاح» برعکس. نمره‌ی هر کلمه لگاریتمِ نسبتِ «سهم نظرهای مثبتی که کلمه را دارند» به «سهم نظرهای منفی‌ای که کلمه را دارند» است (لگاریتم نسبت‌ها را قرینه می‌کند: نسبت 1، یعنی کلمه‌ی بی‌طرف، نمره‌ی 0 می‌شود؛ برای «عالی» در مثال بالا نسبت <bdi>90÷3 = 30</bdi> است و لگاریتم طبیعی‌اش حدود <bdi>+3.4</bdi>؛ کلمه‌ی منفی‌گرا نمره‌ی منفیِ هم‌اندازه می‌گیرد)؛ این کمیت خویشاوند <a href="12-glossary.html#term-log-odds" class="term">log-odds</a> است (در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> می‌خوانی)؛ نام دقیق‌ترش لگاریتم نسبت درست‌نمایی است، ولی در این دوره همان «نمره‌ی log-odds» را می‌گوییم. برای جلوگیری از تقسیم بر صفر (کلمه‌ای که در یک کلاس هرگز نیامده) به شمارش‌ها 1 اضافه می‌کنیم (smoothing)، و کلمه‌هایی که در کل کمتر از 5 نظر آمده‌اند را کنار می‌گذاریم چون شمارششان قابل‌اعتماد نیست. جمع نمره‌ی کلمه‌های یک نظر تصمیم را می‌گیرد: اگر جمع مثبت بود، نظر «مثبت» است و اگر منفی بود، «منفی». این روش فقط شمارش است و «آموزش» پیچیده‌ای ندارد.</li>
 <li><strong>مدل سبک:</strong> ابتدا <bdi><a href="12-glossary.html#term-hashing-trick" class="term">HashingVectorizer</a></bdi> متن را به <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کاراکتری 2 تا 4 حرفی می‌شکند. (برای «عالی»، 2-gramها «عا»، «ال» و «لی» هستند.) هش کردن یعنی هر تکه را با یک تابع ریاضی به یکی از 65536 خانه‌ی ثابت می‌فرستیم، بدون اینکه فهرست تکه‌ها را نگه داریم. نتیجه برای هر متن یک بردار (فهرستی از عددها) با 65536 درایه است که فقط چند ده‌تایش غیرصفر است؛ بردار یا ماتریسی که بیشترِ درایه‌هایش صفر است <a href="12-glossary.html#term-sparse" class="term">sparse</a> (تُنُک) نام دارد و کتابخانه‌ها فقط جای درایه‌های غیرصفر و مقدارشان را ذخیره می‌کنند، پس حافظه و زمان کمی می‌گیرد. بعد <bdi><a href="12-glossary.html#term-logistic-regression" class="term">LogisticRegression</a></bdi> برای هر خانه یک وزن یاد می‌گیرد (همان مدل خطی که بالا گفتیم). جزئیاتش در <a href="02-text-classification.html">فصل 2</a> می‌آید؛ اینجا فقط ببین چقدر کوچک است.</li>
 </ol>
@@ -569,11 +569,11 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 <ul>
 <li><strong><a href="12-glossary.html#term-baseline" class="term">baseline</a> مهم است.</strong> baseline یعنی ساده‌ترین روش ممکن؛ اینجا «همیشه منفی بگو». این روش به <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> برابر 0.482 می‌رسد (اکثریت train منفی است، پس پاسخ ثابت «منفی» است؛ در test اتفاقاً 51.8٪ نظرها مثبت‌اند و برای همین عدد زیر 0.5 می‌شود). <strong>accuracy</strong> سهم پیش‌بینی‌های درست است. هر روشی که از baseline بهتر نباشد بی‌ارزش است. <bdi><a href="12-glossary.html#term-f1" class="term">macro-F1</a></bdi> معیار دومی است که برای هر کلاس (منفی و مثبت) جدا یک نمره‌ی F1 حساب می‌کند (F1 دو چیز را با هم می‌سنجد: از آنچه «مثبت» گفتیم چقدرش واقعاً مثبت بود، و از مثبت‌های واقعی چقدرش را پیدا کردیم) و <a href="12-glossary.html#term-mean" class="term">میانگین</a> می‌گیرد، پس به <a href="12-glossary.html#term-class-imbalance" class="term">نامتوازن</a>‌بودن کلاس‌ها حساس‌تر از accuracy است (تعریف دقیقش در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> است).</li>
 <li>یک rule با دوازده کلمه، در 168 بایت، به accuracy برابر 0.732 می‌رسد. برای یک هشدار اولیه شاید کافی باشد.</li>
-<li>آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و <strong>کاملاً خواناست</strong>. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: <code>پشیمونم</code>، <code>افتضاح</code> و <code>متاسفم</code> در طرف منفی، و <code>سپاسگزارم</code> و <code>راضیم</code> در طرف مثبت.</li>
+<li>آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و <strong>کاملاً خواناست</strong>. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: <code class="fa">پشیمونم</code>، <code class="fa">افتضاح</code> و <code class="fa">متاسفم</code> در طرف منفی، و <code class="fa">سپاسگزارم</code> و <code class="fa">راضیم</code> در طرف مثبت.</li>
 <li>مدل خطی با n-gramهای کاراکتری 0.870 می‌گیرد؛ یعنی حدود پنج امتیاز درصد (0.05) بهتر از lexicon. (با حدود 1661 نمونه‌ی test، نوسان تصادفی accuracy در حد <bdi>±1.7</bdi> امتیاز است، پس فاصله‌های 5 تا 9 امتیازی بین این سه روش واقعی‌اند، نه شانس؛ فاصله‌ی زیر 1 تا 2 امتیاز را جدی نگیر.) وزن‌هایش (65536 عدد <a href="12-glossary.html#term-float32" class="term">float32</a>) حدود 256 کیلوبایت است و می‌شود آن را در یک فایل کنار سرویس گذاشت.</li>
 <li><strong>تأخیر (<a href="12-glossary.html#term-latency" class="term">latency</a>):</strong> پیش‌بینی با rule در حد چند میکروثانیه (هر میکروثانیه یک میلیونیم ثانیه؛ در خروجی <code>us</code>) و با مدل (که در این اسکریپت هر پیام را جداگانه به ویژگی تبدیل می‌کند) حدود نیم تا یک‌ونیم میلی‌ثانیه است (در اجراهای ما بین 0.5 و 1.2 میلی‌ثانیه؛ بسته به بار ماشین). عددهای دقیق از اجرایی به اجرای دیگر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی مهم است.</li>
 </ul>
-<p>یک نکته‌ی ریز در خروجی: در فهرست کلمه‌ها هم <code>عالی.</code> و هم <code>عالیه.</code> با نقطه آمده‌اند. lexicon متن را فقط با فاصله به کلمه‌ها می‌شکند (همان tokenize که بالا گفتیم)، پس «عالی» و «عالی.» برایش دو کلمه‌ی متفاوت‌اند. n-gramهای کاراکتری از این مشکل کمتر آسیب می‌بینند: نقطه فقط چند تکه را عوض می‌کند و بقیه‌ی تکه‌ها سر جایشان می‌مانند. در تمرین 1 اثر پاک‌کردن نقطه‌گذاری را روی خود lexicon اندازه می‌گیریم.</p>
+<p>یک نکته‌ی ریز در خروجی: در فهرست کلمه‌ها هم <code class="fa">عالی.</code> و هم <code class="fa">عالیه.</code> با نقطه آمده‌اند. lexicon متن را فقط با فاصله به کلمه‌ها می‌شکند (همان tokenize که بالا گفتیم)، پس «عالی» و «عالی.» برایش دو کلمه‌ی متفاوت‌اند. n-gramهای کاراکتری از این مشکل کمتر آسیب می‌بینند: نقطه فقط چند تکه را عوض می‌کند و بقیه‌ی تکه‌ها سر جایشان می‌مانند. در تمرین 1 اثر پاک‌کردن نقطه‌گذاری را روی خود lexicon اندازه می‌گیریم.</p>
 </div>
 <div dir="rtl">
 <h3 id="کلام-آخر-این-آزمایش">کلام آخر این آزمایش</h3>
@@ -598,7 +598,7 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 <p>کد جواب‌ها در <code>code/ch00_exercises.py</code> است و همه اجرا شده‌اند. اول خودت امتحان کن.</p>
 </div>
 <div dir="rtl">
-<p><strong>تمرین 1.</strong> در lexicon، قبل از ساختن نمره‌ها علامت‌های نقطه‌گذاری را از متن حذف کن (<code>عالی.</code> بشود <code>عالی</code>؛ راهنما: <code>re.sub</code>). accuracy چقدر تغییر می‌کند؟ فکر می‌کنی چرا کم یا زیاد شد؟</p>
+<p><strong>تمرین 1.</strong> در lexicon، قبل از ساختن نمره‌ها علامت‌های نقطه‌گذاری را از متن حذف کن (<code class="fa">عالی.</code> بشود <code class="fa">عالی</code>؛ راهنما: <code>re.sub</code>). accuracy چقدر تغییر می‌کند؟ فکر می‌کنی چرا کم یا زیاد شد؟</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
@@ -775,7 +775,7 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=17a6eff7d0"></script>
+<script src="assets/site.js?v=41a5f146d9"></script>
 
 </body>
 </html>
