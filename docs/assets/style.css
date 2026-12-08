@@ -341,7 +341,8 @@ a.path-step:hover { border-color: var(--brand); transform: translateY(-2px); col
   content: ""; position: absolute; inset: 0; background: #fff; transform-origin: right;
   animation: promo-fill 6s linear forwards;
 }
-.promo.hold .promo-dots i.on::after, .promo.hold .promo-cta { animation-play-state: paused; }
+@media (hover: hover) { .promo:hover .promo-dots i.on::after { animation-play-state: paused; } }
+.promo:has(:focus-visible) .promo-dots i.on::after { animation-play-state: paused; }
 @keyframes promo-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes promo-path { 0% { stroke-dashoffset: 46; } 45%, 100% { stroke-dashoffset: 0; } }
 @keyframes promo-node { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.25); } }

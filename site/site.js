@@ -163,8 +163,23 @@
   if (promo && !closedAt) {
     var slides = promo.querySelectorAll('.promo-slide');
     var dots = promo.querySelectorAll('.promo-dots i');
-    var current = 0, paused = false, timer = 0, shown = false;
+    var current = 0, shown = false, promoTimer = 0;
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hoverable = matchMedia('(hover: hover)').matches;
+    // Held while the mouse rests on the card or a keyboard user is inside it (a click that only
+    // leaves focus behind does not count, so the card never gets stuck after a click).
+    var held = function () {
+      try { return (hoverable && promo.matches(':hover')) || promo.matches(':has(:focus-visible)'); } catch (e) { return false; }
+    };
+    // Its own timer variable: sharing one with the reading-progress debounce let every scroll cancel it.
+    var schedule = function (ms) {
+      clearTimeout(promoTimer);
+      promoTimer = setTimeout(function () {
+        if (held() || document.hidden) return schedule(1000);
+        go(current + 1);
+        schedule(6000);
+      }, ms);
+    };
     var go = function (n) {
       slides[current].classList.remove('on');
       slides[current].setAttribute('aria-hidden', 'true');
@@ -183,7 +198,7 @@
       removeEventListener('scroll', check);
       promo.hidden = false;
       requestAnimationFrame(function () { promo.classList.add('in'); space(); });
-      if (!still && slides.length > 1) timer = setInterval(function () { if (!paused && !document.hidden) go(current + 1); }, 6000);
+      if (!still && slides.length > 1) schedule(6000);
     };
     // Reserves room under the ToC for the card while it is on screen.
     var space = function () {
@@ -193,10 +208,8 @@
     addEventListener('resize', space);
     addEventListener('scroll', check, { passive: true });
     setTimeout(function () { check(true); }, 4000);
-    ['mouseenter', 'focusin'].forEach(function (e) { promo.addEventListener(e, function () { paused = true; promo.classList.add('hold'); }); });
-    ['mouseleave', 'focusout'].forEach(function (e) { promo.addEventListener(e, function () { paused = false; promo.classList.remove('hold'); }); });
     promo.querySelector('.promo-x').addEventListener('click', function () {
-      clearInterval(timer);
+      clearTimeout(promoTimer);
       promo.remove();
       space();
       try { sessionStorage.setItem(PROMO_KEY, String(Date.now())); } catch (e) { /* storage disabled */ }
