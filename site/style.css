@@ -116,10 +116,11 @@ blockquote > :last-child { margin-bottom: 0; }
 
 /* Code: always left-to-right, even inside Persian paragraphs */
 code { font-family: var(--mono); font-size: 0.86em; }
-/* Inline code: isolated from the Persian sentence around it, with its direction taken from its own first
-   strong letter (English code left to right, Persian samples right to left), so neither reorders the other. */
-:not(pre) > code { padding: 0 5px; margin-inline: 2px; border-radius: 5px; background: var(--sunken); border: 1px solid var(--line); direction: ltr; unicode-bidi: plaintext; white-space: nowrap; }
-:not(pre) > code.fa { font-family: var(--font); font-size: 0.95em; }
+/* Inline code: isolated from the Persian sentence around it so neither reorders the other. Code is left to
+   right (also `2 - 5 = -3`, which has no letter to decide); a Persian sample (class `fa`, set by the build
+   when its first letter is Persian) is right to left in the body font. */
+:not(pre) > code { padding: 0 5px; margin-inline: 2px; border-radius: 5px; background: var(--sunken); border: 1px solid var(--line); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+:not(pre) > code.fa { direction: rtl; font-family: var(--font); font-size: 0.95em; }
 pre.code {
   position: relative; margin: 20px 0; padding: 18px 18px 16px; overflow-x: auto; direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: var(--radius);

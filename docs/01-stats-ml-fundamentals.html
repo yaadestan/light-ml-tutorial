@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=41a5f146d9">
+<link rel="stylesheet" href="assets/style.css?v=77bc918180">
 </head>
 <body data-page="01-stats-ml-fundamentals.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -321,14 +321,48 @@ median = sorted -&gt; [10, 11, 12, 13, 500] -&gt; middle = 12
 <p>یک مقدار پرت (<a href="12-glossary.html#term-outlier" class="term">outlier</a>، یعنی داده‌ی بسیار دور از بقیه) میانگین را به 109 رساند، ولی median هنوز 12 است و وضعیت «معمولی» را درست نشان می‌دهد. (اگر تعداد داده‌ها زوج باشد، median میانگین دو عدد وسطی است؛ در بخش breakdown خروجی همین بخش، median دوازده عدد 10.5 می‌شود.) قاعده‌ی سرانگشتی: اگر توزیع کج است یا outlier داری، median را گزارش کن؛ میانگین فقط برای داده‌های متقارن و تمیز خوب است.</p>
 <p><a id="variance-std"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="variance-و-standard-deviation">Variance و standard deviation</h3>
-<p>این دو می‌گویند داده‌ها چقدر دور میانگین پخش شده‌اند. <strong><a href="12-glossary.html#term-standard-deviation" class="term">variance</a></strong> (واریانس) میانگین مربعِ فاصله‌ی داده‌ها از mean است و <strong>standard deviation</strong> (std یا انحراف معیار) جذر آن است، که واحدش با خود داده یکی است (اگر داده «کلمه» باشد، std هم «کلمه» است و variance «کلمه به توان دو»):</p>
+<p>میانگین می‌گوید داده‌ها دور چه عددی جمع شده‌اند؛ variance و std می‌گویند داده‌ها چقدر از آن عدد دورند. دو کلاس را در نظر بگیر که میانگین نمره‌ی هر دو 15 است: در یکی همه بین 14 و 16 گرفته‌اند و در دیگری نمره‌ها از 5 تا 20 پخش‌اند. میانگین این تفاوت را نشان نمی‌دهد، ولی std نشان می‌دهد.</p>
+<p>یک مثال واقعی: تیم پشتیبانی تعداد تیکت‌های هر روز را در 8 روز گذشته شمرده است. میانگین 5 تیکت در روز است. مدیر تیم برای برنامه‌ریزی شیفت‌ها فقط میانگین را نمی‌خواهد؛ می‌خواهد بداند در یک روز «معمولی» تعداد تیکت‌ها چقدر بالا و پایین می‌رود. std همین را جواب می‌دهد.</p>
+<p>برای حساب کردنش سه قدم برمی‌داریم:</p>
+<ol>
+<li>فاصله‌ی هر روز از میانگین را حساب کن. روزی که 2 تیکت داشته 3 تا کمتر از میانگین است:</li>
+</ol>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">2 - 5 = -3
+</code></pre>
+<ol start="2">
+<li>هر فاصله را به توان دو برسان. اگر این کار را نکنیم، فاصله‌های منفی و مثبت همدیگر را خنثی می‌کنند و جمعشان صفر می‌شود:</li>
+</ol>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">(-3)² = 9
+</code></pre>
+<ol start="3">
+<li>از این مربع‌ها میانگین بگیر. حاصل <strong><a href="12-glossary.html#term-standard-deviation" class="term">variance</a></strong> (واریانس) است.</li>
+</ol>
+<p>ایراد variance این است که واحدش هم به توان دو رفته است: اینجا واحدش «تیکت به توان دو» است که معنای روشنی ندارد. برای همین از آن جذر می‌گیریم. حاصل <strong>standard deviation</strong> (std یا انحراف معیار) است. واحدش همان «تیکت» است و تقریباً می‌گوید هر روز معمولاً چقدر با میانگین فرق دارد:</p>
 </div>
-<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">values   = [2, 4, 4, 4, 5, 5, 7, 9]      mean = 5
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">tickets  = [2, 4, 4, 4, 5, 5, 7, 9]      mean = 5
+distance = [-3, -1, -1, -1, 0, 0, 2, 4]  (value - mean)
 squares  = [9, 1, 1, 1, 0, 0, 4, 16]     sum  = 32
 variance = 32 / 8 = 4                    std  = 2
 </code></pre>
 <div dir="rtl">
-<p>اگر داده «نمونه‌ای» از یک جمعیت بزرگ‌تر باشد، معمولاً به‌جای 8 بر 7 تقسیم می‌کنند؛ این گزینه <code>ddof=1</code> نام دارد (دلیلش: میانگینِ نمونه خودش از همین داده‌ها آمده و به آن‌ها نزدیک‌تر از میانگین واقعیِ جمعیت است، پس اگر بر 8 تقسیم کنیم پراکندگی را کمی کمتر از واقع برآورد می‌کنیم؛ تقسیم بر 7 این را جبران می‌کند). در <code>numpy</code> پیش‌فرض <code>ddof=0</code> است و در <code>pandas</code> پیش‌فرض <code>ddof=1</code>؛ این یکی از دام‌های رایج است. در کد پایین، هرجا واریانس یا std نمونه‌ای لازم است، <code>ddof=1</code> را صریح می‌نویسیم.</p>
+<p>یعنی روزهای معمولی حدود 3 تا 7 تیکت دارند (5 منهای 2 تا 5 به‌علاوه‌ی 2). اگر فردا 15 تیکت بیاید، خیلی بیرون از این بازه است و ارزش بررسی دارد. فصل <a href="04-anomaly-detection.html">تشخیص ناهنجاری</a> دقیقاً روی همین ایده ساخته شده است.</p>
+<h4 id="تقسیم-بر-8-یا-بر-7">تقسیم بر 8 یا بر 7؟</h4>
+<p>در قدم سوم بر 8 (تعداد روزها) تقسیم کردیم. این فقط وقتی درست است که همین 8 روز تمام چیزی باشد که برایت مهم است؛ مثلاً گزارشی که فقط درباره‌ی همین هفته است.</p>
+<p>ولی معمولاً هدف چیز دیگری است: می‌خواهیم از این 8 روز درباره‌ی <strong>همه‌ی روزهای آینده</strong> نتیجه بگیریم. در این حالت این 8 روز فقط یک <strong>نمونه</strong> است و بر 7 (یعنی تعداد منهای یک) تقسیم می‌کنیم:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">variance = 32 / 7 ≈ 4.57      std ≈ 2.14
+</code></pre>
+<div dir="rtl">
+<p>چرا بر 7؟ میانگین 5 را از همین 8 روز حساب کردیم، پس دقیقاً وسط همین 8 عدد قرار گرفته و فاصله‌ها از آن کمترین مقدار ممکن‌اند. میانگین واقعی همه‌ی روزها شاید 6 باشد، نه 5. اگر فاصله‌ها را از 6 حساب کنیم، جمع مربع‌ها به‌جای 32 می‌شود 40. پس تقسیم بر 8 پراکندگی واقعی را کمی کمتر از واقع نشان می‌دهد و تقسیم بر 7 این کمبود را جبران می‌کند. وقتی داده زیاد است (مثلاً 1000 روز)، فرق تقسیم بر 1000 و 999 ناچیز است؛ این نکته فقط برای داده‌های کم مهم است.</p>
+<p>در کتابخانه‌ها این «منهای چند» با پارامتر <code>ddof</code> تعیین می‌شود: تقسیم بر تعداد منهای <code>ddof</code>. دام رایج این است که numpy و pandas پیش‌فرض متفاوتی دارند و روی یک داده دو جواب می‌دهند:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np, pandas <span class="hljs-keyword">as</span> pd
+x = [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span>, <span class="hljs-number">7</span>, <span class="hljs-number">9</span>]
+np.std(x)            <span class="hljs-comment"># 2.0   numpy: ddof=0, divides by 8</span>
+pd.Series(x).std()   <span class="hljs-comment"># 2.14  pandas: ddof=1, divides by 7</span>
+</code></pre>
+<div dir="rtl">
+<p>برای اینکه غافلگیر نشویم، در کدهای این آموزش هرجا std نمونه لازم است <code>ddof=1</code> را صریح می‌نویسیم.</p>
 <p><a id="quantile"></a></p>
 <h3 id="percentile-و-quantile">Percentile و quantile</h3>
 <p><strong>Percentile</strong> (صدک) پنجاهم یعنی مقداری که نیمی از داده‌ها از آن کوچک‌ترند؛ p90 یعنی 90٪ داده‌ها کوچک‌تر از آن‌اند. <strong>quantile</strong> همان مفهوم است، با مقیاس 0 تا 1 به‌جای 0 تا 100 (یعنی quantile برابر 0.5 همان median است). مثال: برای ده عدد 1 تا 10، p25 چند است؟ ده عدد دقیقاً روی چارک 25٪ نمی‌افتند، پس باید بین دو عدد درون‌یابی (interpolation) کرد. <code>numpy</code> به‌طور پیش‌فرض درون‌یابی خطی می‌کند: جایگاه p25 (شمارش جایگاه‌ها از صفر شروع می‌شود) می‌شود <bdi><code>0.25 * (10 - 1) = 2.25</code></bdi>، یعنی بین عنصر سوم (جایگاه 2، مقدار 3) و چهارم (جایگاه 3، مقدار 4)، یک‌چهارم راه بعد از 3؛ پس 3.25. روش‌های دیگری هم هست که در <a href="07-quantile-suggestions.html">فصل 7</a> مقایسه شده‌اند. p25 و p50 و p75 را <strong>چارک</strong> (<a href="12-glossary.html#term-quartile" class="term">quartile</a>) می‌گویند (Q1 و Q2 و Q3). <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> فاصله‌ی p75 تا p25 است و نیمه‌ی میانیِ داده‌ها را می‌پوشاند. p90 و p99 برای «دُم» توزیع مهم‌اند؛ مثلاً برای تعیین سقف سرعت یا ظرفیت.</p>
@@ -1203,7 +1237,7 @@ mean of last 7 days  MAE=  961.6 MASE=1.327
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=41a5f146d9"></script>
+<script src="assets/site.js?v=77bc918180"></script>
 
 </body>
 </html>
