@@ -267,9 +267,17 @@ a.path-step:hover { border-color: var(--brand); transform: translateY(-2px); col
 
 /* Reading progress kept in localStorage */
 .sidebar a.read::after { content: '✓'; margin-inline-start: 6px; color: var(--brand); font-weight: 700; }
-.sidebar a.reading { background-image: linear-gradient(to left, var(--brand-soft) var(--read), transparent var(--read)); }
+/* Reading progress of an unfinished page: a thin line under the title, never a background fill,
+   so it cannot be mistaken for the highlight of the page being viewed. */
+.sidebar a.reading {
+  background-image: linear-gradient(to left, var(--brand) var(--read), var(--line) var(--read));
+  background-size: calc(100% - 24px) 2px; background-position: bottom 3px center; background-repeat: no-repeat;
+}
+.sidebar a.reading.active { background-image: none; }
 .resume { display: flex; flex-direction: column; margin: 0 4px 16px; padding: 10px 12px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); text-decoration: none; line-height: 1.7; }
 .resume[hidden] { display: none; }
+/* `.sidebar a` (display: block) is more specific than `.resume`; keep the stacked layout. */
+.sidebar a.resume:not([hidden]) { display: flex; padding: 10px 12px; }
 .resume span { color: var(--accent); font-size: 12px; font-weight: 700; }
 .resume strong { font-size: 14px; }
 .resume small { color: var(--muted); font-size: 12.5px; }

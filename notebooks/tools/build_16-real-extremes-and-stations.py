@@ -13,9 +13,10 @@ from ch04_b_detectors import BUDGET, load, merge_alerts, split
 df = load()
 fit, calib, test = split(df)
 g = fit.groupby("hm").pm25
+med, mad = fit.pm25.median(), max(1.0, float(median_abs_deviation(fit.pm25, scale="normal")))  # fallback for an unseen bucket
 bmed = g.median()
 bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
-z = lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad)   # signed: + means dirtier than expected
+z = lambda d: (d.pm25 - d.hm.map(bmed).fillna(med)) / d.hm.map(bmad).fillna(mad)   # signed: + means dirtier than expected
 thr = float(np.nanquantile(z(calib).abs(), BUDGET))
 test = test.assign(expected=test.hm.map(bmed), z=z(test))
 alerts = merge_alerts(test.timestamp[test.z.abs() > thr])
@@ -47,7 +48,7 @@ md("""### گام ۴: آزمون فرضیه، شب چهارشنبه‌سوری د
 - شب سه‌شنبه‌ی قبل از آخرین چهارشنبه‌ی اسفند، ساعت ۱۸ تا ۲۳.
 - اگر فقط یک سال بود اتفاق بود؛ اینجا تقریباً هر سال z بالا است (۱۳۹۸ استثناست)."""),
 code("""
-full = pd.concat([fit, calib, test[fit.columns]]).assign(z=lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad))
+full = pd.concat([fit, calib, test[fit.columns]]).assign(z=lambda d: (d.pm25 - d.hm.map(bmed).fillna(med)) / d.hm.map(bmad).fillna(mad))
 last_wed = full[(full.jm == 12) & (full.dow == 2)].groupby("jy").jd.max()   # dow 2 = Wednesday
 last_tue = last_wed - 1
 rows = []
@@ -82,7 +83,7 @@ shared = fit_baseline(pd.concat([p[0] for p in parts.values()]))   # ONE baselin
 own = {n: fit_baseline(p[0]) for n, p in parts.items()}            # one baseline PER station
 
 def zs(d, base):
-    return ((d.pm25 - d.hm.map(base[0])) / d.hm.map(base[1])).abs()
+    return ((d.pm25 - d.hm.map(base[0]).fillna(base[0].median())) / d.hm.map(base[1]).fillna(base[1].median())).abs()
 
 results = {}
 for label, get_base in [("shared", lambda n: shared), ("per station", lambda n: own[n])]:

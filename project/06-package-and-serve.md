@@ -259,6 +259,12 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 
 ### خواندن خروجی
 
+</div>
+
+![معماری بسته‌بندی مدل در پایتون و اجرای سرویس در Node/TypeScript](../figures/p06_export_architecture.svg)
+
+<div dir="rtl">
+
 مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است. فایل [pickle](../12-glossary.md#term-pickle) در [scikit-learn](../12-glossary.md#term-scikit-learn) حدود 2.1 مگابایت می‌شود.
 
 **هرس تقریباً بی‌هزینه است.** حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند.

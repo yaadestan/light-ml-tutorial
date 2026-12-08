@@ -160,7 +160,7 @@ prob = {"Naive Bayes (word counts)": (nb.predict_proba(Cva)[:, 1], nb.predict_pr
         "LogisticRegression (hashed n-grams)": (lr.predict_proba(Xva)[:, 1], lr.predict_proba(Xte)[:, 1])}
 rows.append(("majority class", 0.0, 0.0, 0.0))
 yv, yt = va.y.to_numpy()[cv_mask], te.y.to_numpy()[ct_mask]
-rv, rt = rule(va)[cv_mask], rule(te)[ct_mask]
+rt = rule(te)[ct_mask]
 rows.append(("keyword rule (16 words)", *plib.prf(yt, rt)))
 for name, (pv, pt) in prob.items():
     t = best_threshold(yv, pv[cv_mask])        # threshold picked on validation only
@@ -245,6 +245,12 @@ rows with clear labels: val 43953, test 53074
 
 این یک یافته‌ی واقعی و مهم است، حتی اگر هیجان‌انگیز نباشد. ممکن بود زمان مدل را خراب کند؛ اندازه گرفتیم و خراب نکرد. «تقسیم زمانی را انجام بده» یک عادت است، نه یک پیش‌بینی مطمئن درباره‌ی نتیجه. سهم کلاس منفی هم در تقسیم زمانی کمی کمتر است (0.202 در برابر حدود 0.207). این تفاوت کوچک را در بخش 3 و در [چالش 5](05-errors-and-drift.md) دوباره می‌بینیم.
 
+</div>
+
+![تقسیم زمانی داده‌های پروژه‌ی اسنپ‌فود به train، val و test](../figures/p03_temporal_split.svg)
+
+<div dir="rtl">
+
 ### 2. baseline‌ها
 
 جدول زیر روی ردیف‌های test با [برچسب](../12-glossary.md#term-label) روشن است. threshold مدل‌های احتمالی روی validation انتخاب شده است، نه روی test. همان `best_threshold` بالا را به‌کار بردیم، یعنی آستانه‌ای که روی validation بیشترین F1 را می‌دهد. برای Naive Bayes شد 0.39 و برای `LogisticRegression` شد 0.43. پس «0.5 همیشه درست است» فقط یک عادت است.
@@ -255,6 +261,12 @@ rows with clear labels: val 43953, test 53074
 | قاعده‌ی 16 کلیدواژه | 0.607 | 0.547 | 0.575 |
 | Naive Bayes (شمارش کلمه) | 0.766 | 0.897 | 0.826 |
 | [LogisticRegression](../12-glossary.md#term-logistic-regression) روی n-gram‌های hashed | 0.847 | 0.876 | 0.861 |
+
+</div>
+
+![مقایسه‌ی Precision، Recall و F1 چهار خط پایه‌ی پروژه روی test با برچسب روشن](../figures/p03_baselines.png)
+
+<div dir="rtl">
 
 چند نکته از جدول:
 

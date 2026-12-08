@@ -83,7 +83,7 @@ prob = {"Naive Bayes (word counts)": (nb.predict_proba(Cva)[:, 1], nb.predict_pr
         "LogisticRegression (hashed n-grams)": (lr.predict_proba(Xva)[:, 1], lr.predict_proba(Xte)[:, 1])}
 rows.append(("majority class", 0.0, 0.0, 0.0))
 yv, yt = va.y.to_numpy()[cv_mask], te.y.to_numpy()[ct_mask]
-rv, rt = rule(va)[cv_mask], rule(te)[ct_mask]
+rt = rule(te)[ct_mask]
 rows.append(("keyword rule (16 words)", *plib.prf(yt, rt)))
 for name, (pv, pt) in prob.items():
     t = best_threshold(yv, pv[cv_mask])        # threshold picked on validation only

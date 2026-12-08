@@ -16,9 +16,10 @@ def main() -> None:
     df = load()
     fit, calib, test = split(df)
     g = fit.groupby("hm").pm25
+    med, mad = fit.pm25.median(), max(1.0, float(median_abs_deviation(fit.pm25, scale="normal")))
     bmed = g.median()
     bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
-    z = lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad)   # signed: + means "dirtier than expected"
+    z = lambda d: (d.pm25 - d.hm.map(bmed).fillna(med)) / d.hm.map(bmad).fillna(mad)   # signed: + means "dirtier than expected"
     thr = float(np.nanquantile(z(calib).abs(), BUDGET))
     test = test.assign(expected=test.hm.map(bmed), z=z(test))
     alerts = merge_alerts(test.timestamp[test.z.abs() > thr])
@@ -41,7 +42,7 @@ def main() -> None:
     # Hypothesis check: five of the nine alerts fall in the last days of Esfand (March). The evening of the
     # Tuesday before the last Wednesday of Esfand is the eve of Chaharshanbe Suri (bonfires and fireworks).
     # Look at that evening in EVERY year.
-    full = pd.concat([fit, calib, test]).assign(z=lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad))
+    full = pd.concat([fit, calib, test]).assign(z=lambda d: (d.pm25 - d.hm.map(bmed).fillna(med)) / d.hm.map(bmad).fillna(mad))
     last_wed = full[(full.jm == 12) & (full.dow == 2)].groupby("jy").jd.max()   # dow 2 = Wednesday
     last_tue = last_wed - 1                                                        # its eve, Tuesday evening
     print("\nEvening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1396)")

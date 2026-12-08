@@ -125,7 +125,12 @@
     var p = state.pages[a.dataset.page];
     if (!p) return;
     if (p.done) a.classList.add('read');
-    else if (p.ratio > 0.05) a.style.setProperty('--read', Math.round(p.ratio * 100) + '%'), a.classList.add('reading');
+    else if (p.ratio > 0.05) {
+      var pctRead = Math.round(p.ratio * 100);
+      a.style.setProperty('--read', pctRead + '%');
+      a.classList.add('reading');
+      a.title = pctRead + '٪ از این صفحه را خوانده‌ای';
+    }
   });
 
   // "Continue where you left off" on this page (only when no anchor was asked for).
@@ -327,6 +332,9 @@
   openTarget();
 
   // Full-screen image lightbox modal with zoom in/out, pan, double-click, pinch, and keyboard controls.
+  // Local query helpers: the viewer code below uses them, and nothing else in this file defines them.
+  var $ = function (sel, rootEl) { return (rootEl || document).querySelector(sel); };
+  var $$ = function (sel, rootEl) { return Array.prototype.slice.call((rootEl || document).querySelectorAll(sel)); };
   var imgs = $$('.content img');
   if (imgs.length) {
     var modal = document.createElement('div');
@@ -377,6 +385,7 @@
       apply(animate);
     }
     function zoomAt(factor, px, py, animate) {
+      wrap.classList.remove('anim');
       var r = stage.getBoundingClientRect();
       if (px === undefined) { px = r.width / 2; py = r.height / 2; }
       var ns = Math.min(6, Math.max(0.5, s * factor));

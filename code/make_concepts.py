@@ -573,6 +573,88 @@ def ch11_decision():
     svg("ch11_decision.svg", yo + 72, b, "نمودار تصمیم برای رفتن از مدل سبک به مدل سنگین‌تر")
 
 
+def ch03_chaining_vs_average():
+    """Chapter 3: 3-node triangle comparing connected components (chaining) vs average linkage."""
+    from rapidfuzz import fuzz
+
+    n1, n2, n3 = "شرکت نفت ایران", "شرکت نفت و گاز ایران", "شرکت گاز ایران"
+    s12 = fuzz.token_sort_ratio(n1, n2)
+    s23 = fuzz.token_sort_ratio(n2, n3)
+    s13 = fuzz.token_sort_ratio(n1, n3)
+    avg = (s23 + s13) / 2
+    b = [text(W / 2, 32, "تفاوت connected components (زنجیره) با average linkage (آستانه = 82)", 16.5, INK, "bold")]
+
+    def triangle(cx, cy, title, title_col, chained):
+        out = [text(cx, 66, title, 14, title_col, "bold")]
+        p1, p2, p3 = (cx, cy), (cx + 110, cy + 125), (cx - 110, cy + 125)
+        if chained:
+            out.append(f'<ellipse cx="{cx}" cy="{cy + 74}" rx="160" ry="102" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1.5" stroke-dasharray="5 4"/>')
+        else:
+            out.append(f'<ellipse cx="{cx + 55}" cy="{cy + 62}" rx="96" ry="82" transform="rotate(36 {cx + 55} {cy + 62})" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="1.5"/>')
+        # Edges
+        out.append(f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" stroke="{TEAL}" stroke-width="2.2"/>')
+        out.append(f'<line x1="{p2[0]}" y1="{p2[1]}" x2="{p3[0]}" y2="{p3[1]}" stroke="{TEAL}" stroke-width="2.2"/>')
+        out.append(f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p3[0]}" y2="{p3[1]}" stroke="{ORANGE}" stroke-width="1.8" stroke-dasharray="5 4"/>')
+        # Edge labels
+        out.append(text((p1[0] + p2[0]) / 2 + 26, (p1[1] + p2[1]) / 2, f"{s12:.1f}", 12, TEAL, "bold", ltr=True))
+        out.append(text((p2[0] + p3[0]) / 2, p2[1] + 20, f"{s23:.1f}", 12, TEAL, "bold", ltr=True))
+        out.append(text((p1[0] + p3[0]) / 2 - 28, (p1[1] + p3[1]) / 2, f"{s13:.1f}", 12, ORANGE, "bold", ltr=True))
+        # Nodes
+        for (px, py), lbl, sub in ((p1, "۱", n1), (p2, "۲", n2), (p3, "۳", n3)):
+            out.append(f'<circle cx="{px}" cy="{py}" r="18" fill="#ffffff" stroke="{INK}" stroke-width="1.8"/>')
+            out.append(text(px, py + 5, lbl, 14, INK, "bold"))
+        return out
+
+    assert s12 >= 82 and s23 >= 82 and s13 < 82 and avg < 82, (s12, s23, s13, avg)
+    b += triangle(W * 0.72, 118, "connected components: هر سه در یک خوشه", ORANGE, True)
+    b += triangle(W * 0.28, 118, "average linkage: خوشه‌ی ۱ و ۲، و ۳ تنها", TEAL, False)
+    # Plain sentences only: an operator between numbers inside RTL text is reordered by bidi.
+    y = 304
+    b.append(text(W / 2, y, f"۱: «{n1}»   |   ۲: «{n2}»   |   ۳: «{n3}»", 13, INK, "bold"))
+    b.append(text(W / 2, y + 26, f"زنجیره: دو یال {s12:.1f} کافی است تا ۳ هم به خوشه بپیوندد، با اینکه امتیاز ۱ و ۳ فقط {s13:.1f} است.", 12.5, GREY))
+    b.append(text(W / 2, y + 48, f"در average linkage اول ۱ و ۲ یکی می‌شوند؛ میانگین امتیاز ۳ با آن‌ها {avg:.1f} است و از 82 کمتر، پس ادغام می‌ایستد.", 12.5, GREY))
+    svg("ch03_chaining_vs_average.svg", y + 70, b, "مقایسه‌ی connected components و average linkage روی سه نام شرکت")
+
+
+def p03_temporal_split():
+    """Project 3: RTL temporal split timeline (2020-2022 train -> 2023 val -> 2024-2025 frozen test)."""
+    b = [text(W / 2, 32, "تقسیم زمانی پروژه‌ی اسنپ‌فود: اول آموزش، بعد اعتبارسنجی، در آخر آزمون منجمد", 16, INK, "bold")]
+    y, h = 72, 86
+    # Timeline left -> right (past -> future)
+    b.append(box(30, y, 270, h, "آموزش (train)", "2020 تا 2022، 150,000 نظر، بدون امتیاز 6", TEAL_BG, TEAL))
+    b.append(arrow(300, y + h / 2, 336, y + h / 2, GREY))
+    b.append(box(338, y, 180, h, "اعتبارسنجی (val)", "2023، 50,000 نظر", "#fff7e6", "#d97706"))
+    b.append(arrow(518, y + h / 2, 554, y + h / 2, GREY))
+    b.append(box(556, y, 174, h, "آزمون منجمد (test)", "2024 به بعد، 60,000 نظر", ORANGE_BG, ORANGE))
+    b.append(arrow(60, y + h + 28, W - 60, y + h + 28, GREY))
+    b.append(text(W / 2, y + h + 50, "زمان از چپ (گذشته) به راست (آینده) پیش می‌رود.", 13, GREY))
+    b.append(text(W / 2, y + h + 72, "آستانه روی val انتخاب می‌شود و test فقط یک بار، در گزارش نهایی، دیده می‌شود.", 13, GREY))
+    svg("p03_temporal_split.svg", y + h + 92, b, "تقسیم زمانی داده‌های پروژه‌ی اسنپ‌فود به train، val و test")
+
+
+def p06_export_architecture():
+    """Project 6: Python -> model.json (81 KB) -> Node/TS router.ts + server.ts + router.test.ts."""
+    b = [text(W / 2, 32, "معماری بسته‌بندی و سرویس‌دهی: از پایتون تا سرویس TypeScript", 17, INK, "bold")]
+    # Top row: Python export (right to left)
+    y1, h1 = 62, 62
+    b.append(box(510, y1, 210, h1, "مدل پایتون (sklearn)", "210,682 وزن، 2.10 مگابایت", TEAL_BG, TEAL))
+    b.append(arrow(510, y1 + h1 / 2, 476, y1 + h1 / 2, TEAL))
+    b.append(box(270, y1, 204, h1, "هرس و int8", "8,805 وزن می‌ماند (آستانه‌ی 0.3)", "#fff7e6", "#d97706"))
+    b.append(arrow(270, y1 + h1 / 2, 236, y1 + h1 / 2, ORANGE))
+    b.append(box(36, y1, 198, h1, "model.json (81 KB)", "و golden.json با 315 نمونه", ORANGE_BG, ORANGE))
+    # Down arrow from model.json to Node/TS
+    b.append(arrow(135, y1 + h1, 135, y1 + h1 + 36, ORANGE, "بارگذاری بدون پایتون", 76))
+    # Bottom row: Node/TS service (left to right)
+    y2 = y1 + h1 + 38
+    b.append(box(36, y2, 220, 68, "router.ts (موتور امتیازدهی)", "normalize → murmur3 → sigmoid", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(arrow(256, y2 + 34, 290, y2 + 34, TEAL))
+    b.append(box(292, y2, 206, 68, "server.ts (سرویس HTTP)", "POST /route · 400/405/413/415", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(arrow(498, y2 + 34, 532, y2 + 34, TEAL))
+    b.append(box(534, y2, 186, 68, "router.test.ts (13 تست)", "اختلاف با پایتون کمتر از 1e-9", "#eef2ff", "#4f46e5"))
+    b.append(text(W / 2, y2 + 96, "یک فایل JSON ثابت 81 کیلوبایتی پل بین آموزش پایتون و سرویس بدون وابستگی Node/TypeScript است.", 13, GREY))
+    svg("p06_export_architecture.svg", y2 + 118, b, "معماری بسته‌بندی مدل در پایتون و اجرای سرویس در Node/TypeScript")
+
+
 if __name__ == "__main__":
     ch01_split()
     ch02_pipeline()
@@ -587,3 +669,6 @@ if __name__ == "__main__":
     ch00a_broadcasting_axis()
     ch01_cv_folds()
     ch11_decision()
+    ch03_chaining_vs_average()
+    p03_temporal_split()
+    p06_export_architecture()

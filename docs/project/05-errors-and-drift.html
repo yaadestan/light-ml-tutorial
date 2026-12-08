@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=819a0d48de">
+<link rel="stylesheet" href="../assets/style.css?v=7085013100">
 </head>
 <body data-page="project/05-errors-and-drift.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -371,7 +371,10 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <td>0.750</td>
 </tr>
 </tbody>
-</table></div><p>بزرگ‌ترین ضعف <strong>کلمه‌ی تضاد</strong> است. 13.1٪ نظرها «ولی»، «اما» یا «فقط» دارند و در آن‌ها 22.1٪ شکایت‌ها را از دست می‌دهیم. این حدود 1.8 برابر <a href="../12-glossary.html#term-mean" class="term">میانگین</a> (0.124) است. مثال واقعی از شکایت‌های از دست‌رفته: «کباب ها به نسبت خوب بود ولی برنج افتضاح…» (در نمونه‌ی چاپ‌شده) و «حمص عالی بادمجان افتضاح» (در همین test است ولی در نمونه‌ی ششتایی چاپ نشده). مدل نیمه‌ی مثبت جمله را بیشتر وزن می‌دهد.</p>
+</table></div></div>
+<p><img src="../figures/p05_error_groups.png" alt="توزیع خطاهای missed و false alarm در گروه‌های متنی و نرخ ارجاع نظرهای ۶ستاره" loading="lazy"></p>
+<div dir="rtl">
+<p>بزرگ‌ترین ضعف <strong>کلمه‌ی تضاد</strong> است. 13.1٪ نظرها «ولی»، «اما» یا «فقط» دارند و در آن‌ها 22.1٪ شکایت‌ها را از دست می‌دهیم. این حدود 1.8 برابر <a href="../12-glossary.html#term-mean" class="term">میانگین</a> (0.124) است. مثال واقعی از شکایت‌های از دست‌رفته: «کباب ها به نسبت خوب بود ولی برنج افتضاح…» (در نمونه‌ی چاپ‌شده) و «حمص عالی بادمجان افتضاح» (در همین test است ولی در نمونه‌ی ششتایی چاپ نشده). مدل نیمه‌ی مثبت جمله را بیشتر وزن می‌دهد.</p>
 <p>نکته‌ی دوم: در نظرهایی که کلمه‌ی نفی دارند، false alarm برابر 19.3٪ است، یعنی حدود پنج برابر میانگین. مثلاً «اصلاً هم خشک نبود» یا «هیچ وقت ناراضی نبودم» مثبت‌اند، ولی مدل «ناراضی» و «خشک» را می‌بیند.</p>
 <p>دسته‌ی لاتین فقط حدود 0.2٪ ردیف‌ها (حدود 100 ردیف) است. با این تعداد نتیجه‌گیری قطعی نمی‌شود.</p>
 <p>بر پایه‌ی طول، F1 برای نظرهای کوتاه (تا 30 نویسه) از میانگین پایین‌تر است (0.845 و 0.818) و برای نظرهای بلندتر از 80 نویسه بالاتر (0.898)؛ چون متن بلند شواهد بیشتری دارد.</p>
@@ -568,7 +571,7 @@ fp = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.p &gt;= T)]
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=819a0d48de"></script>
+<script src="../assets/site.js?v=7085013100"></script>
 
 </body>
 </html>

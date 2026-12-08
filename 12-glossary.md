@@ -2052,20 +2052,6 @@ median absolute deviation: میانه‌ی فاصله‌ی داده‌ها از 
 
 ## N
 
-<a id="term-ngram"></a>
-
-### n-gram
-
-<div dir="rtl">
-
-تکه‌ی n‌تایی پشت‌سرهم از حرف‌ها یا کلمه‌ها.
-
-مثال: «کتاب» دو `3-gram` نویسه‌ای دارد: «کتا» و «تاب».
-
-آموزش کامل: [n-gram](01-stats-ml-fundamentals.md#ngram)
-
-</div>
-
 <a id="term-nab"></a>
 
 ### NAB
@@ -2077,6 +2063,20 @@ Numenta Anomaly Benchmark؛ مجموعه‌ی سری‌های زمانی با پ
 مثال: یک سری زمانی سنسور سرور با چند پنجره‌ی ناهنجاری که کارشناس علامت زده؛ detector را با همین پنجره‌ها می‌سنجیم.
 
 آموزش کامل: [مثال دوم: NAB، با برچسب واقعی](04-anomaly-detection.md#nab)
+
+</div>
+
+<a id="term-ngram"></a>
+
+### n-gram
+
+<div dir="rtl">
+
+تکه‌ی n‌تایی پشت‌سرهم از حرف‌ها یا کلمه‌ها.
+
+مثال: «کتاب» دو `3-gram` نویسه‌ای دارد: «کتا» و «تاب».
+
+آموزش کامل: [n-gram](01-stats-ml-fundamentals.md#ngram)
 
 </div>
 

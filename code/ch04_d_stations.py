@@ -44,7 +44,7 @@ def main() -> None:
     own = {n: fit_baseline(p[0]) for n, p in parts.items()}            # one baseline PER station
 
     def z(d, base):
-        return ((d.pm25 - d.hm.map(base[0])) / d.hm.map(base[1])).abs()
+        return ((d.pm25 - d.hm.map(base[0]).fillna(base[0].median())) / d.hm.map(base[1]).fillna(base[1].median())).abs()
 
     results = {}
     for label, get_base in [("shared", lambda n: shared), ("per station", lambda n: own[n])]:

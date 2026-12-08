@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=819a0d48de">
+<link rel="stylesheet" href="../assets/style.css?v=7085013100">
 </head>
 <body data-page="project/02-labels-and-leakage.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -567,7 +567,7 @@ rating
 <p>نظرهای امتیاز 6 در وسط‌اند: برچسبشان «مثبت» است، ولی متنشان اغلب شکایت دارد. 90 نظر با برچسب <code>HAPPY</code> هست که مدل بیش از 90٪ مطمئن است منفی‌اند، و 65 تای آن‌ها امتیاز 6 دارند. نمونه‌ی متن‌هایشان («کیک سفت و مونده»، «غذا کاملاً سرد») واقعاً شکایت‌اند. همچنین 3,308 متن یکتا وجود دارد که با هر دو برچسب دیده شده است.</p>
 <p><strong>اصلاح:</strong> نظرهای امتیاز 6 را از آموزش کنار می‌گذاریم. نتیجه‌ی آزمایش:</p>
 <ul>
-<li>روی ردیف‌هایی که برچسب روشن دارند، F1 از 0.777 به 0.840 می‌رسد.</li>
+<li>روی ردیف‌هایی که برچسب روشن دارند، F1 از 0.777 به 0.840 می‌رسد. (عدد <code>0.777</code> مدلی است که روی همه‌ی ردیف‌ها آموزش دیده ولی فقط روی ردیف‌های با برچسب روشن، یعنی بدون نظرهای مبهم امتیاز 6، ارزیابی شده است. پس بخشی از فاصله تا <code>0.710</code> فقط از تمیزتر شدن داده‌ی ارزیابی می‌آید، و اثر واقعیِ حذف نظرهای 6 از آموزش همان <code>0.777 -&gt; 0.840</code> است.)</li>
 <li>مدل جدید 50.9٪ از نظرهای امتیاز 6 را «منفی» اعلام می‌کند (قبلاً 26.3٪). یعنی خیلی بیشتر از آن‌ها را شکایت می‌داند.</li>
 </ul>
 <p>این لزوماً «بهتر» نیست. فقط وقتی بهتر است که این نظرها واقعاً شکایت باشند. در چالش 5 چند نمونه را با چشم می‌خوانیم. از این پس در ارزیابی هم همین قاعده را داریم: <strong>عدد اصلی روی ردیف‌های با برچسب روشن گزارش می‌شود و نظرهای امتیاز 6 جداگانه بررسی می‌شوند.</strong></p>
@@ -643,7 +643,7 @@ clean = pd.read_parquet(<span class="hljs-string">&quot;outputs/project/clean.pa
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=819a0d48de"></script>
+<script src="../assets/site.js?v=7085013100"></script>
 
 </body>
 </html>

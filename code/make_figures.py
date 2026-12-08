@@ -1074,6 +1074,226 @@ def ch08_handmade_reliability() -> None:
     save(fig, "ch08_handmade_reliability.png")
 
 
+def ch00_ladder_comparison() -> None:
+    """Chapter 0: 4-step decision ladder (majority -> rule -> lexicon -> hashed LR) on Persian comments."""
+    from sklearn.feature_extraction.text import HashingVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import accuracy_score, f1_score
+    import ch00_rule_vs_model as c0
+    import common
+
+    tr, te = c0.load()
+    y_tr, y_te = tr["label"].to_numpy(), te["label"].to_numpy()
+    maj_pred = np.full(len(y_te), int(tr["label"].mean() >= 0.5))
+    rule_pred = np.array([c0.rule_predict(t) for t in te["text"]])
+    lex = c0.fit_lexicon(tr["text"], y_tr)
+    lex_pred = np.array([c0.lexicon_predict(lex, t) for t in te["text"]])
+    vec = HashingVectorizer(analyzer="char_wb", ngram_range=(2, 4), n_features=2**16,
+                            alternate_sign=False, norm="l2")
+    clf = LogisticRegression(C=3, max_iter=1000, random_state=common.SEED).fit(vec.transform(tr["text"]), y_tr)
+    lr_pred = clf.predict(vec.transform(te["text"]))
+
+    names = ["majority\nbaseline", "rule\n(12 keywords)", "lexicon\n(log-odds)", "hashed n-grams\n+ linear model"]
+    preds = [maj_pred, rule_pred, lex_pred, lr_pred]
+    accs = [accuracy_score(y_te, p) for p in preds]
+    f1s = [f1_score(y_te, p, average="macro") for p in preds]
+    sizes_kb = [0.16, len(lex) * 16 / 1024, clf.coef_.astype(np.float32).nbytes / 1024]
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.5, 3.8), gridspec_kw={"width_ratios": [1.35, 1]})
+    y = np.arange(len(names))
+    a.barh(y - 0.18, accs, 0.34, color=TEAL, label="accuracy")
+    a.barh(y + 0.18, f1s, 0.34, color=ORANGE, alpha=0.85, label="macro-F1")
+    a.axvline(accs[0], color=GREY, ls="--", lw=1)
+    for i, (ac, f1) in enumerate(zip(accs, f1s)):
+        a.text(ac + 0.012, i - 0.18, f"{ac:.3f}", va="center", fontsize=8, color=TEAL, fontweight="bold")
+        a.text(f1 + 0.012, i + 0.18, f"{f1:.3f}", va="center", fontsize=8, color=ORANGE)
+    a.set_yticks(y, names); a.invert_yaxis()
+    a.set_xlim(0, 1.04); a.set_xlabel("score on held-out test set")
+    a.set_title("the decision ladder: measure every step", fontsize=9.5)
+    a.legend(fontsize=8, loc="upper right")
+
+    b.scatter(sizes_kb, accs[1:], s=90, color=[GREY, ORANGE, TEAL], zorder=3)
+    for sz, ac, lbl, ha in zip(sizes_kb, accs[1:], ["rule (0.16 KB)", f"lexicon ({sizes_kb[1]:.0f} KB)", f"hashed LR ({sizes_kb[2]:.0f} KB)"], ["left", "center", "center"]):
+        b.annotate(lbl, (sz, ac), textcoords="offset points", xytext=(0, 9), ha=ha, fontsize=8)
+    b.set_xscale("log"); b.set_xlim(0.08, 1200); b.set_ylim(0.70, 0.92)
+    b.set_xlabel("artifact size in KB (log scale)")
+    b.set_ylabel("test accuracy")
+    b.set_title("quality vs model size (all under 300 KB)", fontsize=9.5)
+    save(fig, "ch00_ladder_comparison.png")
+
+
+def ch01_roc_vs_pr() -> None:
+    """Chapter 1: same score separation at 50% vs 2% positive rate -> ROC looks identical, PR collapses."""
+    from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
+
+    rng = np.random.default_rng(7)
+    n = 30_000
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.2, 3.8))
+    for rate, name, color in ((0.50, "50% positive (balanced)", TEAL), (0.02, "2% positive (imbalanced)", ORANGE)):
+        y = (rng.random(n) < rate).astype(int)
+        s = np.where(y == 1, rng.normal(1.65, 1.0, n), rng.normal(0.0, 1.0, n))
+        fpr, tpr, _ = roc_curve(y, s)
+        prec, rec, _ = precision_recall_curve(y, s)
+        a.plot(fpr, tpr, color=color, lw=2.2, label=f"{name}  (ROC-AUC = {roc_auc_score(y, s):.2f})")
+        b.plot(rec, prec, color=color, lw=2.2, label=f"{name}  (PR-AUC = {average_precision_score(y, s):.2f})")
+        b.axhline(rate, color=color, ls=":", lw=1, alpha=0.7)
+    a.plot([0, 1], [0, 1], color=GREY, ls="--", lw=1)
+    a.set_xlabel("false positive rate"); a.set_ylabel("true positive rate")
+    a.set_title("ROC curve: barely notices class imbalance", fontsize=9.5)
+    a.legend(fontsize=8, loc="lower right")
+    b.set_xlabel("recall"); b.set_ylabel("precision")
+    b.set_title("PR curve: exposes precision drop under 2% positive rate", fontsize=9.5)
+    b.legend(fontsize=8, loc="lower left")
+    save(fig, "ch01_roc_vs_pr.png")
+
+
+def p01_rating_scale_by_year() -> None:
+    """Project 1: 100% stacked bar chart of rating shares across 2018-2024 from reviews_raw.parquet."""
+    import pandas as pd
+
+    raw_path = Path(__file__).resolve().parent.parent / "outputs" / "project" / "reviews_raw.parquet"
+    if not raw_path.exists():
+        return
+    df = pd.read_parquet(raw_path, columns=["createdDate", "rating"])
+    df["year"] = pd.to_datetime(df["createdDate"], errors="coerce").dt.year
+    df = df[df["year"].between(2018, 2024)].dropna(subset=["rating"])
+    ct = pd.crosstab(df["year"], df["rating"].astype(int), normalize="index")
+    cols = [c for c in (0, 2, 4, 6, 8, 10) if c in ct.columns]
+    ct = ct[cols]
+    colors = {0: "#9ca3af", 2: "#dc2626", 4: ORANGE, 6: "#f59e0b", 8: "#14b8a6", 10: TEAL}
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    bottom = np.zeros(len(ct))
+    x = np.arange(len(ct))
+    for c in cols:
+        vals = ct[c].to_numpy()
+        ax.bar(x, vals, bottom=bottom, color=colors[c], label=f"rating {c}", width=0.65)
+        bottom += vals
+    ax.axvline(1.5, color="black", ls="--", lw=1.3)
+    ax.text(1.58, 0.96, "2020+: kept (2..10 scale;\na few 0 = not rated)", va="top", fontsize=8.5,
+            bbox=dict(fc="white", ec="none", alpha=0.88))
+    ax.set_xticks(x, [str(int(y)) for y in ct.index])
+    ax.set_ylabel("share of reviews")
+    ax.set_ylim(0, 1.02)
+    ax.set_title("SnappFood rating: 0 (not recorded) in 2018, half 0 in 2019, the 2..10 scale from 2020", fontsize=9.5)
+    ax.legend(fontsize=8, ncol=6, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    save(fig, "p01_rating_scale_by_year.png")
+
+
+def p03_baselines() -> None:
+    """Project 3: Precision, Recall, F1 of the 4 baselines on clear-label SnappFood test set."""
+    import sys
+    import pandas as pd
+    from sklearn.feature_extraction.text import CountVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.naive_bayes import MultinomialNB
+
+    split_path = Path(__file__).resolve().parent.parent / "outputs" / "project" / "split_sample.parquet"
+    if not split_path.exists():
+        return
+    proj_dir = Path(__file__).resolve().parent / "project"
+    if str(proj_dir) not in sys.path:
+        sys.path.insert(0, str(proj_dir))
+    import plib  # noqa: E402
+
+    sp = pd.read_parquet(split_path)
+    tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+    cv_mask, ct_mask = (va.rating != 6).to_numpy(), (te.rating != 6).to_numpy()
+    yv, yt = va.y.to_numpy()[cv_mask], te.y.to_numpy()[ct_mask]
+    keywords = ["افتضاح", "مزخرف", "بی کیفیت", "بد بود", "سرد", "دیر", "نرسید", "سفت", "بیات", "شور", "خام",
+                "کم بود", "نبود", "گرون", "پشیمون", "مونده"]
+    rt = te.norm.map(lambda s: int(any(k in s for k in keywords))).to_numpy()[ct_mask]
+    cv = CountVectorizer(token_pattern=r"\S+", min_df=2, binary=True)
+    Ctr, Cva, Cte = cv.fit_transform(tr.norm), cv.transform(va.norm), cv.transform(te.norm)
+    nb = MultinomialNB(alpha=1.0).fit(Ctr, tr.y)
+    Xtr, Xva, Xte = (plib.featurize(d.norm) for d in (tr, va, te))
+    lr = LogisticRegression(C=4, max_iter=300).fit(Xtr, tr.y)
+
+    def best_t(p):
+        ts = np.linspace(0.02, 0.98, 97)
+        return float(ts[int(np.argmax([plib.prf(yv, (p >= t).astype(int))[2] for t in ts]))])
+
+    p_nb_v, p_nb_t = nb.predict_proba(Cva)[:, 1][cv_mask], nb.predict_proba(Cte)[:, 1][ct_mask]
+    p_lr_v, p_lr_t = lr.predict_proba(Xva)[:, 1][cv_mask], lr.predict_proba(Xte)[:, 1][ct_mask]
+    rows = [
+        ("majority class", 0.0, 0.0, 0.0),
+        ("16-keyword rule", *plib.prf(yt, rt)),
+        ("Naive Bayes", *plib.prf(yt, p_nb_t >= best_t(p_nb_v))),
+        ("LogisticRegression\n(hashed n-grams)", *plib.prf(yt, p_lr_t >= best_t(p_lr_v))),
+    ]
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    y = np.arange(len(rows))
+    for offset, idx, lbl, col in ((-0.24, 1, "Precision", GREY), (0.0, 2, "Recall", ORANGE), (0.24, 3, "F1", TEAL)):
+        vals = [r[idx] for r in rows]
+        ax.barh(y + offset, vals, 0.22, color=col, label=lbl)
+        for i, v in enumerate(vals):
+            if v > 0:
+                ax.text(v + 0.012, i + offset, f"{v:.3f}", va="center", fontsize=8, color=col, fontweight="bold" if idx == 3 else "normal")
+    ax.set_yticks(y, [r[0] for r in rows]); ax.invert_yaxis()
+    ax.set_xlim(0, 1.04); ax.set_xlabel("score on 2024-2025 test set (clear labels)")
+    ax.set_title("Project baselines: from 0.000 majority to 0.861 F1 (thresholds tuned on 2023 val)", fontsize=9.5)
+    ax.legend(fontsize=8, loc="upper right")
+    save(fig, "p03_baselines.png")
+
+
+def p05_error_groups() -> None:
+    """Project 5: error rates by text pattern + 6-star flagged rate between 8-star and 4-star."""
+    import re
+    import sys
+    import joblib
+    import pandas as pd
+
+    out_dir = Path(__file__).resolve().parent.parent / "outputs" / "project"
+    split_path, model_path = out_dir / "split_sample.parquet", out_dir / "model_sklearn.joblib"
+    if not (split_path.exists() and model_path.exists()):
+        return
+    proj_dir = Path(__file__).resolve().parent / "project"
+    if str(proj_dir) not in sys.path:
+        sys.path.insert(0, str(proj_dir))
+    import plib  # noqa: E402
+
+    sp = pd.read_parquet(split_path)
+    te_all = sp[sp.split == "test"].copy()
+    lr = joblib.load(model_path)
+    te_all["p"] = lr.predict_proba(plib.featurize(te_all.norm))[:, 1]
+    T = 0.43
+    te_all["flag"] = (te_all.p >= T).astype(int)
+    te = te_all[te_all.rating != 6]
+
+    groups = [
+        ("all clear rows", np.ones(len(te), dtype=bool)),
+        ("negator words", te.norm.str.contains(r"\bنبود|\bنمی|\bنه\b|بدون", regex=True).to_numpy()),
+        ("delivery words", te.norm.str.contains(r"\bپیک|\bارسال|\bدیر\b|\bتاخیر|\bتحویل", regex=True).to_numpy()),
+        ("contrast words", te.norm.str.contains(r"\bولی\b|\bاما\b|\bفقط\b", regex=True).to_numpy()),
+    ]
+    missed, false_alarm = [], []
+    for _, m in groups:
+        g = te[m]
+        missed.append(float((g[g.y == 1].flag == 0).mean()))
+        false_alarm.append(float((g[g.y == 0].flag == 1).mean()))
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.6, 3.9), gridspec_kw={"width_ratios": [1.35, 1]})
+    y = np.arange(len(groups))
+    a.barh(y - 0.18, missed, 0.34, color=ORANGE, label="missed complaints (FN rate)")
+    a.barh(y + 0.18, false_alarm, 0.34, color=TEAL, label="false alarms (FP rate)")
+    for i, (fnr, fpr) in enumerate(zip(missed, false_alarm)):
+        a.text(fnr + 0.006, i - 0.18, f"{fnr:.3f}", va="center", fontsize=8, color=ORANGE, fontweight="bold")
+        a.text(fpr + 0.006, i + 0.18, f"{fpr:.3f}", va="center", fontsize=8, color=TEAL, fontweight="bold")
+    a.set_yticks(y, [g[0] for g in groups]); a.invert_yaxis()
+    a.set_xlim(0, 0.28); a.set_xlabel("error rate at F1 threshold (T = 0.43)")
+    a.set_title("where errors concentrate: contrast -> missed, negator -> false alarm", fontsize=9)
+    a.legend(fontsize=8, loc="upper right")
+
+    ratings = [2, 4, 6, 8, 10]
+    shares = [float(te_all[te_all.rating == r].flag.mean()) for r in ratings]
+    cols = [TEAL, TEAL, ORANGE, GREY, GREY]
+    bars = b.bar([str(r) for r in ratings], shares, color=cols, width=0.6)
+    b.bar_label(bars, fmt="%.2f", fontsize=8.5, padding=2)
+    b.set_ylim(0, 1.08); b.set_xlabel("star rating (6 = ambiguous middle)")
+    b.set_ylabel("share flagged as complaint")
+    b.set_title("6-star reviews sit halfway between 4 and 8 stars", fontsize=9)
+    save(fig, "p05_error_groups.png")
+
+
 if __name__ == "__main__":
     ch01_robust()
     ch01_mean_median()
@@ -1109,3 +1329,8 @@ if __name__ == "__main__":
     ch06_tolerance_cap()
     ch03_scorers_variants()
     ch08_handmade_reliability()
+    ch00_ladder_comparison()
+    ch01_roc_vs_pr()
+    p01_rating_scale_by_year()
+    p03_baselines()
+    p05_error_groups()
