@@ -214,16 +214,48 @@ uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(s
 </ol>
 <p><a id="decision-ladder"></a></p>
 <h3 id="نردبان-تصمیم">نردبان تصمیم</h3>
-<p>قبل از هر مدلی از پایین نردبان شروع کن و فقط وقتی یک پله بالا برو که <strong>اندازه گرفته‌ای</strong> پله‌ی پایین کافی نیست:</p>
-</div>
-<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">1. Do nothing / constant baseline     (always predict the majority class, or the median)
-2. A hand-written rule                (cheap, explainable, easy to audit)
-3. A robust statistic                 (median, MAD, quantiles; chapters 04, 07)
-4. A light model                      (linear model on hashed n-grams, ETS = exponential smoothing, ...)
-5. A bigger model                     (gradient boosting, embeddings, transformers; chapter 11)
-</code></pre>
-<div dir="rtl">
-<p>(اسم‌های پله‌ی 3 تا 5 را الان لازم نیست بلد باشی؛ هر کدام در فصل خودش توضیح داده می‌شود.)</p>
+<p>قبل از هر مدلی از پایین نردبان شروع کن و فقط وقتی یک پله بالا برو که <strong>اندازه گرفته‌ای</strong> پله‌ی پایین کافی نیست. پله‌ها از ساده به پیچیده:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>پله</th>
+<th>چیست</th>
+<th>مثال (تشخیص نظر منفی یا روز آلوده)</th>
+<th>کجا یاد می‌گیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. بدون مدل (خط پایه‌ی ثابت)</td>
+<td>همیشه یک جواب ثابت می‌دهد: رایج‌ترین برچسب، یا میانه‌ی عددها</td>
+<td>«همه‌ی نظرها مثبت‌اند»</td>
+<td><a href="01-stats-ml-fundamentals.html">فصل 1</a></td>
+</tr>
+<tr>
+<td>2. قاعده‌ی دستی</td>
+<td>چند شرط ساده که خودت می‌نویسی؛ ارزان، قابل توضیح و قابل بررسی</td>
+<td>«اگر نظر کلمه‌ی &quot;افتضاح&quot; داشت، منفی است»</td>
+<td>همین فصل و فصل 2</td>
+</tr>
+<tr>
+<td>3. آمار مقاوم</td>
+<td>آماری که با چند عدد پرت خراب نمی‌شود: میانه، MAD، صدک‌ها</td>
+<td>«روزی که آلودگی‌اش خیلی دورتر از میانه‌ی همیشگی است، غیرعادی است»</td>
+<td><a href="04-anomaly-detection.html">فصل 4</a> و <a href="07-quantile-suggestions.html">فصل 7</a></td>
+</tr>
+<tr>
+<td>4. مدل سبک</td>
+<td>مدل کوچکی که از داده یاد می‌گیرد، مثل مدل خطی روی تکه‌های متن یا ETS برای پیش‌بینی سری زمانی</td>
+<td>«وزن هر کلمه را از هزاران نظر برچسب‌دار یاد بگیر»</td>
+<td><a href="02-text-classification.html">فصل 2</a> و <a href="05-forecasting.html">فصل 5</a></td>
+</tr>
+<tr>
+<td>5. مدل بزرگ‌تر</td>
+<td>مدل‌های سنگین‌تر مثل gradient boosting، embedding و ترنسفورمر</td>
+<td>«یک مدل زبانی از پیش آموزش‌دیده»</td>
+<td><a href="11-what-next.html">فصل 11</a></td>
+</tr>
+</tbody>
+</table></div><p>(لازم نیست اسم‌های پله‌ی 3 تا 5 را الان بلد باشی؛ هر کدام در فصل خودش از صفر توضیح داده می‌شود.)</p>
 <p>هر پله باید <strong>از پله‌ی قبلی بهتر باشد، روی یک مجموعه‌ی آزمون مشترک (test set) و با یک معیار مشخص</strong>. اگر نبود، پله‌ی ساده‌تر برنده است؛ چون ساده‌تر یعنی کد کمتر، باگ کمتر و نگهداری ارزان‌تر. (test set بخشی از داده است که فقط برای امتحان نهایی کنار می‌گذاریم و مدل هرگز آن را موقع یادگیری نمی‌بیند؛ در <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1</a> کامل‌تر توضیح داده شده است.)</p>
 <h3 id="هزینهی-واقعی-ml-در-production">هزینه‌ی واقعی ML در production</h3>
 <p>یک مدل فقط یک فایل نیست. با خودش این مسئله‌ها را می‌آورد، و برای هر کدام باید از قبل جوابی داشته باشی:</p>
