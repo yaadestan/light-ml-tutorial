@@ -153,14 +153,14 @@
     resume.hidden = false;
   }
 
-  // Fixed corner promo: appears once the reader is a quarter into the page, cycles through the
-  // course slides, steps aside while an in-page ad or the footer is on screen, and stays closed
-  // for three days after the reader closes it.
+  // Fixed corner promo: appears after a short scroll or a few seconds, cycles through the course
+  // slides, steps aside while an in-page ad or the footer is on screen, and stays closed for the
+  // rest of the browser session once the reader closes it.
   var promo = document.querySelector('.promo');
   var PROMO_KEY = 'lmt:promo-closed';
   var closedAt = 0;
-  try { closedAt = Number(localStorage.getItem(PROMO_KEY)) || 0; } catch (e) { /* storage disabled */ }
-  if (promo && Date.now() - closedAt > 3 * 864e5) {
+  try { closedAt = Number(sessionStorage.getItem(PROMO_KEY)) || 0; } catch (e) { /* storage disabled */ }
+  if (promo && !closedAt) {
     var slides = promo.querySelectorAll('.promo-slide');
     var dots = promo.querySelectorAll('.promo-dots i');
     var current = 0, paused = false, timer = 0, shown = false;
@@ -176,31 +176,39 @@
       slides[current].removeAttribute('tabindex');
       dots[current].classList.add('on');
     };
-    var check = function () {
+    var check = function (force) {
       var max = document.documentElement.scrollHeight - innerHeight;
-      if (shown || !(max < 400 || scrollY / max > 0.25)) return;
+      if (shown || !(force === true || max < 400 || scrollY / max > 0.1)) return;
       shown = true;
       removeEventListener('scroll', check);
       promo.hidden = false;
-      requestAnimationFrame(function () { promo.classList.add('in'); });
+      requestAnimationFrame(function () { promo.classList.add('in'); space(); });
       if (!still && slides.length > 1) timer = setInterval(function () { if (!paused && !document.hidden) go(current + 1); }, 6000);
     };
+    // Reserves room under the ToC for the card while it is on screen.
+    var space = function () {
+      var on = promo.isConnected && promo.classList.contains('in') && !promo.classList.contains('away');
+      root.style.setProperty('--promo-h', on ? promo.offsetHeight + 28 + 'px' : '0px');
+    };
+    addEventListener('resize', space);
     addEventListener('scroll', check, { passive: true });
-    setTimeout(check, 1500);
+    setTimeout(function () { check(true); }, 4000);
     ['mouseenter', 'focusin'].forEach(function (e) { promo.addEventListener(e, function () { paused = true; promo.classList.add('hold'); }); });
     ['mouseleave', 'focusout'].forEach(function (e) { promo.addEventListener(e, function () { paused = false; promo.classList.remove('hold'); }); });
     promo.querySelector('.promo-x').addEventListener('click', function () {
       clearInterval(timer);
       promo.remove();
-      try { localStorage.setItem(PROMO_KEY, String(Date.now())); } catch (e) { /* storage disabled */ }
+      space();
+      try { sessionStorage.setItem(PROMO_KEY, String(Date.now())); } catch (e) { /* storage disabled */ }
     });
     if ('IntersectionObserver' in window) {
       var onScreen = new Set();
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) onScreen.add(en.target); else onScreen.delete(en.target); });
         promo.classList.toggle('away', onScreen.size > 0);
+        space();
       });
-      document.querySelectorAll('.ad, .feature, .related, .foot').forEach(function (el) { io.observe(el); });
+      document.querySelectorAll('.ad, .foot').forEach(function (el) { io.observe(el); });
     }
   }
 

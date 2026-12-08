@@ -361,7 +361,8 @@ a.path-step:hover { border-color: var(--brand); transform: translateY(-2px); col
   .promo-cta { margin: 0 auto 0 0; align-self: center; }
   .promo-dots { display: none; }
 }
-@media (min-width: 1181px) { body:has(.promo.in:not(.away)) .toc { padding-bottom: 260px; } }
+/* The ToC column ends above the card, so the card never covers its links (site.js sets --promo-h). */
+@media (min-width: 1181px) { .toc { height: calc(100vh - 60px - var(--promo-h, 0px)); transition: height 0.45s ease; } }
 @media (prefers-reduced-motion: reduce) {
   .promo::before, .pm-path, .pm-n1, .pm-n2, .pm-n3, .promo-cta, .promo-dots i.on::after { animation: none; }
 }

@@ -6,6 +6,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import MarkdownIt from 'markdown-it';
 import GithubSlugger from 'github-slugger';
 import hljs from 'highlight.js';
@@ -341,6 +342,8 @@ function enrich(html, src) {
 }
 
 const TEMPLATE = readFileSync(join(SITE, 'template.html'), 'utf8');
+// Cache-busting version for style.css and site.js, so a deploy is seen at once, not after the CDN cache expires.
+const V = createHash('sha256').update(readFileSync(join(SITE, 'style.css'))).update(readFileSync(join(SITE, 'site.js'))).digest('hex').slice(0, 10);
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
 
@@ -389,6 +392,7 @@ for (const [i, p] of pages.entries()) {
     .replace('{{page}}', () => p.out)
     .replace('{{head}}', () => head)
     .replaceAll('{{root}}', up)
+    .replaceAll('{{v}}', V)
     .replace('{{sidebar}}', () => sidebar(p))
     .replace('{{toc}}', () => toc ? `<p class="toc-title">در این صفحه</p><ul>${toc}</ul>` : '')
     .replace('{{content}}', () => body)
