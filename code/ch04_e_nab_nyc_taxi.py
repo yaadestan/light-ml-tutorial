@@ -30,7 +30,8 @@ def load():
     df["slot"] = df.timestamp.dt.day_of_week * 48 + df.timestamp.dt.hour * 2 + df.timestamp.dt.minute // 30
     df["hour"] = df.timestamp.dt.hour + df.timestamp.dt.minute / 60
     df["dow"] = df.timestamp.dt.day_of_week
-    windows = [(pd.Timestamp(a), pd.Timestamp(b)) for a, b in json.load(open(win))[SERIES]]
+    with open(win, encoding="utf-8") as fh:
+        windows = [(pd.Timestamp(a), pd.Timestamp(b)) for a, b in json.load(fh)[SERIES]]
     return df, windows
 
 
@@ -95,7 +96,9 @@ def main() -> None:
     }
     print(f"\n{'detector':40s} {'thr':>7s} {'windows':>8s} {'false alerts':>13s} {'median delay h':>15s}")
     for name, fn in detectors.items():
-        thr = float(np.max(fn(calib)))       # label-free rule: max score on the calibration slice
+        # label-free rule: max score on the calibration slice. It only works if that slice is clean:
+        # one unlabeled anomaly inside it lifts the threshold above everything (see the text)
+        thr = float(np.max(fn(calib)))
         flagged = test.loc[fn(test) > thr, "timestamp"]
         alerts = alerts_from_flags(flagged)
         det, fa, delay = evaluate(alerts, windows)

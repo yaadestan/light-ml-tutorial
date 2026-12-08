@@ -207,6 +207,8 @@ token_set(master, D) = 87.5          (the words "نفت" and "گاز" differ, so
 
 <div dir="rtl">
 
+دقیق‌تر: `token_set_ratio` سه مقایسه با `ratio` می‌کند، یعنی `(common, t_master)` و `(common, t_B)` و `(t_master, t_B)`، و **بیشینه‌ی** آن‌ها را برمی‌گرداند. چون نوشته‌ها اول به مجموعه تبدیل می‌شوند، کلمه‌ی تکراری فقط یک بار می‌ماند («نفت نفت ایران» همان «نفت ایران» است). همین بیشینه باعث می‌شود وقتی `common` با یکی از دو باقی‌مانده برابر باشد، امتیاز 100 شود.
+
 یعنی اگر همه‌ی کلمه‌های یک نوشته داخل نوشته‌ی دیگر باشد، امتیاز 100 است. این برای B دقیقاً همان چیزی است که می‌خواستیم. **دام:** همین رفتار خطرناک هم هست. نوشته‌ی کوتاه «نفت» با master امتیاز 100 می‌گیرد و با هر نام دیگری هم که کلمه‌ی «نفت» داشته باشد. پس token set را برای نوشته‌های بسیار کوتاه بدون احتیاط استفاده نکن.
 
 **کاربرد واقعی:** تطبیق نام شرکت‌ها و آدم‌ها که ترتیب و پیشوند و پسوند در آن‌ها آزاد است («شرکت ... سهامی عام»).
@@ -264,6 +266,8 @@ word      df    weight
 
 <div dir="rtl">
 
+این جدول فقط جزء **IDF** است (کمیابی در کل فهرست). وزن کامل هر کلمه در هر نام `tf × idf` است، که `tf` تعداد دفعات آن کلمه در همان نام است (اینجا همه‌جا 1). در کد پایین `TfidfVectorizer(..., sublinear_tf=True)` را می‌بینی: یعنی `tf` با `1 + ln(tf)` عوض می‌شود، تا تکه‌ای که ده بار تکرار شده ده برابر وزن نگیرد. آخر کار هم هر بردار بر طول خودش تقسیم می‌شود.
+
 حالا هر نام یک **بردار** است (یک عدد برای هر کلمه). **cosine similarity** زاویه‌ی دو بردار را می‌سنجد: 1 یعنی هم‌جهت (همان تکه‌ها با همان نسبت) و 0 یعنی هیچ تکه‌ی مشترکی نیست. محاسبه برای نام 1 و نام 2 (هر بردار را اول بر طول خودش تقسیم می‌کنیم):
 
 </div>
@@ -283,7 +287,7 @@ cosine = 5.565 / 9.237 = 0.60
 
 #### Jaro و Jaro-Winkler: مخصوص نام‌های کوتاه
 
-**[Jaro](12-glossary.md#term-jaro)** فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند. فرمول: `(m/|a| + m/|b| + (m - t)/m) / 3` که در آن `m` تعداد حرف‌های جفت‌شده و `t` تعداد جابه‌جایی‌های ترتیب است. برای «شرکت» و «شرکتی»:
+**[Jaro](12-glossary.md#term-jaro)** فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند. فرمول: `(m/|a| + m/|b| + (m - t)/m) / 3` که در آن `m` تعداد حرف‌های جفت‌شده و `t` تعداد جابه‌جایی‌های ترتیب است. دو حرف فقط وقتی جفت می‌شوند که برابر باشند و فاصله‌ی جایشان از **پنجره‌ی جفت‌شدن** بیشتر نشود: `max(|a|, |b|) // 2 - 1` (برای رشته‌های 4 و 5 حرفی: `5 // 2 - 1 = 1`). `t` هم نصف تعداد حرف‌های جفت‌شده است که ترتیبشان در دو رشته فرق دارد. برای «شرکت» و «شرکتی»:
 
 </div>
 
@@ -399,7 +403,7 @@ def trigrams(s: str) -> set[str]:
 
 def jaccard(x: str, y: str) -> float:
     gx, gy = trigrams(x), trigrams(y)
-    return len(gx & gy) / len(gx | gy)
+    return len(gx & gy) / len(gx | gy) if gx | gy else 0.0  # two empty strings share nothing
 
 
 print("\nJaccard(char 3-grams), typo      :", round(jaccard("شرکت بازرگانی کاوه", "شرکت بازرگانی کاو"), 3))
@@ -485,6 +489,7 @@ TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 4))
 - `.transform`: هر نام را به بردار تبدیل می‌کند.
 - `m[0] @ m[1].T`: ضرب داخلی دو بردار است. چون طول هر بردار 1 است، همان cosine می‌شود.
 - `.toarray()[0, 0]`: عدد تنها را از ماتریس کوچک بیرون می‌کشد.
+- **مقیاس‌ها فرق دارند:** scorerهای `rapidfuzz.fuzz` (مثل `fuzz.ratio`) عددی بین 0 و **100** برمی‌گردانند، ولی `rapidfuzz.distance.*.normalized_similarity` (مثل `Levenshtein`) بین 0 و **1**. `Levenshtein.distance` هم اصلاً تعداد ویرایش است، نه شباهت. قبل از مقایسه‌ی دو عدد یا گذاشتن threshold، مقیاس را چک کن.
 
 - `extractOne` یک سه‌تایی برمی‌گرداند: (بهترین کاندید، امتیازش، شماره‌ی آن در فهرست). وقتی `scorer` نمی‌دهیم، RapidFuzz از `WRatio` استفاده می‌کند؛ برای همین امتیاز 95.0 است نه 100.
 
@@ -646,7 +651,7 @@ def make_variant(name: str, kind: str, rng: np.random.Generator) -> tuple[str, l
         if len(words) >= 3 and rng.random() < 0.25:
             del words[int(rng.integers(1, len(words)))]
             s, ops = " ".join(words), ops + ["drop_word"]
-        if kind == "org" and rng.random() < 0.15 and not s.startswith("شرکت"):
+        if kind == "org" and rng.random() < 0.15 and not normalize_fa(s).startswith("شرکت"):
             s, ops = "شرکت " + s, ops + ["add_prefix"]
         if rng.random() < 0.35:
             words = s.split(" ")
@@ -732,8 +737,9 @@ def cluster_pair_metrics(pred_label, true_label) -> tuple[float, float, float]:
     """Pairwise precision/recall/F1 of a clustering: count record pairs that share a cluster."""
     both = pd.Series(list(zip(pred_label, true_label)))
     tp = _pairs_in_clusters(both)
-    p = tp / _pairs_in_clusters(pred_label)
-    r = tp / _pairs_in_clusters(true_label)
+    pred_pairs, true_pairs = _pairs_in_clusters(pred_label), _pairs_in_clusters(true_label)
+    p = tp / pred_pairs if pred_pairs else 0.0  # all singletons: no predicted pair at all
+    r = tp / true_pairs if true_pairs else 0.0
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 ```
 
@@ -853,7 +859,7 @@ uv run python code/ch03_b_persian_benchmark.py
 ```text
 dev: master list 1000 names, 2200 queries (200 of them are NOT in the list), 2000 true pairs
 test: master list 1000 names, 2200 queries (200 of them are NOT in the list), 2000 true pairs
-how the queries were damaged (test): {'typo': 1140, 'arabic_keys': 988, 'reorder': 552, 'drop_word': 225, 'add_prefix': 151, 'zwnj': 149, 'digits': 10}
+how the queries were damaged (test): {'typo': 1140, 'arabic_keys': 988, 'reorder': 552, 'drop_word': 225, 'zwnj': 149, 'add_prefix': 149, 'digits': 10}
 
 example master name and two of its variants:
   master : جبهه دمکراتیک
@@ -861,13 +867,13 @@ example master name and two of its variants:
   variant: دمكراتيك جبهه ['arabic_keys', 'reorder']
 
 scorer             text        thr(dev)  dev-F1 | test: precision recall     F1
-ratio              raw              65   0.851 |           0.912  0.779  0.840
-token_sort_ratio   raw              60   0.939 |           0.918  0.944  0.931
+ratio              raw              65   0.852 |           0.912  0.779  0.840
+token_sort_ratio   raw              60   0.938 |           0.918  0.944  0.931
 token_set_ratio    raw              60   0.862 |           0.865  0.901  0.883
-WRatio             raw              61   0.787 |           0.756  0.817  0.786
+WRatio             raw              61   0.788 |           0.757  0.818  0.787
 jaccard_char3      raw              13   0.865 |           0.852  0.879  0.865
-tfidf_char_cosine  raw               6   0.806 |           0.788  0.834  0.810
-ratio              normalized       67   0.873 |           0.923  0.811  0.863
+tfidf_char_cosine  raw               6   0.805 |           0.788  0.834  0.810
+ratio              normalized       67   0.874 |           0.923  0.811  0.863
 token_sort_ratio   normalized       71   0.962 |           0.958  0.950  0.954
 token_set_ratio    normalized       74   0.868 |           0.876  0.880  0.878
 WRatio             normalized       78   0.890 |           0.870  0.906  0.888
@@ -881,7 +887,7 @@ recall by damage type (test):
   digits       n=   7  recall=1.000
   reorder      n= 501  recall=0.978
   drop_word    n= 202  recall=0.837
-  add_prefix   n= 140  recall=0.779
+  add_prefix   n= 138  recall=0.775
   typo         n=1041  recall=0.939
 unknown queries wrongly linked: 46 of 200
 
@@ -901,10 +907,10 @@ wrong links: 37; three of them:
 - **ستون‌ها:** `thr(dev)` بهترین threshold روی dev و `dev-F1` F1 همان‌جاست. سه ستون آخر precision، recall و F1 روی test با همان threshold است.
 - **thresholdها را با هم مقایسه نکن.** threshold فقط داخل یک scorer معنی دارد، چون مقیاس scorerها فرق دارد. مثلاً 71 برای `token_sort_ratio` ولی 17 برای cosine روی TF-IDF که امتیازهایش به‌طور طبیعی کوچک‌اند.
 - اگر عددهای تو کمی فرق کرد (نسخه‌ی کتابخانه) نگران نباش. مهم رتبه‌ی کلی روش‌هاست، نه رقم سوم اعشار.
-- **normalization:** برای پنج scorer از شش‌تا بهتر شد. `WRatio` از F1 برابر 0.786 به 0.888 رسید، `tfidf_char_cosine` از 0.810 به 0.873، `jaccard_char3` از 0.865 به 0.899، و `ratio` و `token_sort_ratio` هرکدام حدود 0.023 بهتر شدند. فقط `token_set_ratio` تقریباً ثابت ماند (0.883 در برابر 0.878). چون حدود 45 درصد queryها با کیبورد عربی نوشته شده‌اند، این نتیجه انتظار می‌رود.
+- **normalization:** برای پنج scorer از شش‌تا بهتر شد. `WRatio` از F1 برابر 0.787 به 0.888 رسید، `tfidf_char_cosine` از 0.810 به 0.873، `jaccard_char3` از 0.865 به 0.899، و `ratio` و `token_sort_ratio` هرکدام حدود 0.023 بهتر شدند. فقط `token_set_ratio` تقریباً ثابت ماند (0.883 در برابر 0.878). چون حدود 45 درصد queryها با کیبورد عربی نوشته شده‌اند، این نتیجه انتظار می‌رود.
 - **بهترین روش روی dev:** `token_sort_ratio` روی متن normalize‌شده با threshold برابر 71. روی test: precision برابر 0.958، recall برابر 0.950 و F1 برابر 0.954. این روش را فقط با dev انتخاب کردیم، نه با test.
 - **چرا token sort برنده شد؟** چون در این benchmark حدود یک‌چهارم queryها ترتیب کلمه‌هایشان عوض شده (552 از 2200) و token sort دقیقاً همین را حل می‌کند. روش‌های char n-gram با ترکیب نویز دیگری (مثلاً غلط تایپی زیاد و ترتیب ثابت) ممکن است برنده شوند. در Abt-Buy (بخش 6) cosine روی TF-IDF برنده است. **scorer جادویی وجود ندارد؛ روی داده‌ی خودت بسنج.**
-- **نویز سخت:** پایین‌ترین recall مربوط به `add_prefix` است (0.779، یعنی وقتی «شرکت» به اول نام اضافه شده؛ کلمه‌ی اضافه طول رشته را زیاد می‌کند و امتیاز را پایین می‌آورد)، بعد `drop_word` (0.837) و `zwnj` (0.846). `reorder` راحت‌تر است (0.978) و کیبورد عربی هم، چون normalize شده (0.960). تمرین 1 همین ضعف `add_prefix` را امتحان می‌کند. تعداد نمونه‌ی `digits` فقط 7 است، پس recall برابر 1.000 آن را جدی نگیر.
+- **نویز سخت:** پایین‌ترین recall مربوط به `add_prefix` است (0.775، یعنی وقتی «شرکت» به اول نام اضافه شده؛ کلمه‌ی اضافه طول رشته را زیاد می‌کند و امتیاز را پایین می‌آورد)، بعد `drop_word` (0.837) و `zwnj` (0.846). `reorder` راحت‌تر است (0.978) و کیبورد عربی هم، چون normalize شده (0.960). تمرین 1 همین ضعف `add_prefix` را امتحان می‌کند. تعداد نمونه‌ی `digits` فقط 7 است، پس recall برابر 1.000 آن را جدی نگیر.
 - **ناشناخته‌ها:** 46 query از 200 query ناشناخته (23 درصد) اشتباهاً به یک اسم وصل شد. این همان «هر چیزی را به نزدیک‌ترین اسم وصل کن» است. با بالا بردن threshold این عدد کم می‌شود ولی recall هم می‌افتد؛ انتخاب با هزینه‌ی خطای شماست.
 - **خطاهای نمونه:** در نمونه‌ها می‌بینی که بعضی خطاها «ابهام واقعی» هستند. مثلاً «نرويژ» به «نروژ» وصل شد، در حالی که truth «نروژی» بود؛ هر دو در فهرست master هستند و فقط یک حرف فرق دارند. فهرست master هم‌نام‌های نزدیک دارد و هیچ scorer نمی‌تواند این را کاملاً حل کند. راه‌حل این‌گونه موردها آدم است: جفت‌های مرزی (امتیاز نزدیک به threshold) را به review انسانی بسپار.
 
@@ -1062,14 +1068,14 @@ uv run python code/ch03_c_persian_dedupe.py
 test: 2200 strings, 1200 real entities
 
 similarity    text        method      thr(dev) dev-F1 | test: precision recall     F1  clusters
-tfidf_cosine  raw         components    0.60  0.446 |           0.518  0.373  0.434      1703
+tfidf_cosine  raw         components    0.60  0.445 |           0.518  0.373  0.434      1703
 tfidf_cosine  raw         average       0.55  0.516 |           0.637  0.400  0.491      1678
 tfidf_cosine  normalized  components    0.65  0.529 |           0.564  0.488  0.523      1590
 tfidf_cosine  normalized  average       0.55  0.599 |           0.622  0.578  0.599      1473
-token_sort    raw         components    0.80  0.697 |           0.784  0.635  0.702      1502
+token_sort    raw         components    0.80  0.697 |           0.784  0.636  0.702      1501
 token_sort    raw         average       0.75  0.749 |           0.822  0.684  0.747      1439
-token_sort    normalized  components    0.80  0.765 |           0.709  0.808  0.755      1307
-token_sort    normalized  average       0.75  0.809 |           0.784  0.837  0.809      1274
+token_sort    normalized  components    0.80  0.763 |           0.710  0.809  0.756      1306
+token_sort    normalized  average       0.75  0.808 |           0.784  0.837  0.809      1274
 
 clusters from 'token_sort' (average linkage, threshold 0.75); three clusters with 3+ members:
   canonical = تيم پاكستان
@@ -1095,7 +1101,7 @@ clusters from 'token_sort' (average linkage, threshold 0.75); three clusters wit
 
 - بهترین ترکیب (انتخاب‌شده روی dev): شباهت `token_sort`، متن normalize‌شده و average linkage با threshold برابر 0.75. روی test: precision برابر 0.784، recall برابر 0.837 و F1 برابر 0.809، با 1274 خوشه در برابر 1200 entity واقعی.
 - normalization باز هم مهم است: با همین روش F1 از 0.747 (متن خام) به 0.809 رسید. cosine روی TF-IDF در این benchmark ضعیف‌تر است (بهترین F1 برابر 0.599).
-- connected components همیشه بدتر از average linkage بود (مثلاً 0.755 در برابر 0.809 برای token sort روی متن normalize‌شده). دلیلش chaining است: در components یک جفت شبیه به‌تنهایی کافی است تا دو خوشه یکی شوند، ولی average linkage میانگین همه‌ی جفت‌ها را در نظر می‌گیرد. البته average linkage هم بی‌خطا نیست: در نمونه‌های چاپ‌شده خوشه‌ی اول املاهای «تیم پاکستان»، «تیم خراسان» و «تیم خوزستان» را با هم قاطی کرده است. این نام‌ها فقط چند حرف با هم فرق دارند ولی سه entity جدا هستند.
+- connected components همیشه بدتر از average linkage بود (مثلاً 0.756 در برابر 0.809 برای token sort روی متن normalize‌شده). دلیلش chaining است: در components یک جفت شبیه به‌تنهایی کافی است تا دو خوشه یکی شوند، ولی average linkage میانگین همه‌ی جفت‌ها را در نظر می‌گیرد. البته average linkage هم بی‌خطا نیست: در نمونه‌های چاپ‌شده خوشه‌ی اول املاهای «تیم پاکستان»، «تیم خراسان» و «تیم خوزستان» را با هم قاطی کرده است. این نام‌ها فقط چند حرف با هم فرق دارند ولی سه entity جدا هستند.
 - **canonical:** medoid همیشه اسم درست نیست. در خوشه‌ی سوم medoid برابر «اجلاس ملجس خبرگان» شد که احتمالاً غلط تایپی «مجلس» است، چون medoid فقط یکی از اعضای خوشه است. وقتی فهرست master داریم، canonical باید از همان فهرست باشد. وقتی نداریم، می‌توان رایج‌ترین املای normalize‌شده را برگزید یا medoid را به آدم نشان داد.
 - در عمل: فقط خوشه‌هایی را خودکار merge کن که اطمینانشان بالاست و بقیه را به review انسانی بده.
 
@@ -1215,7 +1221,7 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <div dir="rtl">
 
 - مقایسه‌ی 1.2 میلیون جفت با `cdist` در چند ثانیه انجام شد. برای این اندازه‌ی داده blocking لازم نیست، ولی برای میلیون‌ها رکورد لازم می‌شود (بخش بعد). زمان‌ها روی ماشین تو فرق می‌کند.
-- بهترین روش **cosine روی TF-IDF char n-gram** است: روی test، precision برابر 0.832، recall برابر 0.809 و F1 برابر 0.820. بعد از آن `token_set_ratio` (0.673)، `token_sort_ratio` (0.608) و `ratio` (0.547). یعنی در داده‌ی واقعی، رتبه‌ی روش‌ها با benchmark فارسی ما فرق دارد.
+- بهترین روش **cosine روی TF-IDF char n-gram** است: روی test، precision برابر 0.832، recall برابر 0.809 و F1 برابر 0.820. بعد از آن `token_set_ratio` (0.673)، `token_sort_ratio` (0.608) و `ratio` (0.547). یعنی در داده‌ی واقعی، رتبه‌ی روش‌ها با benchmark فارسی ما فرق دارد. یک نکته درباره‌ی نشت: `TfidfVectorizer` اینجا روی نام همه‌ی رکوردهای Abt و Buy `fit` می‌شود، یعنی کمیابی تکه‌ها از رکوردهای test هم می‌آید. این نشت برچسب نیست (هیچ جفت درستی دیده نمی‌شود) و در کاربرد واقعی هم کل جدول را داریم؛ فقط threshold را باید روی dev انتخاب کرد، که همین کار را می‌کنیم. در benchmark فارسی (`ch03_b`) هم vectorizer جدا برای dev و جدا برای test روی queryها و master همان بخش fit می‌شود.
 - `WRatio` اینجا بد عمل کرد (F1 برابر 0.278). توضیح احتمالی: بخشی از `WRatio` شبیه `partial_ratio` است و به نام‌های کوتاهی که داخل نام بلندتر می‌آیند امتیاز بالا می‌دهد، و محصولات هم‌برند به هم شبیه می‌شوند. این توضیح را آزمایش نکرده‌ایم.
 - recall هم نمی‌تواند دقیقاً 1 شود: 1097 جفت درست برای 1081 ردیف Abt داریم، پس بعضی ردیف‌های Abt با بیش از یک Buy جفت‌اند و روش «بهترین یک کاندید» نمی‌تواند همه را بگیرد.
 
@@ -1337,9 +1343,15 @@ b_pos = {int(i): k for k, i in enumerate(buy.id)}
 a_codes = {int(i): model_codes(t) for i, t in zip(abt.id, abt.name)}
 b_codes = {int(i): model_codes(t) for i, t in zip(buy.id, buy.name)}
 
+cand_list = list(cand)
+a_idx = np.array([a_pos[a] for a, _ in cand_list])
+b_idx = np.array([b_pos[b] for _, b in cand_list])
+# row-wise dot products of all candidate pairs at once (rows are L2-normalized -> cosine)
+cosine = np.asarray(A[a_idx].multiply(B[b_idx]).sum(axis=1)).ravel()
+
 best = {}  # abt id -> (score, buy id)
-for a, b in cand:
-    s = 100 * float((A[a_pos[a]] @ B[b_pos[b]].T).toarray()[0, 0])
+for (a, b), cos in zip(cand_list, cosine):
+    s = 100 * float(cos)
     if a_codes[a] & b_codes[b]:
         s += 50  # shared model number: very strong evidence
     if a not in best or s > best[a][0]:
@@ -1445,8 +1457,10 @@ sim_veto = np.where(conflict, 0.0, sim)
 def cluster(similarity, t, method):
     if method == "components":
         return connected_components(coo_matrix(similarity >= t), directed=False)[1]
+    dist = np.clip(1 - similarity, 0, None)  # rounding can give -1e-16; same as in part C
+    np.fill_diagonal(dist, 0)
     agg = AgglomerativeClustering(n_clusters=None, metric="precomputed", linkage="average",
-                                  distance_threshold=1 - t).fit(1 - similarity)
+                                  distance_threshold=1 - t).fit(dist)
     return agg.labels_
 
 
@@ -1585,7 +1599,7 @@ cluster 11: canonical = 'LG Electronics LG WSTK1 Washer/Dryer Stacking Kit: Whit
 <details>
 <summary dir="rtl">راه‌حل</summary>
 
-با همان پروتکل dev/test، recall نوع `add_prefix` از 0.779 به 0.957 رسید و F1 کل روی test از 0.954 به 0.959 (recall از 0.950 به 0.961 و precision همان 0.958). بهبود F1 کل کوچک است، چون «شرکت» فقط در حدود 7 درصد queryها اضافه شده و بقیه‌ی اسم‌ها هم گاهی «شرکت» دارند. نکته‌ی طراحی: حذف کلمه‌های عمومی (مثل «شرکت»، «سازمان»، «موسسه») یک قانون دستی است. اگر همه را حذف کنی، اسم‌هایی که فقط در همین کلمه فرق دارند یکی می‌شوند، پس اثرش را روی dev بسنج. توجه: این بهبود با یک بار اجرا و روی 2000 جفت اندازه‌گیری شده و کوچک است؛ نباید آن را قطعی دانست.
+با همان پروتکل dev/test، recall نوع `add_prefix` از 0.775 به 0.957 رسید و F1 کل روی test از 0.954 به 0.959 (recall از 0.950 به 0.961 و precision همان 0.958). بهبود F1 کل کوچک است، چون «شرکت» فقط در حدود 7 درصد queryها اضافه شده و بقیه‌ی اسم‌ها هم گاهی «شرکت» دارند. نکته‌ی طراحی: حذف کلمه‌های عمومی (مثل «شرکت»، «سازمان»، «موسسه») یک قانون دستی است. اگر همه را حذف کنی، اسم‌هایی که فقط در همین کلمه فرق دارند یکی می‌شوند، پس اثرش را روی dev بسنج. توجه: این بهبود با یک بار اجرا و روی 2000 جفت اندازه‌گیری شده و کوچک است؛ نباید آن را قطعی دانست.
 
 </details>
 
@@ -1712,7 +1726,7 @@ uv run python code/ch03_g_exercises.py
 
 ```text
 Exercise 1: dropping the generic word (token_sort_ratio)
-  normalized                 thr= 71 test P=0.958 R=0.950 F1=0.954 | add_prefix recall=0.779
+  normalized                 thr= 71 test P=0.958 R=0.950 F1=0.954 | add_prefix recall=0.775
   normalized, without 'شرکت' thr= 71 test P=0.958 R=0.961 F1=0.959 | add_prefix recall=0.957
 
 Exercise 2: name only vs name + description (Abt-Buy)

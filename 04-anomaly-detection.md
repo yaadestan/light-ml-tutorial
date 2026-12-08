@@ -496,7 +496,7 @@ spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6,
 
 مقایسه‌ی عادلانه‌ی detectorها: scoreهای آن‌ها هم‌مقیاس نیستند (عدد 4 در z با عدد 4 در score جنگل معنای متفاوتی دارد)، پس یک آستانه‌ی ثابت برای همه عادلانه نیست. دو راه داریم و هر دو را نشان می‌دهیم:
 
-- **بودجه‌ی یکسان:** آستانه‌ی هر detector را طوری می‌گیریم که روی test واقعی دقیقاً 16 alert بدهد (0.1 در هفته). پیدا کردن آستانه با جست‌وجوی دودویی (bisection) انجام می‌شود: هر بار بازه‌ی ممکن را نصف می‌کنیم. اگر alert زیاد شد آستانه را بالاتر می‌بریم و اگر کم شد پایین‌تر، تا تعداد به 16 برسد. حالا recallها قابل‌مقایسه‌اند. این برای ارزیابی خوب است، ولی در [production](12-glossary.md#term-production) نمی‌شود انجامش داد، چون آنجا test را از قبل نمی‌بینیم.
+- **بودجه‌ی یکسان:** آستانه‌ی هر detector را طوری می‌گیریم که روی test واقعی دقیقاً 16 alert بدهد (0.1 در هفته). پیدا کردن آستانه با جست‌وجوی دودویی (bisection) انجام می‌شود: هر بار بازه‌ی ممکن را نصف می‌کنیم. اگر alert زیاد شد آستانه را بالاتر می‌بریم و اگر کم شد پایین‌تر، تا تعداد به 16 برسد. فقط یک ظرافت: پایین آوردن آستانه معمولاً alert اضافه می‌کند، ولی می‌تواند دو alert نزدیک را به یکی هم **ادغام** کند (فاصله‌ی کمتر از 3 ساعت)؛ پس تعداد alert به‌طور دقیق یکنوا نیست و bisection ممکن است آستانه‌ای بدهد که «نزدیک به کوچک‌ترین آستانه‌ی مجاز» است، نه لزوماً خود آن. کد همیشه آستانه‌ای برمی‌گرداند که تعداد alertش از 16 بیشتر نیست، و برای مقایسه همین کافی است. حالا recallها قابل‌مقایسه‌اند. این برای ارزیابی خوب است، ولی در [production](12-glossary.md#term-production) نمی‌شود انجامش داد، چون آنجا test را از قبل نمی‌بینیم.
 - **قاعده‌ی قابل‌استقرار** (در production هم می‌شود به‌کارش برد): آستانه برابر است با [صدک](12-glossary.md#term-percentile) 99.9 ([percentile](01-stats-ml-fundamentals.md#quantile)) از scoreهای سال calibration؛ یعنی عددی که 99.9 درصد scoreها از آن کوچک‌ترند. در سال calibration (8760 ساعت) فقط حدود 9 ساعت بالاتر از آن بود. هیچ داده‌ی test استفاده نمی‌شود، پس می‌بینیم false alert واقعاً چقدر درمی‌آید.
 
 </div>
@@ -531,7 +531,8 @@ median_abs_deviation(..., scale="normal")
 
 همان «`1.4826 × MAD`» است که بالا گفتیم.
 
-- `.clip(lower=1.0)` کف MAD هر سطل را 1 میکروگرم می‌کند؛ اگر سطلی تصادفاً تقریباً بدون نوسان باشد، تقسیم بر عددی نزدیک صفر score را بی‌نهایت بزرگ نکند.
+- `.clip(lower=1.0)` کف MAD هر سطل را 1 میکروگرم می‌کند. دلیل واقعی: MAD وقتی دقیقاً **صفر** می‌شود که دست‌کم نیمی از مقدارهای سطل با median برابر باشند (مثلاً سنسور چند هفته یک عدد ثابت بدهد یا داده گرد شده باشد). آن‌وقت `(x - median) / 0` برای هر مقدار متفاوت `inf` می‌دهد و آستانه خراب می‌شود. در PM2.5 تهران کمترین MAD سطل‌ها 8.9 (برای «روز هفته × ساعت») و 5.0 (برای «ماه × ساعت») است، پس کف هیچ‌وقت عمل نمی‌کند؛ بیمه است، نه تنظیم.
+- `np.nanquantile` به‌جای `np.quantile` است، و سطلی که در fit دیده نشده باشد به median و MAD کل برمی‌گردد (`.fillna(med)`). بدون این‌ها، یک سطل ندیده یک score برابر `NaN` می‌دهد، `np.quantile` کل آستانه را `NaN` می‌کند و هیچ alertی دیگر ثبت نمی‌شود، آن هم بی‌صدا (`NaN > thr` همیشه `False` است).
 
 </div>
 
@@ -541,7 +542,9 @@ median_abs_deviation(..., scale="normal")
 
 <div dir="rtl">
 
-`IsolationForest` برای نقطه‌ی عادی عدد بزرگ‌تر می‌دهد، پس علامتش را برعکس می‌کنیم تا مثل بقیه «بزرگ‌تر = عجیب‌تر» باشد. `n_estimators=200` تعداد درخت‌هاست و `random_state=SEED` تصادف را تکرارپذیر می‌کند.
+`IsolationForest` برای نقطه‌ی عادی عدد بزرگ‌تر می‌دهد (`score_samples` بین `-1` و `0` است؛ هرچه کوچک‌تر، عجیب‌تر)، پس علامتش را برعکس می‌کنیم تا مثل بقیه «بزرگ‌تر = عجیب‌تر» باشد. بعد از برعکس‌کردن، score بین 0 و 1 است: نقطه‌ی عادی حدود 0.4 تا 0.5 و نقطه‌ی عجیب نزدیک 0.65 به بالا (آستانه‌های جدول زیر هم همین حدودند). `n_estimators=200` تعداد درخت‌هاست و `random_state=SEED` تصادف را تکرارپذیر می‌کند. `max_samples` را ننوشته‌ایم؛ پیش‌فرضش `"auto"` یعنی هر درخت فقط از **256 ردیف** تصادفی ساخته می‌شود (نه از 43824 ردیف). این عمداً است: درخت ایزوله‌کننده با نمونه‌ی کوچک بهتر کار می‌کند و آموزشش سریع می‌ماند. پارامتر `contamination` هم لازم نیست، چون آستانه را خودمان از calibration می‌گیریم.
+
+یک نکته درباره‌ی ویژگی `hour`: برای درخت، ساعت 23 و ساعت 0 دو عدد دور از هم (23 و 0) هستند، در حالی که روی ساعت دیواری کنار هم‌اند. اسم این detector همین‌طور «raw» است. راه درست‌تر ساعت **دایره‌ای** است: دو ستون `sin(2π·hour/24)` و `cos(2π·hour/24)` به‌جای `hour`، که 23 و 0 را همسایه می‌کنند. در این فصل ساده نگهش داشتیم، چون برای مقایسه‌ی منصفانه‌تر است که IsolationForest را با کمترین مهندسی ویژگی ببینیم.
 
 </div>
 
@@ -553,7 +556,7 @@ lambda d, k=key, m=bmed, s=bmad: ...
 
 در حلقه: `k=key` و بقیه مقدار همین دور حلقه را «قفل» می‌کنند. بدون آن، هر دو تابع C و D در آخر کار از سطل‌بندی دور آخر استفاده می‌کردند.
 
-- `inject(...)` به `length` ساعت پشت‌سرهم در `n` جای تصادفی (دست‌کم 72 ساعت از هم دور) `size` میکروگرم اضافه می‌کند و بازه‌های تزریق را برمی‌گرداند. `recall(...)` می‌شمارد کدام بازه‌ها دست‌کم با یک alert هم‌پوشانی دارند.
+- `inject(...)` به `length` ساعت پشت‌سرهم در `n` جای تصادفی (دست‌کم 72 ساعت از هم دور) `size` میکروگرم اضافه می‌کند و بازه‌های تزریق را برمی‌گرداند. «پشت‌سرهم» یعنی `length` ردیف که واقعاً `length` ساعت متوالی‌اند؛ اگر در سری ساعتی خالی (حذف‌شده با `dropna`) باشد، ردیف‌های همسایه دیگر ساعت‌های همسایه نیستند. کد فقط شروع‌هایی را می‌پذیرد که اختلاف زمانی اول و آخر دقیقاً `length - 1` ساعت باشد، و با `iloc` (جای ردیف) می‌نویسد نه با `loc` (برچسب index). در test این فصل خالی نیست، پس چیزی عوض نمی‌شود. `recall(...)` می‌شمارد کدام بازه‌ها دست‌کم با یک alert هم‌پوشانی دارند.
 
 </div>
 
@@ -615,7 +618,9 @@ def make_detectors(fit: pd.DataFrame) -> dict:
         g = fit.groupby(key).pm25
         bmed = g.median()
         bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
-        dets[label] = lambda d, k=key, m=bmed, s=bmad: ((d.pm25 - d[k].map(m)) / d[k].map(s)).abs()
+        # a bucket never seen in fit would map to NaN (and a NaN threshold silences every alert):
+        # fall back to the global median/MAD for such buckets
+        dets[label] = lambda d, k=key, m=bmed, s=bmad: ((d.pm25 - d[k].map(m).fillna(med)) / d[k].map(s).fillna(mad)).abs()
     feats = lambda d: d[["pm25", "hour", "dow", "month"]].to_numpy()
     forest = IsolationForest(n_estimators=200, random_state=SEED).fit(feats(fit))
     dets["E IsolationForest (raw)"] = lambda d: pd.Series(-forest.score_samples(feats(d)), index=d.index)
@@ -635,16 +640,19 @@ def merge_alerts(times: pd.Series) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
 def inject(test: pd.DataFrame, length: int, size: float, n: int, seed: int):
     """Add `size` ug/m3 to `length` consecutive hours at n random places; return (copy, spans)."""
     rng = np.random.default_rng(seed)
+    # `length` rows must really be `length` consecutive hours: skip starts that cross a gap in the series
+    ts = test.timestamp.to_numpy()
+    contiguous = (ts[length - 1:] - ts[: len(ts) - length + 1]) == np.timedelta64(length - 1, "h")
     starts: list[int] = []
     for i in rng.permutation(len(test) - length):
-        if all(abs(i - s) >= SPACING for s in starts):
+        if contiguous[i] and all(abs(i - s) >= SPACING for s in starts):
             starts.append(int(i))
         if len(starts) == n:
             break
     out = test.copy()
     spans = []
     for s in sorted(starts):
-        out.loc[s : s + length - 1, "pm25"] += size
+        out.iloc[s : s + length, out.columns.get_loc("pm25")] += size  # positional: no index assumptions
         spans.append((test.timestamp[s], test.timestamp[s + length - 1]))
     return out, spans
 
@@ -655,7 +663,12 @@ def recall(alerts, spans) -> float:
 
 
 def threshold_for_budget(scores: np.ndarray, times: pd.Series, max_alerts: int) -> float:
-    """Smallest threshold whose number of merged alerts on the clean series is <= max_alerts (bisection)."""
+    """A threshold whose number of merged alerts on the clean series is <= max_alerts (bisection).
+
+    Lowering the threshold usually adds alerts, but it can also MERGE two alerts into one, so the
+    count is not strictly monotone. The bisection therefore keeps `hi` always feasible (count <= max_alerts)
+    and returns a threshold close to the smallest feasible one, not a guaranteed minimum.
+    """
     lo, hi = float(scores.min()), float(scores.max())
     for _ in range(50):
         mid = (lo + hi) / 2
@@ -694,7 +707,7 @@ def main() -> None:
     print("\n2) A deployable rule: threshold = 99.9th percentile of the calibration year (no test data used)")
     print(f"{'detector':30s} {'thr':>6s} {'false alerts/week':>18s}")
     for name, fn in dets.items():
-        thr = float(np.quantile(fn(calib), BUDGET))
+        thr = float(np.nanquantile(fn(calib), BUDGET))
         n_alerts = len(merge_alerts(test.timestamp[fn(test) > thr]))
         print(f"{name:30s} {thr:6.2f} {n_alerts / weeks:18.2f}")
 
@@ -777,7 +790,7 @@ def main() -> None:
     bmed = g.median()
     bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
     z = lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad)   # signed: + means "dirtier than expected"
-    thr = float(np.quantile(z(calib).abs(), BUDGET))
+    thr = float(np.nanquantile(z(calib).abs(), BUDGET))
     test = test.assign(expected=test.hm.map(bmed), z=z(test))
     alerts = merge_alerts(test.timestamp[test.z.abs() > thr])
     print(f"threshold |z| > {thr:.2f}  ->  {len(alerts)} alerts in {len(test) / 8766:.1f} years")
@@ -945,7 +958,7 @@ def main() -> None:
 
     results = {}
     for label, get_base in [("shared", lambda n: shared), ("per station", lambda n: own[n])]:
-        thr = float(np.quantile(np.concatenate([z(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
+        thr = float(np.nanquantile(np.concatenate([z(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
         rows = []
         for i, (n, (fit, calib, test)) in enumerate(parts.items()):
             weeks = (test.timestamp.max() - test.timestamp.min()).days / 7
@@ -1032,7 +1045,7 @@ Numenta Anomaly [Benchmark](12-glossary.md#term-benchmark) (NAB) مجموعه‌
 - calibration: از 29 سپتامبر تا 26 اکتبر.
 - test: از 27 اکتبر به بعد.
 
-این بار آستانه‌ی هر detector بیشینه‌ی score خودش در بازه‌ی calibration است (بدون استفاده از برچسب). سه چیز را می‌شماریم:
+این بار آستانه‌ی هر detector بیشینه‌ی score خودش در بازه‌ی calibration است (بدون استفاده از برچسب). این قاعده شکننده است: بیشینه فقط به یک نقطه بستگی دارد، پس اگر در بازه‌ی calibration یک ناهنجاری برچسب‌نخورده باشد، آستانه بالای همه‌چیز می‌رود و detector کور می‌شود. اینجا بازه‌ی calibration (29 سپتامبر تا 26 اکتبر) قبل از اولین پنجره‌ی برچسب‌دار است، ولی در داده‌ی خودت اول باید تمیز بودنش را ببینی، یا مثل بخش PM2.5 به‌جای بیشینه یک quantile بالا (مثلاً 99.9) بگیری. سه چیز را می‌شماریم:
 
 - **پنجره‌ی پیداشده:** از 5 پنجره چند تا پیدا شد. alertی که با پنجره هم‌پوشانی داشته باشد یعنی پنجره «پیدا شده».
 - **false alert:** چند alert بیرون هر پنجره داریم.
@@ -1075,7 +1088,8 @@ def load():
     df["slot"] = df.timestamp.dt.day_of_week * 48 + df.timestamp.dt.hour * 2 + df.timestamp.dt.minute // 30
     df["hour"] = df.timestamp.dt.hour + df.timestamp.dt.minute / 60
     df["dow"] = df.timestamp.dt.day_of_week
-    windows = [(pd.Timestamp(a), pd.Timestamp(b)) for a, b in json.load(open(win))[SERIES]]
+    with open(win, encoding="utf-8") as fh:
+        windows = [(pd.Timestamp(a), pd.Timestamp(b)) for a, b in json.load(fh)[SERIES]]
     return df, windows
 
 
@@ -1140,7 +1154,9 @@ def main() -> None:
     }
     print(f"\n{'detector':40s} {'thr':>7s} {'windows':>8s} {'false alerts':>13s} {'median delay h':>15s}")
     for name, fn in detectors.items():
-        thr = float(np.max(fn(calib)))       # label-free rule: max score on the calibration slice
+        # label-free rule: max score on the calibration slice. It only works if that slice is clean:
+        # one unlabeled anomaly inside it lifts the threshold above everything (see the text)
+        thr = float(np.max(fn(calib)))
         flagged = test.loc[fn(test) > thr, "timestamp"]
         alerts = alerts_from_flags(flagged)
         det, fa, delay = evaluate(alerts, windows)
@@ -1295,7 +1311,8 @@ def run(name: str, windows_all: dict, window: int, thr: float, k: int):
 
 def main() -> None:
     win_json = dataset_file("nab", "combined_windows.json")
-    windows_all = json.load(open(win_json))
+    with open(win_json, encoding="utf-8") as fh:
+        windows_all = json.load(fh)
 
     print("Same function, one baseline per entity (rolling window = 288 points, thr = 8, k = 1)")
     print(f"{'entity':40s} {'points':>7s} {'windows':>8s} {'false alerts':>13s}")
@@ -1430,7 +1447,7 @@ def evaluate(bucket: str, robust: bool = True, log: bool = False, corrupt: bool 
         center, scale = g.mean(), g.std()
     scale = scale.clip(lower=0.05 if log else 1.0)
     score = lambda d: ((f(d.pm25) - d[bucket].map(center)) / d[bucket].map(scale)).abs()
-    thr = fixed if fixed is not None else float(np.quantile(score(calib), BUDGET))
+    thr = fixed if fixed is not None else float(np.nanquantile(score(calib), BUDGET))
     weeks = (test.timestamp.max() - test.timestamp.min()).days / 7
     fa = len(merge_alerts(test.timestamp[score(test) > thr])) / weeks
     inj, spans = inject(test, length=1, size=80, n=40, seed=SEED)

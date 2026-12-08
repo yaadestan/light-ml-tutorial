@@ -65,16 +65,16 @@ def score(frame: pd.DataFrame, pred) -> tuple[float, float]:
 print("\nTEST period (median absolute error in days, hit rate within +-7 days):")
 for name, pred in [("global median gap", global_gap), ("previous gap", test.prev_gap),
                    ("pair median gap", test.pair_median)]:
-    mae, hit = score(test, pred)
-    print(f"  {name:<18} median |error| = {mae:5.1f}   hit rate = {hit:.3f}")
+    med_err, hit = score(test, pred)
+    print(f"  {name:<18} median |error| = {med_err:5.1f}   hit rate = {hit:.3f}")
 
 # ---- 3. does the regularity score (the gate) carry real signal? ---------------------------
 print("\nTEST: pair-median method, by share of on-time past gaps:")
 bins = pd.cut(test.share, [-0.01, 0.2, 0.4, 0.6, 0.8, 1.0])
 for interval, sub in test.groupby(bins, observed=True):
-    mae, hit = score(sub, sub.pair_median)
+    med_err, hit = score(sub, sub.pair_median)
     hit_global = score(sub, global_gap)[1]
-    print(f"  share {str(interval):<12} n={len(sub):>5}  median |error| = {mae:5.1f}  hit rate = {hit:.3f}"
+    print(f"  share {str(interval):<12} n={len(sub):>5}  median |error| = {med_err:5.1f}  hit rate = {hit:.3f}"
           f"   (global gap: {hit_global:.3f})")
 
 # ---- 4. choose the gate threshold on DEV only, then look at TEST once -----------------------

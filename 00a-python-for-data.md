@@ -83,7 +83,9 @@ uv run --with jupyter jupyter lab     # installs jupyter only for this run, noth
 """Chapter 00a, part A: the Python you need, shown next to what you know from TypeScript.
 Run:  uv run python code/ch00a_a_python_for_ts_devs.py
 """
+import math
 from dataclasses import dataclass
+from pathlib import Path
 
 # list / dict / set  <->  Array / Object(Map) / Set
 prices = [120, 80, 300, 45]
@@ -131,6 +133,28 @@ print("0.1+0.2 == 0.3 ->", 0.1 + 0.2 == 0.3)
 # integers never overflow, // is floor division, ** is power
 print("7 // 2 =", 7 // 2, "| -7 // 2 =", -7 // 2, "| 2 ** 100 =", 2**100)
 
+# floats: never == ; compare with a tolerance, or round to the digits you care about
+print("isclose(0.1+0.2, 0.3):", math.isclose(0.1 + 0.2, 0.3), "| round(0.1+0.2, 2) == 0.3:", round(0.1 + 0.2, 2) == 0.3)
+
+# `{}` is an EMPTY DICT (not an empty set); an empty set is set()
+print("type({}):", type({}).__name__, "| type(set()):", type(set()).__name__)
+
+# list.sort() sorts IN PLACE and returns None; sorted() returns a new list
+nums = [3, 1, 2]
+print("nums.sort() returns:", nums.sort(), "| nums now:", nums, "| sorted(..., reverse=True):", sorted(nums, reverse=True))
+
+# a one-element tuple needs the comma: (8,) is a tuple, (8) is just the number 8
+print("type((8,)):", type((8,)).__name__, "| type((8)):", type((8)).__name__)
+
+# pathlib: `/` joins path parts (it is not division here)
+print("Path('data') / 'day.csv' ->", (Path("data") / "day.csv").as_posix())
+
+# assert RAISES when the condition is false (console.assert only logs and the program goes on)
+try:
+    assert 1 + 1 == 3, "arithmetic broke"
+except AssertionError as err:
+    print("assert raised AssertionError:", err)
+
 # mutable default argument trap
 def bad(x, acc=[]):  # the same list is shared between calls!
     acc.append(x)
@@ -156,6 +180,12 @@ Review(text='عالی بود', label=1) | equality is by value: True
 bool([]) = False | bool([0]) = True
 0.1+0.2 == 0.3 -> False
 7 // 2 = 3 | -7 // 2 = -4 | 2 ** 100 = 1267650600228229401496703205376
+isclose(0.1+0.2, 0.3): True | round(0.1+0.2, 2) == 0.3: True
+type({}): dict | type(set()): set
+nums.sort() returns: None | nums now: [1, 2, 3] | sorted(..., reverse=True): [3, 2, 1]
+type((8,)): tuple | type((8)): int
+Path('data') / 'day.csv' -> data/day.csv
+assert raised AssertionError: arithmetic broke
 bad(1): [1, 2] | bad(2): [1, 2]
 ```
 
@@ -187,7 +217,12 @@ def good(x, acc=None):
 - **`(first, *rest) = prices`** (unpacking): عنصر اول در `first` و بقیه در لیست `rest` می‌روند.
 - **`@dataclass`**: کلاسی که فقط داده نگه می‌دارد و `__init__` و مقایسه‌ی `==` را خودش می‌سازد. `int | None` یعنی «عدد صحیح یا هیچ». `label` همان برچسب نظر است که در بخش 4 می‌بینی.
 - **falsy:** مقداری که در `if` مثل `False` رفتار می‌کند: `[]`، `{}`، `""`، `0` و `None`. لیست `[0]` خالی نیست، پس `True` است.
-- **`0.1 + 0.2 == 0.3` نادرست است.** رایانه اعداد اعشاری را دودویی و با تقریب ذخیره می‌کند، پس حاصل جمع کمی با `0.3` فرق دارد. هیچ‌وقت اعشاری‌ها را با `==` مقایسه نکن. در numpy از `np.isclose` استفاده می‌شود.
+- **`0.1 + 0.2 == 0.3` نادرست است.** رایانه اعداد اعشاری را دودویی و با تقریب ذخیره می‌کند، پس `0.1 + 0.2` در واقع `0.30000000000000004` است. هیچ‌وقت اعشاری‌ها را با `==` مقایسه نکن. دو راه‌حل داریم و در فصل‌های بعد هر دو را می‌بینی: مقایسه با تلورانس (`math.isclose` یا در numpy `np.isclose`)، و گرد کردن به رقمی که برایت مهم است (`round(0.1 + 0.2, 2) == 0.3`). مثلاً در فصل 2 آستانه‌ای که از داده درمی‌آید را با `round(float(t_star), 2)` گرد می‌کنیم تا چاپ و مقایسه‌اش تمیز باشد. مثال دیگرش `np.arange` است که پایین‌تر در بخش numpy آمده.
+- **`{}` دیکشنری خالی است، نه مجموعه‌ی خالی.** set خالی را باید `set()` نوشت؛ فقط `{1, 2}` (با عضو) set است.
+- **`list.sort()` لیست را سر جایش مرتب می‌کند و `None` برمی‌گرداند.** پس `nums = nums.sort()` لیستت را به `None` تبدیل می‌کند. اگر لیست جدید می‌خواهی `sorted(nums)` بنویس (برخلاف `arr.sort()` در JS که خود آرایه را برمی‌گرداند).
+- **تاپل یک‌عنصری ویرگول می‌خواهد:** `(8,)` تاپل است و `(8)` فقط عدد 8 است (پرانتز در پایتون فقط گروه‌بندی است). همین علامت را در shape آرایه‌ها می‌بینی: `(8,)` یعنی 8 عنصر در یک بُعد.
+- **`/` روی `Path` تقسیم نیست:** `Path("data") / "day.csv"` دو تکه‌ی مسیر را به هم می‌چسباند (در کدهای دوره زیاد می‌بینی). `as_posix()` فقط مسیر را با `/` چاپ می‌کند تا خروجی روی ویندوز هم همان باشد.
+- **`assert` در پایتون خطا می‌اندازد** (`AssertionError`) و برنامه را متوقف می‌کند، اما `console.assert` در JS فقط پیام می‌نویسد و برنامه ادامه می‌دهد. به همین دلیل در اسکریپت‌های دوره `assert` یعنی «اگر این درست نباشد، ادامه نده».
 
 </div>
 
@@ -265,6 +300,20 @@ print("axis=0 sums:", np.array([[1, 2], [3, 4]]).sum(axis=0), "| axis=1 sums:", 
 # 7) NaN is contagious; use nan-aware functions
 w = np.array([1.0, np.nan, 3.0])
 print("mean:", w.mean(), "| nanmean:", np.nanmean(w))
+
+# 8) a boolean mean is a proportion; ddof: population (0, numpy default) vs sample (1, pandas default)
+print("share of temps above 20:", np.mean(temps > 20), "(True counts as 1, False as 0)")
+small = np.array([2.0, 4.0, 6.0])
+print("std ddof=0:", round(small.std(), 3), "| ddof=1:", round(small.std(ddof=1), 3))
+
+# 9) sklearn wants a 2-D X (rows = samples, columns = features): [:, None] adds the column axis
+v = np.array([1.0, 2.0, 3.0])
+print("shape before/after [:, None]:", v.shape, v[:, None].shape)
+
+# 10) floats in ranges: arange EXCLUDES the stop, so to include 0.80 put the stop a little past it
+print("stop=0.80 :", len(np.arange(0.30, 0.80, 0.05)), "values, last", round(np.arange(0.30, 0.80, 0.05)[-1], 2))
+grid = np.arange(0.30, 0.801, 0.05)
+print("stop=0.801:", len(grid), "values, last", round(grid[-1], 2), "| raw last value:", grid[-1], "| == 0.8:", grid[-1] == 0.8)
 ```
 
 ```bash
@@ -285,6 +334,11 @@ broadcast (3,1)+(1,4):
 column means after: [ 0. -0. -0.] | stds: [1. 1. 1.]
 axis=0 sums: [4 6] | axis=1 sums: [3 7]
 mean: nan | nanmean: 2.0
+share of temps above 20: 0.6 (True counts as 1, False as 0)
+std ddof=0: 1.633 | ddof=1: 2.0
+shape before/after [:, None]: (3,) (3, 1)
+stop=0.80 : 10 values, last 0.75
+stop=0.801: 11 values, last 0.8 | raw last value: 0.7999999999999998 | == 0.8: False
 ```
 
 <div dir="rtl">
@@ -321,6 +375,36 @@ np.where(شرط, الف, ب)
 
 - بخش 5 اسکریپت **استانداردسازی** است ([z-score](12-glossary.md#term-z-score)). از هر ستون میانگینش را کم می‌کنیم و بر انحراف معیارش تقسیم می‌کنیم، تا هر ستون میانگین 0 و انحراف معیار 1 شود (در خروجی `[0 0 0]` و `[1 1 1]`). `m.mean(axis=0)` شکل `(3,)` دارد و numpy آن را مثل یک ردیف به همه‌ی 1000 ردیف اعمال می‌کند (broadcasting).
 - در `axis`، آرایه‌ی `[[1, 2], [3, 4]]` با `axis=0` ستون‌ها را جمع می‌کند (`1+3` و `2+4`، یعنی `[4 6]`) و با `axis=1` ردیف‌ها را (`[3 7]`).
+
+#### چند تله‌ی دیگر در numpy (بخش‌های 8 تا 10 اسکریپت)
+
+- **میانگین آرایه‌ی بولی نسبت است.** `True` برابر 1 و `False` برابر 0 حساب می‌شود، پس `np.mean(temps > 20)` سهم دماهای بالای 20 را می‌دهد (3 از 5، یعنی `0.6`). همین ترفند در فصل‌های بعد برای «چند درصد درست بود؟» به کار می‌رود.
+- **`ddof` (درجه‌ی آزادی اصلاحی).** انحراف معیار دو نسخه دارد: تقسیم بر `n` (`ddof=0`، پیش‌فرض numpy و برای «کل جمعیت») و تقسیم بر `n - 1` (`ddof=1`، برای وقتی که فقط یک نمونه از جمعیت داری). برای `[2, 4, 6]` میانگین 4 است و مجموع مربع فاصله‌ها `4 + 0 + 4 = 8`:
+
+</div>
+
+```text
+ddof=0:  sqrt(8 / 3) = 1.633
+ddof=1:  sqrt(8 / 2) = 2.0
+```
+
+<div dir="rtl">
+
+تله این است که پیش‌فرض‌ها فرق دارند: `np.std` و `a.std()` در numpy با `ddof=0` کار می‌کنند، ولی `Series.std()` در pandas و `.std()` در polars با `ddof=1`. برای دادهٔ کم (چند ده تا) فرق محسوس است؛ برای هزاران نمونه ناچیز. هر وقت دو کتابخانه را مقایسه می‌کنی، `ddof` را صریح بنویس.
+- **sklearn ماتریس دوبعدی می‌خواهد.** ورودی `X` باید شکل `(تعداد نمونه، تعداد ویژگی)` داشته باشد. اگر فقط یک ویژگی داری و آرایه‌ات `(3,)` است، `v[:, None]` یک محور تازه اضافه می‌کند و آن را `(3, 1)` می‌کند (معادل `v.reshape(-1, 1)`). `:` یعنی «همه‌ی عنصرها» و `None` یعنی «یک محور جدید با اندازه‌ی 1». برای یک نمونه‌ی تنها هم `x.reshape(1, -1)` بنویس.
+- **`predict_proba(X)[:, 1]`.** این متد در sklearn برای هر ردیف یک ردیف احتمال برمی‌گرداند، یک ستون برای هر کلاس به ترتیب `clf.classes_`؛ پس شکلش `(n, 2)` است و `[:, 1]` یعنی «همه‌ی ردیف‌ها، فقط ستون دوم»، یعنی احتمال کلاس 1 (مثلاً «مثبت»). مثال کوچک (در فصل 2 با داده‌ی واقعی می‌بینی):
+
+</div>
+
+```text
+clf.classes_                 = [0 1]
+clf.predict_proba(X).shape   = (4, 2)
+clf.predict_proba(X)[:, 1]   = [0.192 0.382 0.618 0.808]      <- P(class 1) for each of the 4 rows
+```
+
+<div dir="rtl">
+
+- **`np.arange` با اعشاری.** `np.arange(شروع, پایان, گام)` عدد پایان را شامل نمی‌شود. پس `np.arange(0.30, 0.80, 0.05)` در 0.75 تمام می‌شود (10 مقدار) و به 0.80 نمی‌رسد. برای اینکه 0.80 هم داخل باشد، پایان را کمی بعد از آن می‌گذاریم (`0.801`؛ هر عددی بعد از 0.80 و حداکثر تا 0.85 کار می‌کند). نوشتن خودِ `0.80` جواب نمی‌داد، چون پایان شامل نمی‌شود. از طرف دیگر خطای اعشاری باعث می‌شود آخرین مقدار دقیقاً `0.8` نباشد (در خروجی `0.7999999999999998`)، پس آن را با `==` مقایسه نکن و از `np.isclose` یا `round` استفاده کن. دلیل کلی‌اش همان `0.1 + 0.2` بخش 2 است.
 
 #### broadcasting گام‌به‌گام
 
@@ -467,6 +551,15 @@ pldf = pldf.with_columns(
 )
 long_neg_pl = pldf.filter((pl.col("label") == 0) & (pl.col("n_chars") > 300))
 print("long negative reviews: pandas", len(long_neg_pd), "| polars", long_neg_pl.height)
+# `and` / `or` / `not` cannot work on whole columns; use & | ~ and put EVERY comparison in parentheses
+# (without them, `&` binds tighter than `==` and `>` and the expression breaks).
+try:
+    pdf[(pdf["label"] == 0) and (pdf["n_chars"] > 300)]
+except ValueError as err:
+    print("`and` on columns fails:", str(err).split(".")[0])
+neg_or_long = pdf[(pdf["label"] == 0) | (pdf["n_chars"] > 300)]
+not_long_neg = pdf[~((pdf["label"] == 0) & (pdf["n_chars"] > 300))]
+print("negative OR long:", len(neg_or_long), "| all rows except long negatives:", len(not_long_neg))
 
 print("\n=== 3. groupby / aggregate ===")
 g_pd = pdf.groupby("label_name").agg(n=("text", "size"), median_chars=("n_chars", "median")).sort_index()
@@ -500,6 +593,7 @@ roll7 = bike.rolling(7).mean()  # first 6 values are NaN: window not full yet
 print("rolling-7 NaNs:", int(roll7.isna().sum()), "| value on 2011-01-08:", round(roll7.loc["2011-01-08"], 1))
 print("by weekday (0=Monday) median:", bike.groupby(bike.index.day_of_week).median().to_dict())
 
+# polars group_by_dynamic / rolling_* assume the time column is sorted and do NOT sort it for you
 bl = pl.read_csv(day, try_parse_dates=True).select("dteday", "cnt").sort("dteday")
 monthly_pl = bl.group_by_dynamic("dteday", every="1mo").agg(pl.col("cnt").sum())
 print("polars monthly sums, first 3:", monthly_pl.head(3)["cnt"].to_list())
@@ -528,6 +622,8 @@ Schema({'text': String, 'label': Int64})
 
 === 2. add a column, select, filter ===
 long negative reviews: pandas 594 | polars 594
+`and` on columns fails: The truth value of a Series is ambiguous
+negative OR long: 11654 | all rows except long negatives: 28008
 
 === 3. groupby / aggregate ===
                 n  median_chars
@@ -581,8 +677,10 @@ shape: (2, 2)
 چیزهایی که باید از خروجی بگیری:
 
 - هر دو کتابخانه از میان 28602 نظر، 594 نظر منفی بلندتر از 300 کاراکتر پیدا کردند. نتیجه یکی است و فقط سینتکس فرق دارد. pandas با `df[mask]` و ستون‌هایی که با کروشه انتخاب می‌شوند کار می‌کند و polars با `pl.col("x")` و متدهای زنجیره‌ای.
+- **`&` و `|` و `~` به‌جای `and` و `or` و `not`، و پرانتز اجباری.** `and` فقط با یک مقدار True/False کار می‌کند، ولی `pdf["label"] == 0` یک ستون کامل True/False است؛ برای همین `and` خطای «The truth value of a Series is ambiguous» می‌دهد (در خروجی بالا می‌بینی). عملگرهای ستونی `&` (و)، `|` (یا) و `~` (نقیض) هستند و در polars هم همین‌طورند. هر مقایسه را باید در پرانتز بگذاری، چون `&` در اولویت از `==` و `>` قوی‌تر است: بدون پرانتز `pdf["label"] == 0 & pdf["n_chars"] > 300` اول `0 & pdf["n_chars"]` را حساب می‌کند و خطا یا نتیجه‌ی غلط می‌دهد. `~` را هم روی کل عبارتِ پرانتزدار بگذار: `~((شرط1) & (شرط2))`.
+- **قبل از پنجره‌ی متحرک، داده را بر اساس زمان مرتب کن.** `rolling(7)` در pandas و `rolling_mean(window_size=7)` در polars فقط «هفت ردیف قبلی» را می‌بینند، نه «هفت روز قبلی»؛ اگر ردیف‌ها بر اساس زمان مرتب نباشند، بی‌صدا نتیجه‌ی بی‌معنا می‌دهند. polars در `group_by_dynamic` هم داده‌ی نامرتب را قبول نمی‌کند و خطای «is not sorted» می‌دهد (pandas در `resample` خودش مرتب می‌کند). در اسکریپت قبل از این‌ها `.sort("dteday")` زدیم؛ تو هم داده‌ی خودت را اول با `sort_index()` (pandas) یا `.sort("ستون زمان")` (polars) مرتب کن.
 - میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «[ویژگی](12-glossary.md#term-feature)» (feature) می‌نامیم. در فصل‌های بعد با آن کار می‌کنیم.
-- `import common` ماژول کمکی `code/common.py` است. فایل را در `data/` پیدا می‌کند و اگر نبود دانلود می‌کند. `sys.stdout.reconfigure` هم برای چاپ درست فارسی در ویندوز است. تابع `common.out_dir()` پوشه‌ی خروجی نمودارها را برمی‌گرداند و اگر نبود می‌سازد.
+- `import common` ماژول کمکی `code/common.py` است. فایل را در `data/` پیدا می‌کند و اگر نبود دانلود می‌کند. `sys.stdout.reconfigure` هم برای چاپ درست فارسی در ویندوز است. تابع `common.out_dir()` پوشه‌ی `outputs/` (خروجی‌های موقت که در git نیستند) را برمی‌گرداند و اگر نبود می‌سازد.
 - ستون `label_name` با `map(LABELS)` از روی عدد برچسب ساخته شد. `agg(n=("text", "size"), ...)` یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام `n` بده». در polars `pl.len()` همان شمارش است و نوع `u32` یعنی عدد صحیح بدون علامت.
 - در join، `how="left"` یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق `label_name` کنارشان می‌آید. مجموع وزن‌ها: فقط برچسب خنثی وزن 2 دارد و بقیه وزن 1، پس `10206 + 9587 + 2 * 8809 = 37411`.
 - در بخش گمشده‌ها، میانه‌ی `3، 1، 5` برابر 3 است. برای همین هر دو جای خالی با 3 پر شدند.
@@ -665,7 +763,7 @@ resample("MS").sum():  Jan = 5 + 7 = 12,  Feb = 3 + 4 = 7
 </div>
 
 ```python
-"""Chapter 00a, part D: matplotlib. Saves PNGs to outputs/ (headless, no window).
+"""Chapter 00a, part D: matplotlib. Saves the PNG to figures/ (headless, no window).
 Run:  uv run python code/ch00a_d_plot.py
 """
 import matplotlib
@@ -686,7 +784,9 @@ axes[0].legend()
 bike.groupby(bike.index.day_of_week).median().plot.bar(ax=axes[1])
 axes[1].set_title("Median by weekday (0=Monday)")
 fig.tight_layout()
-path = common.out_dir() / "ch00a_bike.png"
+fig_dir = common.ROOT / "figures"  # tracked folder, so the chapter image also shows on the web
+fig_dir.mkdir(exist_ok=True)
+path = fig_dir / "ch00a_bike.png"
 fig.savefig(path, dpi=110)
 print("saved:", path.name, "| bytes > 10000:", path.stat().st_size > 10_000)
 ```
@@ -707,11 +807,11 @@ saved: ch00a_bike.png | bytes > 10000: True
 - `rolling(28).mean()` میانگین متحرک 28 روزه است.
 - `dpi` وضوح تصویر است.
 
-اسکریپت فایل `outputs/ch00a_bike.png` را می‌سازد. چون پوشه‌ی `outputs/` در git نیست، این تصویر فقط پس از اجرای اسکریپت روی سیستم خودت دیده می‌شود. اگر در صفحه‌ی آنلاین نمایش داده نشد، طبیعی است:
+اسکریپت فایل `figures/ch00a_bike.png` را می‌سازد. پوشه‌ی `figures/` داخل git است (برخلاف `outputs/`)، پس همین تصویر در صفحه‌ی آنلاین هم دیده می‌شود:
 
 </div>
 
-![bike plot](outputs/ch00a_bike.png)
+![سمت چپ: کرایه‌ی روزانه‌ی دوچرخه و میانگین 28 روزه. سمت راست: میانه‌ی کرایه به تفکیک روز هفته](figures/ch00a_bike.png)
 
 <div dir="rtl">
 

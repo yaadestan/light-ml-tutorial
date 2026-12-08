@@ -36,7 +36,7 @@ for step, name, what in ladder:
 """),
 md("""
 ### قدم ۳: داده را بارگذاری می‌کنیم
-- `load()` از خود اسکریپت فصل می‌آید: نرمال‌سازی فارسی، حذف متن تکراری، حذف نظرهای خنثی.
+- `load()` از خود اسکریپت فصل می‌آید: نرمال‌سازی فارسی، حذف نظرهای خنثی، حذف متن تکراری.
 - متن‌های test که در train هستند حذف می‌شوند (جلوگیری از leakage).
 - ببین: تعداد train/test و سهم نظرهای مثبت.
 """),
@@ -57,7 +57,7 @@ md("""
 code("""
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score
-from ch00_rule_vs_model import NEG_WORDS, POS_WORDS, rule_predict
+from ch00_rule_vs_model import NEG_WORDS, POS_WORDS, count_hits, rule_predict
 
 y = te["label"].to_numpy()
 pred_rule = np.array([rule_predict(t) for t in te["text"]])
@@ -159,7 +159,7 @@ md("""
 code("""
 # TODO: complete the abstaining rule
 def pos_neg(t):
-    return sum(w in t for w in POS_WORDS), sum(w in t for w in NEG_WORDS)
+    return count_hits(POS_WORDS, t), count_hits(NEG_WORDS, t)
 
 decided = np.array([pos_neg(t)[0] != pos_neg(t)[1] for t in te["text"]])
 print("coverage:", decided.mean().round(3))

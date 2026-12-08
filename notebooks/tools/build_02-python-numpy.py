@@ -62,13 +62,26 @@ print(r, "| equality is by value:", r == Review("عالی بود", 1))
 md("""
 ### قدم ۵: تله‌های پایتون
 - لیست خالی falsy است (برخلاف JS).
-- `0.1 + 0.2 != 0.3` مثل JS.
+- `0.1 + 0.2 != 0.3` مثل JS؛ با `math.isclose` یا `round` مقایسه کن.
+- `{}` دیکشنری خالی است (set خالی: `set()`)؛ `list.sort()` مقدار `None` برمی‌گرداند؛ تاپل یک‌عنصری `(8,)` ویرگول می‌خواهد.
+- `Path("a") / "b"` مسیر می‌چسباند؛ `assert` خطا می‌اندازد (برخلاف `console.assert`).
 - `//` تقسیم صحیح به سمت پایین، `**` توان؛ عدد صحیح overflow نمی‌کند.
 - آرگومان پیش‌فرض mutable بین فراخوانی‌ها مشترک است!
 """),
 code("""
 print("bool([]) =", bool([]), "| bool([0]) =", bool([0]))
 print("0.1+0.2 == 0.3 ->", 0.1 + 0.2 == 0.3)
+import math
+from pathlib import Path
+print("isclose:", math.isclose(0.1 + 0.2, 0.3), "| round:", round(0.1 + 0.2, 2) == 0.3)
+nums = [3, 1, 2]
+print("type({}):", type({}).__name__, "| nums.sort() returns:", nums.sort(), "| nums now:", nums)
+print("type((8,)):", type((8,)).__name__, "| type((8)):", type((8)).__name__)
+print("Path('data') / 'day.csv' ->", (Path("data") / "day.csv").as_posix())
+try:
+    assert 1 + 1 == 3, "arithmetic broke"
+except AssertionError as err:
+    print("assert raised AssertionError:", err)
 print("7 // 2 =", 7 // 2, "| -7 // 2 =", -7 // 2, "| 2 ** 100 =", 2**100)
 
 def bad(x, acc=[]):   # the same list is shared between calls!
@@ -160,6 +173,22 @@ md("""
 code("""
 w = np.array([1.0, np.nan, 3.0])
 print("mean:", w.mean(), "| nanmean:", np.nanmean(w))
+"""),
+md("""
+### قدم ۱۲: چند تله‌ی دیگر در numpy
+- میانگین آرایه‌ی بولی نسبت است (`True` = 1).
+- `ddof`: numpy به‌طور پیش‌فرض بر `n` تقسیم می‌کند (`ddof=0`)، pandas و polars بر `n - 1`.
+- sklearn ماتریس دوبعدی می‌خواهد: `v[:, None]` شکل `(3,)` را `(3, 1)` می‌کند.
+- `np.arange` عدد پایان را شامل نمی‌شود؛ برای اعشاری، پایان را کمی بعد از آخرین مقدار بگذار (و آخرین مقدار را با `==` مقایسه نکن).
+"""),
+code("""
+print("share of temps above 20:", np.mean(temps > 20))
+small = np.array([2.0, 4.0, 6.0])
+print("std ddof=0:", round(small.std(), 3), "| ddof=1:", round(small.std(ddof=1), 3))
+v = np.array([1.0, 2.0, 3.0])
+print("shape before/after [:, None]:", v.shape, v[:, None].shape)
+grid = np.arange(0.30, 0.801, 0.05)
+print("stop=0.80:", len(np.arange(0.30, 0.80, 0.05)), "values | stop=0.801:", len(grid), "values, raw last:", grid[-1], "| == 0.8:", grid[-1] == 0.8)
 """),
 md("""
 ### 🎯 خودت امتحان کن

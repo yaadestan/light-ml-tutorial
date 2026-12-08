@@ -31,7 +31,7 @@ def evaluate(bucket: str, robust: bool = True, log: bool = False, corrupt: bool 
         center, scale = g.mean(), g.std()
     scale = scale.clip(lower=0.05 if log else 1.0)
     score = lambda d: ((f(d.pm25) - d[bucket].map(center)) / d[bucket].map(scale)).abs()
-    thr = fixed if fixed is not None else float(np.quantile(score(calib), BUDGET))
+    thr = fixed if fixed is not None else float(np.nanquantile(score(calib), BUDGET))
     weeks = (test.timestamp.max() - test.timestamp.min()).days / 7
     fa = len(merge_alerts(test.timestamp[score(test) > thr])) / weeks
     inj, spans = inject(test, length=1, size=80, n=40, seed=SEED)

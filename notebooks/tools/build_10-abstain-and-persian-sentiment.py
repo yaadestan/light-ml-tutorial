@@ -20,8 +20,8 @@ for df in (train, dev, test):
     df["norm"] = df.title.map(normalize_fa)
 train = train.drop_duplicates("norm")
 in_train = set(train.norm)
-dev = dev[~dev.norm.isin(in_train)].reset_index(drop=True)
-test = test[~test.norm.isin(in_train)].reset_index(drop=True)
+dev = dev[~dev.norm.isin(in_train)].drop_duplicates("norm").reset_index(drop=True)
+test = test[~test.norm.isin(in_train | set(dev.norm))].drop_duplicates("norm").reset_index(drop=True)
 print(len(train), len(dev), len(test))"""),
 
 md("""### آموزش مدل و تابع «پاسخ + اطمینان»
@@ -44,7 +44,9 @@ md("""### گام ۱: انتخاب threshold روی dev
 - اصل: threshold روی dev، گزارش فقط یک بار روی test."""),
 code('''TARGET = 0.85
 grid = np.round(np.arange(0.30, 0.99, 0.01), 2)
-t_star = next(float(t) for t in grid if ok_dev[conf_dev >= t].mean() >= TARGET)
+t_star = next((float(t) for t in grid if (conf_dev >= t).any() and ok_dev[conf_dev >= t].mean() >= TARGET), None)
+if t_star is None:  # no threshold on the grid reaches the target: stop with a clear message
+    raise SystemExit(f"no threshold in the grid gives accuracy >= {TARGET} on dev; lower TARGET or improve the model")
 print(f"threshold chosen on dev for accuracy >= {TARGET}: {t_star:.2f}")'''),
 
 md("""### گام ۲: گزارش روی test

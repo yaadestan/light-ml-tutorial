@@ -30,7 +30,9 @@ export class LinearTextModel {
 
   /** Probability of the positive class. Pure function: safe to call concurrently. */
   predict(text: string): number {
-    const tokens = text.toLowerCase().match(this.tokenRx) ?? [];
+    // Same pre-processing as the Python side: NFKD, then drop combining marks (Unicode category M).
+    const clean = text.normalize("NFKD").replace(/\p{M}/gu, "");
+    const tokens = clean.toLowerCase().match(this.tokenRx) ?? [];
     const counts = new Map<number, number>();
     const [lo, hi] = this.a.ngramRange;
     for (let n = lo; n <= hi; n++) {
@@ -54,22 +56,28 @@ export class LinearTextModel {
   }
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const dir = join(here, "..", "outputs", "ch09");
-const model = new LinearTextModel(JSON.parse(readFileSync(join(dir, "sms_model.json"), "utf8")));
-const golden: { text: string; p: number }[] = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
+// Run the parity test only when this file is the entry point, so other modules can import the class.
+const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
+function main(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = join(here, "..", "outputs", "ch09");
+  const model = new LinearTextModel(JSON.parse(readFileSync(join(dir, "sms_model.json"), "utf8")));
+  const golden: { text: string; p: number }[] = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
 
-let maxDiff = 0;
-for (const g of golden) maxDiff = Math.max(maxDiff, Math.abs(model.predict(g.text) - g.p));
-console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
+  let maxDiff = 0;
+  for (const g of golden) maxDiff = Math.max(maxDiff, Math.abs(model.predict(g.text) - g.p));
+  console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
 
-const t0 = performance.now();
-for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
-const per = (performance.now() - t0) / (20 * golden.length);
-console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
-console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
+  const t0 = performance.now();
+  for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
+  const per = (performance.now() - t0) / (20 * golden.length);
+  console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
+  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
 
-if (maxDiff > 1e-9) {
-  console.error("PARITY FAILED");
-  process.exit(1);
+  if (maxDiff > 1e-9) {
+    console.error("PARITY FAILED");
+    process.exit(1);
+  }
 }
+
+if (isMain) main();

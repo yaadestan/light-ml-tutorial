@@ -73,8 +73,8 @@ def score(frame, pred):
 
 rows = []
 for name, pred in [("global median gap", global_gap), ("previous gap", test.prev_gap), ("pair median gap", test.pair_median)]:
-    mae, hit = score(test, pred)
-    rows.append({"method": name, "median |error| (days)": round(mae, 1), "hit rate (+-7d)": round(hit, 3)})
+    med_err, hit = score(test, pred)
+    rows.append({"method": name, "median |error| (days)": round(med_err, 1), "hit rate (+-7d)": round(hit, 3)})
 pd.DataFrame(rows)
 """),
 md("""

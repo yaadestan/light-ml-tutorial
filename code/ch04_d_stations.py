@@ -48,7 +48,7 @@ def main() -> None:
 
     results = {}
     for label, get_base in [("shared", lambda n: shared), ("per station", lambda n: own[n])]:
-        thr = float(np.quantile(np.concatenate([z(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
+        thr = float(np.nanquantile(np.concatenate([z(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
         rows = []
         for i, (n, (fit, calib, test)) in enumerate(parts.items()):
             weeks = (test.timestamp.max() - test.timestamp.min()).days / 7

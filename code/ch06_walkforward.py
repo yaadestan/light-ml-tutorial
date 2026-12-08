@@ -11,7 +11,10 @@ from scipy import stats
 
 
 def predict_gap(past_gaps: np.ndarray) -> tuple[float, float]:
-    """Return (typical gap = median, share of past gaps within the tolerance)."""
+    """Return (typical gap = median, share of past gaps within the tolerance).
+
+    Unlike `cadence_stats` it has no MIN_PERIOD_DAYS rule: the benchmark scores every gap.
+    """
     period = float(np.median(past_gaps))
     sigma = float(stats.median_abs_deviation(past_gaps, scale="normal"))
     tol = min(max(2.0, 2 * sigma), max(2.0, 0.25 * period))
@@ -24,6 +27,8 @@ def walk_forward(events: pd.DataFrame, keys: list[str], min_past_gaps: int = 3) 
 
     `events` has one row per (group, day) and a datetime column `day`.
     """
+    # Time order is part of the contract: sort here so an unsorted log cannot leak the future.
+    events = events.sort_values("day", kind="stable")
     # Drop the (many) groups that are too short BEFORE looping: iterating 900k tiny groups is slow.
     long_enough = events.groupby(keys)["day"].transform("size") >= min_past_gaps + 2
     rows = []

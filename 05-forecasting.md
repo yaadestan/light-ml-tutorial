@@ -439,7 +439,7 @@ if __name__ == "__main__":
 
 قبل از مدل‌سازی، سری را با MSTL تجزیه می‌کنیم تا ببینیم چه چیزهایی داخلش است. این کار را روی `log(y)` انجام می‌دهیم (لگاریتم طبیعی هر مقدار، با `np.log`). دلیلش این است که لگاریتم ضرب را به جمع تبدیل می‌کند: اثری مثل «1.3 برابر» در لگاریتم یک مقدار ثابت جمع‌شونده می‌شود. پس به‌جای «`+10`» که برای روز تمیز و روز پرآلودگی معنای متفاوتی دارد، با درصد کار می‌کنیم. برگشت به واحد اصلی با `np.exp` است که وارونه‌ی `log` است: `exp(log(25)) = 25`.
 
-خروجی زیر `std` (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. `asfreq("D")` به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد `NaN` می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: `uv run python code/ch05_decompose.py` (اینجا MSTL از `statsmodels` است؛ در بخش بعد همین نام از `statsforecast` می‌آید).
+خروجی زیر `std` (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. `asfreq("D")` به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد `NaN` می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: `uv run python code/ch05_decompose.py` (اینجا MSTL از `statsmodels` است؛ در بخش بعد همین نام از `statsforecast` می‌آید). این دو فقط هم‌نام‌اند: `statsmodels.tsa.seasonal.MSTL` فقط **تجزیه** می‌کند (روند، فصل‌ها، باقی‌مانده) و پیش‌بینی نمی‌دهد. `statsforecast.models.MSTL` تجزیه را انجام می‌دهد **و** پیش‌بینی هم می‌سازد: هر فصل را با seasonal naive جلو می‌برد و روند را با `trend_forecaster` پیش‌بینی می‌کند.
 
 </div>
 
@@ -496,7 +496,7 @@ yearly level (exp of the trend, ug/m3):  2013 37.4  2014 34.4  2015 31.9  2016 3
 
 - **چرخه‌ی سالانه قوی‌ترین مؤلفه است** (انحراف معیار یا std برابر 0.244): ژانویه 1.23 برابر و دسامبر 1.37 برابر یک ماه میانگین است، در حالی که مارس تا مه فقط 0.73 تا 0.79 است (ماه‌ها میلادی‌اند).
 - **چرخه‌ی هفتگی ضعیف است** (std برابر 0.094): جمعه 0.94 و سه‌شنبه و چهارشنبه 1.04 است.
-- **روند** از 37.4 در سال 2013 به 25.9 در سال 2019 پایین آمده و بعد کمی بالا رفته است.
+- **روند** از 37.4 در سال 2013 به 25.9 در سال 2019 پایین آمده و بعد کمی بالا رفته است. چرا این اعداد از میانگین ساده‌ی همان سال کوچک‌ترند؟ `exp(trend)` در واقع `exp(mean(log y))` است، یعنی **میانگین هندسی**، و طبق نابرابری ینسن (Jensen) همیشه از میانگین حسابی کمتر یا مساوی است. مثال کوچک: برای دو روز با غلظت 10 و 100، میانگین حسابی `55` است ولی `exp((ln 10 + ln 100)/2) = sqrt(1000) = 31.6`. در همین داده در سال 2019 میانگین حسابی روزانه 28.8 و میانگین هندسی 26.5 است. هرچه روزها پراکنده‌تر باشند، فاصله بیشتر می‌شود. همین دلیل است که `exp` پیش‌بینی لگاریتمی را «median» می‌گیریم نه میانگین (بخش ETS با statsmodels).
 - **باقی‌مانده‌ی بزرگ** (0.260) یعنی بخش بزرگی از نوسان روزانه را روند و فصل‌ها توضیح نمی‌دهند؛ احتمالاً به آب‌وهوا و رویدادهای روزانه مربوط است (این را در داده‌ی ما نمی‌توانیم بررسی کنیم). همین نشان می‌دهد چرا پیش‌بینی سخت است و چرا انتظار داریم baseline ساده در این سری قوی باشد.
 
 </div>
@@ -515,7 +515,7 @@ yearly level (exp of the trend, ug/m3):  2013 37.4  2014 34.4  2015 31.9  2016 3
 
 دو نکته درباره‌ی کد:
 
-- هر origin مدل را فقط با 3 سال (1095 روز) آخر می‌سازد (`input_size`)؛ هم برای سرعت و هم چون داده‌ی خیلی قدیمی کمتر به کار می‌آید.
+- هر origin مدل را فقط با 3 سال (1095 روز) آخر می‌سازد (`input_size`)؛ هم برای سرعت و هم چون داده‌ی خیلی قدیمی کمتر به کار می‌آید. توجه: مدل سبک بخش بعد (`ch05_light.py`) برعکس از **همه‌ی** تاریخچه تا `cutoff` استفاده می‌کند. این را سنجیدیم: اگر مدل سبک را هم به 1095 روز محدود کنیم، WAPE کل از 0.267 به 0.261 می‌رسد (کمی بهتر)، ولی اثر ستون نوروز از بین می‌رود (WAPE روزهای نوروز با ستون 0.420 و بدون آن 0.408)، چون در سه سال فقط سه دوره‌ی نوروز هست. پس بیشتر بودن داده به مدل سبک «برتری ناعادلانه» نمی‌دهد، فقط ستون رویداد را قابل‌یادگیری می‌کند.
 - در `MSTL(...)`، `AutoETS(model="ZZN")` یعنی «خطا و روند را خودت انتخاب کن (`Z`) و فصل نداشته باش (`N`)»، چون فصل‌ها را MSTL خودش جدا کرده است. LOESS روش هموارسازی‌ای است که MSTL با آن روند و فصل‌ها را از هم جدا می‌کند.
 
 </div>
@@ -543,6 +543,7 @@ step
 ### خواندن نتیجه
 
 - **Naive از seasonal naive، AutoETS و MSTL بهتر است** (WAPE برابر 0.319 در برابر 0.370، 0.330 و 0.335). این یافته‌ی مهمی است: مدل‌های «پیچیده‌تر» اینجا چیزی اضافه نکرده‌اند. جدول افق سرنخی می‌دهد: در روز اول، خطای naive و AutoETS هر دو 6.5 است، یعنی غلظت امروز به دیروز بسیار نزدیک است؛ و چون الگوی هفتگی ضعیف است، «همان روز هفته‌ی قبل» اطلاعات خوبی نیست. (این توضیح یک فرضیه‌ی معقول است، نه چیزی که جداگانه آزمایش کرده باشیم.)
+- **MASE را به‌طور متفاوتی جمع می‌کنیم:** MAE و WAPE و sMAPE روی همه‌ی نقطه‌های همه‌ی پنجره‌ها یک‌جا حساب می‌شوند، ولی MASE برای **هر پنجره جدا** (با مقیاس seasonal naive از تاریخچه‌ی تا `cutoff` همان پنجره) حساب و بعد میانگین‌گیری می‌شود (`mase_window` و `np.mean(mases)` در `score_table`). پس MASE یک «میانگین نسبت‌ها» است و با «نسبت میانگین‌ها» (مثلاً MAE کل تقسیم بر یک مقیاس واحد) برابر نیست؛ ترتیب مدل‌ها معمولاً یکی است ولی عددها دقیقاً قابل‌مقایسه با ستون‌های دیگر نیستند.
 - **MASE برای Naive برابر 0.890 است**، یعنی از seasonal naive روی داده‌ی گذشته بهتر است؛ چون seasonal naive برای این داده baseline ضعیفی است.
 - **خطا با افق بالا می‌رود:** برای Naive از 6.5 در روز اول به 11.4 در روز هفتم می‌رسد؛ و در روز هفتم چهار مدل بین 11.4 و 12.4 هستند، یعنی تقریباً به هم نزدیک می‌شوند. (Seasonal naive از همان روز اول حدود 12 است، چون به یک هفته‌ی قبل نگاه می‌کند و افق برایش فرقی نمی‌کند.)
 - sMAPE و WAPE همیشه ترتیب یکسانی نمی‌دهند (AutoETS در sMAPE بهترین است، در WAPE نه). معیاری را انتخاب کن که با تصمیم کسب‌وکار هم‌خوان‌تر است و پیش از دیدن نتیجه آن را ثابت کن.
@@ -833,7 +834,7 @@ alpha = 100   ->  w = 28 / 114       = 0.25     (almost ignores the input)
 - روز هفته (6 ستون صفر و یک؛ مثلاً «آیا امروز سه‌شنبه است؟»)
 - ستون `event` برای **روز هدف** (نوروز یا نه)، که از قبل معلوم است
 
-مدل بدون ستون `event` را هم می‌سازیم (`LightNoEvent`) تا اثر آن را جدا بسنجیم. قاعده‌ی «فقط ورودی‌ای را به کار ببر که در لحظه‌ی پیش‌بینی معلوم است» همان **جلوگیری از [leakage](12-glossary.md#term-leakage)** است ([توضیح](01-stats-ml-fundamentals.md#leakage)): در `forecast_window` هر نمونه‌ی آموزش فقط روزهایی را می‌بیند که تا `cutoff` معلوم‌اند. اجرا: `uv run python code/ch05_light.py` (اجرای اول چند دقیقه طول می‌کشد، چون مدل برای هر 120 پنجره و هر 7 افق ساخته می‌شود).
+مدل بدون ستون `event` را هم می‌سازیم (`LightNoEvent`) تا اثر آن را جدا بسنجیم. قاعده‌ی «فقط ورودی‌ای را به کار ببر که در لحظه‌ی پیش‌بینی معلوم است» همان **جلوگیری از [leakage](12-glossary.md#term-leakage)** است ([توضیح](01-stats-ml-fundamentals.md#leakage)): در `forecast_window` هر نمونه‌ی آموزش فقط روزهایی را می‌بیند که تا `cutoff` معلوم‌اند. یک نکته برای استفاده‌ی واقعی: ستون `event` روز هدف از قبل معلوم است، ولی در backtest آن را از خود جدول می‌خوانیم و روز هدف هنوز داخل جدول است. برای پیش‌بینی واقعی، روزهای هدف بعد از آخرین ردیف جدول‌اند و جست‌وجو در جدول چیزی پیدا نمی‌کند؛ برای همین تابع `event_flags` یا مقدار را از یک تابع تقویم (`future_event`) می‌گیرد، یا اگر روز در جدول نبود، خطای روشن می‌دهد، نه کرش گنگ با آرایه‌ی خالی. اجرا: `uv run python code/ch05_light.py` (اجرای اول چند دقیقه طول می‌کشد، چون مدل برای هر 120 پنجره و هر 7 افق ساخته می‌شود).
 
 </div>
 
@@ -872,7 +873,19 @@ def calendar(ds: pd.Series, event: np.ndarray, use_event: bool) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: bool) -> np.ndarray:
+def event_flags(dates: pd.Series, df: pd.DataFrame, future_event=None) -> np.ndarray:
+    """Event flag of the target days. A real forecast goes beyond the last row of `df`, so the flag must
+    come from a calendar function `future_event(dates)`; in a backtest the dates are still inside `df`."""
+    if future_event is not None:
+        return np.asarray(future_event(dates), dtype=int)
+    known = df.set_index("ds").event.reindex(dates)
+    if known.isna().any():
+        raise ValueError("event flag unknown for dates after the data ends: pass future_event=<calendar function>")
+    return known.to_numpy()
+
+
+def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: bool,
+                    future_event=None) -> np.ndarray:
     """Forecast the H days after `cutoff` using ONLY data up to `cutoff`."""
     d = df[df.ds <= cutoff].reset_index(drop=True)
     ly = np.log(d.y.to_numpy())
@@ -885,7 +898,7 @@ def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: b
         X = np.column_stack([ly[t], last7[t], calendar(tgt.ds, tgt.event.to_numpy(), use_event)])
         model = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(X, ly[t + k])
         fut = pd.Series([cutoff + pd.Timedelta(days=k)])
-        ev = df.loc[df.ds == fut[0], "event"].to_numpy()
+        ev = event_flags(fut, df, future_event) if use_event else np.zeros(1)   # only the event model needs it
         x_now = np.column_stack([[ly[-1]], [last7[-1]], calendar(fut, ev, use_event)])
         out[k - 1] = np.exp(model.predict(x_now)[0])
     return out
@@ -960,7 +973,7 @@ WAPE on Nowruz days (1-13 Farvardin) vs all other days
 
 نکته‌ی ظریف: وقتی در origin شماره‌ی `j` تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه **تمام شده‌اند**. با `h = 7` و گام 7، پنجره‌ی `j-1` آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی `j` برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).
 
-baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. به `K = 8` پنجره‌ی آخر نگاه می‌کنیم و اگر کمتر از 4 پنجره‌ی تمام‌شده داشته باشیم، پیش‌بینی را نشان نمی‌دهیم؛ این دوره‌ی گرم‌شدن (warm-up) است، یعنی هنوز شواهد کافی برای تصمیم نداریم. هر سه عدد (`K = 8`، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 `K` و حاشیه را عوض می‌کنیم. اجرا: `uv run python code/ch05_gate.py`.
+baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. پنجره‌ی `i` وقتی «تمام‌شده» است که `cutoff_i + H <= cutoff_j` باشد، یعنی `j - i >= H / STEP`؛ پس فاصله‌ی مجاز `LAG = ceil(H / STEP)` است (برای pm25: `7 / 7 = 1`؛ برای دوچرخه با `H=14` و `STEP=7`: 2؛ و اگر مثلاً `H=10` و `STEP=7` بود باید گرد به بالا می‌شد: 2، نه 1، وگرنه پنجره‌ای که هنوز تمام نشده وارد تصمیم می‌شد). به `K = 8` پنجره‌ی آخر نگاه می‌کنیم و اگر کمتر از 4 پنجره‌ی تمام‌شده داشته باشیم، پیش‌بینی را نشان نمی‌دهیم؛ این دوره‌ی گرم‌شدن (warm-up) است، یعنی هنوز شواهد کافی برای تصمیم نداریم. هر سه عدد (`K = 8`، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 `K` و حاشیه را عوض می‌کنیم. اجرا: `uv run python code/ch05_gate.py`.
 
 **مثال با عدد.** فرض کن در origin شماره‌ی `j` شش پنجره‌ی تمام‌شده داریم. برای هر پنجره، جمع خطای مطلق مدل، جمع خطای مطلق Naive و جمع مقدار واقعی را داریم:
 
@@ -992,6 +1005,8 @@ The decision at origin j uses ONLY windows that were fully observed at that time
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -1003,15 +1018,16 @@ K = 8          # how many finished windows the gate looks at (8 weeks = 56 days)
 MIN_K = 4      # fewer finished windows than this -> warm-up, do not show
 MARGIN = 0.95  # candidate must be at least 5% better than the baseline
 H, STEP = CONFIGS["pm25"]["H"], CONFIGS["pm25"]["STEP"]
-LAG = H // STEP  # 1 -> window j-1 is the newest finished one
+LAG = math.ceil(H / STEP)  # windows between "finished" and "now": 1 -> window j-1 is the newest finished one
 
 
-def run_gate(cv: pd.DataFrame, candidate: str, k: int = K, margin: float = MARGIN) -> pd.DataFrame:
+def run_gate(cv: pd.DataFrame, candidate: str, k: int = K, margin: float = MARGIN, lag: int = LAG) -> pd.DataFrame:
+    # `lag` follows the dataset's own H and STEP (the default is the pm25 config); never reuse it for another H/STEP
     cutoffs = sorted(cv.cutoff.unique())
     per_window = {c: cv[cv.cutoff == c] for c in cutoffs}
     rows = []
     for j, c in enumerate(cutoffs):
-        finished = cutoffs[max(0, j - LAG - k + 1) : max(0, j - LAG + 1)]
+        finished = cutoffs[max(0, j - lag - k + 1) : max(0, j - lag + 1)]
         warmup = len(finished) < MIN_K
         if warmup:                     # not enough evidence yet -> do not show
             show = False
@@ -1105,6 +1121,8 @@ ceil(85 * 0.8) = 68
 
 یعنی خطای شماره‌ی 68 از میان 84 خطای مرتب‌شده، عرض بازه را تعیین می‌کند.
 
+چرا بازه‌ی conformal با `forecast * exp(±q)` ساخته می‌شود؟ امتیاز ما `|log(y / forecast)| <= q` است. این نابرابری دو طرف دارد: `-q <= log(y / forecast) <= q`. با `exp` گرفتن از هر سه طرف: `exp(-q) <= y / forecast <= exp(q)`، یعنی `forecast * exp(-q) <= y <= forecast * exp(q)`. مثال: اگر `q = 0.3`، `exp(0.3) = 1.35` و `exp(-0.3) = 0.74`، پس برای پیش‌بینی 30 بازه `[22.2, 40.5]` می‌شود: عرض بازه با سطح پیش‌بینی بزرگ‌تر می‌شود، چون خطا نسبی است.
+
 مثل gate، برای پنجره‌ی `j` فقط خطاهای پنجره‌های تمام‌شده به کار می‌روند. اولین پنجره‌ای که ارزیابی می‌کنیم دست‌کم 12 پنجره‌ی تمام‌شده (84 خطا) پشت سر دارد، تا صدک از چند خطای معدود ساخته نشود. (در عمل کد با 13 پنجره‌ی تمام‌شده، یعنی 91 خطا شروع می‌کند.) برای همین 13 پنجره‌ی اول کنار می‌روند و به‌جای 840 نقطه، برای هر روش 749 نقطه می‌سنجیم:
 
 </div>
@@ -1152,8 +1170,8 @@ warnings.filterwarnings("ignore")
 C = CONFIGS["pm25"]
 H, STEP = C["H"], C["STEP"]
 LEVEL = 80
-LAG = H // STEP
-MIN_FINISHED = 12   # the first evaluated window needs at least 12 finished windows (84 errors)
+LAG = math.ceil(H / STEP)   # window i is finished at cutoff_j when cutoff_i + H <= cutoff_j, i.e. j - i >= H / STEP
+MIN_FINISHED = 12   # the loop starts at j = MIN_FINISHED + LAG, so the first evaluated window has 13 finished windows (91 errors)
 RECENT = 12
 
 
@@ -1265,7 +1283,14 @@ conformal_recent coverage in Dec-Feb: 0.750  (n=180),  other months: 0.835  (n=5
 2. خطای هر نقطه از مدل‌هایی گرفته می‌شود که آن نقطه را ندیده‌اند (خطای out-of-sample، یعنی خطا روی داده‌ی دیده‌نشده در آموزش).
 3. بازه برابر است با `forecast ± quantile`، یعنی پیش‌بینی به‌اضافه و منهای یک صدک از آن خطاها.
 
-دو حالت را می‌سنجیم: یک بار [calibrate](12-glossary.md#term-calibration) کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با `update` خطاها را جلو ببریم. اینجا پیش‌بینی **یک‌روزه** است و آخرین سال (از اول فروردین 1400) test است. اجرا: `uv run python code/ch05_mapie_enbpi.py`.
+دو حالت را می‌سنجیم: یک بار [calibrate](12-glossary.md#term-calibration) کنیم (یعنی خطاهای مرجع را بسازیم) و بعد دیگر دست نزنیم، یا هر روز بعد از دیدن مقدار واقعی با `update` خطاها را جلو ببریم. اینجا پیش‌بینی **یک‌روزه** است (افق 1 روز، نه 7 روز بخش‌های قبل) و آخرین سال (از اول فروردین 1400) test است. دلیل تغییر افق: خطاهای calibration باید از همان افقی باشند که پیش‌بینی می‌کنیم، و `update` هر روز مقدار واقعیِ روز قبل را به آن‌ها اضافه می‌کند. این‌ها هم‌خوان‌ترین حالت با افق 1 روز است؛ برای افق 7 روز باید برای هر افق خطاهای جدا بسازیم (در این مثال امتحان نکرده‌ایم). پس عددهای این بخش (MAE و عرض) با جدول 7روزه‌ی بخش قبل مستقیم قابل‌مقایسه نیستند.
+
+چند آرگومان MAPIE v1 که در کد می‌بینی:
+
+- `BlockBootstrap(n_resamplings=20, n_blocks=10, overlapping=False)`: 20 بار نمونه‌ی bootstrap می‌سازد؛ هر نمونه از 10 بلوک پشت‌سرهم‌ِ بدون هم‌پوشانی از سری آموزش تشکیل می‌شود (طول هر بلوک = طول آموزش تقسیم بر 10)، پس ترتیب زمانی داخل بلوک‌ها حفظ می‌شود.
+- `agg_function="mean"`: پیش‌بینی 20 مدل چطور یکی شود؛ اینجا میانگین. این تابع هم برای پیش‌بینی نقطه‌ای (وقتی `ensemble=True` بدهیم؛ با `False` پیش‌بینی مدلی که روی کل آموزش ساخته شده برمی‌گردد) و هم برای ساختن خطای هر نقطه از مدل‌هایی که آن نقطه را ندیده‌اند به کار می‌رود.
+- `confidence_level=1 - ALPHA`: سطح پوشش، یعنی 0.8.
+- شکل خروجی بازه‌ها `(n, 2, 1)` است: ردیف‌ها نمونه‌ها، محور دوم `0` = کران پایین و `1` = کران بالا، و محور آخر سطح اطمینان (اینجا فقط یکی). برای همین `pis[:, 0, 0]` کران پایین و `pis[:, 1, 0]` کران بالاست و `regression_coverage_score` هم همین شکل را می‌خواهد. اجرا: `uv run python code/ch05_mapie_enbpi.py`.
 
 مدل نقطه‌ای این بخش یک Ridge است که از **ویژگی‌های تأخیری** ([lag](12-glossary.md#term-lag)) استفاده می‌کند. lag یعنی مقدار همان سری در گذشته‌ی نزدیک: `lag1` مقدار دیروز، `lag2` مقدار پریروز و `lag7` مقدار یک هفته‌ی پیش است. مثال: برای پیش‌بینی فردا، اگر دیروز 40 و هفته‌ی پیش 55 بوده، همین دو عدد به‌عنوان ویژگی به مدل می‌رسند. فقط مقدارهایی را به‌عنوان lag می‌دهیم که هنگام پیش‌بینی واقعاً شناخته‌شده باشند، وگرنه نشت داده پیش می‌آید.
 

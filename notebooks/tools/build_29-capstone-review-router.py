@@ -86,6 +86,7 @@ md("""### گام ۶: آستانه‌ی abstain
 code("""TARGET = 0.85
 conf_b, hit_b = p_cal.max(axis=1), p_cal.argmax(axis=1) == y_val[~half]
 tau = next((t for t in np.arange(0.40, 0.99, 0.01) if hit_b[conf_b >= t].mean() >= TARGET), 0.99)
+tau = round(float(tau), 2)  # np.arange gives 0.6100000000000002; store the clean value
 print(f"tau={tau:.2f} | val-B coverage {np.mean(conf_b >= tau):.2f} | accepted accuracy {hit_b[conf_b >= tau].mean():.3f}")"""),
 
 md("""### گام ۷: قانون دستی یا مدل؟
@@ -105,9 +106,15 @@ md("""### گام ۸: گزارش نهایی روی benchmark منجمد
 - test فقط یک بار لمس می‌شود.
 - دقت کل در برابر دقت روی پذیرفته‌شده‌ها؛ کلاس neutral ارزیابی نمی‌شود چون نمونه ندارد."""),
 code("""pt = cal.predict_proba(X_te)
-pred_t, conf_t = pt.argmax(axis=1), pt.max(axis=1)
-if RULE_WINS:
-    pred_t = np.where(te.norm.map(rule_neg).to_numpy() & (pred_t != 0), 0, pred_t)
+def decide(proba, norm, rule_wins):
+    # Reference decision (label index, confidence); the TypeScript Router.route() must match it.
+    # If the rule wins and fires, the label becomes negative and the confidence is the probability of THAT label.
+    pred = proba.argmax(axis=1)
+    if rule_wins:
+        pred = np.where(np.array([rule_neg(n) for n in norm]) & (pred != 0), 0, pred)
+    return pred, proba[np.arange(len(pred)), pred]
+
+pred_t, conf_t = decide(pt, te.norm, RULE_WINS)
 accept = conf_t >= tau
 print(f"accuracy (no abstain): {accuracy_score(y_te, pred_t):.3f}")
 print(f"coverage at tau: {accept.mean():.3f} | accuracy on accepted: {accuracy_score(y_te[accept], pred_t[accept]):.3f}")
@@ -185,11 +192,18 @@ print(f"pruned vs full: test accuracy {accuracy_score(y_te, pe.argmax(axis=1)):.
 md("""### گام ۱۲: golden sample
 - ورودی‌های لبه‌ای (خالی، لاتین، ی عربی) + احتمال‌های Python؛ تست TypeScript باید دقیقاً همین را بدهد."""),
 code("""from ch10_text import normalize
-golden = ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "كيفيت متوسط ۱۲۳", "", "ok"] + list(te.text.head(200))
-gp = exported_proba(hasher.transform([normalize(t) for t in golden]), Wp)
-(out / "router_golden.json").write_text(json.dumps(
-    [{"text": t, "p": [float(x) for x in p]} for t, p in zip(golden, gp)], ensure_ascii=False), encoding="utf-8")
-print("golden samples:", len(golden))
+rule_cases = ["محصول عالی بود ولی بدترین بسته‌بندی را داشت", "کیفیت خوب، فقط نخرید اگر عجله دارید", "ارسال سریع بود، مزخرف نبود"]
+golden = ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "كيفيت متوسط ۱۲۳", "", "ok"] + rule_cases + list(te.text.head(200))
+g_norm = [normalize(t) for t in golden]
+gp = exported_proba(hasher.transform(g_norm), Wp)
+# decisions under the exported policy AND with "rule wins" forced on, so the TS rule path is tested too
+d_exp, c_exp = decide(gp, g_norm, RULE_WINS)
+d_rule, c_rule = decide(gp, g_norm, True)
+records = [{"text": t, "p": [float(x) for x in p], "label": LABELS[a], "confidence": float(b),
+            "ruleLabel": LABELS[c], "ruleConfidence": float(d)}
+           for t, p, a, b, c, d in zip(golden, gp, d_exp, c_exp, d_rule, c_rule)]
+(out / "router_golden.json").write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+print("golden samples:", len(golden), "| rule policy changes the label for", sum(r["label"] != r["ruleLabel"] for r in records))
 pd.DataFrame([{"text": t, **dict(zip(LABELS, np.round(p, 3)))} for t, p in zip(golden[:5], gp[:5])])"""),
 
 md("""🎯 **خودت امتحان کن (ablation)**

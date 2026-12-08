@@ -317,11 +317,14 @@ title                  score                          P(sport) = 1 / (1 + exp(-s
 
 دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. **کاربرد واقعی:** چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم.
 
-وقتی بیش از دو کلاس داریم (مثل 10 دسته‌ی خبری)، به ازای هر کلاس یک مدل «این کلاس یا بقیه» داریم و بالاترین امتیاز برنده است. اسم این روش [one-vs-rest](12-glossary.md#term-one-vs-rest) است.
+وقتی بیش از دو کلاس داریم (مثل 10 دسته‌ی خبری)، دو راه رایج هست و دو ابزار پایین هرکدام یکی را می‌رود:
+
+- **multinomial (softmax):** مدل برای هر کلاس یک نمره می‌سازد و [softmax](12-glossary.md#term-softmax) ([فصل 1](01-stats-ml-fundamentals.md#sigmoid)) همه‌ی نمره‌ها را یک‌جا به احتمال‌هایی با جمع 1 تبدیل می‌کند. `LogisticRegression` در scikit-learn 1.9.1 چندکلاسه را همین‌طور حل می‌کند (روی داده‌ی کوچک بررسی کردیم: `predict_proba` برابر softmax نمره‌هاست).
+- **[one-vs-rest](12-glossary.md#term-one-vs-rest):** به ازای هر کلاس یک مدل مستقل «این کلاس یا بقیه» می‌آموزیم و بالاترین امتیاز برنده است. `SGDClassifier` این‌طور کار می‌کند.
 
 دو ابزار برای آموزش این مدل داریم.
 
-**`LogisticRegression`**: وزن‌ها را دقیق و قطعی پیدا می‌کند. الگوریتم بهینه‌سازش (`solver`) به‌طور پیش‌فرض `lbfgs` است. برای داده‌ی کوچک و متوسط عالی است.
+**`LogisticRegression`**: وزن‌ها را با یک الگوریتم تکراری (iterative) پیدا می‌کند. الگوریتم بهینه‌سازش (`solver`) به‌طور پیش‌فرض `lbfgs` است: از وزن‌های اولیه شروع می‌کند و دور به دور بهترشان می‌کند تا تغییر کمتر از حد `tol` شود یا به `max_iter` برسد (اگر زودتر تمام شود، `ConvergenceWarning` می‌گیری و باید `max_iter` را بالا ببری). چون تابع زیان محدب است، نتیجه همیشه به همان بهینه‌ی یکتا می‌رسد و تصادفی نیست، ولی فرمول بسته‌ی «دقیق» ندارد. برای داده‌ی کوچک و متوسط عالی است.
 
 **`SGDClassifier`**: همان مدل logistic regression را با روش دیگری می‌آموزد. این‌طور ساخته می‌شود:
 
@@ -335,7 +338,7 @@ SGDClassifier(loss="log_loss")
 
 آرگومان `loss="log_loss"` یعنی تابع زیان (loss) همان معیار logistic regression باشد. loss معیاری است که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش می‌کوشد آن را کم کند.
 
-روش آموزش stochastic [gradient descent](12-glossary.md#term-gradient-descent) است: مدل داده را تکه‌تکه می‌بیند و بعد از هر تکه وزن‌ها را کمی اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است. با `partial_fit` یادگیری تدریجی را هم پشتیبانی می‌کند، یعنی وقتی داده‌ی تازه رسید لازم نیست از اول شروع کنی. در مستندات scikit-learn آمده که این کلاس مسئله‌ی چندکلاسه را به روش one-vs-all حل می‌کند.
+روش آموزش stochastic [gradient descent](12-glossary.md#term-gradient-descent) است: مدل داده را تکه‌تکه می‌بیند و بعد از هر تکه وزن‌ها را کمی اصلاح می‌کند. برای داده‌ی بزرگ مناسب‌تر است. با `partial_fit` یادگیری تدریجی را هم پشتیبانی می‌کند، یعنی وقتی داده‌ی تازه رسید لازم نیست از اول شروع کنی. در مستندات scikit-learn آمده که این کلاس مسئله‌ی چندکلاسه را به روش one-vs-all (همان one-vs-rest) حل می‌کند، پس `coef_` آن برای هر کلاس یک ردیف جدا دارد و احتمال‌ها بعداً نرمال می‌شوند.
 
 
 هر دو ابزار یک پارامتر **[regularization](12-glossary.md#term-regularization)** دارند. regularization جریمه‌ای است که وزن‌ها را کوچک نگه می‌دارد. بدون آن، مدل ممکن است وزن‌های بسیار بزرگ بدهد و عنوان‌های آموزش را حفظ کند، یعنی دچار [overfitting](01-stats-ml-fundamentals.md#overfitting) شود.
@@ -385,6 +388,25 @@ SGDClassifier(loss="log_loss")
 قانون ساده: **همان normalization که روی داده‌ی آموزش اجرا می‌کنی باید در [production](12-glossary.md#term-production) هم روی ورودی اجرا شود.** مثلاً اگر موقع آموزش `كتاب` را به `کتاب` تبدیل کرده‌ای و در production این کار را نکنی، مدل با ورودی‌ای روبه‌رو می‌شود که هیچ‌وقت ندیده است.
 
 بهتر است normalization را یک تابع واحد و تست‌شده کنی. همان تابع را در [سرویس TypeScript](12-glossary.md#term-typescript) هم عیناً بازنویسی کن و با همان نمونه‌ها تست کن (در [فصل 9](09-model-lifecycle.md) می‌بینی).
+
+**چهار تابع normalization در این آموزش.** در طول دوره چهار نسخه‌ی normalization می‌بینی. این تصادفی نیست: هر داده و هر هدف چیزی لازم دارد. جدول فرق‌ها را نشان می‌دهد:
+
+</div>
+
+<div dir="rtl">
+
+| تابع | کجا | چه می‌کند | چرا اینجا این‌طور است |
+|---|---|---|---|
+| `normalize` | `ch00_rule_vs_model.py` | فقط `ي` و `ك` عربی را فارسی می‌کند، ZWNJ را فاصله می‌کند، فاصله‌ها را یکی می‌کند | حداقل کار برای یک قانون ساده‌ی کلمه‌ای؛ اولین آشنایی |
+| `normalize_fa` | `ch02_common.py` | همه‌ی جدول بالا: `ي ى ك أ إ ؤ ة`، ارقام به ASCII، اعراب و تطویل حذف، ZWNJ و `�` به فاصله. علامت نگارشی و emoji را **نگه می‌دارد** | مدل n-gram است و نشانه‌ها (مثلاً emoji در نظرها) خودشان سیگنال‌اند؛ `char_wb` علامت چسبیده به کلمه را هم تحمل می‌کند |
+| `normalize` | `ch08_snapp_data.py` | `ي ك`، ZWNJ، ارقام، و علاوه بر آن نشانه‌های جهت U+200E و U+200F را به فاصله تبدیل می‌کند؛ اعراب و همزه‌ها را دست نمی‌زند | در نظرهای اپ اسنپ این نشانه‌های نامرئی دیده می‌شوند (22 مورد U+200E و 17 مورد U+200F از حدود 1.25 میلیون نظر)؛ کم‌اند، ولی دو متن یکسان را متفاوت نشان می‌دهند |
+| `normalize` | `ch10_text.py` و `project/plib.py` | ارقام، حروف کوچک لاتین، `ي ى ك`، ZWNJ و ZWJ به فاصله، اعراب حذف، و بعد **فهرست مجاز**: هرچه حرف عربی-فارسی، رقم، `a-z` یا فاصله نباشد (نشانه‌ها، emoji، نمادها) فاصله می‌شود | همین الگوریتم باید عیناً در سرویس TypeScript بازنویسی شود؛ یک فهرست مجاز کوتاه ساده‌تر و امن‌تر از فهرست بلند حالت‌های ممنوع است |
+
+</div>
+
+<div dir="rtl">
+
+دو نکته. اول، هرکدام باید با داده‌ی خودش و در آموزش و production یکسان به کار برود؛ جابه‌جا کردنشان نتیجه را عوض می‌کند. دوم، فهرست مجاز در نسخه‌ی فصل 10 دو نویسه‌ی کم‌کاربرد را هم فاصله می‌کند: `ۀ` (U+06C0) و همزه‌ی روی حرف (U+0654، که پشت `ه` می‌آید). `خانۀ` به `خان` تبدیل می‌شود و کلمه خراب است. در داده‌ی نظرهای دیجی‌کالا فقط 6 نظر از 28602 تا `ۀ` دارد (در عنوان خبرها 21 از 81291)، پس اثرش ناچیز است ولی خطای واقعی است. اصلاحش یک خط در `CHAR_MAP` است (`ۀ` را به `ه` ببر) که باید همزمان در Python و TypeScript اعمال شود. در `normalize_fa` فصل 2 این مشکل نیست: بازه‌ی حذف اعراب U+064B تا U+065F است، پس U+0654 حذف می‌شود و `ۀ` دست‌نخورده می‌ماند.
 
 اگر ابزار آماده می‌خواهی، کتابخانه‌ی `hazm` یک `Normalizer` دارد. آن را در آزمایشی جدا امتحان کردیم (`hazm` نسخه‌ی 0.12.1 روی Python 3.14). نتیجه:
 
@@ -532,7 +554,7 @@ def precision_recall_at(y_true, proba, threshold: float) -> tuple[float, float, 
 
 - `FeatureUnion` دو `HashingVectorizer` را کنار هم می‌گذارد: یکی `char_wb` با n-gramهای 3 تا 5 حرفی و یکی word با 1 تا 2 کلمه. هر بلوک <bdi>`2**18`</bdi> (یعنی 262144) bucket دارد. پارامترهای `char` و `word` یکی از دو بلوک را خاموش می‌کنند تا بتوانیم اثر هرکدام را جدا اندازه بگیریم.
 - `alternate_sign=False` یعنی همه‌ی مقدارها نامنفی‌اند و وزن‌ها راحت‌تر خوانده می‌شوند. مقدار پیش‌فرض (`True`) با علامت <bdi>±1</bdi> اثر collision را در [میانگین](12-glossary.md#term-mean) خنثی می‌کند؛ ما سادگی را انتخاب کردیم.
-- `norm="l2"` طول بردار هر متن را 1 می‌کند تا متن‌های بلند فقط به‌خاطر طولشان امتیاز بزرگ نگیرند.
+- `norm="l2"` طول بردار هر متن را 1 می‌کند تا متن‌های بلند فقط به‌خاطر طولشان امتیاز بزرگ نگیرند. توجه: این نرمال‌سازی روی هر بلوک جدا انجام می‌شود، پس بردار char طول 1 دارد و بردار word هم طول 1، و طول کل بردار چسبیده `√2 ≈ 1.414` است (روی یک عنوان نمونه اندازه گرفتیم). برای مدل مشکلی نیست، چون برای همه‌ی متن‌ها یکسان است؛ فقط یادت باشد «طول کل 1» نیست.
 - `HashingVectorizer` بی‌حالت ([stateless](12-glossary.md#term-stateless)) است: `fit` فقط پارامترها را چک می‌کند و چیزی یاد نمی‌گیرد.
 
 </div>
@@ -592,7 +614,7 @@ split رسمی سه بخش دارد: train با حدود 82 هزار عنوان�
 در کد پایین، `SGDClassifier(..., max_iter=20, tol=None, random_state=SEED)` سه چیز می‌گوید:
 
 - `max_iter=20`: حداکثر 20 بار کل داده را مرور کن.
-- `tol=None`: به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو.
+- `tol=None`: به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو. با مقدار پیش‌فرض، SGD وقتی بهبود loss چند دور پیاپی کمتر از `tol` باشد می‌ایستد؛ و اگر `max_iter` به آن نرسیده باشد، `ConvergenceWarning` می‌دهد. با `tol=None` این معیار خاموش است و دیگر آن هشدار نمی‌آید. پس بی‌صدا بودنش نشانه‌ی همگرایی نیست؛ فقط یعنی تعداد دورها را خودمان ثابت کرده‌ایم.
 - `random_state=SEED`: تصادف را با [seed](12-glossary.md#term-seed) ثابت کن تا نتیجه تکرارپذیر باشد.
 
 معیار مقایسه **[macro-F1](12-glossary.md#term-macro-f1)** است. برای فهمیدنش از [F1](12-glossary.md#term-f1) شروع می‌کنیم. F1 برای هر کلاس میانگین هماهنگ (harmonic mean) precision و recall آن کلاس است. میانگین هماهنگ به عدد کوچک‌تر نزدیک‌تر است، پس F1 فقط وقتی بالاست که هر دو عدد بالا باشند:
@@ -637,12 +659,17 @@ print(f"\nmajority baseline ('{majority}') accuracy on dev: {(dev.y == majority)
 for df in (train, dev, test):
     df["norm"] = df.title.map(normalize_fa)
 print("duplicate titles inside train:", int(train.norm.duplicated().sum()))
+# the same title with two different labels is label noise; drop_duplicates below keeps the first label
+print("train titles with conflicting labels:", int((train.groupby("norm").y.nunique() > 1).sum()))
 train = train.drop_duplicates("norm")
 in_train = set(train.norm)
 print("dev titles also in train:", int(dev.norm.isin(in_train).sum()),
       "| test titles also in train:", int(test.norm.isin(in_train).sum()))
-dev = dev[~dev.norm.isin(in_train)].reset_index(drop=True)
-test = test[~test.norm.isin(in_train)].reset_index(drop=True)
+dev = dev[~dev.norm.isin(in_train)].drop_duplicates("norm").reset_index(drop=True)
+# dev and test must not share titles either (dev picks alpha, test gives the final number)
+print("duplicates inside dev/test:", int(dev.norm.duplicated().sum()), int(test.norm.duplicated().sum()),
+      "| titles in both dev and test:", int(test.norm.isin(set(dev.norm)).sum()))
+test = test[~test.norm.isin(in_train | set(dev.norm))].drop_duplicates("norm").reset_index(drop=True)
 print("after cleaning, train/dev/test:", len(train), len(dev), len(test))
 
 
@@ -748,7 +775,9 @@ Art-Culture           0.036
 
 majority baseline ('Oil-Energy') accuracy on dev: 0.195
 duplicate titles inside train: 39
+train titles with conflicting labels: 17
 dev titles also in train: 6 | test titles also in train: 5
+duplicates inside dev/test: 0 0 | titles in both dev and test: 0
 after cleaning, train/dev/test: 81252 5536 5538
 
 alpha     accuracy  macro-F1  (dev, char+word, normalized)
@@ -793,7 +822,7 @@ Sports                0.915
 ### خواندن نتیجه
 
 - **baseline:** accuracy برابر 0.195 است. هر عدد بالاتر یعنی مدل چیزی یاد گرفته.
-- **نشت داده:** در split رسمی این مجموعه‌داده مشکل کمی هست: 39 عنوان تکراری درون train و 6 عنوان dev و 5 عنوان test که در train هم هستند. این‌ها را حذف کردیم. در مجموعه‌داده‌ی بعدی (نظرهای فارسی) وضع خیلی بدتر است، پس همیشه چک کن.
+- **نشت داده:** در split رسمی این مجموعه‌داده مشکل کمی هست: 39 عنوان تکراری درون train و 6 عنوان dev و 5 عنوان test که در train هم هستند. این‌ها را حذف کردیم. درون dev و درون test عنوان تکراری نیست و dev و test هم عنوان مشترک ندارند (کد این را چک می‌کند و در صورت وجود حذف می‌کند). 17 عنوان درون train با دو برچسب مختلف آمده‌اند (نویز برچسب)؛ `drop_duplicates` اولین را نگه می‌دارد، که در 81 هزار عنوان ناچیز است ولی در داده‌ی دیگر باید جداگانه بررسی شود. در مجموعه‌داده‌ی بعدی (نظرهای فارسی) وضع خیلی بدتر است، پس همیشه چک کن.
 - **alpha:** `1e-6` نماد علمی است و یعنی 0.000001. برای پارامتر regularization معمولاً چند توان 10 را امتحان می‌کنند (اینجا `1e-5` و `1e-6` و `1e-7`) و بعد در اطراف بهترینشان دقیق‌تر می‌شوند. از سه مقدار، `1e-06` روی dev بهترین macro-F1 را داد (0.690). این انتخاب را فقط با dev کردیم، نه با test.
 - **ablation:** روی عنوان‌های تمیز، تفاوت‌ها کوچک‌اند: word only برابر 0.680، char only برابر 0.673 و هر دو با هم 0.690. یعنی ترکیب کمی بهتر است (حدود 0.01 یا «یک امتیاز») و normalization روی داده‌ی تمیز اثری ندارد (0.689 در برابر 0.690). این را صادقانه بپذیر: char n-gram جادو نیست.
 - **کیبورد عربی:** وقتی همان عنوان‌ها با `ي` و `ك` تایپ شوند، مدلی که روی متن خام آموزش دیده به 0.564 می‌افتد و مدل normalize‌شده روی 0.690 می‌ماند. normalization یک **بیمه** است، نه یک بهبود خودبه‌خود.
@@ -870,8 +899,8 @@ for df in (train, dev, test):
     df["norm"] = df.title.map(normalize_fa)
 train = train.drop_duplicates("norm")
 in_train = set(train.norm)
-dev = dev[~dev.norm.isin(in_train)].reset_index(drop=True)
-test = test[~test.norm.isin(in_train)].reset_index(drop=True)
+dev = dev[~dev.norm.isin(in_train)].drop_duplicates("norm").reset_index(drop=True)
+test = test[~test.norm.isin(in_train | set(dev.norm))].drop_duplicates("norm").reset_index(drop=True)
 
 model = make_pipeline(
     hashed_features(2**18),
@@ -891,7 +920,9 @@ _, conf_dev, ok_dev = answers(dev)
 # 1) Choose the threshold on DEV: the lowest one for which the answered titles are >= 85% right.
 TARGET = 0.85
 grid = np.round(np.arange(0.30, 0.99, 0.01), 2)
-t_star = next(float(t) for t in grid if ok_dev[conf_dev >= t].mean() >= TARGET)
+t_star = next((float(t) for t in grid if (conf_dev >= t).any() and ok_dev[conf_dev >= t].mean() >= TARGET), None)
+if t_star is None:  # no threshold on the grid reaches the target: stop with a clear message
+    raise SystemExit(f"no threshold in the grid gives accuracy >= {TARGET} on dev; lower TARGET or improve the model")
 print(f"threshold chosen on dev for accuracy >= {TARGET}: {t_star:.2f}")
 
 # 2) Report on TEST, once.
@@ -1106,7 +1137,9 @@ print(classification_report(test.label, pred, target_names=NAMES, digits=3))
 # Choose the threshold on VALIDATION: the lowest one giving >= 90% accuracy on answered comments.
 pv = norm_model.predict_proba(val.norm)
 top_v, ok_v = pv.max(axis=1), norm_model.classes_[pv.argmax(axis=1)] == val.label.to_numpy()
-t_star = next(t for t in np.arange(0.4, 1.0, 0.01) if ok_v[top_v >= t].mean() >= 0.90)
+t_star = next((t for t in np.arange(0.4, 1.0, 0.01) if (top_v >= t).any() and ok_v[top_v >= t].mean() >= 0.90), None)
+if t_star is None:  # no threshold reaches the target: stop with a clear message
+    raise SystemExit("no threshold gives >= 90% accuracy on validation; lower the target or improve the model")
 print(f"threshold chosen on validation: {t_star:.2f}")
 
 top = proba.max(axis=1)
@@ -1401,6 +1434,8 @@ for t in (0.3, 0.5, 0.7, 0.9):
 prec, rec, thr = precision_recall_curve(val.y, p_val)
 # prec and rec have one more element than thr (a last point with precision=1), hence prec[:-1]
 ok = np.where(prec[:-1] >= 0.99)[0]
+if ok.size == 0:  # no threshold reaches the precision target on validation
+    raise SystemExit("no threshold gives precision >= 0.99 on validation; lower the target or improve the model")
 t_hi = float(thr[ok[0]])
 p, r, n = precision_recall_at(test.y, p_test, t_hi)
 print(f"\nt_hi chosen on validation = {t_hi:.3f}")
@@ -1460,7 +1495,7 @@ TunedThresholdClassifierCV (F0.5): best_threshold_=0.542 -> test precision=0.982
 - `t_hi` را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 140 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر ([فصل 9](09-model-lifecycle.md): [shadow mode](12-glossary.md#term-shadow-mode)).
 - ناحیه‌ی review: 76 پیام از 1035 (حدود 7 درصد) به آدم می‌رسد. بقیه‌ی پیام‌ها، یعنی 92.7 درصد کل، خودکار تصمیم گرفته شد و فقط 7 خطا داشت. 17 spam واقعی داخل review بودند.
 - ناحیه‌ی «ham خودکار» 5 spam را از دست داد. این حدود 3.8 درصد از 131 spam در test است و از هدف 1 درصد روی validation بیشتر است. دوباره همان نویز نمونه‌ی کوچک است.
-- `TunedThresholdClassifierCV` با معیار امتیازدهی ([scorer](12-glossary.md#term-scorer)) از نوع F0.5 (نسخه‌ای از F1 که precision را مهم‌تر از recall می‌گیرد) threshold برابر 0.542 پیدا کرد.
+- `TunedThresholdClassifierCV` با معیار امتیازدهی ([scorer](12-glossary.md#term-scorer)) از نوع F0.5 (نسخه‌ای از F1 که precision را مهم‌تر از recall می‌گیرد) threshold برابر 0.542 پیدا کرد. فرمول عمومی `Fβ = (1 + β²) · P · R / (β² · P + R)` است. با `β = 1` همان F1 می‌شود و با `β = 0.5` برابر `1.25 · P · R / (0.25 · P + R)`. مثال: برای `P = 0.98` و `R = 0.84` مقدار F1 برابر 0.905 و مقدار F0.5 برابر 0.948 است. چون `β < 1` وزن P را بیشتر می‌کند، precision بالا کمتر تنبیه می‌شود و threshold بالاتر انتخاب می‌شود.
 
 </div>
 

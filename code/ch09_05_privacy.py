@@ -11,7 +11,9 @@ import common
 PII = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "<EMAIL>"),
     (re.compile(r"(?:https?://|www\.)\S+", re.I), "<URL>"),
-    (re.compile(r"\+?\d[\d\s().-]{7,}\d"), "<PHONE>"),   # 9+ digits, with separators allowed
+    # 9+ digits, separators allowed. (?<![\w-]) / (?![\w-]) stop it from eating part of a longer token
+    # ("2020-01-01" has only 8 digits, so it is not a phone; the year still falls under <NUM> below).
+    (re.compile(r"(?<![\w-])\+?\d(?:[ ().-]?\d){8,}(?![\w-])"), "<PHONE>"),
     (re.compile(r"\b\d{4,}\b"), "<NUM>"),                 # other long numbers (ids, codes)
 ]
 
@@ -24,6 +26,8 @@ def mask(text: str) -> str:
 
 for t in ["Call me on 07123 456789 or mail bob@example.com",
           "Visit www.win-prizes.co.uk now, code 884217",
+          "Date: 2020-01-01, order 12-34 ok",
+          "Ring 0800 123 4567 or +44 20 7946 0958.",
           "ok see you at 6"]:
     print(repr(t), "->", repr(mask(t)))
 

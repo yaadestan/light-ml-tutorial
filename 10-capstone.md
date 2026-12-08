@@ -431,6 +431,7 @@ print(f"temperature beta={beta:.3f} | val(B) ECE raw={ece(y_val[~half], p_raw):.
 TARGET = 0.85
 conf_b, hit_b = p_cal.max(axis=1), p_cal.argmax(axis=1) == y_val[~half]
 tau = next((t for t in np.arange(0.40, 0.99, 0.01) if hit_b[conf_b >= t].mean() >= TARGET), 0.99)
+tau = round(float(tau), 2)  # np.arange gives 0.6100000000000002; store the clean value the product would show
 print(f"abstain threshold tau={tau:.2f} (val-B coverage {np.mean(conf_b >= tau):.2f}, "
       f"accepted accuracy {hit_b[conf_b >= tau].mean():.3f})")
 
@@ -452,9 +453,19 @@ print("policy: rule overrides model on disagreement ->", RULE_WINS)
 # 5) Final report on the frozen benchmark (touched once), + drift check
 # ----------------------------------------------------------------------------------
 pt = cal.predict_proba(X_te)
-pred_t, conf_t = pt.argmax(axis=1), pt.max(axis=1)
-if RULE_WINS:
-    pred_t = np.where(te.norm.map(rule_neg).to_numpy() & (pred_t != 0), 0, pred_t)
+
+
+def decide(proba, norm, rule_wins):
+    """Reference decision (label index, confidence). The TypeScript Router.route() must match it exactly.
+    Rule policy: when a negative word appears and the model disagrees, the label becomes negative and the
+    confidence becomes the model's calibrated probability OF THAT LABEL (never the old, higher max)."""
+    pred = proba.argmax(axis=1)
+    if rule_wins:
+        pred = np.where(np.array([rule_neg(n) for n in norm]) & (pred != 0), 0, pred)
+    return pred, proba[np.arange(len(pred)), pred]
+
+
+pred_t, conf_t = decide(pt, te.norm, RULE_WINS)
 accept = conf_t >= tau
 print("\n== FROZEN TEST ==")
 print(f"accuracy (all, no abstain): {accuracy_score(y_te, pred_t):.3f}")
@@ -519,10 +530,19 @@ pe = exported_proba(X_te, Wp)
 print(f"pruned model vs full: test accuracy {accuracy_score(y_te, pe.argmax(axis=1)):.3f} vs "
       f"{accuracy_score(y_te, pt.argmax(axis=1)):.3f} | max prob diff {np.abs(pe - pt).max():.4f}")
 
-golden = ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "كيفيت متوسط ۱۲۳", "", "ok"] + list(te.text.head(200))
-gp = exported_proba(hasher.transform([normalize(t) for t in golden]), Wp)
-(out / "router_golden.json").write_text(json.dumps(
-    [{"text": t, "p": [float(x) for x in p]} for t, p in zip(golden, gp)], ensure_ascii=False), encoding="utf-8")
+# Golden samples: probabilities AND decisions. Two policies are recorded: the exported one (RULE_WINS) and
+# "rule wins" forced on, so the rule path is tested in TypeScript even while the exported policy is "model wins".
+rule_cases = ["محصول عالی بود ولی بدترین بسته‌بندی را داشت", "کیفیت خوب، فقط نخرید اگر عجله دارید", "ارسال سریع بود، مزخرف نبود"]
+golden = ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "كيفيت متوسط ۱۲۳", "", "ok"] + rule_cases + list(te.text.head(200))
+g_norm = [normalize(t) for t in golden]
+gp = exported_proba(hasher.transform(g_norm), Wp)
+d_exp, c_exp = decide(gp, g_norm, RULE_WINS)
+d_rule, c_rule = decide(gp, g_norm, True)
+records = [{"text": t, "p": [float(x) for x in p], "label": LABELS[a], "confidence": float(b),
+            "ruleLabel": LABELS[c], "ruleConfidence": float(d)}
+           for t, p, a, b, c, d in zip(golden, gp, d_exp, c_exp, d_rule, c_rule)]
+(out / "router_golden.json").write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+print(f"golden: rule policy changes the label for {sum(r['label'] != r['ruleLabel'] for r in records)} of {len(records)} samples")
 joblib.dump({"model": model, "cal": cal}, out / "router_sklearn.joblib")
 print("golden samples:", len(golden))
 ```
@@ -580,7 +600,8 @@ prune |w|<0.3 : features kept  12937, val acc 0.738 (full 0.738)
 
 prune threshold 0.3: exported 12937 of 65536 features, file 379 KB
 pruned model vs full: test accuracy 0.810 vs 0.805 | max prob diff 0.0872
-golden samples: 205
+golden: rule policy changes the label for 6 of 208 samples
+golden samples: 208
 ```
 
 <div dir="rtl">
@@ -590,13 +611,13 @@ golden samples: 205
 - **انتخاب `C`:** 3 با log-loss برابر 0.6130 روی val. دقت سه‌کلاسه‌ی val حدود 0.738 است؛ neutral کلاس سخت و مبهمی است و سقف دقت را پایین می‌آورد.
 - **Calibration:** `beta = 1.025`، یعنی مدل از قبل تقریباً calibrated بود ([ECE](12-glossary.md#term-ece) قبل و بعد از calibration هر دو 0.026 است و log-loss از 0.603 به 0.602 رسید). [logistic regression](12-glossary.md#term-logistic-regression) با regularization معمولاً همین‌طور است؛ همه‌ی مدل‌ها این‌قدر خوش‌رفتار نیستند (فصل 8). سود این مرحله اینجا کوچک است و صادقانه همین را می‌گوییم.
 - **Abstain:** `tau = 0.61`؛ روی val B پوشش 0.70 با دقت پذیرفته‌شده‌ی 0.853. روی test: پوشش **0.773** و دقت روی پذیرفته‌شده‌ها **0.888**؛ دقت کل بدون abstain **0.805**. یعنی مدل با کنار گذاشتن حدود 23٪ مبهم‌ها، دقت را از 0.805 به 0.888 می‌رساند. این یک تصمیم محصولی است: چه سهمی از نظرها را انسان ببیند؟ دقت test در عمل فقط روی دو کلاس (منفی و مثبت) است، پس مستقیماً با دقت سه‌کلاسه‌ی val (0.738) قابل مقایسه نیست.
-- **Rule شکست خورد:** rule 319 بار روی val روشن شد؛ در 45 مورد اختلاف با مدل، precision قانون 0.378 و مدل 0.444 بود. پس **مدل می‌ماند** و rule فقط به‌عنوان نشانه (feature) یا هشدار قابل‌استفاده است. اگر معکوس بود، rule اجازه‌ی override پیدا می‌کرد (متغیر `RULE_WINS` در artifact).
+- **Rule شکست خورد:** rule 319 بار روی val روشن شد؛ در 45 مورد اختلاف با مدل، precision قانون 0.378 و مدل 0.444 بود. پس **مدل می‌ماند** و rule فقط به‌عنوان نشانه (feature) یا هشدار قابل‌استفاده است. اگر معکوس بود، rule اجازه‌ی override پیدا می‌کرد (متغیر `RULE_WINS` در پایتون؛ در artifact با نام `ruleWins` و کلمه‌ها در `negWords` ذخیره می‌شود و `Router.route()` در TS همان را اجرا می‌کند). قاعده‌ی override: اگر کلمه‌ی منفی در متن بود و مدل چیز دیگری گفت، برچسب می‌شود «منفی» و confidence برابر احتمال calibrated *همان برچسب* می‌شود، نه بیشینه‌ی قبلی؛ بعد مقایسه با `tau` انجام می‌شود. تابع `decide` در پایتون این قاعده‌ی مرجع است.
 - **recall:** منفی 0.841 و مثبت 0.772. neutral ارزیابی نمی‌شود (1 نمونه)، ولی مدل برای 10٪ از ردیف‌های test پیش‌بینی neutral می‌دهد، در حالی که تقریباً هیچ نمونه‌ی neutral در benchmark نیست؛ این اشتباه‌ها در دقت کل حساب شده‌اند.
 - **[Drift](12-glossary.md#term-drift) (رانش داده):** برای طول متن، [PSI](12-glossary.md#term-psi) برابر 0.030 است (قاعده‌ی فصل 9: زیر 0.1 یعنی پایدار). [p-value](12-glossary.md#term-p-value) آزمون [KS](12-glossary.md#term-ks-test) برابر 0.00829 است، یعنی از نظر آماری تفاوتی دیده می‌شود. ولی با نمونه‌های بزرگ، تفاوت‌های کوچک هم «معنادار» می‌شوند. پس عدد PSI، که اندازه‌ی تفاوت را می‌سنجد، مهم‌تر است. PSI امتیاز اطمینان val در برابر test هم 0.061 است؛ یعنی توزیع‌ها تقریباً پایدارند. تغییر بزرگ توزیع برچسب‌ها بین fit و test نتیجه‌ی ساختار benchmark (حذف نشت) است نه drift در تولید.
 - **[Pruning](12-glossary.md#term-pruning) (هرس):** هر ویژگی سه وزن دارد، یکی برای هر کلاس. ویژگی‌ای که بزرگ‌ترین قدر مطلق وزنش از آستانه کمتر باشد حذف می‌شود، یعنی وزنش صفر می‌شود.
   - شدت حذف را با val انتخاب کردیم: بیشترین pruning که دقت val را بیش از 0.002 کم نکند.
   - آستانه‌ی 0.3 بزرگ‌ترین مقدار از پنج مقدار آزمایش‌شده بود (شاید بیشتر هم می‌شد).
-  - با این آستانه 12937 از 65536 ویژگی حذف شد و فایل JSON فقط **379 KB** شد.
+  - با این آستانه 12937 ویژگی از 65536 نگه داشته شد (52599 ویژگی حذف شد) و فایل JSON فقط **379 KB** شد.
   - روی test دقت 0.810 شد، در برابر 0.805 برای مدل کامل (تفاوت در حد نویز).
 
 > **محدودیت شناخته‌شده:** بیشینه‌ی تفاوت احتمال بین مدل کامل و مدل هرس‌شده روی test برابر **0.0872** بود. دقت تغییر نکرد، ولی `tau` روی احتمال‌های مدل *کامل* انتخاب شد و روی مدل pruned اعمال می‌شود. روش درست‌تر: اول prune کن، بعد calibrate و `tau` را روی همان مدل pruned انتخاب کن. (یک تمرین بزرگ‌تر برای تو.)
@@ -622,7 +643,7 @@ golden samples: 205
 5. نرمال L2.
 6. ضرب وزن‌ها، `beta` و softmax.
 
-normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با `Math.imul` برای ضرب 32 بیتی) و درستی‌اش را *تجربی* سنجیدیم. برای این کار 205 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.
+normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با `Math.imul` برای ضرب 32 بیتی) و درستی‌اش را *تجربی* سنجیدیم. برای این کار 208 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.
 
 </div>
 
@@ -652,6 +673,10 @@ const JUNK = /[\u{064b}-\u{0652}\u{0640}]/gu;
 const NOT_WORD = /[^\u{0621}-\u{063a}\u{0641}-\u{064a}\u{067e}\u{0686}\u{0698}\u{06a9}\u{06af}\u{06cc}0-9a-z ]/gu;
 
 export function normalize(text: string): string {
+  // Array.from(string) iterates CODE POINTS, like a Python str. Plain text[i] / text.length count UTF-16
+  // code units, so an emoji or any character above U+FFFF would count as two "characters" and the n-grams
+  // (and hashes) would differ from Python. All Persian letters are single code units, but the rule is
+  // applied everywhere so the twin cannot drift on exotic input.
   let t = Array.from(text).map(toAsciiDigit).join("").toLowerCase();
   t = Array.from(t).map((ch) => CHAR_MAP[ch] ?? ch).join("");
   t = t.replace(JUNK, "").replace(NOT_WORD, " ").replace(/ +/g, " ");
@@ -663,7 +688,7 @@ function analyzer(norm: string): string[] {
   const words = norm ? norm.split(" ") : [];
   const feats: string[] = [];
   for (const w of words) {
-    const padded = Array.from(` ${w} `); // code points, like Python str indexing
+    const padded = Array.from(` ${w} `); // code points (not UTF-16 units), like Python str indexing
     for (const n of [2, 3, 4]) {
       for (let i = 0; i + n <= padded.length; i++) feats.push("c:" + padded.slice(i, i + n).join(""));
     }
@@ -674,8 +699,10 @@ function analyzer(norm: string): string[] {
 }
 
 // ---- 3) MurmurHash3 x86 32-bit, seed 0, returns a SIGNED int32 (what scikit-learn's hasher uses) ----
+const encoder = new TextEncoder(); // one shared instance: murmur3 runs once per n-gram, tens of thousands of times
+
 export function murmur3(str: string, seed = 0): number {
-  const data = new TextEncoder().encode(str);
+  const data = encoder.encode(str);
   let h = seed >>> 0;
   const nblocks = data.length >> 2;
   for (let i = 0; i < nblocks; i++) {
@@ -708,6 +735,8 @@ export function murmur3(str: string, seed = 0): number {
   return h | 0;
 }
 
+const NEGATIVE = 0; // index of "negative" in labels (LABELS = [negative, positive, neutral])
+
 export class Router {
   private readonly a: Artifact;
   private readonly rows = new Map<number, number[]>(); // feature index -> weights per class
@@ -739,37 +768,63 @@ export class Router {
     return e.map((v) => v / tot);
   }
 
-  /** Decision for the product: a label, or "human_review" when confidence is below tau. */
-  route(text: string): { label: string; confidence: number } {
+  /**
+   * Decision for the product: a label, or "human_review" when confidence is below tau.
+   * Same policy as `decide()` in ch10_pipeline.py: if ruleWins is on and a negative word is present while
+   * the model disagrees, the label becomes "negative" and the confidence is the model's probability of
+   * that label. `ruleWins` can be overridden to test the rule path.
+   */
+  route(text: string, ruleWins: boolean = this.a.ruleWins): { label: string; confidence: number } {
     const p = this.proba(text);
-    const best = p.indexOf(Math.max(...p));
+    let best = p.indexOf(Math.max(...p));
+    if (ruleWins && best !== NEGATIVE) {
+      const norm = normalize(text);
+      if (this.a.negWords.some((w) => norm.includes(w))) best = NEGATIVE;
+    }
     return p[best] >= this.a.tau
       ? { label: this.a.labels[best], confidence: p[best] }
       : { label: "human_review", confidence: p[best] };
   }
 }
 
-const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "outputs", "ch10");
-const router = new Router(JSON.parse(readFileSync(join(dir, "router_model.json"), "utf8")));
-const golden: { text: string; p: number[] }[] = JSON.parse(readFileSync(join(dir, "router_golden.json"), "utf8"));
+type Golden = { text: string; p: number[]; label: string; confidence: number; ruleLabel: string; ruleConfidence: number };
 
-let maxDiff = 0;
-for (const g of golden) {
-  const p = router.proba(g.text);
-  for (let c = 0; c < p.length; c++) maxDiff = Math.max(maxDiff, Math.abs(p[c] - g.p[c]));
+function main(): void {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "outputs", "ch10");
+  const artifact: Artifact = JSON.parse(readFileSync(join(dir, "router_model.json"), "utf8"));
+  const router = new Router(artifact);
+  const tau = artifact.tau;
+  const golden: Golden[] = JSON.parse(readFileSync(join(dir, "router_golden.json"), "utf8"));
+
+  let maxDiff = 0;
+  let decisionMismatches = 0;
+  const same = (a: { label: string; confidence: number }, label: string, conf: number): boolean =>
+    a.label === label && Math.abs(a.confidence - conf) < 1e-9;
+  for (const g of golden) {
+    const p = router.proba(g.text);
+    for (let c = 0; c < p.length; c++) maxDiff = Math.max(maxDiff, Math.abs(p[c] - g.p[c]));
+    // Python stores the label before the abstain step; apply tau here exactly like route() does.
+    const exp = (label: string, conf: number) => (conf >= tau ? label : "human_review");
+    if (!same(router.route(g.text), exp(g.label, g.confidence), g.confidence)) decisionMismatches++;
+    if (!same(router.route(g.text, true), exp(g.ruleLabel, g.ruleConfidence), g.ruleConfidence)) decisionMismatches++;
+  }
+  console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}, decision mismatches (both policies) = ${decisionMismatches}`);
+  for (const t of ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "ارسال شد"]) {
+    console.log(t, "->", JSON.stringify(router.route(t)));
+  }
+  if (maxDiff > 1e-9 || decisionMismatches > 0) {
+    console.error("PARITY FAILED");
+    process.exit(1);
+  }
 }
-console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
-for (const t of ["محصول عالی بود، ممنون!", "افتضاح بود؛ اصلاً نخرید", "ارسال شد"]) {
-  console.log(t, "->", JSON.stringify(router.route(t)));
-}
-if (maxDiff > 1e-9) {
-  console.error("PARITY FAILED");
-  process.exit(1);
-}
+
+// Run the parity test only when this file is the entry point, so other modules can import Router.
+const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) main();
 ```
 
 ```text
-samples: 205, max |ts - python| = 8.88e-16
+samples: 208, max |ts - python| = 8.88e-16, decision mismatches (both policies) = 0
 محصول عالی بود، ممنون! -> {"label":"positive","confidence":0.998622438612193}
 افتضاح بود؛ اصلاً نخرید -> {"label":"negative","confidence":0.9997806838234432}
 ارسال شد -> {"label":"negative","confidence":0.7496022794302589}
@@ -777,9 +832,15 @@ samples: 205, max |ts - python| = 8.88e-16
 
 <div dir="rtl">
 
-بیشینه‌ی اختلاف TS و پایتون: **8.88e-16**، یعنی عملاً یکی. این سه خط نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد. endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد.
+بیشینه‌ی اختلاف TS و پایتون: **8.88e-16**، یعنی عملاً یکی. تصمیم‌ها هم یکی‌اند (0 اختلاف): برای هر نمونه‌ی golden، برچسب و confidence هر دو سیاست ذخیره شده است، هم سیاست ذخیره‌شده در artifact (`ruleWins = false`) و هم حالتی که rule را به‌زور روشن می‌کنیم؛ پس مسیر rule هم تست می‌شود، حتی وقتی در تولید خاموش است. در 6 نمونه از 208 نمونه rule برچسب را عوض می‌کند. اگر TS این مسیر را نداشت، این تست بلند خطا می‌داد.
+
+سه خط آخر خروجی نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد. endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد.
 
 توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه **«ارسال شد»**، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از `tau = 0.61` است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.
+
+**چرا `Array.from(text)`؟** در پایتون `text[i]` و `len(text)` کاراکتر (code point) می‌شمارند. در جاوااسکریپت `text[i]` و `text.length` واحدهای UTF-16 را می‌شمارند و کاراکتری مثل ایموجی که بالاتر از `U+FFFF` است دو واحد حساب می‌شود. `Array.from(text)` رشته را code point به code point می‌شکند، پس n-gramها و hash آن‌ها مثل پایتون می‌شوند. حروف فارسی تک‌واحدی‌اند و تفاوتی نمی‌بینند؛ ولی نظر کاربر ممکن است ایموجی یا نویسه‌ی نادر داشته باشد و همین قاعده را همه‌جا می‌گذاریم.
+
+یک نکته‌ی کوچک: `tau` را با `round(..., 2)` ذخیره می‌کنیم، چون `np.arange` عددی مثل `0.6100000000000002` می‌دهد که در JSON و گزارش بد به‌نظر می‌رسد. `TextEncoder` هم یک بار بیرون از `murmur3` ساخته می‌شود، چون `murmur3` برای هر n-gram (ده‌ها هزار بار) صدا زده می‌شود. فایل مثل بقیه‌ی فایل‌های Node این کتاب شرط `isMain` دارد: فقط وقتی مستقیم اجرا شود تست را اجرا می‌کند و کلاس `Router` را می‌شود import کرد.
 
 </div>
 

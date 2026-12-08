@@ -19,7 +19,7 @@ def main() -> None:
     bmed = g.median()
     bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
     z = lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad)   # signed: + means "dirtier than expected"
-    thr = float(np.quantile(z(calib).abs(), BUDGET))
+    thr = float(np.nanquantile(z(calib).abs(), BUDGET))
     test = test.assign(expected=test.hm.map(bmed), z=z(test))
     alerts = merge_alerts(test.timestamp[test.z.abs() > thr])
     print(f"threshold |z| > {thr:.2f}  ->  {len(alerts)} alerts in {len(test) / 8766:.1f} years")

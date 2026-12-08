@@ -4,16 +4,16 @@ from nbkit import build, md, code
 cells = [
 md("""
 ### آماده‌سازی (prepare)
-- به `model.json` و `model_sklearn.joblib` قسمت ۶ نیاز داریم؛ اگر نیستند، قسمت‌های قبلی خودکار اجرا می‌شوند (چند دقیقه).
+- به `model.json` قسمت ۶ نیاز داریم؛ اگر نیستند، قسمت‌های قبلی خودکار اجرا می‌شوند (چند دقیقه).
 """),
 code("""
 # PREPARE: rebuild earlier project outputs only if they are missing (fresh runtime)
 sys.path.insert(0, str(ROOT / "code" / "project"))
 import json, os, re
-import joblib
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
 import plib
+from served import ServedModel
 
 def ensure(artifact, *scripts):
     if not (plib.OUT / artifact).exists():
@@ -26,13 +26,14 @@ def ensure(artifact, *scripts):
 ensure("model.json", "p00_prepare.py", "p01_clean.py", "p03_split_baselines.py", "p06_package.py")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
-tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
-champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+champion = ServedModel()          # the champion is what the service really runs: pruned int8 weights read from model.json
+tau = champion.threshold
 print("threshold from the exported artifact:", tau)
 """),
 md("""
 ### بخش اول: champion در برابر challenger
-- champion = مدل مستقر (۲۰۲۰–۲۰۲۲)؛ challenger = همان دستور با یک سال داده‌ی بیشتر.
+- champion = مدلی که سرویس واقعاً اجرا می‌کند (`model.json`: هرس‌شده و int8، آموزش ۲۰۲۰–۲۰۲۲)؛ challenger = همان دستور با یک سال داده‌ی بیشتر، هنوز با وزن‌های کامل (بسته‌بندی نشده).
+- مدلی که سرویس می‌دهد calibrate نشده است؛ `p` یک امتیاز است و threshold از هزینه روی validation آمده (چالش ۴).
 - هر دو با **همان threshold** سنجیده می‌شوند تا فقط داده فرق کند.
 """),
 code("""
@@ -148,15 +149,15 @@ md("""
 code("""
 te_m = te_.sort_values("ts").reset_index(drop=True)
 SHIFT = {"عالی": "aali", "خوب": "khob", "ممنون": "mamnoon", "خوشمزه": "khoshmaze"}
-pat = re.compile("|".join(SHIFT))
-shift = lambda s: pat.sub(lambda m: SHIFT[m.group(0)], s)
+shift = lambda s: " ".join(SHIFT.get(w, w) for w in s.split(" "))      # whole words only, never inside a longer word
 te_m["week"] = ((te_m.ts - te_m.ts.min()).dt.days // 7).astype(int)
 te_m["norm_live"] = [shift(s) if w >= 30 else s for s, w in zip(te_m.norm, te_m.week)]   # what the service would see
 
 # reference statistics, frozen at deployment time (validation year)
 ref_p = champion.predict_proba(plib.featurize(va_.norm))[:, 1]
 vocab = {w for s in tr.norm for w in s.split()}
-print(f"reference: {len(va_)} validation comments, vocabulary of {len(vocab)} words, threshold {tau:.2f}")
+ref_oov = float(np.mean([w not in vocab for s_ in va_.norm for w in s_.split()]))     # also from validation: no test data in the reference
+print(f"reference: {len(va_)} validation comments, vocabulary of {len(vocab)} words, OOV rate {ref_oov:.3f}, threshold {tau:.2f}")
 """),
 md("""
 ### مانیتور هفتگی
@@ -187,10 +188,9 @@ md("""
 - مقایسه با «یک هفته کافی است»: هشدار زودتر، ولی هشدار الکی هم می‌آید؟
 """),
 code("""
-base_oov = mon[mon.week < 30].oov.mean()
-bad = (mon.psi > 0.1) | (mon.oov > 2 * base_oov)
+bad = (mon.psi > 0.1) | (mon.oov > 2 * ref_oov)
 alert = bad & bad.shift(1, fill_value=False)
-print(f"reference OOV rate {base_oov:.3f}; first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
+print(f"reference OOV rate {ref_oov:.3f} (validation); first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
 single = bad                                                                 # variant: alert after ONE bad week
 print(f"variant 'one bad week is enough': first alert at week {int(mon[single].week.min())}, "
       f"false alerts before week 30: {int(single[mon.week < 30].sum())}")

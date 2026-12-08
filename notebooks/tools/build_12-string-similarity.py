@@ -55,7 +55,7 @@ code('''def trigrams(s):
 
 def jaccard(x, y):
     gx, gy = trigrams(x), trigrams(y)
-    return len(gx & gy) / len(gx | gy)
+    return len(gx & gy) / len(gx | gy) if gx | gy else 0.0  # two empty strings share nothing
 
 print("typo     :", round(jaccard("شرکت بازرگانی کاوه", "شرکت بازرگانی کاو"), 3))
 print("different:", round(jaccard("شرکت بازرگانی کاوه", "سازمان حمل و نقل"), 3))'''),

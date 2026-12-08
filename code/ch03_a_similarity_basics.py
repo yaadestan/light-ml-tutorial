@@ -38,7 +38,7 @@ def trigrams(s: str) -> set[str]:
 
 def jaccard(x: str, y: str) -> float:
     gx, gy = trigrams(x), trigrams(y)
-    return len(gx & gy) / len(gx | gy)
+    return len(gx & gy) / len(gx | gy) if gx | gy else 0.0  # two empty strings share nothing
 
 
 print("\nJaccard(char 3-grams), typo      :", round(jaccard("شرکت بازرگانی کاوه", "شرکت بازرگانی کاو"), 3))

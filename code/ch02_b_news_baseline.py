@@ -23,12 +23,17 @@ print(f"\nmajority baseline ('{majority}') accuracy on dev: {(dev.y == majority)
 for df in (train, dev, test):
     df["norm"] = df.title.map(normalize_fa)
 print("duplicate titles inside train:", int(train.norm.duplicated().sum()))
+# the same title with two different labels is label noise; drop_duplicates below keeps the first label
+print("train titles with conflicting labels:", int((train.groupby("norm").y.nunique() > 1).sum()))
 train = train.drop_duplicates("norm")
 in_train = set(train.norm)
 print("dev titles also in train:", int(dev.norm.isin(in_train).sum()),
       "| test titles also in train:", int(test.norm.isin(in_train).sum()))
-dev = dev[~dev.norm.isin(in_train)].reset_index(drop=True)
-test = test[~test.norm.isin(in_train)].reset_index(drop=True)
+dev = dev[~dev.norm.isin(in_train)].drop_duplicates("norm").reset_index(drop=True)
+# dev and test must not share titles either (dev picks alpha, test gives the final number)
+print("duplicates inside dev/test:", int(dev.norm.duplicated().sum()), int(test.norm.duplicated().sum()),
+      "| titles in both dev and test:", int(test.norm.isin(set(dev.norm)).sum()))
+test = test[~test.norm.isin(in_train | set(dev.norm))].drop_duplicates("norm").reset_index(drop=True)
 print("after cleaning, train/dev/test:", len(train), len(dev), len(test))
 
 

@@ -5,36 +5,34 @@ writing four very common words in Latin letters ("aali" instead of "عالی"). 
 monitoring code and the numbers it produces are real.
 Run: uv run python code/project/p08_monitoring.py      (needs p06_package.py first)
 """
-import json
-import re
 import sys
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plib  # noqa: E402
+from served import ServedModel  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
 va, te = va[va.rating != 6], te[te.rating != 6].sort_values("ts").reset_index(drop=True)
-tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
-champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+champion = ServedModel()                       # the model the service really runs (pruned int8 weights from model.json)
+tau = champion.threshold
 
 SHIFT = {"عالی": "aali", "خوب": "khob", "ممنون": "mamnoon", "خوشمزه": "khoshmaze"}
-pat = re.compile("|".join(SHIFT))
-shift = lambda s: pat.sub(lambda m: SHIFT[m.group(0)], s)
+shift = lambda s: " ".join(SHIFT.get(w, w) for w in s.split(" "))      # whole words only, never inside a longer word
 te["week"] = ((te.ts - te.ts.min()).dt.days // 7).astype(int)
 te["norm_live"] = [shift(s) if w >= 30 else s for s, w in zip(te.norm, te.week)]   # what the service would see
 
 # ---- reference statistics, frozen at deployment time (computed on the validation year) ---------------------------------
 ref_p = champion.predict_proba(plib.featurize(va.norm))[:, 1]
 vocab = {w for s in tr.norm for w in s.split()}
-print(f"reference: {len(va)} validation comments, vocabulary of {len(vocab)} words, threshold {tau:.2f}")
+ref_oov = float(np.mean([w not in vocab for s in va.norm for w in s.split()]))     # also from validation: no test data in the reference
+print(f"reference: {len(va)} validation comments, vocabulary of {len(vocab)} words, OOV rate {ref_oov:.3f}, threshold {tau:.2f}")
 
 te["p"] = champion.predict_proba(plib.featurize(te.norm_live))[:, 1]
 rows = []
@@ -51,10 +49,9 @@ print("\n[1] weekly monitor (inputs are available at once; recall/F1 need labels
 print(mon.iloc[[0, 10, 20, 28, 29, 30, 31, 32, 35, 40]].round(3).to_string(index=False))
 
 # ---- alert rule: PSI above 0.1 or OOV rate above twice the reference level, in two weeks in a row -----------------
-base_oov = mon[mon.week < 30].oov.mean()
-bad = (mon.psi > 0.1) | (mon.oov > 2 * base_oov)
+bad = (mon.psi > 0.1) | (mon.oov > 2 * ref_oov)
 alert = bad & bad.shift(1, fill_value=False)
-print(f"\n[2] reference OOV rate {base_oov:.3f}; first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
+print(f"\n[2] reference OOV rate {ref_oov:.3f} (validation); first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
 single = bad                                                                 # variant: alert after ONE bad week
 print(f"    variant 'one bad week is enough': first alert at week {int(mon[single].week.min())}, "
       f"false alerts before week 30: {int(single[mon.week < 30].sum())}")

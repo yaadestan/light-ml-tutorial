@@ -484,15 +484,20 @@ def prec_rec(y, p, thr):
     return tp / max(int(pred.sum()), 1), tp / int((y == 1).sum())
 
 
-scores = {}
+scores, thresholds = {}, {}
 for name, factory in (("champion", make_champion), ("challenger", make_challenger)):
     model = factory().fit(train.text, train.label)
     joblib.dump(model, models_dir / f"{name}.joblib")
     thr = pick_threshold(val.label.to_numpy(), model.predict_proba(val.text)[:, 1])
     p_test = model.predict_proba(test.text)[:, 1]
     scores[name] = (thr, p_test)
+    thresholds[name] = thr
     pr, rc = prec_rec(test.label.to_numpy(), p_test, thr)
     print(f"{name:10s} threshold={thr:.3f}  TEST precision={pr:.3f} recall={rc:.3f}")
+
+# Both thresholds are saved: the registry only keeps promoted versions, but the shadow test
+# (ch09_03) needs the challenger's threshold too.
+(models_dir / "thresholds.json").write_text(json.dumps(thresholds, indent=2))
 
 # ---- promotion rule: paired bootstrap of the recall difference on the frozen test set ----
 y = test.label.to_numpy()
@@ -629,8 +634,8 @@ models = common.out_dir() / "ch09" / "models"
 reg = json.loads((models / "registry.json").read_text())
 champion = joblib.load(models / "champion.joblib")
 challenger = joblib.load(models / "challenger.joblib")
-thr = {h["version"]: h["threshold"] for h in reg["history"]}
-thr.setdefault("challenger", 0.468)  # the challenger was never promoted; use its val threshold
+# Thresholds of BOTH models were saved by ch09_02 (the registry only knows promoted versions).
+thr = json.loads((models / "thresholds.json").read_text())
 
 # "Live traffic" = the validation shard, replayed message by message.
 traffic = lib.load_split(folder, "val")
@@ -640,15 +645,18 @@ for text, label in zip(traffic.text, traffic.label):
     answer = p_champ >= thr["champion"]          # <- the only thing the user ever sees
     try:                                         # shadow path must never break the main path
         p_chal = challenger.predict_proba([text])[0, 1]
-        shadow = p_chal >= thr["challenger"]
+        shadow, ok = bool(p_chal >= thr["challenger"]), True
     except Exception:
-        shadow = None
-    log.append((bool(answer), shadow, int(label)))
+        shadow, ok = False, False                # keep a plain bool; `ok` marks "no shadow answer"
+    log.append((bool(answer), shadow, ok, int(label)))
 
-ans = np.array([r[0] for r in log])
-sh = np.array([r[1] for r in log])
-y = np.array([r[2] for r in log])
-print("messages:", len(log))
+# Compare only the messages where the challenger actually answered; report the failures.
+failures = sum(1 for r in log if not r[2])
+log = [r for r in log if r[2]]
+print("messages:", len(log), "| shadow failures:", failures)
+ans = np.array([r[0] for r in log], dtype=bool)
+sh = np.array([r[1] for r in log], dtype=bool)
+y = np.array([r[3] for r in log])
 print("disagreement rate: %.3f" % (ans != sh).mean())
 print("champion-only spam flags:", int((ans & ~sh).sum()), "| challenger-only flags:", int((~ans & sh).sum()))
 # When the labels arrive later, look ONLY at the disagreements: who was right?
@@ -658,15 +666,15 @@ print("on disagreements -> champion correct:", int((ans[d] == y[d]).sum()),
 ```
 
 ```text
-messages: 1000
-disagreement rate: 0.006
-champion-only spam flags: 5 | challenger-only flags: 1
-on disagreements -> champion correct: 5 | challenger correct: 1 | of 6
+messages: 1000 | shadow failures: 0
+disagreement rate: 0.005
+champion-only spam flags: 4 | challenger-only flags: 1
+on disagreements -> champion correct: 4 | challenger correct: 1 | of 5
 ```
 
 <div dir="rtl">
 
-فقط 6 مورد اختلاف از 1000 پیام (0.6٪) داشتیم و champion در 5 تا از 6 تا درست بود. این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود.
+فقط 5 مورد اختلاف از 1000 پیام (0.5٪) داشتیم و champion در 4 تا از 5 تا درست بود. اگر challenger برای پیامی خطا بدهد، آن پیام در مقایسه نمی‌آید و تعداد خطاها جدا چاپ می‌شود (اینجا 0)؛ مسیر shadow هرگز نباید جواب کاربر را خراب کند. آستانه‌ی هر دو مدل را `ch09_02_promotion.py` در `thresholds.json` می‌نویسد (registry فقط نسخه‌های promote‌شده را نگه می‌دارد). این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود.
 
 </div>
 
@@ -751,6 +759,8 @@ KS statistic = 0.6          p-value = 0.357
 
 ```python
 """Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning."""
+import json
+
 import joblib
 import numpy as np
 from river import compose, drift, feature_extraction, linear_model, metrics
@@ -762,7 +772,9 @@ import common
 rng = np.random.default_rng(common.SEED)
 folder = common.out_dir() / "ch09" / "dataset_v1"
 train, val, test = (lib.load_split(folder, s) for s in ("train", "val", "test"))
-model = joblib.load(common.out_dir() / "ch09" / "models" / "champion.joblib")
+models = common.out_dir() / "ch09" / "models"
+model = joblib.load(models / "champion.joblib")
+THR = json.loads((models / "thresholds.json").read_text())["champion"]  # the threshold the service really uses
 
 
 def report(name, ref, cur):
@@ -788,9 +800,9 @@ print("-- simulated campaign (30% spam instead of ~13%) --")
 report("score   val vs campaign", sc_va, sc_camp)
 print("rule of thumb for PSI: <0.1 stable, 0.1-0.25 watch, >0.25 investigate")
 
-# --- 3) river ADWIN on a stream of 'predicted spam' bits ---
-stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] > 0.5),
-                         (sc_camp > 0.5)]).astype(float)
+# --- 3) river ADWIN on a stream of 'predicted spam' bits (champion's threshold, not 0.5) ---
+stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] >= THR),
+                         (sc_camp >= THR)]).astype(float)
 adwin = drift.ADWIN(delta=0.002)
 for i, x in enumerate(stream):
     adwin.update(x)
@@ -894,7 +906,9 @@ import common
 PII = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "<EMAIL>"),
     (re.compile(r"(?:https?://|www\.)\S+", re.I), "<URL>"),
-    (re.compile(r"\+?\d[\d\s().-]{7,}\d"), "<PHONE>"),   # 9+ digits, with separators allowed
+    # 9+ digits, separators allowed. (?<![\w-]) / (?![\w-]) stop it from eating part of a longer token
+    # ("2020-01-01" has only 8 digits, so it is not a phone; the year still falls under <NUM> below).
+    (re.compile(r"(?<![\w-])\+?\d(?:[ ().-]?\d){8,}(?![\w-])"), "<PHONE>"),
     (re.compile(r"\b\d{4,}\b"), "<NUM>"),                 # other long numbers (ids, codes)
 ]
 
@@ -907,6 +921,8 @@ def mask(text: str) -> str:
 
 for t in ["Call me on 07123 456789 or mail bob@example.com",
           "Visit www.win-prizes.co.uk now, code 884217",
+          "Date: 2020-01-01, order 12-34 ok",
+          "Ring 0800 123 4567 or +44 20 7946 0958.",
           "ok see you at 6"]:
     print(repr(t), "->", repr(mask(t)))
 
@@ -934,18 +950,22 @@ print("examples of single-user tokens (would be dropped):", dropped)
 ```text
 'Call me on 07123 456789 or mail bob@example.com' -> 'Call me on <PHONE> or mail <EMAIL>'
 'Visit www.win-prizes.co.uk now, code 884217' -> 'Visit <URL> now, code <NUM>'
+'Date: 2020-01-01, order 12-34 ok' -> 'Date: <NUM>-01-01, order 12-34 ok'
+'Ring 0800 123 4567 or +44 20 7946 0958.' -> 'Ring <PHONE> or <PHONE>.'
 'ok see you at 6' -> 'ok see you at 6'
-distinct tokens: 8240
-k= 1: tokens kept= 8240 (100.0%)
-k= 5: tokens kept= 1663 (20.2%)
-k=10: tokens kept=  952 (11.6%)
-k=20: tokens kept=  531 (6.4%)
-examples of single-user tokens (would be dropped): ['000pes', '077xxx', '078', '0789xxxxxxx', '0796xxxxxx', '0a', '0quit', '1000call']
+distinct tokens: 8249
+k= 1: tokens kept= 8249 (100.0%)
+k= 5: tokens kept= 1662 (20.1%)
+k=10: tokens kept=  951 (11.5%)
+k=20: tokens kept=  532 (6.4%)
+examples of single-user tokens (would be dropped): ['000pes', '077xxx', '078', '0789xxxxxxx', '0796xxxxxx', '08452810075over18', '08700435505150p', '08704439680ts']
 ```
 
 <div dir="rtl">
 
-با `k=10` فقط 11.6٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: `user` در این اسکریپت **ساختگی** است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.
+دو خط تازه‌ی اول خروجی الگوی `<PHONE>` را محک می‌زنند. الگو باید حداقل 9 رقم پشت‌سرهم (با فاصله یا خط‌تیره بین آن‌ها) را بگیرد و به رقم‌های چسبیده به یک توکن بلندتر دست نزند: تاریخ `2020-01-01` فقط 8 رقم دارد و تلفن حساب نمی‌شود (فقط سال آن را `<NUM>` می‌پوشاند) و `12-34` هم دست‌نخورده می‌ماند. نسخه‌ی اول الگو بدون این قیدها کل تاریخ را `<PHONE>` می‌کرد.
+
+با `k=10` فقط 11.5٪ توکن‌ها می‌مانند، ولی (تمرین 2) این‌ها بخش بزرگی از متن را پوشش می‌دهند. یادآوری: `user` در این اسکریپت **ساختگی** است (300 کاربر تصادفی)، پس اعداد دقیق مربوط به این شبیه‌سازی‌اند؛ مکانیزم است که اهمیت دارد.
 
 </div>
 
@@ -985,7 +1005,7 @@ p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
 
 <div dir="rtl">
 
-مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 244 کیلوبایت.
+مزیت‌ها: بدون وابستگی، خوانا، قابل‌اشکال‌یابی، و فقط 245 کیلوبایت.
 
 ریسک: هر جا [tokenization](12-glossary.md#term-token) پایتون و TS فرق کند، جواب فرق می‌کند. راه‌حل: **[golden samples](12-glossary.md#term-golden-samples)**، یعنی فایلی از ورودی‌ها به‌همراه احتمالی که پایتون داد. تست TS باید همان را بازتولید کند. در این نمونه‌ها رشته‌ی خالی، فاصله، ایموجی و حرف‌های غیر [ASCII](12-glossary.md#term-ascii) هم گذاشته‌ایم.
 
@@ -993,11 +1013,27 @@ p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
 
 ### یک کشف مهم (و چرا golden test واجب است)
 
-اول مدل را با `sublinear_tf=True` ساختیم. این گزینه شمارش هر کلمه را به `1 + log(شمارش)` تبدیل می‌کند. نتیجه: ONNX با sklearn تا **0.0104** اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با `sublinear_tf=False` اختلاف **<bdi>1.09e-07</bdi>** شد (فقط گرد شدن [float32](12-glossary.md#term-float32)).
+اول مدل را با `sublinear_tf=True` ساختیم. این گزینه شمارش هر کلمه را به `1 + log(شمارش)` تبدیل می‌کند. نتیجه: ONNX با sklearn تا **0.0104** اختلاف داشت (بیشینه‌ی اختلاف روی 300 پیام)، بدون هیچ خطا یا هشدار. با `sublinear_tf=False` اختلاف حدود **<bdi>1e-07</bdi>** شد (فقط گرد شدن [float32](12-glossary.md#term-float32)).
 
 نتیجه‌ی تجربی: در این نسخه‌ها، تبدیل‌گر تنظیم `sublinear_tf` را عملاً اعمال نکرد (علت داخلی را در کد کتابخانه بررسی نکردیم؛ فقط اختلاف را اندازه گرفتیم).
 
 درس: **هر تبدیل را با نمونه‌های طلایی تست کن**؛ در صفحه‌ی «supported» مستندات skl2onnx که ما خواندیم اشاره‌ای به این محدودیت ندیدیم. برای همین در اسکریپت `SUBLINEAR = False` گذاشته‌ایم (می‌توانی آن را `True` کنی و اختلاف را خودت ببینی). نسخه‌ی JSON/TS هر دو حالت را درست حساب می‌کند.
+
+### کشف دوم: یک نمونه‌ی لبه‌ای که ONNX را خراب می‌کرد
+
+در نسخه‌ی اول فقط روی 300 پیام تست ONNX را چک می‌کردیم و پنج نمونه‌ی دست‌نویس (متن خالی، ایموجی و ...) را کنار گذاشته بودیم. وقتی همه‌ی 305 نمونه را چک کردیم، یکی از آن پنج نمونه جواب را برعکس کرد:
+
+```text
+"café İstanbul 😀 win cash"
+sklearn  P(spam) = 0.2319   (ham)
+ONNX     P(spam) = 0.6014   (spam)
+```
+
+علت: هر دو مدل ابتدا متن را lowercase می‌کنند، ولی با قاعده‌ی متفاوت. پایتون (و جاوااسکریپت) قاعده‌ی کامل یونیکد را اجرا می‌کنند: `İ` (I بزرگ با نقطه) به `i` به‌اضافه‌ی علامت `U+0307` تبدیل می‌شود، پس توکن `i` ساخته می‌شود و `i` در vocabulary هست. گراف ONNX از `StringNormalizer` استفاده می‌کند که `İ` را به `i` نمی‌رساند. توکن `i` گم می‌شود و احتمال عوض می‌شود. در ONNX `win cash` تنها همان 0.6014 را می‌دهد (آزمایش ما). TS این مشکل را نداشت چون `toLowerCase()` در JS هم همان قاعده‌ی پایتون را دارد.
+
+راه‌حل: نرمال‌سازی مشترک **قبل از هر سه مسیر** (آموزش، TS، ONNX): `NFKD` حرف و علامت را جدا می‌کند (`é` می‌شود `e` به‌اضافه‌ی `U+0301`، `İ` می‌شود `I` به‌اضافه‌ی `U+0307`) و علامت‌ها (دسته‌ی `M` در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (`prep`) و در TS (`text.normalize("NFKD").replace(/\p{M}/gu, "")`) هست و golden test **همه‌ی 305 نمونه** را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از `1e-5` بیشتر شود، اسکریپت پایتون با `assert` و اسکریپت Node با `process.exit(1)` بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: `café` حالا `cafe` شده و vocabulary از 4405 به 4421 رسیده است.
+
+درس: نمونه‌های لبه‌ای را هرگز از تست حذف نکن؛ دقیقاً همان‌ها جایی‌اند که دو پیاده‌سازی از هم جدا می‌شوند.
 
 </div>
 
@@ -1005,6 +1041,7 @@ p(spam)  = 1 / (1 + exp(-z))   (the logistic function)
 """Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX)."""
 import json
 import time
+import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -1019,6 +1056,18 @@ import ch09_lib as lib
 import common
 
 SUBLINEAR = False  # set True to see the ONNX mismatch discussed in the chapter
+
+
+def prep(text: str) -> str:
+    """Shared pre-processing, applied BEFORE every scorer (sklearn, JSON/TS, ONNX).
+
+    Why: ONNX lowercases one code point at a time, Python/JS use full Unicode rules. They differ on
+    "İ" (capital I with dot): Python gives "i" + U+0307 (token "i"), ONNX does not produce "i" at all, so that token is lost.
+    NFKD splits letters from accents ("é" -> "e" + U+0301, "İ" -> "I" + U+0307); we drop the marks.
+    """
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
+
+
 folder = common.out_dir() / "ch09" / "dataset_v1"
 train = lib.load_split(folder, "train")
 val = lib.load_split(folder, "val")
@@ -1028,8 +1077,8 @@ fit = pd.concat([train, val], ignore_index=True)
 # A model that is easy to port: lowercase -> tokens [a-z0-9]+ -> word 1-2 grams -> tf-idf -> LR.
 vec = TfidfVectorizer(token_pattern=r"[a-z0-9]+", ngram_range=(1, 2), min_df=3, sublinear_tf=SUBLINEAR)
 clf = LogisticRegression(C=10, max_iter=1000)
-pipe = make_pipeline(vec, clf).fit(fit.text, fit.label)
-p_test = pipe.predict_proba(test.text)[:, 1]
+pipe = make_pipeline(vec, clf).fit(fit.text.map(prep), fit.label)
+p_test = pipe.predict_proba(test.text.map(prep))[:, 1]
 print("vocabulary size:", len(vec.vocabulary_), "| test average precision: %.3f" % average_precision_score(test.label, p_test))
 
 # ---- 1) JSON export: everything the scorer needs, nothing else ----
@@ -1042,6 +1091,7 @@ artifact = {
     "idf": [float(x) for x in vec.idf_],
     "coef": [float(x) for x in clf.coef_[0]],
     "intercept": float(clf.intercept_[0]),
+    "preprocess": "NFKD, then drop combining marks (category M)",
     "threshold": 0.5,
 }
 out = common.out_dir() / "ch09"
@@ -1051,7 +1101,7 @@ print("sms_model.json size: %.1f KB" % ((out / "sms_model.json").stat().st_size 
 # Golden samples: inputs + the probability Python produced. The TS test must reproduce them.
 edge = ["", "   ", "FREE entry!!! Call 08001234567 NOW", "café İstanbul \U0001F600 win cash", "URGENT! you have won 1000"]
 texts = edge + list(test.text.head(300))
-golden = [{"text": t, "p": float(p)} for t, p in zip(texts, pipe.predict_proba(texts)[:, 1])]
+golden = [{"text": t, "p": float(p)} for t, p in zip(texts, pipe.predict_proba([prep(t) for t in texts])[:, 1])]
 (out / "sms_golden.json").write_text(json.dumps(golden), encoding="utf-8")
 print("golden samples:", len(golden))
 
@@ -1062,11 +1112,13 @@ print("sms_model.onnx size: %.1f KB" % ((out / "sms_model.onnx").stat().st_size 
 sess = ort.InferenceSession(str(out / "sms_model.onnx"), providers=["CPUExecutionProvider"])
 inp = sess.get_inputs()[0]
 print("onnx input:", inp.name, inp.shape, inp.type, "| outputs:", [o.name for o in sess.get_outputs()])
-texts_arr = np.array(list(test.text.head(300)))
-labels, probs = sess.run(None, {inp.name: texts_arr})
+# Check ALL golden samples, edge cases included (empty text, emoji, "İ"), never a convenient subset.
+labels, probs = sess.run(None, {inp.name: np.array([prep(t) for t in texts])})
 p_onnx = probs[:, 1]
-p_skl = pipe.predict_proba(list(test.text.head(300)))[:, 1]
-print("max |onnx - sklearn| on 300 messages: %.2e" % np.abs(p_onnx - p_skl).max())
+p_skl = np.array([g["p"] for g in golden])
+worst = np.abs(p_onnx - p_skl).max()
+print("max |onnx - sklearn| on all %d golden samples: %.2e" % (len(golden), worst))
+assert worst < 1e-5, "ONNX and sklearn disagree: %d samples" % (np.abs(p_onnx - p_skl) >= 1e-5).sum()  # fail loudly
 
 # ---- 3) how fast is one message? (single-message latency, the service use case) ----
 t0 = time.perf_counter()
@@ -1080,13 +1132,13 @@ print("per message: sklearn %.2f ms | onnxruntime %.2f ms" % ((t1 - t0) / 300 * 
 ```
 
 ```text
-vocabulary size: 4405 | test average precision: 0.967
-sms_model.json size: 244.4 KB
+vocabulary size: 4421 | test average precision: 0.967
+sms_model.json size: 245.4 KB
 golden samples: 305
-sms_model.onnx size: 135.0 KB
+sms_model.onnx size: 135.5 KB
 onnx input: X [None] tensor(string) | outputs: ['label', 'probabilities']
-max |onnx - sklearn| on 300 messages: 1.09e-07
-per message: sklearn 0.68 ms | onnxruntime 0.05 ms
+max |onnx - sklearn| on all 305 golden samples: 1.21e-07
+per message: sklearn 0.60 ms | onnxruntime 0.05 ms
 ```
 
 <div dir="rtl">
@@ -1097,6 +1149,9 @@ per message: sklearn 0.68 ms | onnxruntime 0.05 ms
 
 - Node نسخه‌ی 24 و بالاتر فایل `.ts` را مستقیم اجرا می‌کند (**type stripping**: فقط تایپ‌ها پاک می‌شوند). ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم. پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: `enum`، parameter property (`constructor(private x)`) و namespace با کد اجرایی خطا می‌دهند. ما اول با parameter property نوشتیم و خطای `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX` گرفتیم، سپس اصلاح کردیم.
 - برای `import`/`export` به سبک ESM (سیستم ماژول استاندارد جاوااسکریپت) در فایل `.ts`، نزدیک‌ترین `package.json` باید `"type": "module"` داشته باشد (فایل `code/package.json` همین را دارد).
+- بدون `tsc` و بدون `tsconfig.json` اجرا می‌شود: Node فقط تایپ‌ها را پاک می‌کند و **تایپ‌ها را چک نمی‌کند**. اگر چک تایپ می‌خواهی، جداگانه `tsc --noEmit` بزن. اگر فایل `.ts` دیگری را import کنی، پسوند `.ts` را در مسیر بنویس (`from "./x.ts"`).
+- بسته‌ای که `node_modules` می‌خواهد (`onnxruntime-node`) فقط در `code/package.json` با نسخه‌ی ثابت اعلام شده است؛ `ch09_score.ts` هیچ بسته‌ی بیرونی ندارد.
+- بلوک `main()` فقط وقتی اجرا می‌شود که فایل را مستقیم با `node` بزنیم (شرط `isMain`)؛ پس فایل دیگری می‌تواند `LinearTextModel` را import کند بی‌آنکه تست و `process.exit` اجرا شود.
 - `predict` تابعی خالص (pure) است؛ حالت قابل‌تغییر ندارد پس هم‌زمانی مشکلی ایجاد نمی‌کند.
 - `Map` به‌جای شیء ساده برای vocabulary، تا توکن‌هایی مثل `constructor` به prototype برخورد نکنند.
 
@@ -1135,7 +1190,9 @@ export class LinearTextModel {
 
   /** Probability of the positive class. Pure function: safe to call concurrently. */
   predict(text: string): number {
-    const tokens = text.toLowerCase().match(this.tokenRx) ?? [];
+    // Same pre-processing as the Python side: NFKD, then drop combining marks (Unicode category M).
+    const clean = text.normalize("NFKD").replace(/\p{M}/gu, "");
+    const tokens = clean.toLowerCase().match(this.tokenRx) ?? [];
     const counts = new Map<number, number>();
     const [lo, hi] = this.a.ngramRange;
     for (let n = lo; n <= hi; n++) {
@@ -1159,25 +1216,31 @@ export class LinearTextModel {
   }
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const dir = join(here, "..", "outputs", "ch09");
-const model = new LinearTextModel(JSON.parse(readFileSync(join(dir, "sms_model.json"), "utf8")));
-const golden: { text: string; p: number }[] = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
+// Run the parity test only when this file is the entry point, so other modules can import the class.
+const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
+function main(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = join(here, "..", "outputs", "ch09");
+  const model = new LinearTextModel(JSON.parse(readFileSync(join(dir, "sms_model.json"), "utf8")));
+  const golden: { text: string; p: number }[] = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
 
-let maxDiff = 0;
-for (const g of golden) maxDiff = Math.max(maxDiff, Math.abs(model.predict(g.text) - g.p));
-console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
+  let maxDiff = 0;
+  for (const g of golden) maxDiff = Math.max(maxDiff, Math.abs(model.predict(g.text) - g.p));
+  console.log(`samples: ${golden.length}, max |ts - python| = ${maxDiff.toExponential(2)}`);
 
-const t0 = performance.now();
-for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
-const per = (performance.now() - t0) / (20 * golden.length);
-console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
-console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
+  const t0 = performance.now();
+  for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
+  const per = (performance.now() - t0) / (20 * golden.length);
+  console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
+  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
 
-if (maxDiff > 1e-9) {
-  console.error("PARITY FAILED");
-  process.exit(1);
+  if (maxDiff > 1e-9) {
+    console.error("PARITY FAILED");
+    process.exit(1);
+  }
 }
+
+if (isMain) main();
 ```
 
 ```text
@@ -1199,14 +1262,13 @@ spam? true
 </div>
 
 ```bash
-cd code
-npm install
-node ch09_score_onnx.mjs
+npm install --prefix code
+node code/ch09_score_onnx.mjs
 ```
 
 ```js
 // Scores messages with the ONNX file through onnxruntime-node and compares with Python.
-// Setup (once):  cd code && npm install (onnxruntime-node 1.31.1, pinned in package.json)   Run: node code/ch09_score_onnx.mjs
+// Setup (once):  npm install --prefix code (onnxruntime-node 1.31.1, pinned in package.json)   Run: node code/ch09_score_onnx.mjs
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1216,25 +1278,32 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "outputs", "ch09
 const golden = JSON.parse(readFileSync(join(dir, "sms_golden.json"), "utf8"));
 const session = await ort.InferenceSession.create(join(dir, "sms_model.onnx"));
 
+// Same pre-processing as Python (see prep() in ch09_06_export.py): NFKD, then drop combining marks.
+const prep = (t) => t.normalize("NFKD").replace(/\p{M}/gu, "");
+
 let maxDiff = 0;
-for (const g of golden.slice(5)) { // skip the 5 hand-written edge cases (empty strings etc.)
-  const input = new ort.Tensor("string", [g.text], [1]);
+for (const g of golden) { // ALL samples, including the hand-written edge cases (empty text, emoji, "İ")
+  const input = new ort.Tensor("string", [prep(g.text)], [1]);
   const out = await session.run({ [session.inputNames[0]]: input });
   const probs = out.probabilities.data; // [P(ham), P(spam)] as float32
   maxDiff = Math.max(maxDiff, Math.abs(Number(probs[1]) - g.p));
 }
 console.log(`inputs: ${session.inputNames} outputs: ${session.outputNames}`);
-console.log(`samples: ${golden.length - 5}, max |onnx-node - python| = ${maxDiff.toExponential(2)}`);
+console.log(`samples: ${golden.length}, max |onnx-node - python| = ${maxDiff.toExponential(2)}`);
+if (maxDiff > 1e-5) { // float32 rounding is ~1e-7; anything bigger is a real mismatch
+  console.error("PARITY FAILED");
+  process.exit(1);
+}
 ```
 
 ```text
 inputs: X outputs: label,probabilities
-samples: 300, max |onnx-node - python| = 1.40e-7
+samples: 305, max |onnx-node - python| = 7.77e-8
 ```
 
 <div dir="rtl">
 
-بیشینه‌ی اختلاف <bdi>1.40e-7</bdi> است (float32). نسخه‌ی npm که نصب می‌شود 1.31.1 است، در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد.
+بیشینه‌ی اختلاف روی هر 305 نمونه (نمونه‌های لبه‌ای هم) <bdi>7.77e-8</bdi> است (float32). نسخه‌ی npm که نصب می‌شود 1.31.1 است، در حالی که پکیج پایتون 1.32.0 است؛ فایل ONNX با هر دو خوانده شد.
 
 نکته‌هایی درباره‌ی نصب: `npm` همراه Node نصب می‌شود. `npm install` فقط پوشه‌ی `code/node_modules` را می‌سازد (نسخه‌ی بسته از قبل در `code/package.json` و `code/package-lock.json` نوشته شده است). اگر نخواستی، می‌توانی بعداً آن پوشه را پاک کنی. در نصب ممکن است npm هشدار `install-scripts` بدهد؛ اگر خروجی بالا را گرفتی، نصب درست بوده است.
 

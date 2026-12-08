@@ -85,6 +85,7 @@ import plib  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+te6 = te[te.rating == 6].copy()             # the ambiguous 6-star comments: read in part [2b], never used for the main numbers
 va, te = va[va.rating != 6].copy(), te[te.rating != 6].copy()
 T = 0.43                                    # the F1-best threshold found on validation in p03
 
@@ -96,7 +97,7 @@ print(f"model v1 on test: precision {P:.3f} recall {R:.3f} F1 {F:.3f} (n={len(te
 
 # ---- 1) which kinds of comment fail? --------------------------------------------------------------------------
 GROUPS = {"has a negator (نبود / نمی / نه / بدون)": r"\bنبود|\bنمی|\bنه\b|بدون",
-          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"پیک|ارسال|دیر|تاخیر|تحویل",
+          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"\bپیک|\bارسال|\bدیر\b|\bتاخیر|\bتحویل",
           "has a contrast word (ولی / اما / فقط)": r"\bولی\b|\bاما\b|\bفقط\b",
           "has Latin letters": r"[a-z]"}
 fn_rate = lambda d: float((d[d.y == 1].pred == 0).mean())
@@ -116,6 +117,20 @@ for r in fp.sample(10, random_state=plib.SEED).itertuples():
 print(f"    missed complaints: {len(fn)}; sample of 6:")
 for r in fn.sample(6, random_state=plib.SEED).itertuples():
     print(f"    {int(r.rating):2d} stars  p={r.p:.2f}  {r.norm[:95]}")
+
+# ---- 2b) the ambiguous 6-star comments that challenge 2 set aside: what does the model think of them? --------
+te6["p"] = m1.predict_proba(plib.featurize(te6.norm))[:, 1]
+te6["pred"] = (te6.p >= T).astype(int)
+neg_words = GROUPS["has a negator (نبود / نمی / نه / بدون)"]
+print(f"\n[2b] {len(te6)} test comments with 6 stars (official label 0, never used above)")
+print(f"    flagged as negative: {te6.pred.mean():.3f} at T={T} and {(te6.p >= 0.5).mean():.3f} at 0.50 "
+      f"| for comparison 8-star rows {te[te.rating == 8].pred.mean():.3f}, 4-star rows {te[te.rating == 4].pred.mean():.3f}")
+print(f"    share with a negator word: {te6.norm.str.contains(neg_words).mean():.3f} "
+      f"(8-star rows {te[te.rating == 8].norm.str.contains(neg_words).mean():.3f}, 4-star rows {te[te.rating == 4].norm.str.contains(neg_words).mean():.3f})")
+for title, part in (("flagged (p >= T)", te6[te6.pred == 1]), ("not flagged", te6[te6.pred == 0])):
+    print(f"    sample of 5 {title}:")
+    for r in part.sample(5, random_state=plib.SEED).itertuples():
+        print(f"      p={r.p:.2f}  {r.norm[:95]}")
 
 # ---- 2) a fix for contrast sentences: extra features for the words after the contrast word ----------
 contrast = te.norm.str.contains(GROUPS["has a contrast word (ولی / اما / فقط)"])
@@ -151,7 +166,7 @@ for h, g in pool.groupby("half"):
 - `va.rating != 6` نظرهای با امتیاز مبهم 6 را کنار می‌گذارد ([چالش 2](02-labels-and-leakage.md)). به همین دلیل در `rating` فقط 2، 4، 8 و 10 می‌بینیم (2 و 4: منفی؛ 8 و 10: مثبت).
 - هر دسته با یک **[regex](../12-glossary.md#term-regex)** (الگوی جست‌وجو در متن) تعریف شده است.
   - `|` یعنی «یا». پس `r"ولی|اما"` نظرهایی را می‌گیرد که «ولی» یا «اما» دارند.
-  - `\b` مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود.
+  - `\b` مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود. برای «دیر» هم `\bدیر\b` گذاشتیم؛ بدون آن «مدیر»، «مدیریت» و «دیروز» هم «درباره‌ی ارسال» حساب می‌شدند (همان درسی که تمرین 1 چالش 3 نشان داد).
   - حرف `r` قبل از رشته یعنی بک‌اسلش‌ها همان‌طور که هستند به regex برسند.
 - `lambda d: ...` تابع کوتاه بی‌نام است: `fn_rate(s)` نسبت شکایت‌های واقعی (`y == 1`) را حساب می‌کند که مدل نفرستاد.
 - در `{'(0, 10]': 0.845, ...}` نماد `(0, 10]` یعنی «بیشتر از 0 و حداکثر 10 نویسه». این بازه‌ها را `pd.cut` از روی طول متن می‌سازد و `groupby` برای هر بازه جدا F1 را حساب می‌کند.
@@ -167,7 +182,7 @@ model v1 on test: precision 0.847 recall 0.876 F1 0.861 (n=53074)
 
 [1] error rates by kind of comment (all rows: missed complaints 0.124, false alarms 0.039)
   has a negator (نبود / نمی / نه / بدون)               share 0.094 | missed 0.092 | false alarms 0.193 | F1 0.878
-  talks about delivery (پیک / ارسال / دیر / تاخیر)     share 0.096 | missed 0.139 | false alarms 0.087 | F1 0.828
+  talks about delivery (پیک / ارسال / دیر / تاخیر)     share 0.088 | missed 0.141 | false alarms 0.094 | F1 0.826
   has a contrast word (ولی / اما / فقط)                share 0.131 | missed 0.221 | false alarms 0.057 | F1 0.780
   has Latin letters                                    share 0.002 | missed 0.308 | false alarms 0.017 | F1 0.750
   F1 by length (characters): {'(0, 10]': 0.845, '(10, 30]': 0.818, '(30, 80]': 0.856, '(80, 200]': 0.898, '(200, 500]': 0.898}
@@ -191,6 +206,22 @@ model v1 on test: precision 0.847 recall 0.876 F1 0.861 (n=53074)
      2 stars  p=0.12  یک مورد از فاکتور در زمان تحویل کسری داشت
      2 stars  p=0.36  گوشتش نچخته بود
      4 stars  p=0.27  کیفیت کم شده
+
+[2b] 6926 test comments with 6 stars (official label 0, never used above)
+    flagged as negative: 0.555 at T=0.43 and 0.487 at 0.50 | for comparison 8-star rows 0.170, 4-star rows 0.806
+    share with a negator word: 0.261 (8-star rows 0.170, 4-star rows 0.292)
+    sample of 5 flagged (p >= T):
+      p=0.81  بوی زهم میداد و تند بود از گرسنگی مجبور شدیم بخوریم
+      p=0.68  سفارش قبلی من با ن خمیر نان ساده بود مثل همیشه ولی متاسفانه به سلیقه خودشان بدون نظرسنجی خمیر ن
+      p=0.44  این اقدام مصداق کم فروشی و برخلاف حقوق شهروندی است که ممکن است برای اسنب فود و فروشنده موجب تشک
+      p=0.61  عدم توجه به توضیحات نذاشتن قاشق و چنگال
+      p=0.80  کتلت اصلا خوب نبود
+    sample of 5 not flagged:
+      p=0.14  همه سفارش خوب بودولی چغندر3عددبزرگ گذاشته بودندکه موردانتظارنبودبرای یک کیلومیتوانستندچندین چغن
+      p=0.38  ماهی با سر و دم و تیغ بود در انتخاب و هم در توضیحات چندبار ذکر کردم که لطفا ماهی فیله شود
+      p=0.02  مقدار غذا کم بود ولی بسیار خوشمز
+      p=0.11  هر بار مدل نوشیدنی ها متفاوت میشه درسته کیفیت خوبه ولی یکبار یخ فراموش میشه یکبار شات اضافه روی
+      p=0.05  کیفیت خوب بسته بندی خوب ولی خورشت اصلا خوشمزه نبود
 
 [3] features v2 = v1 + 'words after the last contrast word' (same model, same threshold)
   all test rows        v1: P 0.847 R 0.876 F1 0.861 | v2: P 0.847 R 0.875 F1 0.861
@@ -221,7 +252,7 @@ model v1 on test: precision 0.847 recall 0.876 F1 0.861 (n=53074)
 |---|---|---|---|---|
 | همه | 1.000 | 0.124 | 0.039 | 0.861 |
 | کلمه‌ی نفی | 0.094 | 0.092 | 0.193 | 0.878 |
-| درباره‌ی ارسال و تحویل | 0.096 | 0.139 | 0.087 | 0.828 |
+| درباره‌ی ارسال و تحویل | 0.088 | 0.141 | 0.094 | 0.826 |
 | کلمه‌ی تضاد | 0.131 | 0.221 | 0.057 | 0.780 |
 | حروف لاتین | 0.002 | 0.308 | 0.017 | 0.750 |
 
@@ -247,6 +278,21 @@ model v1 on test: precision 0.847 recall 0.876 F1 0.861 (n=53074)
 این قضاوت دستی روی ده نمونه است و نباید به کل 1647 مورد تعمیم داده شود. ولی جهت آن روشن است: «خطای مدل» اغلب خطای برچسب است. همین موضوع پشتیبانی را خوشحال می‌کند، چون شکایت‌های پنهان را می‌بیند.
 
 شکایت‌های از دست‌رفته (1,293 مورد) بیشتر جمله‌های کوتاه و بدون کلمه‌ی منفی آشکارند: «کیک کج شده بود»، «کیفیت کم شده»، «یک مورد از فاکتور در زمان تحویل کسری داشت». هیچ‌کدام کلمه‌ای مثل «افتضاح» ندارند.
+
+### نظرهای امتیاز 6: وعده‌ی چالش‌های 2 و 3
+
+در [چالش 2](02-labels-and-leakage.md) و [چالش 3](03-split-and-baselines.md) قول دادیم نظرهای امتیاز 6 را جدا بخوانیم. بخش `[2b]` خروجی همین کار است: مدل v1 را (که روی ردیف‌های امتیاز 6 آموزش ندیده) روی 6926 نظر امتیاز 6 در test اجرا می‌کنیم.
+
+- مدل با threshold این فصل (0.43) 55.5٪ از آن‌ها را منفی می‌داند (با 0.50 برابر 48.7٪). برچسب رسمی همه‌شان «مثبت» (0) است.
+- برای مقایسه: همین نرخ برای ردیف‌های امتیاز 8 برابر 17.0٪ و برای امتیاز 4 برابر 80.6٪ است. یعنی امتیاز 6 تقریباً وسط دو دنیاست، نه مثبت و نه منفی.
+- سهم نظرهایی که کلمه‌ی نفی دارند هم همین را می‌گوید: 26.1٪ (امتیاز 8: 17.0٪، امتیاز 4: 29.2٪).
+
+ده نمونه‌ی چاپ‌شده را خودمان خواندیم. هر ده تا دست‌کم یک شکایت دارند:
+
+- پنج نمونه‌ی «flagged» شکایت روشن‌اند: «بوی زهم می‌داد»، «کتلت اصلاً خوب نبود»، «قاشق و چنگال نگذاشتن» و مانند آن.
+- پنج نمونه‌ی «not flagged» نظرهای مخلوط‌اند: «کیفیت خوب، بسته‌بندی خوب، ولی خورشت اصلاً خوشمزه نبود». مدل نیمه‌ی مثبت را بیشتر وزن می‌دهد (همان ضعف کلمه‌ی تضاد) و شکایت را نمی‌فرستد.
+
+نتیجه (روی ده نمونه، پس قطعی نیست): ستاره‌ی 6 اغلب «راضی، ولی با یک ایراد» است و برچسب «مثبت» برایش درست نیست. بنابراین تصمیم چالش 2 درست بود: این ردیف‌ها نه در آموزش می‌آیند و نه در عدد اصلی ارزیابی. ولی برای پشتیبانی ارزش دارند، چون بخش بزرگی‌شان شکایت واقعی است. در تولید باید تصمیم گرفت با آن‌ها چه کنیم (مثلاً صف جداگانه)؛ این تصمیم کسب‌وکاری است و اینجا نمی‌گیریم.
 
 ### 3. یک اصلاح که جواب نداد
 

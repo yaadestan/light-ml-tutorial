@@ -55,7 +55,9 @@ def make_detectors(fit: pd.DataFrame) -> dict:
         g = fit.groupby(key).pm25
         bmed = g.median()
         bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
-        dets[label] = lambda d, k=key, m=bmed, s=bmad: ((d.pm25 - d[k].map(m)) / d[k].map(s)).abs()
+        # a bucket never seen in fit would map to NaN (and a NaN threshold silences every alert):
+        # fall back to the global median/MAD for such buckets
+        dets[label] = lambda d, k=key, m=bmed, s=bmad: ((d.pm25 - d[k].map(m).fillna(med)) / d[k].map(s).fillna(mad)).abs()
     feats = lambda d: d[["pm25", "hour", "dow", "month"]].to_numpy()
     forest = IsolationForest(n_estimators=200, random_state=SEED).fit(feats(fit))
     dets["E IsolationForest (raw)"] = lambda d: pd.Series(-forest.score_samples(feats(d)), index=d.index)
@@ -75,16 +77,19 @@ def merge_alerts(times: pd.Series) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
 def inject(test: pd.DataFrame, length: int, size: float, n: int, seed: int):
     """Add `size` ug/m3 to `length` consecutive hours at n random places; return (copy, spans)."""
     rng = np.random.default_rng(seed)
+    # `length` rows must really be `length` consecutive hours: skip starts that cross a gap in the series
+    ts = test.timestamp.to_numpy()
+    contiguous = (ts[length - 1:] - ts[: len(ts) - length + 1]) == np.timedelta64(length - 1, "h")
     starts: list[int] = []
     for i in rng.permutation(len(test) - length):
-        if all(abs(i - s) >= SPACING for s in starts):
+        if contiguous[i] and all(abs(i - s) >= SPACING for s in starts):
             starts.append(int(i))
         if len(starts) == n:
             break
     out = test.copy()
     spans = []
     for s in sorted(starts):
-        out.loc[s : s + length - 1, "pm25"] += size
+        out.iloc[s : s + length, out.columns.get_loc("pm25")] += size  # positional: no index assumptions
         spans.append((test.timestamp[s], test.timestamp[s + length - 1]))
     return out, spans
 
@@ -95,7 +100,12 @@ def recall(alerts, spans) -> float:
 
 
 def threshold_for_budget(scores: np.ndarray, times: pd.Series, max_alerts: int) -> float:
-    """Smallest threshold whose number of merged alerts on the clean series is <= max_alerts (bisection)."""
+    """A threshold whose number of merged alerts on the clean series is <= max_alerts (bisection).
+
+    Lowering the threshold usually adds alerts, but it can also MERGE two alerts into one, so the
+    count is not strictly monotone. The bisection therefore keeps `hi` always feasible (count <= max_alerts)
+    and returns a threshold close to the smallest feasible one, not a guaranteed minimum.
+    """
     lo, hi = float(scores.min()), float(scores.max())
     for _ in range(50):
         mid = (lo + hi) / 2
@@ -134,7 +144,7 @@ def main() -> None:
     print("\n2) A deployable rule: threshold = 99.9th percentile of the calibration year (no test data used)")
     print(f"{'detector':30s} {'thr':>6s} {'false alerts/week':>18s}")
     for name, fn in dets.items():
-        thr = float(np.quantile(fn(calib), BUDGET))
+        thr = float(np.nanquantile(fn(calib), BUDGET))
         n_alerts = len(merge_alerts(test.timestamp[fn(test) > thr]))
         print(f"{name:30s} {thr:6.2f} {n_alerts / weeks:18.2f}")
 

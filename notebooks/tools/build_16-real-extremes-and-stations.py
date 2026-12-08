@@ -16,7 +16,7 @@ g = fit.groupby("hm").pm25
 bmed = g.median()
 bmad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
 z = lambda d: (d.pm25 - d.hm.map(bmed)) / d.hm.map(bmad)   # signed: + means dirtier than expected
-thr = float(np.quantile(z(calib).abs(), BUDGET))
+thr = float(np.nanquantile(z(calib).abs(), BUDGET))
 test = test.assign(expected=test.hm.map(bmed), z=z(test))
 alerts = merge_alerts(test.timestamp[test.z.abs() > thr])
 print(f"threshold |z| > {thr:.2f}  ->  {len(alerts)} alerts in {len(test) / 8766:.1f} years")
@@ -86,7 +86,7 @@ def zs(d, base):
 
 results = {}
 for label, get_base in [("shared", lambda n: shared), ("per station", lambda n: own[n])]:
-    thr = float(np.quantile(np.concatenate([zs(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
+    thr = float(np.nanquantile(np.concatenate([zs(p[1], get_base(n)) for n, p in parts.items()]), BUDGET))
     rows = []
     for i, (n, (f, c, t)) in enumerate(parts.items()):
         weeks = (t.timestamp.max() - t.timestamp.min()).days / 7

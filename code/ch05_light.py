@@ -32,7 +32,19 @@ def calendar(ds: pd.Series, event: np.ndarray, use_event: bool) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: bool) -> np.ndarray:
+def event_flags(dates: pd.Series, df: pd.DataFrame, future_event=None) -> np.ndarray:
+    """Event flag of the target days. A real forecast goes beyond the last row of `df`, so the flag must
+    come from a calendar function `future_event(dates)`; in a backtest the dates are still inside `df`."""
+    if future_event is not None:
+        return np.asarray(future_event(dates), dtype=int)
+    known = df.set_index("ds").event.reindex(dates)
+    if known.isna().any():
+        raise ValueError("event flag unknown for dates after the data ends: pass future_event=<calendar function>")
+    return known.to_numpy()
+
+
+def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: bool,
+                    future_event=None) -> np.ndarray:
     """Forecast the H days after `cutoff` using ONLY data up to `cutoff`."""
     d = df[df.ds <= cutoff].reset_index(drop=True)
     ly = np.log(d.y.to_numpy())
@@ -45,7 +57,7 @@ def forecast_window(df: pd.DataFrame, cutoff: pd.Timestamp, H: int, use_event: b
         X = np.column_stack([ly[t], last7[t], calendar(tgt.ds, tgt.event.to_numpy(), use_event)])
         model = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(X, ly[t + k])
         fut = pd.Series([cutoff + pd.Timedelta(days=k)])
-        ev = df.loc[df.ds == fut[0], "event"].to_numpy()
+        ev = event_flags(fut, df, future_event) if use_event else np.zeros(1)   # only the event model needs it
         x_now = np.column_stack([[ly[-1]], [last7[-1]], calendar(fut, ev, use_event)])
         out[k - 1] = np.exp(model.predict(x_now)[0])
     return out

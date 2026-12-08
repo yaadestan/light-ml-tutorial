@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ch07_nice import nice_ceiling
+from ch07_nice import checked_quantile, nice_ceiling
 from ch07_weekly import CATS, TARGET, build_weekly, rolling_p
 
 weekly = build_weekly()
@@ -28,7 +28,7 @@ def month_distance(a: int, b: int) -> int:
 def p_seasonal(hist: pd.Series, month: int, q: float) -> float:
     """Quantile using only history weeks within +-1 calendar month of `month`."""
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 
 def methods(hist: pd.Series, test_index: pd.DatetimeIndex) -> dict[str, np.ndarray]:

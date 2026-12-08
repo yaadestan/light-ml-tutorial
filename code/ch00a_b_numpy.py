@@ -48,3 +48,17 @@ print("axis=0 sums:", np.array([[1, 2], [3, 4]]).sum(axis=0), "| axis=1 sums:", 
 # 7) NaN is contagious; use nan-aware functions
 w = np.array([1.0, np.nan, 3.0])
 print("mean:", w.mean(), "| nanmean:", np.nanmean(w))
+
+# 8) a boolean mean is a proportion; ddof: population (0, numpy default) vs sample (1, pandas default)
+print("share of temps above 20:", np.mean(temps > 20), "(True counts as 1, False as 0)")
+small = np.array([2.0, 4.0, 6.0])
+print("std ddof=0:", round(small.std(), 3), "| ddof=1:", round(small.std(ddof=1), 3))
+
+# 9) sklearn wants a 2-D X (rows = samples, columns = features): [:, None] adds the column axis
+v = np.array([1.0, 2.0, 3.0])
+print("shape before/after [:, None]:", v.shape, v[:, None].shape)
+
+# 10) floats in ranges: arange EXCLUDES the stop, so to include 0.80 put the stop a little past it
+print("stop=0.80 :", len(np.arange(0.30, 0.80, 0.05)), "values, last", round(np.arange(0.30, 0.80, 0.05)[-1], 2))
+grid = np.arange(0.30, 0.801, 0.05)
+print("stop=0.801:", len(grid), "values, last", round(grid[-1], 2), "| raw last value:", grid[-1], "| == 0.8:", grid[-1] == 0.8)

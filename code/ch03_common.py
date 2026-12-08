@@ -87,7 +87,7 @@ def make_variant(name: str, kind: str, rng: np.random.Generator) -> tuple[str, l
         if len(words) >= 3 and rng.random() < 0.25:
             del words[int(rng.integers(1, len(words)))]
             s, ops = " ".join(words), ops + ["drop_word"]
-        if kind == "org" and rng.random() < 0.15 and not s.startswith("شرکت"):
+        if kind == "org" and rng.random() < 0.15 and not normalize_fa(s).startswith("شرکت"):
             s, ops = "شرکت " + s, ops + ["add_prefix"]
         if rng.random() < 0.35:
             words = s.split(" ")
@@ -173,6 +173,7 @@ def cluster_pair_metrics(pred_label, true_label) -> tuple[float, float, float]:
     """Pairwise precision/recall/F1 of a clustering: count record pairs that share a cluster."""
     both = pd.Series(list(zip(pred_label, true_label)))
     tp = _pairs_in_clusters(both)
-    p = tp / _pairs_in_clusters(pred_label)
-    r = tp / _pairs_in_clusters(true_label)
+    pred_pairs, true_pairs = _pairs_in_clusters(pred_label), _pairs_in_clusters(true_label)
+    p = tp / pred_pairs if pred_pairs else 0.0  # all singletons: no predicted pair at all
+    r = tp / true_pairs if true_pairs else 0.0
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)

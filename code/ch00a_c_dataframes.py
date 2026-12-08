@@ -33,6 +33,15 @@ pldf = pldf.with_columns(
 )
 long_neg_pl = pldf.filter((pl.col("label") == 0) & (pl.col("n_chars") > 300))
 print("long negative reviews: pandas", len(long_neg_pd), "| polars", long_neg_pl.height)
+# `and` / `or` / `not` cannot work on whole columns; use & | ~ and put EVERY comparison in parentheses
+# (without them, `&` binds tighter than `==` and `>` and the expression breaks).
+try:
+    pdf[(pdf["label"] == 0) and (pdf["n_chars"] > 300)]
+except ValueError as err:
+    print("`and` on columns fails:", str(err).split(".")[0])
+neg_or_long = pdf[(pdf["label"] == 0) | (pdf["n_chars"] > 300)]
+not_long_neg = pdf[~((pdf["label"] == 0) & (pdf["n_chars"] > 300))]
+print("negative OR long:", len(neg_or_long), "| all rows except long negatives:", len(not_long_neg))
 
 print("\n=== 3. groupby / aggregate ===")
 g_pd = pdf.groupby("label_name").agg(n=("text", "size"), median_chars=("n_chars", "median")).sort_index()
@@ -66,6 +75,7 @@ roll7 = bike.rolling(7).mean()  # first 6 values are NaN: window not full yet
 print("rolling-7 NaNs:", int(roll7.isna().sum()), "| value on 2011-01-08:", round(roll7.loc["2011-01-08"], 1))
 print("by weekday (0=Monday) median:", bike.groupby(bike.index.day_of_week).median().to_dict())
 
+# polars group_by_dynamic / rolling_* assume the time column is sorted and do NOT sort it for you
 bl = pl.read_csv(day, try_parse_dates=True).select("dteday", "cnt").sort("dteday")
 monthly_pl = bl.group_by_dynamic("dteday", every="1mo").agg(pl.col("cnt").sum())
 print("polars monthly sums, first 3:", monthly_pl.head(3)["cnt"].to_list())

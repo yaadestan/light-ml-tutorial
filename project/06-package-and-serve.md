@@ -189,7 +189,7 @@ def score(texts):
 
 
 # ---- golden samples: tricky inputs + real test comments, with the probabilities Python computes ----------------
-tricky = ["غذا عالی بود، ممنون!", "غذا سرد بود و دیر رسید", "كيفيت بد بود ۱۲۳", "می‌خواستم بگم  افتضاح بود", "", "   ", "!!!",
+tricky = ["غذا عالی بود، ممنون!", "غذا سرد بود و دیر رسید", "كيفيت بد بود ۱۲۳", "می\u200cخواستم بگم  افتضاح بود", "", "   ", "!!!",
           "عالییییییی", "good food, bad delivery", "سرد😡😡", "İstanbul kebab", "ab" * 400, "خیلی بد " * 80, "٠١٢٣ ۴۵۶۷ 89", "ي" * 5]
 golden_texts = tricky + te.text.sample(300, random_state=plib.SEED).tolist()
 golden = [{"text": t, "p": float(p)} for t, p in zip(golden_texts, score(golden_texts))]
@@ -275,6 +275,14 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 
 آستانه‌ی تصمیم (0.14) هم داخل `model.json` ذخیره می‌شود (فیلد `threshold`). پس وزن‌ها و آستانه همیشه با هم نسخه‌بندی می‌شوند و سرویس به عددی بیرون از فایل مدل نیاز ندارد.
 
+**چرا مدل calibrate‌شده را export نکردیم؟** در [چالش 4](04-threshold-and-calibration.md) calibration را آزمودیم، ولی اینجا همان مدل خام را بسته‌بندی می‌کنیم. دلیلش این است:
+
+- آستانه‌ی 0.14 مستقیم روی احتمال‌های **خام** و روی validation پیدا شده است. پس برای همین امتیازها درست تنظیم شده و به calibration نیاز ندارد.
+- در چالش 4 calibration هزینه را فقط حدود 4٪ کم کرد (121 به 116)، و مدل خام با آستانه‌ی validation هم به 117 رسید. این فایده‌ی کوچک به‌اندازه‌ی یک نگاشت اضافه در فایل JSON نیست. نگاشت isotonic یک تابع پله‌ای است و باید هم در Python و هم در TypeScript پیاده شود و با golden test برابری‌اش را ثابت کنیم.
+- معنی‌اش برای کاربر سرویس: عدد `p` خروجی یک **امتیاز** است، نه یک احتمال کاملاً درست. فقط برای مقایسه با `threshold` همین فایل خوب است. آن را به مشتری به شکل «90٪ مطمئنیم» نشان نده.
+
+اگر روزی calibration را اضافه کنی، آستانه را هم دوباره روی احتمال‌های calibrate‌شده‌ی validation انتخاب کن (نظری: `1/9`)، چون آستانه‌ی 0.14 مال امتیاز خام است.
+
 یک نکته: [F1](../12-glossary.md#term-f1) این اسکریپت (0.817) از 0.861 چالش‌های 3 و 5 کمتر است. دلیلش این است که آن عدد با threshold بهترین F1 (0.43) بود. اینجا threshold هزینه (0.14) را گذاشته‌ایم که عمداً شکایت‌های بیشتری می‌فرستد و [precision](../12-glossary.md#term-precision) را پایین می‌آورد ([چالش 4](04-threshold-and-calibration.md)).
 
 سطر آخر: یک [scorer](../12-glossary.md#term-scorer) پایتونی که **فقط از `model.json` می‌خواند** دقیقاً همان احتمال‌های مدل هرس‌شده را می‌دهد (اختلاف صفر روی 53074 نظر). این scorer مرجع TypeScript است.
@@ -333,13 +341,15 @@ export type Artifact = {
   index: number[];
   q: number[];
   threshold: number;
+  trainedOn: string; // training date range, e.g. "2020-01-01..2022-12-31" (informational)
+  trainRows: number;
 };
 
 export type Decision = { p: number; route: "support" | "auto"; modelVersion: string };
 
 // ---- 1) text preparation (mirror of plib.normalize + collapse_repeats + [:400]) ----------------
 const CHAR_MAP: Record<string, string> = {
-  "ي": "ی", "ى": "ی", "ك": "ک", "‌": " ", "‍": " ",
+  "ي": "ی", "ى": "ی", "ك": "ک", "\u200c": " ", "\u200d": " ",
 };
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -486,32 +496,47 @@ export class TriageModel {
 
 ```typescript
 // A tiny HTTP service around the model. Run:  node code/project/service/server.ts [port]
+//   port        optional, 1..65535, default 8080
+//   MODEL_PATH  optional environment variable: path of model.json (default: outputs/project/model.json)
 // POST /route  {"text": "..."}  ->  {"p": 0.93, "route": "support", "modelVersion": "1.0.0"}
 // GET  /health ->  {"status": "ok", "modelVersion": "1.0.0"}
-import { createServer, type Server } from "node:http";
+// Stop with Ctrl+C (SIGINT) or SIGTERM: running requests finish, then the process exits.
+import { createServer, type Server, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TriageModel } from "./router.ts";
 
-const MAX_BODY_BYTES = 16 * 1024; // protects memory: a comment is never this big
-const MAX_TEXT_CHARS = 5000;
+export const MAX_TEXT_CHARS = 5000;
+// The body cap follows the text cap: in the worst case every UTF-16 unit of the text is sent as a
+// \uXXXX escape (6 bytes; json.dump does this to every Persian letter), plus room for the JSON around it.
+export const MAX_BODY_BYTES = MAX_TEXT_CHARS * 6 + 1024; // protects memory without rejecting a valid comment
 
-function send(res: import("node:http").ServerResponse, status: number, body: unknown): void {
+function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
   const data = JSON.stringify(body);
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(data) });
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(data), ...headers });
   res.end(data);
 }
 
 export function createService(model: TriageModel): Server {
   const server = createServer((req, res) => {
-    if (req.url === "/health" && req.method === "GET") return send(res, 200, { status: "ok", modelVersion: model.version });
-    if (req.url !== "/route") return send(res, 404, { error: "not_found" });
-    if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
-    if (!(req.headers["content-type"] ?? "").startsWith("application/json")) return send(res, 415, { error: "json_required" });
+    const path = (req.url ?? "").split("?")[0]; // the query string is not part of the route
+    if (path === "/health") {
+      if (req.method !== "GET") return send(res, 405, { error: "method_not_allowed" }, { allow: "GET" });
+      return send(res, 200, { status: "ok", modelVersion: model.version });
+    }
+    if (path !== "/route") return send(res, 404, { error: "not_found" });
+    if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" }, { allow: "POST" });
+    // Media type only: case-insensitive, parameters (charset) ignored, "application/jsonp" is not JSON.
+    const mediaType = (req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+    if (mediaType !== "application/json") return send(res, 415, { error: "json_required" });
 
     const chunks: Buffer[] = [];
     let size = 0;
     let rejected = false;
+    req.on("error", () => {
+      rejected = true; // the client reset or aborted the connection: nobody is left to answer
+      chunks.length = 0;
+    });
     req.on("data", (c: Buffer) => {
       size += c.length;
       if (size > MAX_BODY_BYTES && !rejected) {
@@ -539,13 +564,50 @@ export function createService(model: TriageModel): Server {
   return server;
 }
 
+// Strict port parsing: Number("abc") would be NaN and Number("") 0 (a random port), so validate the text.
+export function parsePort(arg: string | undefined): number {
+  const text = arg ?? "8080";
+  const port = /^\d{1,5}$/.test(text) ? Number(text) : NaN;
+  if (!(port >= 1 && port <= 65535)) throw new Error(`invalid port ${JSON.stringify(text)}: use a whole number from 1 to 65535`);
+  return port;
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
+  const fail = (message: string): never => {
+    console.error(`error: ${message}`);
+    process.exit(2);
+  };
   const here = dirname(fileURLToPath(import.meta.url));
-  const model = TriageModel.load(process.env.MODEL_PATH ?? join(here, "..", "..", "..", "outputs", "project", "model.json"));
-  const port = Number(process.argv[2] ?? 8080);
-  const server = createService(model).listen(port, () => console.log(`triage service on :${port}, model ${model.version}`));
-  process.on("SIGTERM", () => server.close(() => process.exit(0))); // finish running requests, then stop
+  const modelPath = process.env.MODEL_PATH ?? join(here, "..", "..", "..", "outputs", "project", "model.json");
+  let port = 8080;
+  try {
+    port = parsePort(process.argv[2]);
+  } catch (e) {
+    fail((e as Error).message);
+  }
+  let model: TriageModel | undefined;
+  try {
+    model = TriageModel.load(modelPath);
+  } catch (e) {
+    fail(`cannot load the model from ${modelPath} (${(e as Error).message}). Run p06_package.py first or set MODEL_PATH.`);
+  }
+  const server = createService(model as TriageModel);
+  server.on("error", (e: NodeJS.ErrnoException) => fail(`cannot listen on port ${port}: ${e.code ?? e.message}`));
+  server.listen(port, () => console.log(`triage service on :${port}, model ${(model as TriageModel).version}`));
+
+  // Graceful shutdown on Ctrl+C (SIGINT) and SIGTERM: stop accepting, finish running requests, then exit.
+  let stopping = false;
+  const shutdown = (signal: string): void => {
+    if (stopping) return process.exit(1); // second signal: stop now
+    stopping = true;
+    console.log(`${signal} received, finishing running requests`);
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+    setTimeout(() => process.exit(1), 10_000).unref(); // a stuck request must not block shutdown forever
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 ```
 
@@ -554,9 +616,11 @@ if (isMain) {
 سرویس چند محافظ ساده دارد که هر کدام جلوی یک خطر واقعی را می‌گیرد:
 
 - **ورودی نامعتبر** در مرز سیستم رد می‌شود: JSON خراب (400)، `text` که رشته نیست (422)، متن بیش از 5000 نویسه (413)، نوع محتوای اشتباه (415)، متد اشتباه (405).
-- **بدنه‌ی بزرگ:** سرویس بیش از 16 کیلوبایت از بدنه را نمی‌خواند و اتصال را قطع می‌کند؛ پس یک کلاینت بدخواه نمی‌تواند حافظه را پر کند.
+- **بدنه‌ی بزرگ:** سرویس بیش از `MAX_BODY_BYTES` بایت از بدنه را نمی‌خواند و اتصال را قطع می‌کند؛ پس یک کلاینت بدخواه نمی‌تواند حافظه را پر کند. این سقف از سقف متن می‌آید: اگر هر حرف به شکل `\uXXXX` فرستاده شود (همان کاری که `json.dump` با فارسی می‌کند)، هر حرف 6 بایت است. پس سقف بدنه `5000 × 6 + 1024` یعنی حدود 31 کیلوبایت است. با سقف 16 کیلوبایتی قبلی، متن فارسی بیش از 2728 حرف رد می‌شد، حتی با اینکه زیر 5000 نویسه بود.
 - **timeout:** `requestTimeout` و `headersTimeout` جلوی کلاینت‌های کند را می‌گیرند.
-- **خاموشی تمیز:** با `SIGTERM` درخواست‌های در حال اجرا تمام می‌شوند و بعد فرایند بسته می‌شود.
+- **خاموشی تمیز:** با `Ctrl+C` (سیگنال `SIGINT`) یا `SIGTERM` درخواست‌های در حال اجرا تمام می‌شوند و بعد فرایند بسته می‌شود. بعد از 10 ثانیه، اگر درخواستی گیر کرده باشد، فرایند به‌زور بسته می‌شود. سیگنال دوم هم فوراً می‌بندد.
+- **مسیر و متد:** `?x=1` ته آدرس نادیده گرفته می‌شود. متد اشتباه روی `/health` و `/route` پاسخ 405 با هدر `Allow` می‌گیرد. نوع محتوا باید دقیقاً `application/json` باشد (بزرگی و کوچکی حرف و `charset` مهم نیست؛ `application/jsonp` رد می‌شود).
+- **ورودی خط فرمان:** پورت باید عدد صحیح 1 تا 65535 باشد؛ وگرنه سرویس با یک پیام روشن بسته می‌شود. فایل مدل از متغیر محیطی `MODEL_PATH` خوانده می‌شود و اگر نباشد، `outputs/project/model.json` است.
 - **حریم خصوصی:** متن نظر لاگ نمی‌شود.
 
 یک نکته‌ی ساختاری هم هست: `createService` فقط سرور را می‌سازد و گوش نمی‌دهد. شرط `isMain` پایین فایل فقط وقتی `listen` را صدا می‌زند که فایل را مستقیم با `node server.ts` اجرا کرده باشیم. به همین دلیل تست‌ها می‌توانند همین فایل را `import` کنند و سرور را روی یک پورت آزاد (`listen(0)`) بالا بیاورند، بدون اینکه سرور دومی راه بیفتد.
@@ -573,7 +637,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { createService } from "./server.ts";
+import { createService, MAX_BODY_BYTES, MAX_TEXT_CHARS, parsePort } from "./server.ts";
 import { murmur3, normalize, prepare, TriageModel } from "./router.ts";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "outputs", "project");
@@ -597,7 +661,7 @@ describe("parity with Python", () => {
 
 describe("text preparation", () => {
   test("Arabic letters, ZWNJ and digits are unified", () => {
-    assert.equal(normalize("كيفيت ۱۲۳ می‌شود"), "کیفیت 123 می شود");
+    assert.equal(normalize("كيفيت ۱۲۳ می\u200cشود"), "کیفیت 123 می شود");
   });
   test("repeated letters are collapsed and long text is cut", () => {
     assert.equal(prepare("عالییییی"), "عالیی");
@@ -617,7 +681,10 @@ describe("HTTP service", () => {
     await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
-  after(() => server.close());
+  after(() => {
+    server.close();
+    server.closeAllConnections(); // do not wait for fetch keep-alive sockets
+  });
 
   const post = (body: string, type = "application/json") =>
     fetch(`${base}/route`, { method: "POST", headers: { "content-type": type }, body });
@@ -645,10 +712,39 @@ describe("HTTP service", () => {
     assert.equal((await fetch(`${base}/nope`)).status, 404);
   });
 
+  test("routing details: query string, 405 with Allow, exact media type", async () => {
+    assert.equal((await fetch(`${base}/health?x=1`)).status, 200);
+    const wrong = await fetch(`${base}/health`, { method: "POST" });
+    assert.equal(wrong.status, 405);
+    assert.equal(wrong.headers.get("allow"), "GET");
+    assert.equal((await fetch(`${base}/route`)).headers.get("allow"), "POST");
+    assert.equal((await post("{\"text\":\"x\"}", "Application/JSON; charset=utf-8")).status, 200); // case-insensitive
+    assert.equal((await post("{\"text\":\"x\"}", "application/jsonp")).status, 415);
+  });
+
+  test("the longest allowed text fits the body cap even when every letter is sent as a 6-byte escape", async () => {
+    const BS = String.fromCharCode(92); // the backslash that starts a JSON unicode escape
+    const letter = String.fromCharCode(0x0639); // a Persian letter: json.dump sends it as 6 ASCII bytes
+    const escaped = (n: number) => `{"text":"${(BS + "u0639").repeat(n)}"}`;
+    assert.ok(Buffer.byteLength(escaped(MAX_TEXT_CHARS)) <= MAX_BODY_BYTES, "body cap is smaller than the text cap");
+    const ok = await post(escaped(MAX_TEXT_CHARS));
+    assert.equal(ok.status, 200);
+    assert.deepEqual(await ok.json(), model.route(letter.repeat(MAX_TEXT_CHARS)));
+    const tooLong = await post(escaped(MAX_TEXT_CHARS + 1));
+    assert.equal(tooLong.status, 413);
+    assert.equal(((await tooLong.json()) as { error: string }).error, "text_too_long");
+  });
+
   test("a huge body is refused (413, or the connection is cut)", async () => {
     // The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.
     const outcome = await post(JSON.stringify({ text: "x".repeat(40_000) })).then((r) => r.status, () => "reset");
     assert.ok(outcome === 413 || outcome === "reset", String(outcome));
+  });
+
+  test("port argument is validated", () => {
+    assert.equal(parsePort(undefined), 8080);
+    assert.equal(parsePort("8099"), 8099);
+    for (const bad of ["abc", "", "0", "70000", "80.5", "-1", "1e3"]) assert.throws(() => parsePort(bad), /invalid port/, bad);
   });
 
   test("health endpoint", async () => {
@@ -719,25 +815,27 @@ node --test code/project/service/router.test.ts
 node code/project/service/server.ts 8099
 ```
 
+پورت پیش‌فرض 8080 است. برای مدل دیگری، مسیرش را در `MODEL_PATH` بگذار.
+
 </div>
 
-سرویس تا وقتی ترمینال باز است کار می‌کند (با `Ctrl+C` بسته می‌شود). از یک ترمینال دیگر، با [`curl`](../12-glossary.md#term-curl) آن را صدا بزن. curl ابزار خط فرمان برای فرستادن درخواست HTTP است.
+سرویس تا وقتی ترمینال باز است کار می‌کند (با `Ctrl+C` بسته می‌شود؛ سرویس درخواست‌های در حال اجرا را تمام می‌کند و بعد خارج می‌شود). از یک ترمینال دیگر، با [`curl`](../12-glossary.md#term-curl) آن را صدا بزن. curl ابزار خط فرمان برای فرستادن درخواست HTTP است.
 
-نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند. ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076.
+نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، نه در `curl` و نه در `python -c`، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند. ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076.
 
-به‌جایش JSON را با Python در یک فایل بنویس. `json.dump` فارسی را به `\uXXXX` تبدیل می‌کند که فقط [ASCII](../12-glossary.md#term-ascii) است:
+به‌جایش حرف‌های فارسی را در دستور Python با `\uXXXX` بنویس (کد هر حرف در [Unicode](../12-glossary.md#term-unicode)). خود دستور فقط [ASCII](../12-glossary.md#term-ascii) می‌شود و `json.dump` هم آن را در فایل JSON به همین شکل می‌نویسد:
 
 <div dir="ltr">
 
 ```bash
-uv run python -c "import json; json.dump({'text': 'غذا سرد و بیات بود، افتضاح'}, open('bad.json', 'w'))"
-uv run python -c "import json; json.dump({'text': 'عالی بود، ممنون'}, open('good.json', 'w'))"
-curl -s -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"
+uv run python -c "import json; json.dump({'text': '\u063a\u0630\u0627 \u0633\u0631\u062f \u0648 \u0628\u06cc\u0627\u062a \u0628\u0648\u062f\u060c \u0627\u0641\u062a\u0636\u0627\u062d'}, open('bad.json', 'w'))"
+uv run python -c "import json; json.dump({'text': '\u0639\u0627\u0644\u06cc \u0628\u0648\u062f\u060c \u0645\u0645\u0646\u0648\u0646'}, open('good.json', 'w'))"
+curl -s -w " (HTTP %{http_code})\n" -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"
 ```
 
 </div>
 
-دو نکته برای PowerShell:
+گزینه‌ی `-w` کد وضعیت HTTP را بعد از پاسخ چاپ می‌کند (`curl -s` به‌تنهایی فقط بدنه را نشان می‌دهد). دو نکته برای PowerShell:
 
 - به‌جای `curl` بنویس `curl.exe`، چون `curl` در آن یک نام مستعار برای فرمان دیگری است.
 - `"@bad.json"` را حتماً داخل کوتیشن بگذار، چون `@` به‌تنهایی در PowerShell معنای دیگری دارد.
@@ -747,12 +845,12 @@ curl -s -X POST localhost:8099/route -H "content-type: application/json" -d "@ba
 </div>
 
 ```text
-$ curl -s localhost:8099/health
-{"status":"ok","modelVersion":"1.0.0"}
-$ curl -s -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"   # complaint
-{"p":0.9974239395332606,"route":"support","modelVersion":"1.0.0"}
+$ curl -s -w " (HTTP %{http_code})\n" localhost:8099/health
+{"status":"ok","modelVersion":"1.0.0"} (HTTP 200)
+$ curl -s -w " (HTTP %{http_code})\n" -X POST localhost:8099/route -H "content-type: application/json" -d "@bad.json"   # complaint
+{"p":0.9974239395332606,"route":"support","modelVersion":"1.0.0"} (HTTP 200)
 $ ... same for a praise
-{"p":0.0000019999328371694236,"route":"auto","modelVersion":"1.0.0"}
+{"p":0.0000019999328371694236,"route":"auto","modelVersion":"1.0.0"} (HTTP 200)
 $ ... invalid JSON
 {"error":"invalid_json"} (HTTP 400)
 $ ... text is a number

@@ -42,8 +42,10 @@ sim_veto = np.where(conflict, 0.0, sim)
 def cluster(similarity, t, method):
     if method == "components":
         return connected_components(coo_matrix(similarity >= t), directed=False)[1]
+    dist = np.clip(1 - similarity, 0, None)  # rounding can give -1e-16; same as in part C
+    np.fill_diagonal(dist, 0)
     agg = AgglomerativeClustering(n_clusters=None, metric="precomputed", linkage="average",
-                                  distance_threshold=1 - t).fit(1 - similarity)
+                                  distance_threshold=1 - t).fit(dist)
     return agg.labels_
 
 

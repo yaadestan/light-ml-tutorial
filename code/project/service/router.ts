@@ -12,13 +12,15 @@ export type Artifact = {
   index: number[];
   q: number[];
   threshold: number;
+  trainedOn: string; // training date range, e.g. "2020-01-01..2022-12-31" (informational)
+  trainRows: number;
 };
 
 export type Decision = { p: number; route: "support" | "auto"; modelVersion: string };
 
 // ---- 1) text preparation (mirror of plib.normalize + collapse_repeats + [:400]) ----------------
 const CHAR_MAP: Record<string, string> = {
-  "ي": "ی", "ى": "ی", "ك": "ک", "‌": " ", "‍": " ",
+  "ي": "ی", "ى": "ی", "ك": "ک", "\u200c": " ", "\u200d": " ",
 };
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";

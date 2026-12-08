@@ -29,6 +29,8 @@ for t in (0.3, 0.5, 0.7, 0.9):
 prec, rec, thr = precision_recall_curve(val.y, p_val)
 # prec and rec have one more element than thr (a last point with precision=1), hence prec[:-1]
 ok = np.where(prec[:-1] >= 0.99)[0]
+if ok.size == 0:  # no threshold reaches the precision target on validation
+    raise SystemExit("no threshold gives precision >= 0.99 on validation; lower the target or improve the model")
 t_hi = float(thr[ok[0]])
 p, r, n = precision_recall_at(test.y, p_test, t_hi)
 print(f"\nt_hi chosen on validation = {t_hi:.3f}")

@@ -54,7 +54,8 @@ def run(name: str, windows_all: dict, window: int, thr: float, k: int):
 
 def main() -> None:
     win_json = dataset_file("nab", "combined_windows.json")
-    windows_all = json.load(open(win_json))
+    with open(win_json, encoding="utf-8") as fh:
+        windows_all = json.load(fh)
 
     print("Same function, one baseline per entity (rolling window = 288 points, thr = 8, k = 1)")
     print(f"{'entity':40s} {'points':>7s} {'windows':>8s} {'false alerts':>13s}")

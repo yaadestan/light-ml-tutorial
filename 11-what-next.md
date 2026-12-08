@@ -93,7 +93,13 @@
 
 چهار چیز را اندازه می‌گیریم: کیفیت ([accuracy](12-glossary.md#term-accuracy) و [macro-F1](12-glossary.md#term-macro-f1))، زمان آموزش، زمان پیش‌بینی و اندازه‌ی مدل. زمان پیش‌بینی شامل استخراج ویژگی از متن است، چون سرویس واقعی همین را می‌پردازد. اندازه‌ی مدل، حجم فایل [pickle](12-glossary.md#term-pickle) است. (pickle قالب ذخیره‌ی اشیای پایتون است. macro-F1 [میانگین](12-glossary.md#term-mean) F1 همه‌ی کلاس‌هاست؛ جزئیات در [فصل 1](01-stats-ml-fundamentals.md#precision-recall).)
 
+کد کامل در فایل `code/ch11_when_light_is_enough.py` است. از ریشه‌ی پروژه اجرایش کن (بعد از `uv run python code/get_data.py pn-summary`؛ ویندوز: اگر خروجی فارسی خراب شد، قبلش `PYTHONUTF8=1` را تنظیم کن):
+
 </div>
+
+```bash
+uv run python code/ch11_when_light_is_enough.py
+```
 
 ```python
 """Chapter 11: an honest comparison on Persian news titles.

@@ -24,6 +24,7 @@ def ensure(artifact, *scripts):
 ensure("split_sample.parquet", "p00_prepare.py", "p01_clean.py", "p03_split_baselines.py")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+te6 = te[te.rating == 6].copy()             # the ambiguous 6-star comments: read in section 2b, never used for the main numbers
 va, te = va[va.rating != 6].copy(), te[te.rating != 6].copy()
 """),
 md("""
@@ -46,7 +47,7 @@ md("""
 """),
 code("""
 GROUPS = {"has a negator (نبود / نمی / نه / بدون)": r"\\bنبود|\\bنمی|\\bنه\\b|بدون",
-          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"پیک|ارسال|دیر|تاخیر|تحویل",
+          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"\\bپیک|\\bارسال|\\bدیر\\b|\\bتاخیر|\\bتحویل",
           "has a contrast word (ولی / اما / فقط)": r"\\bولی\\b|\\bاما\\b|\\bفقط\\b",
           "has Latin letters": r"[a-z]"}
 fn_rate = lambda d: float((d[d.y == 1].pred == 0).mean())
@@ -75,6 +76,25 @@ for r in fp.sample(10, random_state=plib.SEED).itertuples():
 print(f"\\nmissed complaints: {len(fn)}; sample of 6:")
 for r in fn.sample(6, random_state=plib.SEED).itertuples():
     print(f"  {int(r.rating):2d} stars  p={r.p:.2f}  {r.norm[:95]}")
+"""),
+md("""
+### ۲b) نظرهای امتیاز ۶ (وعده‌ی چالش‌های ۲ و ۳)
+- این نظرها از آموزش و از عدد اصلی بیرون‌اند؛ اینجا فقط می‌بینیم مدل چه فکری درباره‌شان دارد.
+- مقایسه با ستاره‌ی ۸ و ۴ نشان می‌دهد ستاره‌ی ۶ وسط دو دنیاست.
+"""),
+code("""
+te6["p"] = m1.predict_proba(plib.featurize(te6.norm))[:, 1]
+te6["pred"] = (te6.p >= T).astype(int)
+neg_words = GROUPS["has a negator (نبود / نمی / نه / بدون)"]
+print(f"{len(te6)} test comments with 6 stars (official label 0, never used above)")
+print(f"flagged as negative: {te6.pred.mean():.3f} at T={T} and {(te6.p >= 0.5).mean():.3f} at 0.50 "
+      f"| for comparison 8-star rows {te[te.rating == 8].pred.mean():.3f}, 4-star rows {te[te.rating == 4].pred.mean():.3f}")
+print(f"share with a negator word: {te6.norm.str.contains(neg_words).mean():.3f} "
+      f"(8-star rows {te[te.rating == 8].norm.str.contains(neg_words).mean():.3f}, 4-star rows {te[te.rating == 4].norm.str.contains(neg_words).mean():.3f})")
+for title, part in (("flagged (p >= T)", te6[te6.pred == 1]), ("not flagged", te6[te6.pred == 0])):
+    print(f"sample of 5 {title}:")
+    for r in part.sample(5, random_state=plib.SEED).itertuples():
+        print(f"  p={r.p:.2f}  {r.norm[:95]}")
 """),
 md("""
 ### ۳) یک اصلاح: ویژگی‌های v2 برای جمله‌های تضادی

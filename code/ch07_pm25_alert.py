@@ -17,7 +17,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ch07_nice import nice_ceiling  # noqa: E402
+from ch07_nice import checked_quantile, nice_ceiling  # noqa: E402
 from ch07_pm25 import MIN_HOURS, load_daily  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -48,13 +48,13 @@ def month_distance(a: int, b: int) -> int:
 def same_season(hist: pd.Series, month: int, q: float) -> float:
     """Quantile of the history days that lie within +-1 calendar month of `month`."""
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 
 def rolling_level(day: pd.Timestamp, window_days: int, seasonal: bool) -> float:
     """Walk-forward: only days strictly BEFORE `day`, from the last `window_days` days."""
     hist = pm[(pm.index < day) & (pm.index >= day - pd.Timedelta(days=window_days))].dropna()
-    return same_season(hist, day.month, TARGET) if seasonal else float(np.quantile(hist, TARGET))
+    return same_season(hist, day.month, TARGET) if seasonal else checked_quantile(hist, TARGET)
 
 
 z = stats.norm.ppf(TARGET)

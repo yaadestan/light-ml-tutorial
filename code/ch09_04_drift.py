@@ -1,4 +1,6 @@
 """Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning."""
+import json
+
 import joblib
 import numpy as np
 from river import compose, drift, feature_extraction, linear_model, metrics
@@ -10,7 +12,9 @@ import common
 rng = np.random.default_rng(common.SEED)
 folder = common.out_dir() / "ch09" / "dataset_v1"
 train, val, test = (lib.load_split(folder, s) for s in ("train", "val", "test"))
-model = joblib.load(common.out_dir() / "ch09" / "models" / "champion.joblib")
+models = common.out_dir() / "ch09" / "models"
+model = joblib.load(models / "champion.joblib")
+THR = json.loads((models / "thresholds.json").read_text())["champion"]  # the threshold the service really uses
 
 
 def report(name, ref, cur):
@@ -36,9 +40,9 @@ print("-- simulated campaign (30% spam instead of ~13%) --")
 report("score   val vs campaign", sc_va, sc_camp)
 print("rule of thumb for PSI: <0.1 stable, 0.1-0.25 watch, >0.25 investigate")
 
-# --- 3) river ADWIN on a stream of 'predicted spam' bits ---
-stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] > 0.5),
-                         (sc_camp > 0.5)]).astype(float)
+# --- 3) river ADWIN on a stream of 'predicted spam' bits (champion's threshold, not 0.5) ---
+stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] >= THR),
+                         (sc_camp >= THR)]).astype(float)
 adwin = drift.ADWIN(delta=0.002)
 for i, x in enumerate(stream):
     adwin.update(x)

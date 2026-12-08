@@ -154,6 +154,22 @@
 </div>
 
 
+<a id="term-atomic-write"></a>
+
+### atomic write
+
+<div dir="rtl">
+
+نوشتن فایل طوری که هیچ‌وقت نسخه‌ی نیمه‌کاره دیده نشود: اول در یک فایل موقت می‌نویسیم و بعد با یک عمل واحد (`os.replace`) آن را جای فایل اصلی می‌گذاریم.
+
+مثال: اگر برنامه وسط نوشتن cache قطع شود، فایل موقت می‌ماند و cache قبلی سالم است؛ خواننده یا نسخه‌ی کامل قدیم را می‌بیند یا نسخه‌ی کامل جدید را.
+
+چرا مهم است: بدون آن، یک crash فایل نیمه‌نوشته می‌سازد که اجرای بعدی بی‌صدا از آن می‌خواند.
+
+آموزش کامل: [نسخه‌بندی و registry](09-model-lifecycle.md#versioning)
+
+</div>
+
 <a id="letter-b"></a>
 
 ## B
@@ -603,6 +619,12 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 
 درصد دفعاتی که مقدار واقعی داخل بازه‌ی پیش‌بینی می‌افتد. بازه‌ی 80 درصدی باید حدود 80 درصد پوشش بدهد.
 
+معنای دوم (در طبقه‌بندی با abstain): سهمی از نمونه‌ها که مدل خودش جواب داده و به آدم نفرستاده است. با بالا بردن threshold، coverage کم و accuracy روی جواب‌ها زیاد می‌شود.
+
+مثال: threshold برابر 0.75 یعنی 4 از 10 عنوان خودکار جواب می‌گیرند: coverage = 0.40.
+
+آموزش کامل برای معنای دوم: [abstain و threshold](02-text-classification.md)
+
 آموزش کامل: [بازه‌ی پیش‌بینی و پوشش واقعی](05-forecasting.md#prediction-intervals)
 
 </div>
@@ -806,6 +828,20 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 چرا مهم است: اگر threshold را روی test انتخاب کنیم، test دیگر بی‌طرف نیست و عدد نهایی خوش‌بینانه می‌شود.
 
 آموزش کامل: [داده‌ی اصلی: عنوان خبرهای فارسی (PnSummary)](02-text-classification.md#pnsummary)
+
+</div>
+
+<a id="term-distillation"></a>
+
+### distillation
+
+<div dir="rtl">
+
+استفاده از یک مدل بزرگ یا قوی (معلم) برای ساختن برچسب یا خروجی، و آموزش یک مدل کوچک و سبک (شاگرد) روی آن. در فارسی «تقطیر دانش».
+
+مثال: یک مدل زبانی بزرگ هزار نظر را برچسب می‌زند، خودت نمونه‌ای از آن را چک می‌کنی، و یک مدل n-gram سبک روی همان برچسب‌ها آموزش می‌بیند.
+
+آموزش کامل: [مدل زبانی بزرگ به‌عنوان معلم](11-what-next.md#llm-teacher)
 
 </div>
 
@@ -1809,6 +1845,20 @@ odds نسبت احتمال رخ‌دادن به احتمال رخ‌ندادن �
 </div>
 
 
+<a id="term-logits"></a>
+
+### logits
+
+<div dir="rtl">
+
+امتیازهای خام مدل پیش از تبدیل به احتمال. برای مدل دوکلاسه همان `z` است که sigmoid آن را به احتمال می‌برد، و برای چندکلاسه softmax آن‌ها را به احتمال می‌برد.
+
+مثال: `z = 2` با sigmoid احتمال 0.88 می‌شود. در scikit-learn خروجی `decision_function` همین نمره است.
+
+آموزش کامل: [روش temperature در calibration](10-capstone.md#sec-7)
+
+</div>
+
 <a id="letter-m"></a>
 
 ## M
@@ -2071,6 +2121,20 @@ naive یعنی «فردا مثل امروز»؛ seasonal naive یعنی «فرد
 مثال: «سرد نبود» مثبت است، ولی مدلی که فقط کلمه‌ها را می‌شمارد «سرد» را می‌بیند.
 
 آموزش کامل: [ذهنیت «مدل سبک»](00-setup.md#light-mindset)
+
+</div>
+
+<a id="term-nfkc"></a>
+
+### NFKC
+
+<div dir="rtl">
+
+یکی از شکل‌های نرمال‌سازی Unicode که نویسه‌های هم‌معنا با ظاهر یا کد متفاوت را به یک شکل استاندارد درمی‌آورد (مثلاً حرف‌های چسبیده یا شکل‌های عرض‌کامل).
+
+مثال: «ﬁ» (لیگاتور) پس از NFKC به دو حرف `fi` تبدیل می‌شود. ما در این دوره آن را عمداً به کار نبرده‌ایم و فقط جایگزینی‌های ساده (`ي` و `ك` عربی، رقم‌ها، نیم‌فاصله) را انجام می‌دهیم؛ برای محصول واقعی بررسی‌اش کن.
+
+آموزش کامل: [تصمیم طراحی در نرمال‌سازی](10-capstone.md#fa-normalization-capstone)
 
 </div>
 
@@ -3306,6 +3370,20 @@ calibration با یک عدد (دما) که امتیازها را مقیاس می
 
 </div>
 
+<a id="term-transformer"></a>
+
+### transformer
+
+<div dir="rtl">
+
+نوعی شبکه‌ی عصبی که برای هر کلمه کل جمله را در نظر می‌گیرد؛ پایه‌ی مدل‌های زبانی امروزی (مثل ParsBERT و مدل‌های زبانی بزرگ).
+
+مثال: «اصلاً بد نبود» را معمولاً بهتر از n-gram می‌فهمد، چون نفی و کلمه‌ی بعدی را با هم می‌بیند. بهایش حافظه، زمان و معمولاً GPU است.
+
+آموزش کامل: [ترنسفورمر و fine-tuning](11-what-next.md#transformers)
+
+</div>
+
 <a id="term-triage"></a>
 
 ### triage
@@ -3375,7 +3453,7 @@ TypeScript زبان برنامه‌نویسی‌ای است که روی JavaScri
 
 ابزار مدیریت نسخه‌ی پایتون و وابستگی‌ها؛ `uv sync` محیط را می‌سازد و `uv run` اسکریپت را داخل آن اجرا می‌کند.
 
-مثال: `uv run python code/ch01.py` اگر محیط ساخته نشده باشد اول آن را از `uv.lock` با نسخه‌های دقیق می‌سازد و بعد اجرا می‌کند؛ پس همه روی یک نسخه‌ی کتابخانه کار می‌کنند.
+مثال: `uv run python code/ch01_a_descriptive.py` اگر محیط ساخته نشده باشد اول آن را از `uv.lock` با نسخه‌های دقیق می‌سازد و بعد اجرا می‌کند؛ پس همه روی یک نسخه‌ی کتابخانه کار می‌کنند.
 
 چرا مهم است: بدون قفل نسخه‌ها، «روی ماشین من کار می‌کرد» رایج‌ترین دلیل نتیجه‌ی غیرقابل‌تکرار است.
 
@@ -3563,31 +3641,67 @@ z = (70 - 35) / 17 = 2.06
 
 <div dir="rtl">
 
-<a id="term-fa-arayeh"></a>**آرایه**: ← <bdi>[array](#term-array)</bdi>
-
-<a id="term-fa-azmoon-barabari"></a>**آزمون برابری خروجی**: ← <bdi>[parity test](#term-parity-test)</bdi>
-
-<a id="term-fa-astane"></a>**آستانه**: ← <bdi>[threshold](#term-threshold)</bdi>
-
-<a id="term-fa-amoozesh-dobare"></a>**آموزش دوباره**: ← <bdi>[retraining](#term-retrain)</bdi>
+<a id="term-fa-prior"></a>**احتمال پیشین**: ← <bdi>[prior](#term-prior)</bdi>
 
 <a id="term-fa-ehtemal-sharti"></a>**احتمال شرطی**: ← <bdi>[probability](#term-probability)</bdi>
 
+<a id="term-fa-arayeh"></a>**آرایه**: ← <bdi>[array](#term-array)</bdi>
+
 <a id="term-fa-ertegha"></a>**ارتقا**: ← <bdi>[promotion / rollback](#term-promotion)</bdi>
 
+<a id="term-fa-prequential"></a>**ارزیابی پی‌درپی**: ← <bdi>[prequential evaluation](#term-prequential)</bdi>
+
+<a id="term-fa-bias-variance"></a>**اریبی و واریانس**: ← <bdi>[bias-variance](#term-bias-variance)</bdi>
+
+<a id="term-fa-azmoon-barabari"></a>**آزمون برابری خروجی**: ← <bdi>[parity test](#term-parity-test)</bdi>
+
+<a id="term-fa-stress-test"></a>**آزمون تنش**: ← <bdi>[stress test](#term-stress-test)</bdi>
+
+<a id="term-fa-ablation"></a>**آزمون حذف اجزا**: ← <bdi>[ablation](#term-ablation)</bdi>
+
+<a id="term-fa-ks-test"></a>**آزمون کولموگروف-اسمیرنوف**: ← <bdi>[KS test](#term-ks-test)</bdi>
+
+<a id="term-fa-astane"></a>**آستانه**: ← <bdi>[threshold](#term-threshold)</bdi>
+
 <a id="term-fa-estenbat"></a>**استنتاج**: ← <bdi>[inference](#term-inference)</bdi>
+
+<a id="term-fa-detector"></a>**آشکارساز**: ← <bdi>[detector](#term-detector)</bdi>
+
+<a id="term-fa-pii"></a>**اطلاعات شناسایی شخصی**: ← <bdi>[PII](#term-pii)</bdi>
 
 <a id="term-fa-ekhtebar"></a>**اعتبارسنجی متقابل**: ← <bdi>[cross-validation](#term-cross-validation)</bdi>
 
 <a id="term-fa-afzayesh-dade"></a>**افزایش داده**: ← <bdi>[data augmentation](#term-augmentation)</bdi>
 
+<a id="term-fa-horizon"></a>**افق پیش‌بینی**: ← <bdi>[horizon](#term-horizon)</bdi>
+
+<a id="term-fa-cadence"></a>**الگوی تکرار**: ← <bdi>[cadence](#term-cadence)</bdi>
+
+<a id="term-fa-robust"></a>**آمار مقاوم**: ← <bdi>[robust statistics](#term-robust)</bdi>
+
+<a id="term-fa-brier-score"></a>**امتیاز بریر**: ← <bdi>[Brier score](#term-brier-score)</bdi>
+
+<a id="term-fa-robust-z"></a>**امتیاز z مقاوم**: ← <bdi>[robust z-score](#term-robust-z)</bdi>
+
+<a id="term-fa-scorer"></a>**امتیازدهنده**: ← <bdi>[scorer](#term-scorer)</bdi>
+
+<a id="term-fa-amoozesh-dobare"></a>**آموزش دوباره**: ← <bdi>[retraining](#term-retrain)</bdi>
+
 <a id="term-fa-enheraf-meyar"></a>**انحراف معیار**: ← <bdi>[variance / standard deviation](#term-standard-deviation)</bdi>
+
+<a id="term-fa-triage"></a>**اولویت‌بندی**: ← <bdi>[triage](#term-triage)</bdi>
 
 <a id="term-fa-bazgasht"></a>**بازگشت به نسخه‌ی قبل**: ← <bdi>[promotion / rollback](#term-promotion)</bdi>
 
 <a id="term-fa-bazeh-etminan"></a>**بازه‌ی اطمینان**: ← <bdi>[bootstrap](#term-bootstrap)</bdi>
 
 <a id="term-fa-bazeh"></a>**بازه‌ی پیش‌بینی**: ← <bdi>[prediction interval](#term-prediction-interval)</bdi>
+
+<a id="term-fa-residual"></a>**باقی‌مانده**: ← <bdi>[residual](#term-residual)</bdi>
+
+<a id="term-fa-stateless"></a>**بدون حالت**: ← <bdi>[stateless](#term-stateless)</bdi>
+
+<a id="term-fa-seed"></a>**بذر تصادفی**: ← <bdi>[seed](#term-seed)</bdi>
 
 <a id="term-fa-barchasb"></a>**برچسب**: ← <bdi>[label](#term-label)</bdi>
 
@@ -3597,45 +3711,137 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-barchasb-haye-noizi"></a>**برچسب‌های نویزی**: ← <bdi>[label noise](#term-label-noise)</bdi>
 
+<a id="term-fa-collision"></a>**برخورد هش**: ← <bdi>[hash collision](#term-collision)</bdi>
+
+<a id="term-fa-vectorization"></a>**برداری‌سازی**: ← <bdi>[vectorization](#term-vectorization)</bdi>
+
+<a id="term-fa-backtest"></a>**بک‌تست**: ← <bdi>[backtest](#term-backtest)</bdi>
+
+<a id="term-fa-blocking"></a>**بلوک‌بندی**: ← <bdi>[blocking](#term-blocking)</bdi>
+
+<a id="term-fa-bootstrap-2"></a>**بوت‌استرپ**: ← <bdi>[bootstrap](#term-bootstrap)</bdi>
+
 <a id="term-fa-bish-barazesh"></a>**بیش‌برازش**: ← <bdi>[overfitting / underfitting](#term-overfitting)</bdi>
 
 <a id="term-fa-parametr"></a>**پارامتر**: ← <bdi>[parameter](#term-parameter)</bdi>
 
+<a id="term-fa-overdispersion"></a>**پراکندگی بیش‌ازحد**: ← <bdi>[overdispersion](#term-overdispersion)</bdi>
+
+<a id="term-fa-masking"></a>**پوشاندن**: ← <bdi>[masking](#term-masking)</bdi>
+
 <a id="term-fa-pooshesh"></a>**پوشش**: ← <bdi>[coverage](#term-coverage)</bdi>
+
+<a id="term-fa-naive"></a>**پیش‌بینی ساده**: ← <bdi>[naive / seasonal naive](#term-naive)</bdi>
+
+<a id="term-fa-walk-forward"></a>**پیش‌روی زمانی**: ← <bdi>[walk-forward](#term-walk-forward)</bdi>
+
+<a id="term-fa-join"></a>**پیوند جدول‌ها**: ← <bdi>[join](#term-join)</bdi>
+
+<a id="term-fa-linkage"></a>**پیوند خوشه‌ای**: ← <bdi>[linkage / average linkage](#term-linkage)</bdi>
 
 <a id="term-fa-taakhir"></a>**تأخیر**: ← <bdi>[latency](#term-latency)</bdi>
 
+<a id="term-fa-label-delay"></a>**تأخیر برچسب**: ← <bdi>[label delay](#term-label-delay)</bdi>
+
+<a id="term-fa-cutoff"></a>**تاریخ برش**: ← <bdi>[cutoff](#term-cutoff)</bdi>
+
 <a id="term-fa-tabadol"></a>**تبادل‌پذیری**: ← <bdi>[exchangeability](#term-exchangeability)</bdi>
+
+<a id="term-fa-svd"></a>**تجزیه‌ی مقادیر منفرد**: ← <bdi>[SVD](#term-svd)</bdi>
+
+<a id="term-fa-sentiment"></a>**تحلیل احساس**: ← <bdi>[sentiment analysis](#term-sentiment)</bdi>
+
+<a id="term-fa-error-analysis"></a>**تحلیل خطا**: ← <bdi>[error analysis](#term-error-analysis)</bdi>
+
+<a id="term-fa-hashing-trick"></a>**ترفند هش‌کردن**: ← <bdi>[hashing trick](#term-hashing-trick)</bdi>
+
+<a id="term-fa-ensemble"></a>**ترکیب مدل‌ها**: ← <bdi>[ensemble](#term-ensemble)</bdi>
+
+<a id="term-fa-transformer"></a>**ترنسفورمر**: ← <bdi>[transformer](#term-transformer)</bdi>
+
+<a id="term-fa-anomaly-detection"></a>**تشخیص ناهنجاری**: ← <bdi>[anomaly detection](#term-anomaly-detection)</bdi>
 
 <a id="term-fa-tatbiq-fazi"></a>**تطبیق فازی**: ← <bdi>[fuzzy matching](#term-fuzzy-matching)</bdi>
 
+<a id="term-fa-embedding"></a>**تعبیه**: ← <bdi>[embedding](#term-embedding)</bdi>
+
+<a id="term-fa-split"></a>**تقسیم داده**: ← <bdi>[split](#term-split)</bdi>
+
+<a id="term-fa-temporal-split"></a>**تقسیم زمانی**: ← <bdi>[temporal split](#term-temporal-split)</bdi>
+
+<a id="term-fa-distillation"></a>**تقطیر دانش**: ← <bdi>[distillation](#term-distillation)</bdi>
+
+<a id="term-fa-gradient-boosting"></a>**تقویت گرادیانی**: ← <bdi>[gradient boosting](#term-gradient-boosting)</bdi>
+
 <a id="term-fa-toleranse"></a>**تلورانس**: ← <bdi>[tolerance](#term-tolerance)</bdi>
+
+<a id="term-fa-fine-tuning"></a>**تنظیم دقیق**: ← <bdi>[fine-tuning](#term-fine-tuning)</bdi>
+
+<a id="term-fa-sparse"></a>**تُنُک**: ← <bdi>[sparse](#term-sparse)</bdi>
+
+<a id="term-fa-distribution"></a>**توزیع**: ← <bdi>[distribution](#term-distribution)</bdi>
 
 <a id="term-fa-tozi-ha"></a>**توزیع‌ها**: ← <bdi>[distribution](#term-distribution)</bdi>
 
+<a id="term-fa-token"></a>**توکن**: ← <bdi>[token / tokenization](#term-token)</bdi>
+
+<a id="term-fa-tokenize"></a>**توکن‌سازی**: ← <bdi>[tokenize](#term-tokenize)</bdi>
+
 <a id="term-fa-jaro"></a>**جارو (و جارو-وینکلر)**: ← <bdi>[Jaro / Jaro-Winkler](#term-jaro)</bdi>
+
+<a id="term-fa-proxy"></a>**جایگزین**: ← <bdi>[proxy (جایگزین)](#term-proxy)</bdi>
+
+<a id="term-fa-isolation-forest"></a>**جنگل انزوا**: ← <bdi>[IsolationForest](#term-isolation-forest)</bdi>
 
 <a id="term-fa-jangal"></a>**جنگل تصادفی**: ← <bdi>[decision tree](#term-decision-tree)</bdi>
 
 <a id="term-fa-chaarak"></a>**چارک**: ← <bdi>[quartile](#term-quartile)</bdi>
 
+<a id="term-fa-dense"></a>**چگال**: ← <bdi>[dense](#term-dense)</bdi>
+
 <a id="term-fa-choolegi"></a>**چولگی**: ← <bdi>[skewness](#term-skewness)</bdi>
+
+<a id="term-fa-shadow-mode"></a>**حالت سایه**: ← <bdi>[shadow mode](#term-shadow-mode)</bdi>
+
+<a id="term-fa-dedupe"></a>**حذف تکراری‌ها**: ← <bdi>[dedupe](#term-dedupe)</bdi>
 
 <a id="term-fa-haqiqat"></a>**حقیقت زمینی**: ← <bdi>[ground truth](#term-ground-truth)</bdi>
 
+<a id="term-fa-out-of-fold"></a>**خارج از فولد**: ← <bdi>[out-of-fold](#term-out-of-fold)</bdi>
+
 <a id="term-fa-khat-paye"></a>**خط پایه**: ← <bdi>[baseline](#term-baseline)</bdi>
+
+<a id="term-fa-pipeline"></a>**خط لوله**: ← <bdi>[pipeline](#term-pipeline)</bdi>
 
 <a id="term-fa-khata-estandard"></a>**خطای استاندارد**: ← <bdi>[standard error](#term-standard-error)</bdi>
 
+<a id="term-fa-ece"></a>**خطای کالیبراسیون مورد انتظار**: ← <bdi>[ECE](#term-ece)</bdi>
+
+<a id="term-fa-idempotent"></a>**خودتوان**: ← <bdi>[idempotent](#term-idempotent)</bdi>
+
+<a id="term-fa-abstain"></a>**خودداری از پاسخ**: ← <bdi>[abstain](#term-abstain)</bdi>
+
 <a id="term-fa-khooshe"></a>**خوشه‌بندی**: ← <bdi>[clustering](#term-clustering)</bdi>
+
+<a id="term-fa-train-val-test"></a>**داده‌ی آموزش و اعتبارسنجی و آزمون**: ← <bdi>[train / validation / test](#term-train-val-test)</bdi>
 
 <a id="term-fa-dade-ye-part"></a>**داده‌ی پرت**: ← <bdi>[outlier](#term-outlier)</bdi>
 
+<a id="term-fa-held-out"></a>**داده‌ی کنار‌گذاشته**: ← <bdi>[held-out](#term-held-out)</bdi>
+
+<a id="term-fa-iqr"></a>**دامنه‌ی بین‌چارکی**: ← <bdi>[IQR](#term-iqr)</bdi>
+
 <a id="term-fa-derakht"></a>**درخت تصمیم**: ← <bdi>[decision tree](#term-decision-tree)</bdi>
+
+<a id="term-fa-forecast-gate"></a>**دروازه‌ی پیش‌بینی**: ← <bdi>[forecast gate](#term-forecast-gate)</bdi>
 
 <a id="term-fa-darhamrikhtegi"></a>**درهم‌ریختگی**: ← <bdi>[confusion matrix](#term-confusion-matrix)</bdi>
 
 <a id="term-fa-deqat"></a>**دقت**: ← <bdi>[accuracy](#term-accuracy)</bdi>
+
+<a id="term-fa-dataframe"></a>**دیتافریم**: ← <bdi>[DataFrame](#term-dataframe)</bdi>
+
+<a id="term-fa-drift"></a>**رانش**: ← <bdi>[drift](#term-drift)</bdi>
 
 <a id="term-fa-ranesh-dade"></a>**رانش داده**: ← <bdi>[data drift](#term-data-drift)</bdi>
 
@@ -3643,25 +3849,85 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-regression"></a>**رگرسیون**: ← <bdi>[regression](#term-regression)</bdi>
 
+<a id="term-fa-ridge"></a>**رگرسیون ریج**: ← <bdi>[ridge regression](#term-ridge)</bdi>
+
 <a id="term-fa-logistic"></a>**رگرسیون لجستیک**: ← <bdi>[logistic regression](#term-logistic-regression)</bdi>
+
+<a id="term-fa-isotonic"></a>**رگرسیون یکنوا**: ← <bdi>[isotonic regression](#term-isotonic)</bdi>
 
 <a id="term-fa-rovand"></a>**روند**: ← <bdi>[seasonality / trend](#term-seasonality)</bdi>
 
+<a id="term-fa-churn"></a>**ریزش مشتری**: ← <bdi>[churn](#term-churn)</bdi>
+
+<a id="term-fa-pinball-loss"></a>**زیان پینبال**: ← <bdi>[pinball loss](#term-pinball-loss)</bdi>
+
+<a id="term-fa-log-loss"></a>**زیان لگاریتمی**: ← <bdi>[log loss](#term-log-loss)</bdi>
+
+<a id="term-fa-softmax"></a>**سافت‌مکس**: ← <bdi>[softmax](#term-softmax)</bdi>
+
 <a id="term-fa-seri-zamani"></a>**سری زمانی**: ← <bdi>[time series](#term-time-series)</bdi>
+
+<a id="term-fa-pr-auc"></a>**سطح زیر منحنی**: ← <bdi>[ROC-AUC / PR-AUC](#term-pr-auc)</bdi>
 
 <a id="term-fa-satl"></a>**سطل**: ← <bdi>[bucket](#term-bucket)</bdi>
 
 <a id="term-fa-sath-bandi"></a>**سطل‌بندی**: ← <bdi>[bin / binning](#term-bin)</bdi>
 
+<a id="term-fa-seasonal-bucket"></a>**سطل فصلی**: ← <bdi>[seasonal bucket](#term-seasonal-bucket)</bdi>
+
+<a id="term-fa-sigmoid"></a>**سیگموید**: ← <bdi>[sigmoid](#term-sigmoid)</bdi>
+
+<a id="term-fa-jaccard"></a>**شباهت ژاکارد**: ← <bdi>[Jaccard](#term-jaccard)</bdi>
+
+<a id="term-fa-cosine"></a>**شباهت کسینوسی**: ← <bdi>[cosine similarity](#term-cosine)</bdi>
+
+<a id="term-fa-precision"></a>**صحت**: ← <bdi>[precision](#term-precision)</bdi>
+
 <a id="term-fa-sadak"></a>**صدک**: ← <bdi>[percentile / quantile](#term-percentile)</bdi>
+
+<a id="term-fa-stratified"></a>**طبقه‌ای**: ← <bdi>[stratified](#term-stratified)</bdi>
 
 <a id="term-fa-tabaqebandi"></a>**طبقه‌بند**: ← <bdi>[classifier](#term-classifier)</bdi>
 
+<a id="term-fa-schema"></a>**طرح‌واره**: ← <bdi>[schema](#term-schema)</bdi>
+
+<a id="term-fa-regex"></a>**عبارت باقاعده**: ← <bdi>[regex](#term-regex)</bdi>
+
+<a id="term-fa-class-imbalance"></a>**عدم توازن کلاس‌ها**: ← <bdi>[class imbalance](#term-class-imbalance)</bdi>
+
+<a id="term-fa-edit-distance"></a>**فاصله‌ی ویرایش**: ← <bdi>[edit distance](#term-edit-distance)</bdi>
+
+<a id="term-fa-hyperparameter"></a>**فراپارامتر**: ← <bdi>[hyperparameter](#term-hyperparameter)</bdi>
+
 <a id="term-fa-farakhani"></a>**فراخوانی**: ← <bdi>[recall](#term-recall)</bdi>
+
+<a id="term-fa-lexicon"></a>**فرهنگ واژه**: ← <bdi>[lexicon](#term-lexicon)</bdi>
 
 <a id="term-fa-fasli"></a>**فصلی‌بودن**: ← <bdi>[seasonality / trend](#term-seasonality)</bdi>
 
+<a id="term-fa-fold"></a>**فولد**: ← <bdi>[fold](#term-fold)</bdi>
+
+<a id="term-fa-manifest"></a>**فهرست محتوا**: ← <bdi>[manifest](#term-manifest)</bdi>
+
+<a id="term-fa-registry"></a>**فهرست مدل‌ها**: ← <bdi>[registry](#term-registry)</bdi>
+
 <a id="term-fa-qaede"></a>**قاعده**: ← <bdi>[rule](#term-rule)</bdi>
+
+<a id="term-fa-heuristic"></a>**قاعده‌ی سرانگشتی**: ← <bdi>[heuristic](#term-heuristic)</bdi>
+
+<a id="term-fa-mad"></a>**قدرمطلق انحراف از میانه**: ← <bdi>[MAD](#term-mad)</bdi>
+
+<a id="term-fa-bayes"></a>**قضیه‌ی بیز**: ← <bdi>[Bayes](#term-bayes)</bdi>
+
+<a id="term-fa-champion-challenger"></a>**قهرمان و رقیب**: ← <bdi>[champion / challenger](#term-champion-challenger)</bdi>
+
+<a id="term-fa-calibrator"></a>**کالیبراتور**: ← <bdi>[calibrator](#term-calibrator)</bdi>
+
+<a id="term-fa-calibration"></a>**کالیبراسیون**: ← <bdi>[calibration](#term-calibration)</bdi>
+
+<a id="term-fa-pair-completeness"></a>**کامل‌بودن جفت‌ها**: ← <bdi>[pair completeness / reduction ratio](#term-pair-completeness)</bdi>
+
+<a id="term-fa-gradient-descent"></a>**کاهش گرادیان**: ← <bdi>[gradient descent](#term-gradient-descent)</bdi>
 
 <a id="term-fa-yekdagh"></a>**کدگذاری یک‌داغ**: ← <bdi>[one-hot encoding](#term-one-hot)</bdi>
 
@@ -3669,27 +3935,81 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-kvantize"></a>**کوانتیزه‌کردن**: ← <bdi>[quantization](#term-quantization)</bdi>
 
+<a id="term-fa-groupby"></a>**گروه‌بندی**: ← <bdi>[groupby](#term-groupby)</bdi>
+
+<a id="term-fa-log-odds"></a>**لگاریتم بخت**: ← <bdi>[log-odds](#term-log-odds)</bdi>
+
+<a id="term-fa-logits"></a>**لوجیت‌ها**: ← <bdi>[logits](#term-logits)</bdi>
+
 <a id="term-fa-matris-darhamrikhtegi"></a>**ماتریس درهم‌ریختگی**: ← <bdi>[confusion matrix](#term-confusion-matrix)</bdi>
 
 <a id="term-fa-matris-hazine"></a>**ماتریس هزینه**: ← <bdi>[cost matrix](#term-cost-matrix)</bdi>
 
+<a id="term-fa-rolling-origin"></a>**مبدأ غلتان**: ← <bdi>[rolling origin](#term-rolling-origin)</bdi>
+
+<a id="term-fa-false-positive"></a>**مثبت کاذب**: ← <bdi>[false positive / false negative](#term-false-positive)</bdi>
+
+<a id="term-fa-checksum"></a>**مجموع کنترلی**: ← <bdi>[checksum](#term-checksum)</bdi>
+
+<a id="term-fa-dev"></a>**مجموعه‌ی توسعه**: ← <bdi>[dev set](#term-dev)</bdi>
+
+<a id="term-fa-benchmark"></a>**محک**: ← <bdi>[benchmark](#term-benchmark)</bdi>
+
+<a id="term-fa-frozen-benchmark"></a>**محک منجمد**: ← <bdi>[frozen benchmark](#term-frozen-benchmark)</bdi>
+
+<a id="term-fa-production"></a>**محیط تولید**: ← <bdi>[production](#term-production)</bdi>
+
 <a id="term-fa-model-khatti"></a>**مدل خطی**: ← <bdi>[linear model](#term-linear-model)</bdi>
+
+<a id="term-fa-medoid"></a>**مدوید**: ← <bdi>[medoid](#term-medoid)</bdi>
+
+<a id="term-fa-compare-and-set"></a>**مقایسه و جایگزینی**: ← <bdi>[compare-and-set](#term-compare-and-set)</bdi>
+
+<a id="term-fa-nan"></a>**مقدار گمشده**: ← <bdi>[NaN](#term-nan)</bdi>
 
 <a id="term-fa-meqdar-p"></a>**مقدار p**: ← <bdi>[p-value](#term-p-value)</bdi>
 
+<a id="term-fa-platt"></a>**مقیاس‌دهی پلات**: ← <bdi>[Platt scaling (sigmoid)](#term-platt)</bdi>
+
+<a id="term-fa-temperature-scaling"></a>**مقیاس‌دهی دما**: ← <bdi>[temperature scaling](#term-temperature-scaling)</bdi>
+
+<a id="term-fa-deprecation"></a>**منسوخ‌شدن**: ← <bdi>[deprecation](#term-deprecation)</bdi>
+
 <a id="term-fa-manzem"></a>**منظم‌سازی**: ← <bdi>[regularization](#term-regularization)</bdi>
 
+<a id="term-fa-false-positive-2"></a>**منفی کاذب**: ← <bdi>[false positive / false negative](#term-false-positive)</bdi>
+
+<a id="term-fa-entity"></a>**موجودیت**: ← <bdi>[entity](#term-entity)</bdi>
+
+<a id="term-fa-connected-components"></a>**مؤلفه‌های همبند**: ← <bdi>[connected components](#term-connected-components)</bdi>
+
 <a id="term-fa-miyangin"></a>**میانگین**: ← <bdi>[mean](#term-mean)</bdi>
+
+<a id="term-fa-mae"></a>**میانگین خطای مطلق**: ← <bdi>[MAE / RMSE / MAPE](#term-mae)</bdi>
+
+<a id="term-fa-winsorized"></a>**میانگین وینزورشده**: ← <bdi>[winsorized mean](#term-winsorized)</bdi>
 
 <a id="term-fa-miangin-hamahang"></a>**میانگین هماهنگ**: ← <bdi>[F1](#term-f1)</bdi>
 
 <a id="term-fa-miane"></a>**میانه**: ← <bdi>[median](#term-median)</bdi>
 
+<a id="term-fa-k-anonymity"></a>**ناشناس‌سازی k**: ← <bdi>[k-anonymity](#term-k-anonymity)</bdi>
+
+<a id="term-fa-canonical"></a>**نام استاندارد**: ← <bdi>[canonical name](#term-canonical)</bdi>
+
+<a id="term-fa-pseudonymization"></a>**نام‌مستعارسازی**: ← <bdi>[pseudonymization](#term-pseudonymization)</bdi>
+
 <a id="term-fa-namotavazen"></a>**نامتوازن**: ← <bdi>[class imbalance](#term-class-imbalance)</bdi>
 
 <a id="term-fa-nahanjari"></a>**ناهنجاری**: ← <bdi>[anomaly detection](#term-anomaly-detection)</bdi>
 
+<a id="term-fa-hit-rate"></a>**نرخ اصابت**: ← <bdi>[hit rate](#term-hit-rate)</bdi>
+
+<a id="term-fa-exceed-rate"></a>**نرخ عبور**: ← <bdi>[exceed rate](#term-exceed-rate)</bdi>
+
 <a id="term-fa-normalsazi"></a>**نرمال‌سازی**: ← <bdi>[normalization](#term-normalization)</bdi>
+
+<a id="term-fa-nfkc"></a>**نرمال‌سازی NFKC**: ← <bdi>[NFKC](#term-nfkc)</bdi>
 
 <a id="term-fa-noskhe-dade"></a>**نسخه‌بندی داده**: ← <bdi>[data versioning](#term-data-versioning)</bdi>
 
@@ -3697,7 +4017,17 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-nafy"></a>**نفی**: ← <bdi>[negation](#term-negation)</bdi>
 
+<a id="term-fa-z-score"></a>**نمره‌ی استاندارد**: ← <bdi>[z-score](#term-z-score)</bdi>
+
+<a id="term-fa-reliability-diagram"></a>**نمودار اطمینان‌پذیری**: ← <bdi>[reliability diagram](#term-reliability-diagram)</bdi>
+
 <a id="term-fa-nemune-haye-talayi"></a>**نمونه‌های طلایی**: ← <bdi>[golden samples](#term-golden-samples)</bdi>
+
+<a id="term-fa-notebook"></a>**نوت‌بوک**: ← <bdi>[notebook](#term-notebook)</bdi>
+
+<a id="term-fa-atomic-write"></a>**نوشتن اتمی**: ← <bdi>[atomic write](#term-atomic-write)</bdi>
+
+<a id="term-fa-dtype"></a>**نوع داده**: ← <bdi>[dtype](#term-dtype)</bdi>
 
 <a id="term-fa-nim-fasele"></a>**نیم‌فاصله**: ← <bdi>[ZWNJ](#term-zwnj)</bdi>
 
@@ -3705,23 +4035,53 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-vazhegan"></a>**واژگان**: ← <bdi>[vocabulary](#term-vocabulary)</bdi>
 
+<a id="term-fa-oov"></a>**واژه‌ی ناشناخته**: ← <bdi>[OOV](#term-oov)</bdi>
+
 <a id="term-fa-vazn"></a>**وزن**: ← <bdi>[weight / bias](#term-weight)</bdi>
 
 <a id="term-fa-vizhegi"></a>**ویژگی**: ← <bdi>[feature](#term-feature)</bdi>
 
 <a id="term-fa-vizhegi-taakhiri"></a>**ویژگی تأخیری**: ← <bdi>[lag (lag feature)](#term-lag)</bdi>
 
+<a id="term-fa-winsorizing"></a>**وینزورسازی**: ← <bdi>[winsorizing / trimmed mean](#term-winsorizing)</bdi>
+
 <a id="term-fa-harmonik"></a>**هارمونیک**: ← <bdi>[harmonics](#term-harmonics)</bdi>
+
+<a id="term-fa-spam-ham"></a>**هرزنامه**: ← <bdi>[spam / ham](#term-spam-ham)</bdi>
 
 <a id="term-fa-hars"></a>**هرس**: ← <bdi>[pruning](#term-pruning)</bdi>
 
 <a id="term-fa-hash"></a>**هش‌کردن**: ← <bdi>[hash / hashing](#term-hash)</bdi>
 
+<a id="term-fa-alert"></a>**هشدار**: ← <bdi>[alert](#term-alert)</bdi>
+
 <a id="term-fa-hoshdar-kazeb"></a>**هشدار کاذب**: ← <bdi>[false alarm](#term-false-alarm)</bdi>
 
 <a id="term-fa-hambastegi"></a>**همبستگی**: ← <bdi>[correlation](#term-correlation)</bdi>
 
+<a id="term-fa-spearman"></a>**همبستگی اسپیرمن**: ← <bdi>[Pearson / Spearman](#term-spearman)</bdi>
+
+<a id="term-fa-spearman-2"></a>**همبستگی پیرسون**: ← <bdi>[Pearson / Spearman](#term-spearman)</bdi>
+
+<a id="term-fa-histogram"></a>**هیستوگرام**: ← <bdi>[histogram](#term-histogram)</bdi>
+
 <a id="term-fa-yadgiri-online"></a>**یادگیری آنلاین**: ← <bdi>[online learning](#term-online-learning)</bdi>
+
+<a id="term-fa-supervised"></a>**یادگیری بدون نظارت**: ← <bdi>[supervised / unsupervised](#term-supervised)</bdi>
+
+<a id="term-fa-supervised-2"></a>**یادگیری نظارت‌شده**: ← <bdi>[supervised / unsupervised](#term-supervised)</bdi>
+
+<a id="term-fa-entity-resolution"></a>**یکسان‌سازی موجودیت‌ها**: ← <bdi>[entity resolution](#term-entity-resolution)</bdi>
+
+<a id="term-fa-one-vs-rest"></a>**یکی در برابر بقیه**: ← <bdi>[one-vs-rest](#term-one-vs-rest)</bdi>
+
+<a id="term-fa-unicode"></a>**یونیکد**: ← <bdi>[Unicode](#term-unicode)</bdi>
+
+<a id="term-fa-macro-f1"></a>**F1 کلان**: ← <bdi>[macro-F1](#term-macro-f1)</bdi>
+
+<a id="term-fa-ngram"></a>**n-گرم**: ← <bdi>[n-gram](#term-ngram)</bdi>
+
+<a id="term-fa-char-ngram"></a>**n-gram کاراکتری**: ← <bdi>[char n-gram](#term-char-ngram)</bdi>
 
 </div>
 

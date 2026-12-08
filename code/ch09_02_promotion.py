@@ -42,15 +42,20 @@ def prec_rec(y, p, thr):
     return tp / max(int(pred.sum()), 1), tp / int((y == 1).sum())
 
 
-scores = {}
+scores, thresholds = {}, {}
 for name, factory in (("champion", make_champion), ("challenger", make_challenger)):
     model = factory().fit(train.text, train.label)
     joblib.dump(model, models_dir / f"{name}.joblib")
     thr = pick_threshold(val.label.to_numpy(), model.predict_proba(val.text)[:, 1])
     p_test = model.predict_proba(test.text)[:, 1]
     scores[name] = (thr, p_test)
+    thresholds[name] = thr
     pr, rc = prec_rec(test.label.to_numpy(), p_test, thr)
     print(f"{name:10s} threshold={thr:.3f}  TEST precision={pr:.3f} recall={rc:.3f}")
+
+# Both thresholds are saved: the registry only keeps promoted versions, but the shadow test
+# (ch09_03) needs the challenger's threshold too.
+(models_dir / "thresholds.json").write_text(json.dumps(thresholds, indent=2))
 
 # ---- promotion rule: paired bootstrap of the recall difference on the frozen test set ----
 y = test.label.to_numpy()

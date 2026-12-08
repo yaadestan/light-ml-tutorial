@@ -26,7 +26,7 @@ sub["len_q"] = pd.qcut(sub["text"].str.len(), 4, labels=["Q1 short", "Q2", "Q3",
 print(sub.groupby("len_q", observed=True)["label"].mean().round(3).to_dict())
 
 print("--- Exercise 3: how many reviews contain a ZWNJ, per label (polars) ---")
-res = (pl.from_pandas(rev).with_columns(pl.col("text").str.contains("‌").alias("has_zwnj"))
+res = (pl.from_pandas(rev).with_columns(pl.col("text").str.contains("\u200c").alias("has_zwnj"))
        .group_by("label").agg(pl.col("has_zwnj").mean().round(3).alias("share"), pl.len().alias("n"))
        .sort("label"))
 print(res)

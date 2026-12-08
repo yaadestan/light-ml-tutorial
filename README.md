@@ -8,6 +8,8 @@
 
 > **نسخه‌ی وب این آموزش:** <bdi>[yaadestan.github.io/light-ml-tutorial](https://yaadestan.github.io/light-ml-tutorial/)</bdi>؛ با فهرست فصل‌ها، نمودارهای قابل زوم، حالت شب و ذخیره‌ی جای خواندن.
 
+> **نسخه‌ی ویدیویی:** برای هر قسمت از دوره‌ی ویدیویی یک notebook آماده‌ی Colab هست؛ فهرست قسمت‌ها و پیوند باز کردن هر کدام در [notebooks/README.md](notebooks/README.md) است.
+
 برای رفتن مستقیم به فهرست کامل مطالب، به بخش [فهرست کامل](#toc) برو.
 
 <a id="what"></a>
@@ -101,7 +103,7 @@ uv sync
 
 این دستور یک محیط مجازی `.venv` با همه‌ی کتابخانه‌ها می‌سازد ([scikit-learn](12-glossary.md#term-scikit-learn) 1.9.1، [pandas](12-glossary.md#term-pandas) 3.1.2، [polars](12-glossary.md#term-polars) 2.2.0، statsmodels 0.15.0، statsforecast 2.0.1، [MAPIE](12-glossary.md#term-mapie) 1.6.0 و غیره).
 
-**3. فقط Windows (قبل از اولین اجرا):** اگر متن فارسی در خروجی خراب یا به شکل <bdi>`\u062f...`</bdi> دیده شد، در همان پنجره‌ی PowerShell این را بزن (فقط برای همان پنجره اثر دارد):
+**3. فقط Windows (قبل از اولین اجرا):** بعضی اسکریپت‌ها متن فارسی چاپ می‌کنند. در خود کنسول ویندوز معمولاً مشکلی نیست، ولی وقتی خروجی را به فایل یا pipe می‌فرستی (مثلاً `> out.txt`) یا از ابزار دیگری اجرا می‌کنی، پایتون ممکن است با `UnicodeEncodeError` متوقف شود. برای جلوگیری، در همان پنجره‌ی PowerShell این را بزن (فقط برای همان پنجره اثر دارد):
 
 </div>
 
@@ -254,7 +256,7 @@ node --test
 - **اجرای اول کند است:** خواندن فایل Excel (xlsx) یا آموزش مدل چند دقیقه طول می‌کشد؛ نتیجه کش می‌شود. حذف کش: پوشه‌ی `data/<name>/` یا `outputs/`.
 - **جای کش‌ها:** `data/<dataset>/` (فایل‌های دانلودشده و [parquet](12-glossary.md#term-parquet) کش) و `outputs/` (نمودارها و خروجی مدل). هر دو در `.gitignore` هستند و هر زمان بخواهی می‌توانی پاکشان کنی.
 - **دانلود دستی:** اگر `get_data.py` به سایتی نرسید، خودش آدرس هر فایل و نام مقصد را چاپ می‌کند؛ فایل را در `data/<name>/` بگذار و `--verify` بزن.
-- **چاپ فارسی در ویندوز خراب است:** `PYTHONUTF8=1` را تنظیم کن.
+- **چاپ فارسی در ویندوز خراب است یا `UnicodeEncodeError` می‌گیری:** در PowerShell بزن <bdi>`$env:PYTHONUTF8 = "1"`</bdi> و دوباره اجرا کن (در Git Bash: <bdi>`export PYTHONUTF8=1`</bdi>).
 
 <a id="report"></a>
 

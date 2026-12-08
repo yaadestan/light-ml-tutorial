@@ -7,24 +7,25 @@ import os
 import sys
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plib  # noqa: E402
+from served import ServedModel  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
 tr_new = pd.concat([tr, va[va.rating != 6]])          # challenger = same recipe + one more year of data
 te = te[te.rating != 6].reset_index(drop=True)
-tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
-champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+champion = ServedModel()                              # the champion is what the service really runs: pruned int8 weights from model.json
+tau = champion.threshold
 Xte = plib.featurize(te.norm)
 challenger = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(tr_new.norm), tr_new.y)
 print(f"champion: trained on {len(tr)} rows (2020-2022) | challenger: {len(tr_new)} rows (2020-2023) | same threshold {tau:.2f}")
+print("(the champion is scored from model.json = what the service runs; the challenger is still full precision)")
 
 y = te.y.to_numpy()
 fc = (champion.predict_proba(Xte)[:, 1] >= tau).astype(int)

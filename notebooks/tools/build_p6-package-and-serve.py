@@ -132,7 +132,7 @@ md("""
 - hash‌های murmur3 که TypeScript باید **دقیقاً** تکرار کند.
 """),
 code("""
-tricky = ["غذا عالی بود، ممنون!", "غذا سرد بود و دیر رسید", "كيفيت بد بود ۱۲۳", "می‌خواستم بگم  افتضاح بود", "", "   ", "!!!",
+tricky = ["غذا عالی بود، ممنون!", "غذا سرد بود و دیر رسید", "كيفيت بد بود ۱۲۳", "می\\u200cخواستم بگم  افتضاح بود", "", "   ", "!!!",
           "عالییییییی", "good food, bad delivery", "سرد😡😡", "İstanbul kebab", "ab" * 400, "خیلی بد " * 80, "٠١٢٣ ۴۵۶۷ 89", "ي" * 5]
 golden_texts = tricky + te.text.sample(300, random_state=plib.SEED).tolist()
 golden = [{"text": t, "p": float(p)} for t, p in zip(golden_texts, score(golden_texts))]

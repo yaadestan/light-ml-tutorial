@@ -30,7 +30,11 @@ train, val, test = (lib.load_split(folder, s) for s in ("train", "val", "test"))
 
 model = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
                       LogisticRegression(C=10, max_iter=1000)).fit(train.text, train.label)
-print("champion ready | train/val/test:", len(train), len(val), len(test))"""),
+# the champion's operating threshold (lowest threshold with val precision >= 0.98), as in notebook 27
+from sklearn.metrics import precision_recall_curve
+prec, _, thr_all = precision_recall_curve(val.label, model.predict_proba(val.text)[:, 1])
+THR = float(thr_all[np.where(prec[:-1] >= 0.98)[0][0]])
+print("champion ready | train/val/test:", len(train), len(val), len(test), "| threshold: %.3f" % THR)"""),
 
 md("""### گام ۱: drift یعنی چه؟
 - شکل را ببین: توزیع مرجع، توزیع تازه، سهم هر bin (PSI) و بیشترین فاصله‌ی نمودار تجمعی (KS)."""),
@@ -66,8 +70,8 @@ md("""### گام ۴: ADWIN روی جریان پیش‌بینی‌ها
 - کمپین از پیام شماره‌ی ۲۰۰۰ شروع می‌شود؛ ADWIN کِی هشدار می‌دهد؟
 - تأخیر تشخیص طبیعی است."""),
 code("""from river import drift
-stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] > 0.5),
-                         (sc_camp > 0.5)]).astype(float)
+stream = np.concatenate([(model.predict_proba(test.text.sample(2000, replace=True, random_state=2))[:, 1] >= THR),
+                         (sc_camp >= THR)]).astype(float)
 adwin = drift.ADWIN(delta=0.002)
 for i, x in enumerate(stream):
     adwin.update(x)
@@ -106,7 +110,8 @@ from collections import defaultdict
 PII = [
     (re.compile(r"[\\w.+-]+@[\\w-]+\\.[\\w.]+"), "<EMAIL>"),
     (re.compile(r"(?:https?://|www\\.)\\S+", re.I), "<URL>"),
-    (re.compile(r"\\+?\\d[\\d\\s().-]{7,}\\d"), "<PHONE>"),   # 9+ digits, separators allowed
+    # 9+ digits, separators allowed; the look-arounds stop it from eating part of a longer token (dates stay)
+    (re.compile(r"(?<![\\w-])\\+?\\d(?:[ ().-]?\\d){8,}(?![\\w-])"), "<PHONE>"),
     (re.compile(r"\\b\\d{4,}\\b"), "<NUM>"),                 # other long numbers (ids, codes)
 ]
 
@@ -117,6 +122,8 @@ def mask(text: str) -> str:
 
 for t in ["Call me on 07123 456789 or mail bob@example.com",
           "Visit www.win-prizes.co.uk now, code 884217",
+          "Date: 2020-01-01, order 12-34 ok",
+          "Ring 0800 123 4567 or +44 20 7946 0958.",
           "ok see you at 6"]:
     print(repr(t), "->", repr(mask(t)))"""),
 
@@ -146,22 +153,27 @@ pd.DataFrame(rows)"""),
 md("""### گام ۸: مدلی که حمل‌کردنش آسان باشد
 - tokenizer ساده (`[a-z0-9]+`)، n-gram یک تا دو، tf-idf، رگرسیون لجستیک.
 - هر چیزی که scorer لازم دارد در یک JSON می‌رود، نه بیشتر."""),
-code("""import json, time
+code("""import json, time, unicodedata
 from sklearn.metrics import average_precision_score
+
+# Shared pre-processing for sklearn, TS and ONNX: NFKD, then drop combining marks.
+# Needed because ONNX lowercases per code point and does not turn the dotted capital I (U+0130) into 'i'.
+def prep(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
 
 SUBLINEAR = False  # True shows the ONNX mismatch discussed in the chapter
 fit = pd.concat([train, val], ignore_index=True)
 vec = TfidfVectorizer(token_pattern=r"[a-z0-9]+", ngram_range=(1, 2), min_df=3, sublinear_tf=SUBLINEAR)
 clf = LogisticRegression(C=10, max_iter=1000)
-pipe = make_pipeline(vec, clf).fit(fit.text, fit.label)
-p_test = pipe.predict_proba(test.text)[:, 1]
+pipe = make_pipeline(vec, clf).fit(fit.text.map(prep), fit.label)
+p_test = pipe.predict_proba(test.text.map(prep))[:, 1]
 print("vocabulary size:", len(vec.vocabulary_), "| test average precision: %.3f" % average_precision_score(test.label, p_test))
 
 artifact = {
     "version": "sms-tfidf-lr-1", "tokenPattern": "[a-z0-9]+", "ngramRange": [1, 2], "sublinearTf": SUBLINEAR,
     "vocab": {term: int(i) for term, i in vec.vocabulary_.items()},
     "idf": [float(x) for x in vec.idf_], "coef": [float(x) for x in clf.coef_[0]],
-    "intercept": float(clf.intercept_[0]), "threshold": 0.5,
+    "intercept": float(clf.intercept_[0]), "preprocess": "NFKD, then drop combining marks (category M)", "threshold": 0.5,
 }
 out = common.out_dir() / "ch09"
 (out / "sms_model.json").write_text(json.dumps(artifact), encoding="utf-8")
@@ -174,7 +186,7 @@ md("""### گام ۹: golden sample
 - **نکته:** اجرای Node/TypeScript در Colab ممکن نیست؛ کد `ch09_score.ts` در ریپو هست و در ویدیو جدا نشان داده می‌شود."""),
 code("""edge = ["", "   ", "FREE entry!!! Call 08001234567 NOW", "café İstanbul \\U0001F600 win cash", "URGENT! you have won 1000"]
 texts = edge + list(test.text.head(300))
-golden = [{"text": t, "p": float(p)} for t, p in zip(texts, pipe.predict_proba(texts)[:, 1])]
+golden = [{"text": t, "p": float(p)} for t, p in zip(texts, pipe.predict_proba([prep(t) for t in texts])[:, 1])]
 (out / "sms_golden.json").write_text(json.dumps(golden), encoding="utf-8")
 print("golden samples:", len(golden))
 pd.DataFrame(golden[:5])"""),
@@ -191,9 +203,12 @@ print("sms_model.onnx size: %.1f KB" % ((out / "sms_model.onnx").stat().st_size 
 sess = ort.InferenceSession(str(out / "sms_model.onnx"), providers=["CPUExecutionProvider"])
 inp = sess.get_inputs()[0]
 print("onnx input:", inp.name, inp.shape, inp.type, "| outputs:", [o.name for o in sess.get_outputs()])
-labels, probs = sess.run(None, {inp.name: np.array(list(test.text.head(300)))})
-p_skl = pipe.predict_proba(list(test.text.head(300)))[:, 1]
-print("max |onnx - sklearn| on 300 messages: %.2e" % np.abs(probs[:, 1] - p_skl).max())"""),
+# ALL golden samples, edge cases included (empty text, emoji, dotted capital I): never a convenient subset
+labels, probs = sess.run(None, {inp.name: np.array([prep(t) for t in texts])})
+p_skl = np.array([g["p"] for g in golden])
+worst = np.abs(probs[:, 1] - p_skl).max()
+print("max |onnx - sklearn| on all %d golden samples: %.2e" % (len(golden), worst))
+assert worst < 1e-5, "ONNX and sklearn disagree"  # fail loudly"""),
 
 md("""### گام ۱۱: سرعت یک پیام
 - سرویس معمولاً پیام‌به‌پیام جواب می‌دهد، نه batch.

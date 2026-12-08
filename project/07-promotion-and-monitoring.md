@@ -14,7 +14,7 @@
 
 ## ماجرا
 
-یک سال گذشته و داده‌ی تازه‌ای داریم (2023). یک همکار مدل جدیدی با داده‌ی بیشتر آموزش داده و [F1](../12-glossary.md#term-f1) آن روی [test](../12-glossary.md#term-train-val-test) کمی بالاتر است (0.822 در برابر 0.817). آیا باید جایگزین شود؟ یک مهندس محتاط می‌پرسد: «این بهبود واقعی است یا نویز؟ اگر بدتر شد چطور برمی‌گردیم؟ و اصلاً از کجا بفهمیم دنیا عوض شده؟»
+یک سال گذشته و داده‌ی تازه‌ای داریم (2023). یک همکار مدل جدیدی با داده‌ی بیشتر آموزش داده و [F1](../12-glossary.md#term-f1) آن روی [test](../12-glossary.md#term-train-val-test) کمی بالاتر است (0.822 در برابر 0.813). آیا باید جایگزین شود؟ یک مهندس محتاط می‌پرسد: «این بهبود واقعی است یا نویز؟ اگر بدتر شد چطور برمی‌گردیم؟ و اصلاً از کجا بفهمیم دنیا عوض شده؟»
 
 <a id="concepts"></a>
 
@@ -27,7 +27,7 @@
   - هر بار برای هر دو مدل **همان** ردیف‌ها را به‌کار می‌بریم. به همین دلیل اسمش «paired» است.
   - تفاوت هزینه‌ی دو مدل را روی آن نمونه حساب می‌کنیم.
   - این کار را هزار بار تکرار می‌کنیم و از هزار تفاوت، بازه‌ی 95٪ میانی را می‌سازیم.
-  - مثال: اگر بازه‌ی تفاوت هزینه `[-3.07, +1.21]` باشد، صفر داخل آن است. پس نمی‌توانیم بگوییم تفاوت واقعی است.
+  - مثال: اگر بازه‌ی تفاوت هزینه `[-4.54, +0.34]` باشد، صفر داخل آن است. پس نمی‌توانیم بگوییم تفاوت واقعی است.
 - **قاعده‌ی [promotion](../12-glossary.md#term-promotion):** شرط‌هایی که **قبل از دیدن نتیجه** نوشته می‌شوند. مثلاً: «فقط وقتی جایگزین کن که تمام بازه‌ی تفاوت هزینه زیر صفر باشد و [recall](../12-glossary.md#term-recall) بیش از 0.01 افت نکرده باشد».
 - **[registry](../12-glossary.md#term-registry) و [compare-and-set](../12-glossary.md#term-compare-and-set):** registry فایلی است که می‌گوید کدام نسخه زنده است.
   - هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام».
@@ -41,7 +41,7 @@
   - PSI مجموع `(c - r) × ln(c / r)` روی سطل‌هاست؛ r سهم مرجع و c سهم تازه. مثال دو سطلی: مرجع `0.5 / 0.5` و تازه `0.8 / 0.2` به PSI حدود 0.416 می‌رسد (بالای 0.25 یعنی تغییر بزرگ).
   - OOV: اگر در هفته‌ی مرجع 3٪ کلمه‌ها ندیده‌شده بودند و این هفته 7٪، چون 7٪ بیشتر از دو برابر 3٪ است این هفته از نظر OOV «بد» حساب می‌شود.
 - **قاعده‌ی هشدار:**
-  - «هفته‌ی بد» هفته‌ای است که PSI امتیازهایش از 0.1 بالاتر برود یا سهم OOV از دو برابر سطح مرجع بیشتر شود.
+  - «هفته‌ی بد» هفته‌ای است که PSI امتیازهایش از 0.1 بالاتر برود یا سهم OOV از دو برابر سطح مرجع بیشتر شود. سطح مرجع (PSI و OOV) فقط از validation محاسبه می‌شود، یعنی از داده‌ی قبل از انتشار.
   - فقط وقتی هشدار می‌دهیم که دو هفته‌ی پشت‌سرهم بد باشند.
   - دلیلش این است که یک هفته‌ی غیرعادی (مثلاً تعطیلات) هشدار الکی ندهد.
   - مثال (عددهای فرضی): PSI پنج هفته‌ی پشت‌سرهم `0.05، 0.12، 0.04، 0.13، 0.15` است. هفته‌های 2، 4 و 5 «بد»اند، ولی هفته‌ی 2 تنهاست (هفته‌ی 3 خوب بود) و هشدار نمی‌دهد. هشدار در هفته‌ی 5 می‌آید، چون هفته‌های 4 و 5 پشت‌سرهم بد بوده‌اند.
@@ -83,7 +83,39 @@
 
 ## بخش اول: champion در برابر challenger
 
-این بخش اسکریپت `p07_promotion.py` است.
+**champion همان چیزی است که سرویس واقعاً اجرا می‌کند.** در [چالش 6](06-package-and-serve.md) مدل را هرس و به int8 تبدیل کردیم و در `model.json` گذاشتیم. سرویس Node همین فایل را می‌خواند، نه pickle کامل scikit-learn. این دو مدل کمی فرق دارند (هزینه‌ی test: 118.1 برای `model.json` و 116.9 برای pickle کامل). اگر champion را از pickle می‌خواندیم، با مدلی مقایسه می‌کردیم که در production وجود ندارد. پس فایل کوچک `served.py` فقط `model.json` را می‌خواند و همان `predict_proba` را می‌دهد؛ بقیه‌ی کد فرقی بین champion و یک مدل scikit-learn نمی‌بیند.
+
+</div>
+
+```python
+"""The model that is actually served: read ONLY model.json (pruned, int8 weights), like the TypeScript service does."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+import plib
+
+
+class ServedModel:
+    """Duck-types `predict_proba(X)` of a scikit-learn classifier, but with the exported (deployed) weights."""
+
+    def __init__(self, path=None):
+        art = json.loads((path or plib.OUT / "model.json").read_text(encoding="utf-8"))
+        self.threshold = art["threshold"]
+        self.intercept = art["intercept"]
+        self.dense = np.zeros(art["nFeatures"])
+        self.dense[art["index"]] = np.array(art["q"]) * art["scale"]       # dequantized int8 weights
+
+    def predict_proba(self, X) -> np.ndarray:
+        p = 1 / (1 + np.exp(-(X @ self.dense + self.intercept)))
+        return np.column_stack([1 - p, p])
+```
+
+<div dir="rtl">
+
+بقیه‌ی این بخش اسکریپت `p07_promotion.py` است.
 
 </div>
 
@@ -97,24 +129,25 @@ import os
 import sys
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plib  # noqa: E402
+from served import ServedModel  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
 tr_new = pd.concat([tr, va[va.rating != 6]])          # challenger = same recipe + one more year of data
 te = te[te.rating != 6].reset_index(drop=True)
-tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
-champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+champion = ServedModel()                              # the champion is what the service really runs: pruned int8 weights from model.json
+tau = champion.threshold
 Xte = plib.featurize(te.norm)
 challenger = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(tr_new.norm), tr_new.y)
 print(f"champion: trained on {len(tr)} rows (2020-2022) | challenger: {len(tr_new)} rows (2020-2023) | same threshold {tau:.2f}")
+print("(the champion is scored from model.json = what the service runs; the challenger is still full precision)")
 
 y = te.y.to_numpy()
 fc = (champion.predict_proba(Xte)[:, 1] >= tau).astype(int)
@@ -212,14 +245,15 @@ print("    state after rollback:", reg.read())
 
 ```text
 champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-2023) | same threshold 0.14
+(the champion is scored from model.json = what the service runs; the challenger is still full precision)
 
-[1] shadow: 53074 comments, the two models disagree on 428 (0.81%)
-    on the disagreements the champion is right 0.308 of the time, the challenger 0.692
+[1] shadow: 53074 comments, the two models disagree on 527 (0.99%)
+    on the disagreements the champion is right 0.224 of the time, the challenger 0.776
 
-[2] cost per 1000 comments: champion 116.9, challenger 115.9
-    paired bootstrap of (challenger - champion): cost -0.98, 95% interval [-3.07, +1.21]
-    recall difference -0.0015, 95% interval [-0.0028, -0.0004]
-    champion F1 0.817 | challenger F1 0.822
+[2] cost per 1000 comments: champion 118.1, challenger 115.9
+    paired bootstrap of (challenger - champion): cost -2.19, 95% interval [-4.54, +0.34]
+    recall difference -0.0024, 95% interval [-0.0039, -0.0009]
+    champion F1 0.813 | challenger F1 0.822
 
 [3] rule: promote only if the whole cost interval is below 0 and recall does not drop by more than 0.01
     decision: KEEP the champion (no clear gain)
@@ -233,17 +267,19 @@ champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-202
 
 ### خواندن نتیجه
 
-- **shadow:** روی 53074 نظر، دو مدل فقط در 428 مورد (0.81٪) تصمیم متفاوت دارند. در همین موارد challenger 69.2٪ درست می‌گوید و champion 30.8٪. این نشانه‌ی خوبی است.
-- **هزینه:** champion برابر 116.9 و challenger برابر 115.9 به ازای هر 1000 نظر. تفاوت `-0.98` است، ولی بازه‌ی 95٪ آن یعنی `[-3.07, +1.21]` صفر را شامل می‌شود. پس نمی‌توان گفت این تفاوت واقعی است.
-- **recall:** تفاوت `-0.0015` است و بازه‌اش `[-0.0028, -0.0004]`. این بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد. ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.
-- **تصمیم طبق قاعده‌ی از پیش‌نوشته:** `KEEP the champion`. F1 بالاتر (0.822 در برابر 0.817) در همان ابتدا وسوسه‌انگیز بود. ولی F1 در [threshold](../12-glossary.md#term-threshold) 0.14 همه‌ی ماجرا نیست. هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.
+- **shadow:** روی 53074 نظر، دو مدل فقط در 527 مورد (0.99٪) تصمیم متفاوت دارند. در همین موارد challenger 77.6٪ درست می‌گوید و champion 22.4٪. این نشانه‌ی خوبی است.
+- **هزینه:** champion برابر 118.1 و challenger برابر 115.9 به ازای هر 1000 نظر. تفاوت `-2.19` است، ولی بازه‌ی 95٪ آن یعنی `[-4.54, +0.34]` صفر را شامل می‌شود. پس نمی‌توان گفت این تفاوت واقعی است.
+- **recall:** تفاوت `-0.0024` است و بازه‌اش `[-0.0039, -0.0009]`. این بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد. ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.
+- **تصمیم طبق قاعده‌ی از پیش‌نوشته:** `KEEP the champion`. F1 بالاتر (0.822 در برابر 0.813) در همان ابتدا وسوسه‌انگیز بود. ولی F1 در [threshold](../12-glossary.md#term-threshold) 0.14 همه‌ی ماجرا نیست. هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.
 
 این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم. بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد.
 
 دو محدودیت صادقانه داریم:
 
 - threshold مدل challenger را روی [validation](../12-glossary.md#term-train-val-test) دوباره تنظیم نکردیم (همان 0.14 را گذاشتیم).
+- challenger هنوز «بسته‌بندی» نشده و با وزن‌های کامل امتیاز می‌دهد، ولی champion هرس‌شده و int8 است. بخشی از فاصله‌ی هزینه (118.1 در برابر 115.9) شاید فقط اثر همین بسته‌بندی باشد. اگر challenger هم می‌خواست به production برود، باید با همان مسیر چالش 6 بسته می‌شد و مقایسه‌ی نهایی با نسخه‌ی بسته‌شده تکرار می‌شد.
 - این مقایسه فقط روی ردیف‌های با برچسب روشن است.
+- **مدلی که سرویس می‌دهد calibrate نشده است.** چالش 6 همان `LogisticRegression` خام را با threshold برابر 0.14 صادر می‌کند. در [چالش 4](04-threshold-and-calibration.md) calibration را فقط سنجیدیم: در threshold نظری هزینه از 121 به 116 رسید و threshold پیداشده روی validation همان فایده را برای مدل خام داد (117). پس برای «تصمیم» لازم نبود. ولی `p` سرویس یک **امتیاز مرتب‌کننده** است، نه احتمال قابل‌اتکا. نمی‌شود آن را به مشتری به‌شکل «با اطمینان 90٪ منفی» نشان داد. اگر لازم شد، calibrator جدا روی validation برازش می‌شود و قبل از انتشار همان مسیر promotion را می‌گذراند.
 
 ### registry و rollback
 
@@ -262,7 +298,7 @@ champion: trained on 150000 rows (2020-2022) | challenger: 193953 rows (2020-202
 
 در [چالش 5](05-errors-and-drift.md) دیدیم که در داده‌ی واقعی [drift](../12-glossary.md#term-data-drift) مهمی وجود ندارد. ولی مانیتورینگی که هرگز نشان داده نشده کار می‌کند، فقط امید است. پس یک تغییر **ساختگی** تزریق می‌کنیم.
 
-از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند:
+از هفته‌ی 30 جریان، مشتری‌ها چهار کلمه‌ی بسیار رایج را با حروف لاتین می‌نویسند (فقط وقتی خودِ کلمه است، نه وقتی تکه‌ای از کلمه‌ی بلندتر است):
 
 - «عالی» به «aali»
 - «خوب» به «khob»
@@ -283,36 +319,34 @@ writing four very common words in Latin letters ("aali" instead of "عالی"). 
 monitoring code and the numbers it produces are real.
 Run: uv run python code/project/p08_monitoring.py      (needs p06_package.py first)
 """
-import json
-import re
 import sys
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plib  # noqa: E402
+from served import ServedModel  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
 va, te = va[va.rating != 6], te[te.rating != 6].sort_values("ts").reset_index(drop=True)
-tau = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))["threshold"]
-champion = joblib.load(plib.OUT / "model_sklearn.joblib")
+champion = ServedModel()                       # the model the service really runs (pruned int8 weights from model.json)
+tau = champion.threshold
 
 SHIFT = {"عالی": "aali", "خوب": "khob", "ممنون": "mamnoon", "خوشمزه": "khoshmaze"}
-pat = re.compile("|".join(SHIFT))
-shift = lambda s: pat.sub(lambda m: SHIFT[m.group(0)], s)
+shift = lambda s: " ".join(SHIFT.get(w, w) for w in s.split(" "))      # whole words only, never inside a longer word
 te["week"] = ((te.ts - te.ts.min()).dt.days // 7).astype(int)
 te["norm_live"] = [shift(s) if w >= 30 else s for s, w in zip(te.norm, te.week)]   # what the service would see
 
 # ---- reference statistics, frozen at deployment time (computed on the validation year) ---------------------------------
 ref_p = champion.predict_proba(plib.featurize(va.norm))[:, 1]
 vocab = {w for s in tr.norm for w in s.split()}
-print(f"reference: {len(va)} validation comments, vocabulary of {len(vocab)} words, threshold {tau:.2f}")
+ref_oov = float(np.mean([w not in vocab for s in va.norm for w in s.split()]))     # also from validation: no test data in the reference
+print(f"reference: {len(va)} validation comments, vocabulary of {len(vocab)} words, OOV rate {ref_oov:.3f}, threshold {tau:.2f}")
 
 te["p"] = champion.predict_proba(plib.featurize(te.norm_live))[:, 1]
 rows = []
@@ -329,10 +363,9 @@ print("\n[1] weekly monitor (inputs are available at once; recall/F1 need labels
 print(mon.iloc[[0, 10, 20, 28, 29, 30, 31, 32, 35, 40]].round(3).to_string(index=False))
 
 # ---- alert rule: PSI above 0.1 or OOV rate above twice the reference level, in two weeks in a row -----------------
-base_oov = mon[mon.week < 30].oov.mean()
-bad = (mon.psi > 0.1) | (mon.oov > 2 * base_oov)
+bad = (mon.psi > 0.1) | (mon.oov > 2 * ref_oov)
 alert = bad & bad.shift(1, fill_value=False)
-print(f"\n[2] reference OOV rate {base_oov:.3f}; first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
+print(f"\n[2] reference OOV rate {ref_oov:.3f} (validation); first alert at week {int(mon[alert].week.min())} (the shift starts at week 30)")
 single = bad                                                                 # variant: alert after ONE bad week
 print(f"    variant 'one bad week is enough': first alert at week {int(mon[single].week.min())}, "
       f"false alerts before week 30: {int(single[mon.week < 30].sum())}")
@@ -361,7 +394,8 @@ for name, m in (("champion", champion), ("retrained", fix)):
 
 چند نکته برای خواندن کد:
 
-- `re.compile("|".join(SHIFT))` یک [regex](../12-glossary.md#term-regex) می‌سازد که هر چهار کلمه را پیدا می‌کند. `pat.sub(lambda m: SHIFT[m.group(0)], s)` هر کلمه‌ی پیداشده را با معادل لاتینش عوض می‌کند.
+- `shift` متن را با `split(" ")` به کلمه‌ها می‌شکند، هر کلمه را در دیکشنری `SHIFT` جست‌وجو می‌کند (`SHIFT.get(w, w)`: اگر نبود، همان کلمه) و دوباره با فاصله می‌چسباند. چون کل کلمه جایگزین می‌شود، «عالیه» دست نمی‌خورد و به «aaliه» (نصفه لاتین و نصفه فارسی) تبدیل نمی‌شود؛ یک مشتری واقعی هم همین‌طور نمی‌نویسد.
+- مرجع مانیتورینگ (`ref_p` و `ref_oov`) فقط از validation می‌آید، یعنی از داده‌ی قبل از انتشار. test فقط «جریان زنده» است و هیچ آماری از آن وارد مرجع نمی‌شود.
 - `te["week"]` شماره‌ی هفته از اولین نظر test است. `.dt.days` تعداد روزِ فاصله‌ی دو تاریخ را می‌دهد و `// 7` آن را بر 7 تقسیم می‌کند و فقط بخش صحیح را نگه می‌دارد.
 - `te.groupby("week")` هر هفته را جدا پردازش می‌کند. هفته‌های کمتر از 200 نظر کنار گذاشته می‌شوند.
 - `bad.shift(1, fill_value=False)` همان ستون است با یک هفته تأخیر. پس `bad & bad.shift(1)` یعنی «این هفته و هفته‌ی قبل هر دو بد بوده‌اند».
@@ -373,28 +407,28 @@ for name, m in (("champion", champion), ("retrained", fix)):
 </div>
 
 ```text
-reference: 43953 validation comments, vocabulary of 29738 words, threshold 0.14
+reference: 43953 validation comments, vocabulary of 29738 words, OOV rate 0.010, threshold 0.14
 
 [1] weekly monitor (inputs are available at once; recall/F1 need labels that arrive later)
  week    n  flagged   psi   oov  recall    f1
-    0  920    0.278 0.008 0.012   0.974 0.843
-   10  970    0.306 0.011 0.011   0.983 0.856
-   20  921    0.271 0.008 0.012   0.970 0.771
-   28  904    0.306 0.014 0.010   0.972 0.850
-   29 1064    0.304 0.005 0.011   0.983 0.842
-   30 1117    0.346 1.569 0.021   0.985 0.686
-   31 1050    0.347 1.733 0.022   0.987 0.764
-   32 1073    0.322 1.357 0.021   0.981 0.741
-   35  980    0.307 1.553 0.022   0.994 0.695
-   40 1116    0.303 1.982 0.021   0.971 0.740
+    0  920    0.278 0.009 0.012   0.974 0.843
+   10  970    0.309 0.010 0.011   0.983 0.851
+   20  921    0.273 0.009 0.012   0.976 0.774
+   28  904    0.309 0.014 0.010   0.972 0.846
+   29 1064    0.305 0.004 0.011   0.983 0.840
+   30 1117    0.344 1.032 0.012   0.985 0.688
+   31 1050    0.344 1.070 0.012   0.983 0.765
+   32 1073    0.324 1.058 0.010   0.986 0.742
+   35  980    0.302 1.022 0.010   0.994 0.703
+   40 1116    0.308 1.009 0.010   0.971 0.732
 
-[2] reference OOV rate 0.010; first alert at week 31 (the shift starts at week 30)
+[2] reference OOV rate 0.010 (validation); first alert at week 31 (the shift starts at week 30)
     variant 'one bad week is enough': first alert at week 30, false alerts before week 30: 0
     false alerts before week 30: 0 | weeks flagged after: 23 of 24
-    mean recall before 0.980 -> after 0.982; mean F1 0.824 -> 0.715
-[3] champion (not retrained)           on the shifted weeks: precision 0.566 recall 0.981 F1 0.718
-[3] retrained with the new spelling    on the shifted weeks: precision 0.692 recall 0.974 F1 0.809
-    champion   on the UNshifted weeks (retraining must not hurt them): F1 0.825
+    mean recall before 0.981 -> after 0.983; mean F1 0.820 -> 0.719
+[3] champion (not retrained)           on the shifted weeks: precision 0.569 recall 0.982 F1 0.721
+[3] retrained with the new spelling    on the shifted weeks: precision 0.690 recall 0.974 F1 0.808
+    champion   on the UNshifted weeks (retraining must not hurt them): F1 0.821
     retrained  on the UNshifted weeks (retraining must not hurt them): F1 0.830
 ```
 
@@ -402,23 +436,24 @@ reference: 43953 validation comments, vocabulary of 29738 words, threshold 0.14
 
 ### خواندن نتیجه
 
-- **قبل از هفته‌ی 30** همه‌چیز آرام است: PSI حدود 0.005 تا 0.014، OOV حدود 0.01، و هیچ هشدار الکی‌ای نداریم.
-  - F1 هفتگی حتی بدون drift نوسان دارد. هفته‌ی 20 فقط 0.771 است.
+- **قبل از هفته‌ی 30** همه‌چیز آرام است: PSI حدود 0.004 تا 0.014، OOV حدود 0.01 (برابر مرجع validation)، و هیچ هشدار الکی‌ای نداریم.
+  - F1 هفتگی حتی بدون drift نوسان دارد. هفته‌ی 20 فقط 0.774 است.
   - دلیلش این است که سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10)، و [precision](../12-glossary.md#term-precision) به سهم کلاس‌ها حساس است.
   - برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.
-- **از هفته‌ی 30** PSI ناگهان به بازه‌ی 1.3 تا 2.0 می‌رسد. این بسیار بالاتر از 0.25 است که «تغییر بزرگ» حساب می‌شود. سهم OOV هم دو برابر می‌شود (0.021).
+- **از هفته‌ی 30** PSI ناگهان حدود 1.0 تا 1.1 می‌شود. این بسیار بالاتر از 0.25 است که «تغییر بزرگ» حساب می‌شود.
+  - سهم OOV تقریباً تکان نمی‌خورد (0.010 تا 0.012). دلیلش این است که «aali» و «khob» به شکل لاتین هم در داده‌ی آموزش بوده‌اند و برای مدل «ناشناخته» نیستند، فقط نادرند («aali» در داده‌ی آموزش 21 بار آمده و «عالی» 57809 بار). این هم درس است: OOV اینجا این drift را نمی‌گیرد و PSI می‌گیرد. برای همین قاعده‌ی هشدار هر دو را دارد.
   - اولین هشدار طبق قاعده‌ی «دو هفته‌ی پشت‌سرهم» در هفته‌ی 31 صادر می‌شود. یعنی با یک هفته تأخیر نسبت به شروع تغییر. این قیمت جلوگیری از هشدار الکی است.
   - بعد از آن 23 هفته از 24 هفته هشدار فعال است.
 - **اثر روی کیفیت** (با برچسب‌هایی که دیرتر می‌رسند):
-  - recall تقریباً ثابت می‌ماند (0.980 و بعد 0.982).
-  - [precision](../12-glossary.md#term-precision) سقوط می‌کند (0.566).
-  - F1 [میانگین](../12-glossary.md#term-mean) از 0.824 به 0.715 می‌رسد.
+  - recall تقریباً ثابت می‌ماند (0.981 و بعد 0.983).
+  - [precision](../12-glossary.md#term-precision) سقوط می‌کند (0.569).
+  - F1 [میانگین](../12-glossary.md#term-mean) از 0.820 به 0.719 می‌رسد.
   - علت محتمل (فرضیه، چون آن را جداگانه اندازه نگرفته‌ایم): «عالی» و «خوب» قبلاً قوی‌ترین نشانه‌های مثبت بودند و حالا برای مدل ناشناخته‌اند. پس نظرهای مثبت دیگر به‌اندازه‌ی قبل از threshold پایین نمی‌مانند و بیشتر آن‌ها بی‌دلیل به پشتیبانی می‌رسند.
   - این همان خرابی ساکت است که بدون مانیتورینگ ماه‌ها پنهان می‌ماند: recall سالم است و فقط صف پشتیبانی پر از نظرهای بی‌مورد می‌شود.
 - **تصمیم [retrain](../12-glossary.md#term-retrain):**
   - نسخه‌ی بازنویسی‌شده‌ی 30٪ از نظرهای قدیمی را با املای جدید به داده‌ی آموزش اضافه می‌کنیم. به این کار [augmentation](../12-glossary.md#term-augmentation) می‌گویند: ساختن مثال‌های تازه از مثال‌های موجود.
-  - بعد دوباره آموزش می‌دهیم. F1 روی هفته‌های تغییریافته از 0.718 به 0.809 می‌رسد.
-  - روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.825).
+  - بعد دوباره آموزش می‌دهیم. F1 روی هفته‌های تغییریافته از 0.721 به 0.808 می‌رسد.
+  - روی هفته‌های بدون تغییر هم بدتر نمی‌شود (0.830 در برابر 0.821).
   - پس در این سناریو retrain می‌ارزد. ولی قبل از انتشار باید همان مسیر بخش اول (قاعده‌ی promotion و shadow) را طی کند.
 
 <a id="sec-5"></a>

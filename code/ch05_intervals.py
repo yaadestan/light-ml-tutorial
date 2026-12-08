@@ -26,8 +26,8 @@ warnings.filterwarnings("ignore")
 C = CONFIGS["pm25"]
 H, STEP = C["H"], C["STEP"]
 LEVEL = 80
-LAG = H // STEP
-MIN_FINISHED = 12   # the first evaluated window needs at least 12 finished windows (84 errors)
+LAG = math.ceil(H / STEP)   # window i is finished at cutoff_j when cutoff_i + H <= cutoff_j, i.e. j - i >= H / STEP
+MIN_FINISHED = 12   # the loop starts at j = MIN_FINISHED + LAG, so the first evaluated window has 13 finished windows (91 errors)
 RECENT = 12
 
 

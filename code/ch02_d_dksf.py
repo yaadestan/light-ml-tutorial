@@ -70,7 +70,9 @@ print(classification_report(test.label, pred, target_names=NAMES, digits=3))
 # Choose the threshold on VALIDATION: the lowest one giving >= 90% accuracy on answered comments.
 pv = norm_model.predict_proba(val.norm)
 top_v, ok_v = pv.max(axis=1), norm_model.classes_[pv.argmax(axis=1)] == val.label.to_numpy()
-t_star = next(t for t in np.arange(0.4, 1.0, 0.01) if ok_v[top_v >= t].mean() >= 0.90)
+t_star = next((t for t in np.arange(0.4, 1.0, 0.01) if (top_v >= t).any() and ok_v[top_v >= t].mean() >= 0.90), None)
+if t_star is None:  # no threshold reaches the target: stop with a clear message
+    raise SystemExit("no threshold gives >= 90% accuracy on validation; lower the target or improve the model")
 print(f"threshold chosen on validation: {t_star:.2f}")
 
 top = proba.max(axis=1)

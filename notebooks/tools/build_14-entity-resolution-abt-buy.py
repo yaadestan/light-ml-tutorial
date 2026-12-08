@@ -105,9 +105,14 @@ b_pos = {int(i): k for k, i in enumerate(buy.id)}
 a_codes = {int(i): model_codes(t) for i, t in zip(abt.id, abt.name)}
 b_codes = {int(i): model_codes(t) for i, t in zip(buy.id, buy.name)}
 
+cand_list = list(cand)
+a_idx = np.array([a_pos[a] for a, _ in cand_list])
+b_idx = np.array([b_pos[b] for _, b in cand_list])
+cosine = np.asarray(A[a_idx].multiply(B[b_idx]).sum(axis=1)).ravel()   # all candidate pairs at once
+
 best = {}   # abt id -> (score, buy id)
-for a, b in cand:
-    s = 100 * float((A[a_pos[a]] @ B[b_pos[b]].T).toarray()[0, 0])
+for (a, b), cos in zip(cand_list, cosine):
+    s = 100 * float(cos)
     if a_codes[a] & b_codes[b]:
         s += 50
     if a not in best or s > best[a][0]:
@@ -154,8 +159,10 @@ md("""### مقایسه‌ی چهار روش خوشه‌بندی
 code('''def cluster(similarity, t, method):
     if method == "components":
         return connected_components(coo_matrix(similarity >= t), directed=False)[1]
+    dist = np.clip(1 - similarity, 0, None)  # rounding can give -1e-16; zero diagonal as in part C
+    np.fill_diagonal(dist, 0)
     return AgglomerativeClustering(n_clusters=None, metric="precomputed", linkage="average",
-                                   distance_threshold=1 - t).fit(1 - similarity).labels_
+                                   distance_threshold=1 - t).fit(dist).labels_
 
 rows, best_c = [], None
 for label, similarity, method in [("components, text only", sim, "components"),

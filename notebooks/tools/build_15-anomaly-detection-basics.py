@@ -102,7 +102,7 @@ md("""### گام ۸: قاعده‌ی قابل‌استقرار، بدون برچ
 code("""
 out = []
 for name, fn in dets.items():
-    thr = float(np.quantile(fn(calib), BUDGET))
+    thr = float(np.nanquantile(fn(calib), BUDGET))
     n_alerts = len(merge_alerts(test.timestamp[fn(test) > thr]))
     out.append({"detector": name, "thr": round(thr, 2), "false alerts/week": round(n_alerts / weeks, 2)})
 pd.DataFrame(out).set_index("detector")
@@ -114,7 +114,7 @@ code("""
 # TODO: change the spike size and recompute recall for detector D
 size = 80   # try 50
 fn = dets["D robust z, month x hour"]
-thr = float(np.quantile(fn(calib), BUDGET))
+thr = float(np.nanquantile(fn(calib), BUDGET))
 inj, spans = inject(test, 1, size, n=40, seed=SEED)
 print("recall:", recall(merge_alerts(inj.timestamp[fn(inj) > thr]), spans))
 """),

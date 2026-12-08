@@ -161,6 +161,8 @@ def nice_ceiling(x: float) -> float:
 
     The step is the largest 1/2/5 * 10^k that is <= x/10, so we overshoot by at most ~10%.
     """
+    if not np.isfinite(x):  # NaN would otherwise crash deep inside (empty max()); fail early and clearly
+        raise ValueError(f"nice_ceiling needs a finite number, got {x!r}")
     if x <= 0:
         return 0.0
     raw = x / 10
@@ -168,6 +170,18 @@ def nice_ceiling(x: float) -> float:
     base = raw / 10**exp  # in [1, 10)
     step = max(m for m in (1, 2, 5) if m <= base + 1e-12) * 10**exp
     return float(np.ceil(x / step - 1e-9) * step)
+
+
+def checked_quantile(values, q: float) -> float:
+    """np.quantile that refuses an empty slice (numpy raises a cryptic IndexError there).
+
+    An empty window happens at the start of a walk-forward run or when a filter removes every row.
+    """
+    arr = np.asarray(values, dtype=float)
+    arr = arr[~np.isnan(arr)]
+    if arr.size == 0:
+        raise ValueError("no history to take a quantile of (empty window)")
+    return float(np.quantile(arr, q))
 ```
 
 ```python
@@ -347,7 +361,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ch07_nice import nice_ceiling  # noqa: E402
+from ch07_nice import checked_quantile, nice_ceiling  # noqa: E402
 from ch07_pm25 import MIN_HOURS, load_daily  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -378,13 +392,13 @@ def month_distance(a: int, b: int) -> int:
 def same_season(hist: pd.Series, month: int, q: float) -> float:
     """Quantile of the history days that lie within +-1 calendar month of `month`."""
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 
 def rolling_level(day: pd.Timestamp, window_days: int, seasonal: bool) -> float:
     """Walk-forward: only days strictly BEFORE `day`, from the last `window_days` days."""
     hist = pm[(pm.index < day) & (pm.index >= day - pd.Timedelta(days=window_days))].dropna()
-    return same_season(hist, day.month, TARGET) if seasonal else float(np.quantile(hist, TARGET))
+    return same_season(hist, day.month, TARGET) if seasonal else checked_quantile(hist, TARGET)
 
 
 z = stats.norm.ppf(TARGET)
@@ -510,6 +524,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from ch07_nice import checked_quantile
 from common import dataset_dir
 
 FOLDER = dataset_dir("household-power")  # data/household-power/ (downloaded + SHA-256 checked)
@@ -547,7 +562,7 @@ def build_weekly() -> pd.DataFrame:
 def rolling_p(series: pd.Series, test_index: pd.DatetimeIndex, q: float, window: int) -> np.ndarray:
     """Walk-forward: for each test week use only the `window` weeks BEFORE it
     (earlier test weeks count as history once they have happened)."""
-    return np.array([np.quantile(series[series.index < t].tail(window), q) for t in test_index])
+    return np.array([checked_quantile(series[series.index < t].tail(window), q) for t in test_index])
 ```
 
 ```python
@@ -562,7 +577,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ch07_nice import nice_ceiling
+from ch07_nice import checked_quantile, nice_ceiling
 from ch07_weekly import CATS, TARGET, build_weekly, rolling_p
 
 weekly = build_weekly()
@@ -581,7 +596,7 @@ def month_distance(a: int, b: int) -> int:
 def p_seasonal(hist: pd.Series, month: int, q: float) -> float:
     """Quantile using only history weeks within +-1 calendar month of `month`."""
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 
 def methods(hist: pd.Series, test_index: pd.DatetimeIndex) -> dict[str, np.ndarray]:
@@ -700,17 +715,19 @@ First 5 test weeks, water_heater_ac:
 
 ### تحلیل صادقانه‌ی نتیجه
 
-ستون‌ها: `exceed_rate` نرخ عبور در 42 هفته‌ی تست، `avg_budget` میانگین بودجه‌ی پیشنهادی، و `slack_pct` اینکه بودجه چند درصد بالاتر از مصرف واقعی بوده است (اتلاف یا گشادی). هدف 20٪ است و خطای استاندارد آن با 42 هفته حدود 0.06 است. پس نرخ‌هایی تقریباً بین 0.08 و 0.32 (دو خطای استاندارد دور از هدف) همه «سازگار با هدف» هستند و بیش از این نمی‌شود ادعا کرد.
+ستون‌ها: `exceed_rate` نرخ عبور در 42 هفته‌ی تست، `avg_budget` میانگین بودجه‌ی پیشنهادی، و `slack_pct` اینکه بودجه چند درصد بالاتر از مصرف واقعی بوده است (گشادی بودجه). هدف 20٪ است و خطای استاندارد آن با 42 هفته حدود 0.06 است. پس نرخ‌هایی تقریباً بین 0.08 و 0.32 (دو خطای استاندارد دور از هدف) همه «سازگار با هدف» هستند و بیش از این نمی‌شود ادعا کرد.
+
+**درباره‌ی نام `slack_pct`:** این عدد «گشادی» است، نه «اتلاف». سقفی که با هدف 80٪ ساخته می‌شود روی داده‌ی چوله‌به‌راست (دنباله‌ی بلند سمت بالا) به‌طور طبیعی از میانگین مصرف بالاتر است؛ حتی یک پیش‌بینی کاملِ P80 هم `slack_pct` مثبت دارد، چون سقف باید 80٪ هفته‌ها را بپوشاند و میانگین را نه. پس عدد را با روش‌های دیگر مقایسه کن، نه با صفر.
 
 1. **میانگین به‌عنوان بودجه شکست می‌خورد:** برای `water_heater_ac` در 71.4٪ هفته‌ها از آن عبور می‌شود (بسیار بیشتر از 20٪)؛ برای `kitchen` 31٪ است که مرزی است.
-2. **تغییر سطح در 2010:** مصرف `water_heater_ac` از میانگین 62.74 (2007 تا 2009) به 73.16 (2010) رفت و `other` از 95.41 به 83.72 افتاد. روش‌های ثابت در آبگرمکن بیش از حد عبور می‌کنند (`P80 (all weeks)`: 0.476) و در بقیه بیش از حد گشادند (برای `other`: نرخ عبور 0.000 با 54٪ اتلاف). این همان **[drift](12-glossary.md#term-data-drift)** است: توزیع آینده با گذشته فرق کرد. همین الگو را روی PM2.5 هم دیدیم.
-3. **روش «همان فصل» نتیجه‌ی مخلوط داد:** در `other` اتلاف را از 54٪ به 30٪ رساند، ولی در آبگرمکن/AC جلوی تغییر سطح را نگرفت (0.524).
-4. **روش rolling (52 هفته‌ی اخیر) بهتر با هدف می‌خواند:** نرخ عبور: آشپزخانه 0.167، رختشویی‌خانه 0.214، آبگرمکن/AC 0.262، سایر 0.119؛ چون خودش را با سطح تازه تطبیق می‌دهد. اتلافش در آشپزخانه و رختشویی‌خانه 41٪ و 29٪ است، در برابر 54 تا 64٪ برای روش‌های ثابتِ مبتنی بر quantile یا انحراف معیار.
+2. **تغییر سطح در 2010:** مصرف `water_heater_ac` از میانگین 62.74 (2007 تا 2009) به 73.16 (2010) رفت و `other` از 95.41 به 83.72 افتاد. روش‌های ثابت در آبگرمکن بیش از حد عبور می‌کنند (`P80 (all weeks)`: 0.476) و در بقیه بیش از حد گشادند (برای `other`: نرخ عبور 0.000 با 54٪ گشادی). این همان **[drift](12-glossary.md#term-data-drift)** است: توزیع آینده با گذشته فرق کرد. همین الگو را روی PM2.5 هم دیدیم.
+3. **روش «همان فصل» نتیجه‌ی مخلوط داد:** در `other` گشادی را از 54٪ به 30٪ رساند، ولی در آبگرمکن/AC جلوی تغییر سطح را نگرفت (0.524).
+4. **روش rolling (52 هفته‌ی اخیر) بهتر با هدف می‌خواند:** نرخ عبور: آشپزخانه 0.167، رختشویی‌خانه 0.214، آبگرمکن/AC 0.262، سایر 0.119؛ چون خودش را با سطح تازه تطبیق می‌دهد. گشادی‌اش در آشپزخانه و رختشویی‌خانه 41٪ و 29٪ است، در برابر 54 تا 64٪ برای روش‌های ثابتِ مبتنی بر quantile یا انحراف معیار.
 5. **گرد کردن** فقط نرخ عبور را کم می‌کند (مثلاً `other` از 0.119 به 0.071) و بودجه‌ی میانگین را کمی بالا می‌برد.
 
 در خروجی آخر (5 هفته‌ی اول تست) هفته‌ی منتهی به 17 ژانویه 2010 نیست، چون کمتر از 95٪ دقیقه‌هایش اندازه‌گیری شده بود و کنار گذاشته شد (فقط 69٪ دقیقه‌هایش مقدار داشت). به همین ترتیب از 48 هفته‌ی 2010 (داده در پایان نوامبر 2010 تمام می‌شود) 6 هفته‌ی ناقص حذف شد و 42 هفته ماند. دقت کن که در همین 5 هفته، از هفته‌ی دوم به بعد مصرف واقعی هر هفته از بودجه‌ی 85 بالاتر است (92.9 و 104.9 و 114.0 و 122.4)؛ نمونه‌ای از تغییر سطح در عمل.
 
-**جمع‌بندی عملی:** (الف) سطح یا بودجه را از یک پنجره‌ی اخیر بساز، نه از کل تاریخچه. (ب) نرخ عبور را همیشه روی داده‌ی بعدی پایش کن، چون اولین نشانه‌ی [drift](12-glossary.md#term-drift) همین است. (ج) اتلاف را هم گزارش کن، وگرنه «سقف بی‌نهایت» هم نرخ عبور صفر دارد! (د) اگر فصل‌ها قوی‌اند (مثل PM2.5)، «همان فصل در چند سال اخیر» را امتحان کن.
+**جمع‌بندی عملی:** (الف) سطح یا بودجه را از یک پنجره‌ی اخیر بساز، نه از کل تاریخچه. (ب) نرخ عبور را همیشه روی داده‌ی بعدی پایش کن، چون اولین نشانه‌ی [drift](12-glossary.md#term-drift) همین است. (ج) گشادی را هم گزارش کن، وگرنه «سقف بی‌نهایت» هم نرخ عبور صفر دارد! (د) اگر فصل‌ها قوی‌اند (مثل PM2.5)، «همان فصل در چند سال اخیر» را امتحان کن.
 
 > **محدودیت:** این فقط یک خانوار است و 42 هفته تست. «rolling بهتر است» یک شاهد است، نه قانون. در پروژه‌ی واقعی چند سری را با هم ارزیابی کن.
 
@@ -720,7 +737,7 @@ First 5 test weeks, water_heater_ac:
 
 - **همیشه روی آینده:** نرخ عبور را هرگز روی همان داده‌ای که quantile از آن ساخته شد حساب نکن.
 - **walk-forward** برای روش‌هایی که با زمان به‌روز می‌شوند.
-- **دو معیار با هم:** نرخ عبور (کمتر یا بیشتر از هدف؟) و اتلاف (آیا گشاد نیست؟). معیار رسمی که این دو را یکجا می‌سنجد **[pinball loss](12-glossary.md#term-pinball-loss)** است (برای مدل‌های quantile)؛ اینجا فقط نامش را می‌آوریم.
+- **دو معیار با هم:** نرخ عبور (کمتر یا بیشتر از هدف؟) و گشادی (آیا گشاد نیست؟). معیار رسمی که این دو را یکجا می‌سنجد **[pinball loss](12-glossary.md#term-pinball-loss)** است (برای مدل‌های quantile)؛ فرمولش پایین همین بخش است.
 - **بدترین ماه یا بدترین گروه را هم گزارش کن،** نه فقط نرخ کلی. نرخ کلی خوب می‌تواند الگوی فصلی بد را پنهان کند.
 - **عدم‌قطعیت:** با `n` مشاهده‌ی مستقل، خطای استاندارد نرخ تقریباً `sqrt(p * (1 - p) / n)` است. اگر مشاهده‌ها به هم وابسته باشند (مثل روزهای پشت‌سرهم)، بزرگ‌تر است.
 
@@ -729,6 +746,19 @@ First 5 test weeks, water_heater_ac:
 ![شکل pinball loss برای q برابر 0.5، 0.8 و 0.9؛ سقفی که میانگین این زیان را کمینه می‌کند همان P80 است](figures/ch07_pinball.png)
 
 <div dir="rtl">
+
+pinball loss برای یک پیش‌بینی `p` از سطح `q` و مقدار واقعی `y` این است:
+
+</div>
+
+```text
+loss = q * (y - p)        اگر y >= p   (کم‌پیش‌بینی کردی)
+loss = (1 - q) * (p - y)  اگر y < p    (زیاده‌پیش‌بینی کردی)
+```
+
+<div dir="rtl">
+
+مثال با `q = 0.8` و `p = 50`: اگر `y = 60` باشد زیان `0.8 * 10 = 8` است، و اگر `y = 40` باشد `0.2 * 10 = 2`. کم‌پیش‌بینی چهار برابر گران‌تر است، و همین باعث می‌شود میانگین زیان در P80 کمینه شود (شکل بالا).
 
 <a id="sec-7"></a>
 

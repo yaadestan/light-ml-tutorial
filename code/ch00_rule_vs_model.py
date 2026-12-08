@@ -9,6 +9,7 @@ import re
 import sys
 import time
 from collections import Counter
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -23,7 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles: print Persian safe
 
 def normalize(text: str) -> str:
     """Minimal Persian normalization: Arabic ي/ك -> ی/ک, ZWNJ -> space, collapse spaces."""
-    text = text.replace("ي", "ی").replace("ك", "ک").replace("‌", " ")
+    text = text.replace("ي", "ی").replace("ك", "ک").replace("\u200c", " ")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -32,11 +33,11 @@ def load():
     te = pd.read_parquet(common.dataset_file("dksf-sentiment", "test.parquet"))
     for d in (tr, te):
         d["text"] = d["text"].map(normalize)
-    tr = tr.drop_duplicates("text")
-    te = te.drop_duplicates("text")
+    # Keep only negative/positive rows BEFORE dropping duplicates: otherwise a text that appears
+    # once as neutral (2) and once as negative (0) could keep only the neutral copy and vanish.
+    tr = tr[tr["label"].isin([0, 1])].drop_duplicates("text")
+    te = te[te["label"].isin([0, 1])].drop_duplicates("text")
     te = te[~te["text"].isin(set(tr["text"]))]  # no test text may appear in train (leakage)
-    tr = tr[tr["label"].isin([0, 1])]
-    te = te[te["label"].isin([0, 1])]
     return tr.reset_index(drop=True), te.reset_index(drop=True)
 
 
@@ -45,9 +46,23 @@ NEG_WORDS = ["افتضاح", "بد", "ضعیف", "نخرید", "زباله", "پ
 POS_WORDS = ["عالی", "خوب", "راضی", "عالیه", "پیشنهاد"]
 
 
+@lru_cache(maxsize=None)
+def _keyword_regex(words: tuple):
+    return re.compile("|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)))
+
+
+def count_hits(words, text: str) -> int:
+    """Number of keyword occurrences in `text`, each piece of text counted once.
+
+    Plain `w in text` for every word would count "بدتر" twice (it contains "بد" and is also in
+    the list). One regex, longest word first, matches left to right without overlaps.
+    """
+    return len(_keyword_regex(tuple(words)).findall(text))
+
+
 def rule_predict(text: str) -> int:
-    neg = sum(w in text for w in NEG_WORDS)
-    pos = sum(w in text for w in POS_WORDS)
+    neg = count_hits(NEG_WORDS, text)
+    pos = count_hits(POS_WORDS, text)
     return 1 if pos > neg else 0  # ties go to 0 (negative)
 
 

@@ -31,6 +31,7 @@ md("""
 - طول متن و نام برچسب را اضافه می‌کنیم.
 - فیلتر: نظرهای منفیِ بلندتر از ۳۰۰ حرف.
 - ببین: هر دو کتابخانه یک عدد می‌دهند.
+- به‌جای `and` / `or` / `not` از `&` / `|` / `~` استفاده کن و هر مقایسه را در پرانتز بگذار (`&` از `==` قوی‌تر است).
 """),
 code("""
 pdf["n_chars"] = pdf["text"].str.len()
@@ -43,6 +44,15 @@ pldf = pldf.with_columns(
 )
 long_neg_pl = pldf.filter((pl.col("label") == 0) & (pl.col("n_chars") > 300))
 print("long negative reviews: pandas", len(long_neg_pd), "| polars", long_neg_pl.height)
+
+# `and` / `or` / `not` do not work on whole columns: use & | ~ and parenthesise EVERY comparison
+try:
+    pdf[(pdf["label"] == 0) and (pdf["n_chars"] > 300)]
+except ValueError as err:
+    print("`and` on columns fails:", str(err).split(".")[0])
+neg_or_long = pdf[(pdf["label"] == 0) | (pdf["n_chars"] > 300)]
+not_long_neg = pdf[~((pdf["label"] == 0) & (pdf["n_chars"] > 300))]
+print("negative OR long:", len(neg_or_long), "| all rows except long negatives:", len(not_long_neg))
 """),
 md("""
 ### قدم ۳: groupby و aggregate
@@ -100,6 +110,7 @@ md("""
 - `scan_parquet` یک query plan می‌سازد و یک‌بار اجرا می‌کند.
 """),
 code("""
+# polars group_by_dynamic / rolling_* assume the time column is sorted and do NOT sort it for you
 bl = pl.read_csv(day, try_parse_dates=True).select("dteday", "cnt").sort("dteday")
 monthly_pl = bl.group_by_dynamic("dteday", every="1mo").agg(pl.col("cnt").sum())
 assert monthly.head(3).tolist() == monthly_pl.head(3)["cnt"].to_list()

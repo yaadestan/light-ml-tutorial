@@ -1,4 +1,4 @@
-"""Chapter 00a, part D: matplotlib. Saves PNGs to outputs/ (headless, no window).
+"""Chapter 00a, part D: matplotlib. Saves the PNG to figures/ (headless, no window).
 Run:  uv run python code/ch00a_d_plot.py
 """
 import matplotlib
@@ -19,6 +19,8 @@ axes[0].legend()
 bike.groupby(bike.index.day_of_week).median().plot.bar(ax=axes[1])
 axes[1].set_title("Median by weekday (0=Monday)")
 fig.tight_layout()
-path = common.out_dir() / "ch00a_bike.png"
+fig_dir = common.ROOT / "figures"  # tracked folder, so the chapter image also shows on the web
+fig_dir.mkdir(exist_ok=True)
+path = fig_dir / "ch00a_bike.png"
 fig.savefig(path, dpi=110)
 print("saved:", path.name, "| bytes > 10000:", path.stat().st_size > 10_000)

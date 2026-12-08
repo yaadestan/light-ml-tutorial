@@ -5,6 +5,8 @@ The decision at origin j uses ONLY windows that were fully observed at that time
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -16,15 +18,16 @@ K = 8          # how many finished windows the gate looks at (8 weeks = 56 days)
 MIN_K = 4      # fewer finished windows than this -> warm-up, do not show
 MARGIN = 0.95  # candidate must be at least 5% better than the baseline
 H, STEP = CONFIGS["pm25"]["H"], CONFIGS["pm25"]["STEP"]
-LAG = H // STEP  # 1 -> window j-1 is the newest finished one
+LAG = math.ceil(H / STEP)  # windows between "finished" and "now": 1 -> window j-1 is the newest finished one
 
 
-def run_gate(cv: pd.DataFrame, candidate: str, k: int = K, margin: float = MARGIN) -> pd.DataFrame:
+def run_gate(cv: pd.DataFrame, candidate: str, k: int = K, margin: float = MARGIN, lag: int = LAG) -> pd.DataFrame:
+    # `lag` follows the dataset's own H and STEP (the default is the pm25 config); never reuse it for another H/STEP
     cutoffs = sorted(cv.cutoff.unique())
     per_window = {c: cv[cv.cutoff == c] for c in cutoffs}
     rows = []
     for j, c in enumerate(cutoffs):
-        finished = cutoffs[max(0, j - LAG - k + 1) : max(0, j - LAG + 1)]
+        finished = cutoffs[max(0, j - lag - k + 1) : max(0, j - lag + 1)]
         warmup = len(finished) < MIN_K
         if warmup:                     # not enough evidence yet -> do not show
             show = False

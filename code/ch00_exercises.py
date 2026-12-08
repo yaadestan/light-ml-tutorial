@@ -8,8 +8,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 
 import common
-from ch00_rule_vs_model import (NEG_WORDS, POS_WORDS, fit_lexicon, lexicon_predict, load,
-                                rule_predict)
+from ch00_rule_vs_model import (NEG_WORDS, POS_WORDS, count_hits, fit_lexicon, lexicon_predict,
+                                load, rule_predict)
 
 sys.stdout.reconfigure(encoding="utf-8")
 tr, te = load()
@@ -25,7 +25,7 @@ print(f"lexicon accuracy with punctuation stripped: {accuracy_score(y, p):.3f} (
 
 print("--- Exercise 2: rule that abstains on ties ---")
 def pos_neg(t):
-    return sum(w in t for w in POS_WORDS), sum(w in t for w in NEG_WORDS)
+    return count_hits(POS_WORDS, t), count_hits(NEG_WORDS, t)
 
 decided = np.array([pos_neg(t)[0] != pos_neg(t)[1] for t in te["text"]])
 pr = np.array([rule_predict(t) for t in te["text"]])

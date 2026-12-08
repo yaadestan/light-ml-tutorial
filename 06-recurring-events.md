@@ -565,7 +565,10 @@ from scipy import stats
 
 
 def predict_gap(past_gaps: np.ndarray) -> tuple[float, float]:
-    """Return (typical gap = median, share of past gaps within the tolerance)."""
+    """Return (typical gap = median, share of past gaps within the tolerance).
+
+    Unlike `cadence_stats` it has no MIN_PERIOD_DAYS rule: the benchmark scores every gap.
+    """
     period = float(np.median(past_gaps))
     sigma = float(stats.median_abs_deviation(past_gaps, scale="normal"))
     tol = min(max(2.0, 2 * sigma), max(2.0, 0.25 * period))
@@ -578,6 +581,8 @@ def walk_forward(events: pd.DataFrame, keys: list[str], min_past_gaps: int = 3) 
 
     `events` has one row per (group, day) and a datetime column `day`.
     """
+    # Time order is part of the contract: sort here so an unsorted log cannot leak the future.
+    events = events.sort_values("day", kind="stable")
     # Drop the (many) groups that are too short BEFORE looping: iterating 900k tiny groups is slow.
     long_enough = events.groupby(keys)["day"].transform("size") >= min_past_gaps + 2
     rows = []
@@ -615,7 +620,7 @@ target  = gaps[3]  = 7
 
 <div dir="rtl">
 
-پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از `min_past_gaps + 2 = 5` «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود. همین شرط را `groupby(keys)["day"].transform("size")` اعمال می‌کند: `transform` نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. `predict_gap` همان منطق تلورانس را دارد که در `cadence_stats` دیدی.
+پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از `min_past_gaps + 2 = 5` «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود. همین شرط را `groupby(keys)["day"].transform("size")` اعمال می‌کند: `transform` نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. `predict_gap` همان منطق تلورانس را دارد که در `cadence_stats` دیدی. فقط شرط `MIN_PERIOD_DAYS = 5` را ندارد: اینجا هر فاصله را می‌سنجیم، حتی اگر دوره‌ی پیش‌بینی‌شده کمتر از 5 روز باشد. `walk_forward` خودش ردیف‌ها را بر اساس `day` مرتب می‌کند، چون `np.diff` فقط روی روزهای مرتب معنا دارد.
 
 </div>
 
@@ -687,16 +692,16 @@ def score(frame: pd.DataFrame, pred) -> tuple[float, float]:
 print("\nTEST period (median absolute error in days, hit rate within +-7 days):")
 for name, pred in [("global median gap", global_gap), ("previous gap", test.prev_gap),
                    ("pair median gap", test.pair_median)]:
-    mae, hit = score(test, pred)
-    print(f"  {name:<18} median |error| = {mae:5.1f}   hit rate = {hit:.3f}")
+    med_err, hit = score(test, pred)
+    print(f"  {name:<18} median |error| = {med_err:5.1f}   hit rate = {hit:.3f}")
 
 # ---- 3. does the regularity score (the gate) carry real signal? ---------------------------
 print("\nTEST: pair-median method, by share of on-time past gaps:")
 bins = pd.cut(test.share, [-0.01, 0.2, 0.4, 0.6, 0.8, 1.0])
 for interval, sub in test.groupby(bins, observed=True):
-    mae, hit = score(sub, sub.pair_median)
+    med_err, hit = score(sub, sub.pair_median)
     hit_global = score(sub, global_gap)[1]
-    print(f"  share {str(interval):<12} n={len(sub):>5}  median |error| = {mae:5.1f}  hit rate = {hit:.3f}"
+    print(f"  share {str(interval):<12} n={len(sub):>5}  median |error| = {med_err:5.1f}  hit rate = {hit:.3f}"
           f"   (global gap: {hit_global:.3f})")
 
 # ---- 4. choose the gate threshold on DEV only, then look at TEST once -----------------------
@@ -1008,10 +1013,11 @@ quantity (n=2839 pairs that bought): within 25% of actual -> median-of-history 0
 
 ## چرا دو داده، دو نتیجه؟
 
-روی اسنپ‌فود gate کار کرد و روی Online Retail نکرد. این تناقض نیست؛ دو آزمایش سه تفاوت دارند که دست‌کم بخشی از ماجرا را توضیح می‌دهند (اثر هر کدام را جداگانه آزمایش نکرده‌ایم، پس این‌ها فرضیه‌اند):
+روی اسنپ‌فود gate کار کرد و روی Online Retail نکرد. این تناقض نیست؛ دو آزمایش چند تفاوت دارند که دست‌کم بخشی از ماجرا را توضیح می‌دهند (اثر هر کدام را جداگانه آزمایش نکرده‌ایم، پس این‌ها فرضیه‌اند):
 
 - **شکل سؤال فرق داشت.** در اسنپ‌فود فقط فاصله‌هایی را امتحان کردیم که اتفاق افتادند؛ در Online Retail هر زوجی را که «باید» می‌خرید امتحان کردیم، حتی اگر هرگز نخرد (25٪ نخریدند).
 - **انتخاب آستانه فرق داشت.** در اسنپ‌فود آستانه را روی بخش `dev` جدا انتخاب کردیم و روی `test` نادیده سنجیدیم. در Online Retail همان آستانه‌ی 0.6 بخش شهود را بدون هیچ تنظیمی به کار بردیم.
+- **ارزیابی با cutoff ثابت سوگیری انتخاب دارد.** فقط زوج‌هایی شمرده می‌شوند که تاریخ پیش‌بینی‌شده‌شان در 60 روز بعد از cutoff افتاده؛ زوجی که «باید» پیش از cutoff خرید می‌کرد و نکرد (دوره‌ی کوتاه‌تر، آخرین خرید قدیمی) اصلاً شمرده نمی‌شود. فقط زوج‌هایی هم وارد می‌شوند که تا cutoff دست‌کم 5 روز خرید داشته‌اند، پس مشتری‌های تازه و کم‌خرید بیرون می‌مانند. عددها برای همین زیرمجموعه‌اند، نه برای همه‌ی مشتری‌ها؛ و با یک cutoff دیگر ممکن است کمی عوض شوند.
 - **ماهیت داده فرق داشت.** مشتری‌های یک رستوران احتمالاً عادت‌های منظم‌تری دارند؛ مشتری‌های عمده‌فروش بیشتر سفارش موردی می‌دهند.
 
 **درس‌ها:**

@@ -15,6 +15,7 @@ import plib  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")
 sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
 tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+te6 = te[te.rating == 6].copy()             # the ambiguous 6-star comments: read in part [2b], never used for the main numbers
 va, te = va[va.rating != 6].copy(), te[te.rating != 6].copy()
 T = 0.43                                    # the F1-best threshold found on validation in p03
 
@@ -26,7 +27,7 @@ print(f"model v1 on test: precision {P:.3f} recall {R:.3f} F1 {F:.3f} (n={len(te
 
 # ---- 1) which kinds of comment fail? --------------------------------------------------------------------------
 GROUPS = {"has a negator (نبود / نمی / نه / بدون)": r"\bنبود|\bنمی|\bنه\b|بدون",
-          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"پیک|ارسال|دیر|تاخیر|تحویل",
+          "talks about delivery (پیک / ارسال / دیر / تاخیر)": r"\bپیک|\bارسال|\bدیر\b|\bتاخیر|\bتحویل",
           "has a contrast word (ولی / اما / فقط)": r"\bولی\b|\bاما\b|\bفقط\b",
           "has Latin letters": r"[a-z]"}
 fn_rate = lambda d: float((d[d.y == 1].pred == 0).mean())
@@ -46,6 +47,20 @@ for r in fp.sample(10, random_state=plib.SEED).itertuples():
 print(f"    missed complaints: {len(fn)}; sample of 6:")
 for r in fn.sample(6, random_state=plib.SEED).itertuples():
     print(f"    {int(r.rating):2d} stars  p={r.p:.2f}  {r.norm[:95]}")
+
+# ---- 2b) the ambiguous 6-star comments that challenge 2 set aside: what does the model think of them? --------
+te6["p"] = m1.predict_proba(plib.featurize(te6.norm))[:, 1]
+te6["pred"] = (te6.p >= T).astype(int)
+neg_words = GROUPS["has a negator (نبود / نمی / نه / بدون)"]
+print(f"\n[2b] {len(te6)} test comments with 6 stars (official label 0, never used above)")
+print(f"    flagged as negative: {te6.pred.mean():.3f} at T={T} and {(te6.p >= 0.5).mean():.3f} at 0.50 "
+      f"| for comparison 8-star rows {te[te.rating == 8].pred.mean():.3f}, 4-star rows {te[te.rating == 4].pred.mean():.3f}")
+print(f"    share with a negator word: {te6.norm.str.contains(neg_words).mean():.3f} "
+      f"(8-star rows {te[te.rating == 8].norm.str.contains(neg_words).mean():.3f}, 4-star rows {te[te.rating == 4].norm.str.contains(neg_words).mean():.3f})")
+for title, part in (("flagged (p >= T)", te6[te6.pred == 1]), ("not flagged", te6[te6.pred == 0])):
+    print(f"    sample of 5 {title}:")
+    for r in part.sample(5, random_state=plib.SEED).itertuples():
+        print(f"      p={r.p:.2f}  {r.norm[:95]}")
 
 # ---- 2) a fix for contrast sentences: extra features for the words after the contrast word ----------
 contrast = te.norm.str.contains(GROUPS["has a contrast word (ولی / اما / فقط)"])

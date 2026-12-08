@@ -14,7 +14,7 @@ import pandas as pd
 from scipy import stats
 import matplotlib.pyplot as plt
 from IPython.display import Image
-from ch07_nice import nice_ceiling
+from ch07_nice import checked_quantile, nice_ceiling
 from ch07_pm25 import MIN_HOURS, load_daily
 
 TARGET = 0.90   # we want a level that ~10% of days exceed
@@ -59,12 +59,12 @@ def month_distance(a, b):
 def same_season(hist, month, q):
     # quantile of the history days within +-1 calendar month of `month`
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 def rolling_level(day, window_days, seasonal):
     # walk-forward: only days strictly BEFORE `day`
     hist = pm[(pm.index < day) & (pm.index >= day - pd.Timedelta(days=window_days))].dropna()
-    return same_season(hist, day.month, TARGET) if seasonal else float(np.quantile(hist, TARGET))
+    return same_season(hist, day.month, TARGET) if seasonal else checked_quantile(hist, TARGET)
 
 z = stats.norm.ppf(TARGET)
 levels = {

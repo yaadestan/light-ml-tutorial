@@ -76,7 +76,7 @@ md("""
 - `nice_ceiling` به نزدیک‌ترین مضرب ۱، ۲ یا ۵ ضربدر توان ده، **به بالا** رند می‌کند (حداکثر حدود ۱۰٪ بالاتر).
 """),
 code("""
-from ch07_nice import nice_ceiling
+from ch07_nice import checked_quantile, nice_ceiling
 pd.DataFrame({"value": [0.87, 3.2, 17.4, 53.2, 61.6, 94.0, 101.0, 1234.0]}).assign(nice=lambda d: d.value.map(nice_ceiling))
 """),
 md("""
@@ -108,7 +108,7 @@ def month_distance(a, b):
 def p_seasonal(hist, month, q):
     # quantile of history weeks within +-1 calendar month
     near = hist[[month_distance(m, month) <= 1 for m in hist.index.month]]
-    return float(np.quantile(near, q))
+    return checked_quantile(near, q)
 
 def budget_methods(hist, test_index):
     n = len(test_index)
@@ -185,7 +185,7 @@ for window in [13, 26]:        # TODO: add 52 and 104
 md("""
 ### جمع‌بندی
 - برای سقف و آستانه، quantile تجربی (با پنجره‌ی غلتان) از «میانگین + k انحراف» مقاوم‌تر است و دقیقاً هدف نرخ عبور را نشانه می‌رود.
-- همیشه دو چیز را با هم بسنج: نرخ عبور واقعی و اتلاف (گشادی بودجه)؛ pinball loss این دو را یکجا می‌سنجد.
+- همیشه دو چیز را با هم بسنج: نرخ عبور واقعی و گشادی (گشادی بودجه)؛ pinball loss این دو را یکجا می‌سنجد.
 - عدد نهایی را به بالا و «قشنگ» رند کن تا قابل‌گفتن باشد.
 
 قسمت بعد: [هشدار آلودگی هوای تهران با quantile](https://colab.research.google.com/github/yaadestan/light-ml-tutorial/blob/main/notebooks/24-quantile-alerts-pm25.ipynb)

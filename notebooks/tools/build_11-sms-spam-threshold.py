@@ -75,6 +75,8 @@ md("""### انتخاب t_hi: precision حداقل ۰٫۹۹
 - روی test فقط گزارش می‌کنیم."""),
 code('''prec, rec, thr = precision_recall_curve(val.y, p_val)
 ok = np.where(prec[:-1] >= 0.99)[0]   # prec has one more element than thr
+if ok.size == 0:  # no threshold reaches the precision target on validation
+    raise SystemExit("no threshold gives precision >= 0.99 on validation; lower the target or improve the model")
 t_hi = float(thr[ok[0]])
 p, r, n = precision_recall_at(test.y, p_test, t_hi)
 print(f"t_hi (validation) = {t_hi:.3f} -> test precision={p:.3f} recall={r:.3f} flagged={n}")

@@ -210,25 +210,25 @@ md("""### گام ۱۰: shadow deployment
 - «ترافیک زنده» = shard اعتبارسنجی که پیام‌به‌پیام پخش می‌شود."""),
 code("""champion = joblib.load(models_dir / "champion.joblib")
 challenger = joblib.load(models_dir / "challenger.joblib")
-reg = read_registry()
-thr = {h["version"]: h["threshold"] for h in reg["history"]}
-thr.setdefault("challenger", scores["challenger"][0])  # challenger was never promoted: use its val threshold
+thr = {name: scores[name][0] for name in ("champion", "challenger")}  # each model's own val threshold
 
 traffic = lib.load_split(folder, "val")
 log = []  # in production: an append-only table, written AFTER the response is sent
 for text, label in zip(traffic.text, traffic.label):
     answer = champion.predict_proba([text])[0, 1] >= thr["champion"]   # the only thing the user sees
     try:                                                              # shadow path must never break the main path
-        shadow = challenger.predict_proba([text])[0, 1] >= thr["challenger"]
+        shadow, ok = bool(challenger.predict_proba([text])[0, 1] >= thr["challenger"]), True
     except Exception:
-        shadow = None
-    log.append((bool(answer), shadow, int(label)))
-print("messages logged:", len(log))"""),
+        shadow, ok = False, False                                     # `ok` marks "no shadow answer"
+    log.append((bool(answer), shadow, ok, int(label)))
+failures = sum(1 for r in log if not r[2])
+log = [r for r in log if r[2]]  # compare only messages where the challenger answered
+print("messages logged:", len(log), "| shadow failures:", failures)"""),
 
 md("""### گام ۱۱: فقط اختلاف‌ها را نگاه کن
 - وقتی برچسب‌ها رسیدند، فقط پیام‌هایی که دو مدل نظر متفاوت دادند مهم‌اند.
 - روی آن‌ها چه کسی درست می‌گفت؟"""),
-code("""ans = np.array([r[0] for r in log]); sh = np.array([r[1] for r in log]); yy = np.array([r[2] for r in log])
+code("""ans = np.array([r[0] for r in log], dtype=bool); sh = np.array([r[1] for r in log], dtype=bool); yy = np.array([r[3] for r in log])
 d = ans != sh
 print("disagreement rate: %.3f" % d.mean())
 print("champion-only spam flags:", int((ans & ~sh).sum()), "| challenger-only flags:", int((~ans & sh).sum()))

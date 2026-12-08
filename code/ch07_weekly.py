@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from ch07_nice import checked_quantile
 from common import dataset_dir
 
 FOLDER = dataset_dir("household-power")  # data/household-power/ (downloaded + SHA-256 checked)
@@ -44,4 +45,4 @@ def build_weekly() -> pd.DataFrame:
 def rolling_p(series: pd.Series, test_index: pd.DatetimeIndex, q: float, window: int) -> np.ndarray:
     """Walk-forward: for each test week use only the `window` weeks BEFORE it
     (earlier test weeks count as history once they have happened)."""
-    return np.array([np.quantile(series[series.index < t].tail(window), q) for t in test_index])
+    return np.array([checked_quantile(series[series.index < t].tail(window), q) for t in test_index])

@@ -58,6 +58,7 @@ md("""### گام ۴: یک قاعده‌ی بدون برچسب برای همه
 code("""
 rows = []
 for name, fn in detectors.items():
+    # label-free rule: max score on the calibration slice (the slice must be clean, see the text)
     thr = float(np.max(fn(calib)))
     alerts = alerts_from_flags(test.loc[fn(test) > thr, "timestamp"])
     det, fa, delay = evaluate(alerts, windows)
@@ -89,7 +90,8 @@ code("""
 import json
 from common import dataset_file
 from ch04_f_nab_entities import SERIES, run
-windows_all = json.load(open(dataset_file("nab", "combined_windows.json")))
+with open(dataset_file("nab", "combined_windows.json"), encoding="utf-8") as fh:
+    windows_all = json.load(fh)
 rows = []
 for name in SERIES:
     det, n, fa, size = run(name, windows_all, window=288, thr=8, k=1)
