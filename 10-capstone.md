@@ -14,7 +14,7 @@
 
 یک فروشگاه آنلاین نظرات کاربران (مثل دیجی‌کالا و اسنپ‌فود) را دریافت می‌کند و می‌خواهد خودکار مسیرشان بدهد: نظر **منفی** برود به صف پشتیبانی، **مثبت** و **خنثی** خودکار بسته شود، و هر نظری که مدل مطمئن نیست برود به **بررسی انسانی** (`human_review`). نیازهای محصول: مدل کوچک باشد (داخل سرویس Node اجرا شود)، قابل‌توضیح باشد، و عددی که می‌دهیم صادقانه باشد.
 
-**داده:** [Digikala/SnappFood comments sentiment](https://huggingface.co/datasets/hezarai/sentiment-dksf) از `hezarai` روی Hugging Face؛ 28602 نظر [train](12-glossary.md#term-train-val-test) و 2315 نظر test با سه [برچسب](12-glossary.md#term-label): negative، positive، neutral. مجوز در صفحه‌ی مجموعه‌داده **ذکر نشده**؛ بنابراین فقط برای آموزش و تمرین استفاده کن، بازتوزیع نکن (پوشه‌ی `data/` هم در `.gitignore` است). فایل‌ها در قالب parquet (یک قالب فشرده‌ی جدول که `pandas` مستقیم می‌خواند) هستند. دانلود وقتی کد به آن‌ها نیاز دارد خودکار انجام می‌شود (تابع `common.dataset_file` در کد) و فایل‌ها در `data/dksf-sentiment/` می‌مانند.
+**داده:** [Digikala/SnappFood comments sentiment](https://huggingface.co/datasets/hezarai/sentiment-dksf) از `hezarai` روی Hugging Face؛ 28602 نظر [train](12-glossary.md#term-train-val-test) و 2315 نظر test با سه [برچسب](12-glossary.md#term-label): negative، positive، neutral. مجوز در صفحه‌ی مجموعه‌داده **ذکر نشده**؛ بنابراین از آن فقط برای یادگیری و تمرین استفاده کن و آن را جای دیگری منتشر نکن (پوشه‌ی `data/` هم در `.gitignore` است). فایل‌ها در قالب parquet (یک قالب فشرده‌ی جدول که `pandas` مستقیم می‌خواند) هستند. دانلود وقتی کد به آن‌ها نیاز دارد خودکار انجام می‌شود (تابع `common.dataset_file` در کد) و فایل‌ها در `data/dksf-sentiment/` می‌مانند.
 
 <a id="sec-2"></a>
 
