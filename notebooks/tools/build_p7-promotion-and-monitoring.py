@@ -9,7 +9,7 @@ md("""
 code("""
 # PREPARE: rebuild earlier project outputs only if they are missing (fresh runtime)
 sys.path.insert(0, str(ROOT / "code" / "project"))
-import json, os, re
+import json, os
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
 import plib
@@ -234,7 +234,7 @@ fals = 0
 print("false PSI alarms out of 200:", fals)
 """),
 md("""
-### 🎯 تمرین دوم (از `p09_exercises.py`)
+### 🎯 تمرین دوم (تمرین فکری فصل ۷)
 اگر challenger به‌جای نظرهای بیشتر، روی همان داده با یک hyperparameter دیگر (`C`) آموزش دیده بود، قاعده‌ی promotion را عوض می‌کردی؟ یک `C` دیگر امتحان کن و دوباره bootstrap بزن.
 """),
 code("""
@@ -242,7 +242,7 @@ code("""
 """),
 md("""
 ### جمع‌بندی
-- مدل جدید فقط وقتی جایگزین شود که بازه‌ی اطمینان جفت‌شده، طبق قاعده‌ی از-قبل-نوشته، برد را نشان دهد؛ registry باید compare-and-set و rollback داشته باشد.
+- مدل جدید فقط وقتی جایگزین شود که بازه‌ی اطمینان جفت‌شده، طبق قاعده‌ی از-قبل-نوشته، برد را نشان دهد؛ registry باید compare-and-set و rollback داشته باشد. (یادت باشد اینجا champion از فایل بسته‌بندی‌شده‌ی `int8` امتیاز گرفت و challenger هنوز با دقت کامل بود؛ در محیط واقعی قبل از ترفیع نهایی، challenger را هم بسته‌بندی کن تا مقایسه کاملاً هم‌تراز باشد.)
 - مانیتورینگ بدون برچسب (PSI، OOV) هشدار می‌دهد؛ recall و F1 دیر می‌رسند.
 - با این قسمت پروژه تمام شد: داده، برچسب، تقسیم، threshold، خطا، سرویس و چرخه‌ی عمر.
 

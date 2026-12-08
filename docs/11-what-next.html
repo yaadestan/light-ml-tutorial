@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="assets/style.css?v=819a0d48de">
 </head>
 <body data-page="11-what-next.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -168,7 +168,7 @@
 </blockquote>
 <p>برای جواب دادن به این سؤال چهار عدد لازم داری:</p>
 <ol>
-<li><strong>فاصله با baseline و با هدف:</strong> مدل فعلی چقدر بهتر از ساده‌ترین روش است و چقدر با «کافی» فاصله دارد؟ (مثلاً <a href="12-glossary.html#term-f1" class="term">macro-F1</a> برابر 0.68 است و محصول به 0.80 نیاز دارد.)</li>
+<li><strong>فاصله با baseline و با هدف:</strong> مدل فعلی چقدر بهتر از ساده‌ترین روش است و چقدر با «کافی» فاصله دارد؟ (مثلاً <a href="12-glossary.html#term-macro-f1" class="term">macro-F1</a> برابر 0.68 است و محصول به 0.80 نیاز دارد.)</li>
 <li><strong>هزینه‌ی هر خطا:</strong> یک جواب غلط چقدر خرج دارد؟ (وقت پشتیبان، از دست رفتن مشتری، ...)</li>
 <li><strong>حجم داده و ترافیک:</strong> چند نمونه‌ی <a href="12-glossary.html#term-label" class="term">برچسب</a>‌خورده داری و چند درخواست در ثانیه باید جواب بدهی؟</li>
 <li><strong>بودجه‌ی تأخیر و اندازه:</strong> سرویس چند میلی‌ثانیه و چند مگابایت جا دارد؟ (تأخیر یا <a href="12-glossary.html#term-latency" class="term">latency</a> یعنی مدت زمانی که یک درخواست تا رسیدن جواب منتظر می‌ماند.)</li>
@@ -382,7 +382,7 @@ cos(u, w) = 0.8*(-0.6) + 0.6*0.8 = 0.00  -&gt; unrelated
 <h3 id="45-mlops-و-feature-store">4.5 MLOps و feature store</h3>
 <ul>
 <li><strong>چیست:</strong> <strong><a href="12-glossary.html#term-mlops" class="term">MLOps</a></strong> یعنی مهندسی نگهداری مدل در تولید: ثبت آزمایش‌ها، ثبت نسخه‌ی مدل، پایش، خط لوله‌ی <a href="12-glossary.html#term-retrain" class="term">آموزش دوباره</a>. <strong>feature store</strong> جایی است که ویژگی‌ها یک بار تعریف می‌شوند و هم موقع آموزش هم موقع سرویس‌دهی از همان تعریف استفاده می‌کنند (تا نتیجه‌ی آموزش و سرویس با هم نخواند).</li>
-<li><strong>کی ارزش دارد:</strong> وقتی چند مدل و چند تیم داری و ویژگی‌های مشترک و گران محاسبه می‌شوند. برای یک مدل سبک و یک سرویس، همان <a href="12-glossary.html#term-data-versioning" class="term">manifest</a> و <a href="12-glossary.html#term-registry" class="term">registry</a> ساده‌ی <a href="09-model-lifecycle.html">فصل 9</a> کافی است.</li>
+<li><strong>کی ارزش دارد:</strong> وقتی چند مدل و چند تیم داری و ویژگی‌های مشترک و گران محاسبه می‌شوند. برای یک مدل سبک و یک سرویس، همان <a href="12-glossary.html#term-manifest" class="term">manifest</a> و <a href="12-glossary.html#term-registry" class="term">registry</a> ساده‌ی <a href="09-model-lifecycle.html">فصل 9</a> کافی است.</li>
 <li><strong>اولین قدم:</strong> ابزارهایی مثل MLflow (ثبت آزمایش و مدل)، Feast (feature store) و Evidently (پایش <a href="12-glossary.html#term-drift" class="term">drift</a>) را مرور کن؛ همه متن‌باز و دارای مستندات‌اند (منابع).</li>
 </ul>
 <h3 id="46-ارزیابی-در-مقیاس">4.6 ارزیابی در مقیاس</h3>
@@ -408,24 +408,7 @@ overall         0.20 * 0.70 + 0.80 * 0.95 = 0.14 + 0.76 = 0.90
 <p><a id="sec-5"></a></p>
 <h2 id="5-نمودار-تصمیم">5. نمودار تصمیم</h2>
 </div>
-<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Start: the current light model does not meet the goal
- |
- +-- Is the gap measured on a frozen test set, with a baseline?   no --&gt; measure first (chapters 01, 09)
- |
- +-- Are the errors mostly bad data / labels / leakage / drift?    yes -&gt; fix the data (project, ch 09)
- |
- +-- Tabular columns, non-linear interactions?                     yes -&gt; try HistGradientBoosting
- |
- +-- Errors are about meaning (paraphrase, negation, sarcasm)?     yes -&gt; embeddings, then fine-tuned transformer
- |
- +-- Few labels but many unlabeled texts?                          yes -&gt; LLM as labeller (check on human labels), distil to a light model
- |
- +-- Time series, many related series?                             yes -&gt; compare with naive/ETS/ridge in a backtest first
- |
- +-- After each step: same test, same metric, cost and latency budget respected?
-        no  -&gt; go back one step (the simpler model wins)
-        yes -&gt; promote with shadow + rollback (chapter 09)
-</code></pre>
+<p><img src="figures/ch11_decision.svg" alt="نمودار تصمیم برای رفتن از مدل سبک به مدل سنگین‌تر" loading="lazy"></p>
 <div dir="rtl">
 <p><a id="sec-6"></a></p>
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><h2 id="6-چکلیست-باید-از-مدل-سبک-فراتر-بروم">6. چک‌لیست: «باید از مدل سبک فراتر بروم؟»</h2>
@@ -448,7 +431,7 @@ overall         0.20 * 0.70 + 0.80 * 0.95 = 0.14 + 0.76 = 0.90
 <tr>
 <td>2</td>
 <td>فاصله پول می‌ارزد؟</td>
-<td>سود × حجم × هزینه‌ی هر خطا از هزینه‌ی سالانه‌ی اجرای مدل بزرگ‌تر بیشتر است</td>
+<td>سود × حجم × هزینه‌ی هر خطا از هزینه‌ی سالانه‌ی اجرای مدل بزرگ‌تر، بیشتر است</td>
 <td>حساب در تمرین 2</td>
 </tr>
 <tr>
@@ -684,7 +667,7 @@ X_train, X_cal, X_test, y_train, y_cal, y_test = split_three(X, y)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=65901a8acc"></script>
+<script src="assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

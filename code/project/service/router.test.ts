@@ -104,7 +104,7 @@ describe("HTTP service", () => {
   });
 
   test("a huge body is refused (413, or the connection is cut)", async () => {
-    // The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.
+    // The server stops reading after MAX_BODY_BYTES (~31 KB), so the client may see either the 413 or a reset connection.
     const outcome = await post(JSON.stringify({ text: "x".repeat(40_000) })).then((r) => r.status, () => "reset");
     assert.ok(outcome === 413 || outcome === "reset", String(outcome));
   });

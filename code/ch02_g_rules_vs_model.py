@@ -35,7 +35,7 @@ for name in RULES:
     print(f"{name:16s} {int(fired.sum()):5d}  {prec:9.3f}  {rec:.3f}")
 
 # 2) Combine: a message is 'rule spam' if a rule with precision >= 0.9 on validation fires.
-good = [n for n in RULES if val.y[hits_val[n]].mean() >= 0.9]
+good = [n for n in RULES if hits_val[n].any() and val.y[hits_val[n]].mean() >= 0.9]
 print("rules kept (precision >= 0.9 on validation):", good)
 
 model = make_pipeline(hashed_features(), LogisticRegression(C=10, max_iter=1000))

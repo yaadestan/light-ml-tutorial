@@ -736,7 +736,7 @@ describe("HTTP service", () => {
   });
 
   test("a huge body is refused (413, or the connection is cut)", async () => {
-    // The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.
+    // The server stops reading after MAX_BODY_BYTES (~31 KB), so the client may see either the 413 or a reset connection.
     const outcome = await post(JSON.stringify({ text: "x".repeat(40_000) })).then((r) => r.status, () => "reset");
     assert.ok(outcome === 413 || outcome === "reset", String(outcome));
   });
@@ -770,29 +770,32 @@ node --test code/project/service/router.test.ts
 
 ```text
 ▶ parity with Python
-  ✔ MurmurHash3 matches scikit-learn (0.8727ms)
-  ✔ probabilities match on every golden sample (49.8651ms)
-✔ parity with Python (51.9521ms)
+  ✔ MurmurHash3 matches scikit-learn (0.8806ms)
+  ✔ probabilities match on every golden sample (52.0881ms)
+✔ parity with Python (54.0203ms)
 ▶ text preparation
   ✔ Arabic letters, ZWNJ and digits are unified (0.2008ms)
-  ✔ repeated letters are collapsed and long text is cut (0.4282ms)
-  ✔ empty input does not crash and is deterministic (0.156ms)
-✔ text preparation (1.0793ms)
+  ✔ repeated letters are collapsed and long text is cut (0.5074ms)
+  ✔ empty input does not crash and is deterministic (0.2031ms)
+✔ text preparation (1.2294ms)
 ▶ HTTP service
-  ✔ routes a clear complaint to support and praise to auto (38.2062ms)
-  ✔ same request, same answer (safe to retry) (4.7482ms)
-  ✔ rejects bad input at the boundary (8.2554ms)
-  ✔ a huge body is refused (413, or the connection is cut) (2.8145ms)
-  ✔ health endpoint (4.2337ms)
-✔ HTTP service (75.1796ms)
-ℹ tests 10
+  ✔ routes a clear complaint to support and praise to auto (37.891ms)
+  ✔ same request, same answer (safe to retry) (5.8777ms)
+  ✔ rejects bad input at the boundary (12.2187ms)
+  ✔ routing details: query string, 405 with Allow, exact media type (6.3226ms)
+  ✔ the longest allowed text fits the body cap even when every letter is sent as a 6-byte escape (6.649ms)
+  ✔ a huge body is refused (413, or the connection is cut) (2.9963ms)
+  ✔ port argument is validated (0.8499ms)
+  ✔ health endpoint (6.6585ms)
+✔ HTTP service (96.7142ms)
+ℹ tests 13
 ℹ suites 3
-ℹ pass 10
+ℹ pass 13
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 421.0949
+ℹ duration_ms 353.4272
 ```
 
 <div dir="rtl">
@@ -803,7 +806,7 @@ node --test code/project/service/router.test.ts
 - **آماده‌سازی متن:** نمونه‌های کوچک.
 - **سرویس HTTP:** مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد.
 
-تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال). چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.
+تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال). چون سرور بعد از `MAX_BODY_BYTES` (حدود 31 کیلوبایت) خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.
 
 <a id="run-service"></a>
 
@@ -815,9 +818,9 @@ node --test code/project/service/router.test.ts
 node code/project/service/server.ts 8099
 ```
 
-پورت پیش‌فرض 8080 است. برای مدل دیگری، مسیرش را در `MODEL_PATH` بگذار.
-
 </div>
+
+پورت پیش‌فرض 8080 است. برای مدل دیگری، مسیرش را در `MODEL_PATH` بگذار.
 
 سرویس تا وقتی ترمینال باز است کار می‌کند (با `Ctrl+C` بسته می‌شود؛ سرویس درخواست‌های در حال اجرا را تمام می‌کند و بعد خارج می‌شود). از یک ترمینال دیگر، با [`curl`](../12-glossary.md#term-curl) آن را صدا بزن. curl ابزار خط فرمان برای فرستادن درخواست HTTP است.
 

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="assets/style.css?v=819a0d48de">
 </head>
 <body data-page="08-calibration.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -294,7 +294,7 @@ isotonic         0.00  0.00  0.00  0.50  0.50  0.50  0.50  0.67  0.67  0.67   Br
 </ul>
 <p><strong>قاعده‌ی سرانگشتی:</strong> داده‌ی calibration کم (زیر چند صد): <code>temperature</code> یا <code>sigmoid</code>. چندکلاسه: <code>temperature</code>. داده‌ی زیاد و جدول reliability که شکل خمیده‌ی غیر sigmoid دارد: <code>isotonic</code>. در هر حالت، بعد از calibrate کردن دوباره جدول reliability را روی داده‌ی <strong>جدا</strong> بساز و Brier را مقایسه کن؛ اگر بهتر نشد، calibrate نکن.</p>
 </div>
-<p><img src="figures/ch08_reliability_methods.png" alt="نمودار reliability یک مدل بیش‌ازحد مطمئن، پیش از calibration و بعد از sigmoid و isotonic" loading="lazy"></p>
+<p><img src="figures/ch08_reliability_methods.png" alt="نمودار reliability یک مدل بیش‌ازحد مطمئن، پیش از calibration و بعد از sigmoid، temperature و isotonic" loading="lazy"></p>
 <div dir="rtl">
 <p>فرض کن مدل از قبل fit شده است. آن را در <code>FrozenEstimator</code> می‌پیچیم. با این کار <code>fit</code> آن بی‌اثر می‌شود و <code>CalibratedClassifierCV</code> فقط نگاشت را یاد می‌گیرد. (قبلاً برای این کار <code>cv=&quot;prefit&quot;</code> استفاده می‌شد.) جدا نگه‌داشتن داده‌ی calibration از داده‌ی آموزش با خودت است؛ کتابخانه آن را کنترل نمی‌کند.</p>
 <p>دو نکته‌ی <code>CalibratedClassifierCV</code> که باید بدانی:</p>
@@ -486,16 +486,27 @@ probs: <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</
     <span class="hljs-keyword">for</span> mp, fp <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(mean_pred, frac):
         <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{mp:<span class="hljs-number">.3</span>f}</span> -&gt; <span class="hljs-subst">{fp:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
 
-fig, axes = plt.subplots(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, figsize=(<span class="hljs-number">11</span>, <span class="hljs-number">5</span>))
-<span class="hljs-keyword">for</span> ax, keys <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(axes, [[<span class="hljs-string">&quot;logistic raw&quot;</span>, <span class="hljs-string">&quot;logistic balanced raw&quot;</span>, <span class="hljs-string">&quot;logistic balanced + isotonic&quot;</span>],
-                           [<span class="hljs-string">&quot;linear SVM + sigmoid&quot;</span>, <span class="hljs-string">&quot;linear SVM + isotonic&quot;</span>, <span class="hljs-string">&quot;linear SVM + temperature&quot;</span>]]):
-    ax.plot([<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], <span class="hljs-string">&quot;k--&quot;</span>, label=<span class="hljs-string">&quot;perfect&quot;</span>)
-    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> keys:
+fig, axes = plt.subplots(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, figsize=(<span class="hljs-number">11</span>, <span class="hljs-number">4.6</span>), sharey=<span class="hljs-literal">True</span>)
+styles = [
+    (<span class="hljs-string">&quot;#0f766e&quot;</span>, <span class="hljs-string">&quot;-&quot;</span>, <span class="hljs-number">2.8</span>, <span class="hljs-number">6</span>),
+    (<span class="hljs-string">&quot;#e76f51&quot;</span>, <span class="hljs-string">&quot;--&quot;</span>, <span class="hljs-number">2.2</span>, <span class="hljs-number">5</span>),
+    (<span class="hljs-string">&quot;#4f46e5&quot;</span>, <span class="hljs-string">&quot;:&quot;</span>, <span class="hljs-number">2.0</span>, <span class="hljs-number">4</span>),
+]
+panels = [
+    (<span class="hljs-string">&quot;logistic: raw vs balanced vs isotonic&quot;</span>, [<span class="hljs-string">&quot;logistic raw&quot;</span>, <span class="hljs-string">&quot;logistic balanced raw&quot;</span>, <span class="hljs-string">&quot;logistic balanced + isotonic&quot;</span>]),
+    (<span class="hljs-string">&quot;linear SVM: three calibration methods (nearly overlapping)&quot;</span>, [<span class="hljs-string">&quot;linear SVM + sigmoid&quot;</span>, <span class="hljs-string">&quot;linear SVM + isotonic&quot;</span>, <span class="hljs-string">&quot;linear SVM + temperature&quot;</span>]),
+]
+<span class="hljs-keyword">for</span> ax, (title, keys) <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(axes, panels):
+    ax.plot([<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], color=<span class="hljs-string">&quot;#6b7280&quot;</span>, ls=<span class="hljs-string">&quot;--&quot;</span>, lw=<span class="hljs-number">1.2</span>, label=<span class="hljs-string">&quot;perfect&quot;</span>)
+    <span class="hljs-keyword">for</span> name, (color, ls, lw, ms) <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(keys, styles):
         f, m = calibration_curve(y[<span class="hljs-string">&quot;test&quot;</span>], probs[name], n_bins=<span class="hljs-number">10</span>, strategy=<span class="hljs-string">&quot;quantile&quot;</span>)
-        ax.plot(m, f, marker=<span class="hljs-string">&quot;o&quot;</span>, label=name)
+        ax.plot(m, f, color=color, ls=ls, lw=lw, marker=<span class="hljs-string">&quot;o&quot;</span>, ms=ms, label=name)
+    ax.set_title(title, fontsize=<span class="hljs-number">10</span>)
     ax.set_xlabel(<span class="hljs-string">&quot;mean predicted probability&quot;</span>)
-    ax.set_ylabel(<span class="hljs-string">&quot;observed unhappy share&quot;</span>)
-    ax.legend(loc=<span class="hljs-string">&quot;upper left&quot;</span>)
+    ax.legend(loc=<span class="hljs-string">&quot;upper left&quot;</span>, fontsize=<span class="hljs-number">8</span>)
+axes[<span class="hljs-number">0</span>].set_ylabel(<span class="hljs-string">&quot;observed unhappy share&quot;</span>)
+fig.suptitle(<span class="hljs-string">&quot;SnappFood test reliability curves (10 equal-count bins)&quot;</span>, fontsize=<span class="hljs-number">11</span>)
+fig.tight_layout()
 (ROOT / <span class="hljs-string">&quot;figures&quot;</span>).mkdir(exist_ok=<span class="hljs-literal">True</span>)
 fig.savefig(ROOT / <span class="hljs-string">&quot;figures&quot;</span> / <span class="hljs-string">&quot;ch08_snapp_reliability.png&quot;</span>, dpi=<span class="hljs-number">110</span>, bbox_inches=<span class="hljs-string">&quot;tight&quot;</span>)
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;saved figures/ch08_snapp_reliability.png&quot;</span>)
@@ -1086,7 +1097,7 @@ trained on 2018-2019 (old)  (real unhappy share on test: 0.175)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=65901a8acc"></script>
+<script src="assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

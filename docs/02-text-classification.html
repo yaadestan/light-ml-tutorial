@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="assets/style.css?v=819a0d48de">
 </head>
 <body data-page="02-text-classification.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -1112,7 +1112,7 @@ reviews answered at threshold 0.67: 0.127 (news titles: 0.602); median confidenc
 NAMES = [<span class="hljs-string">&quot;negative&quot;</span>, <span class="hljs-string">&quot;positive&quot;</span>, <span class="hljs-string">&quot;neutral&quot;</span>]
 
 <span class="hljs-comment"># 1) What does normalization do? Arabic yeh/kaf, ZWNJ, Persian digits, tatweel.</span>
-demo = <span class="hljs-string">&quot;كتاب‌هاي ۱۲۳ جـالب&quot;</span>
+demo = <span class="hljs-string">&quot;كتاب\u200cهاي ۱۲۳ جـالب&quot;</span>
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;before:&quot;</span>, <span class="hljs-built_in">repr</span>(demo))
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;after :&quot;</span>, <span class="hljs-built_in">repr</span>(normalize_fa(demo)))
 
@@ -1171,7 +1171,7 @@ pred = norm_model.classes_[proba.argmax(axis=<span class="hljs-number">1</span>)
 <span class="hljs-comment"># Choose the threshold on VALIDATION: the lowest one giving &gt;= 90% accuracy on answered comments.</span>
 pv = norm_model.predict_proba(val.norm)
 top_v, ok_v = pv.<span class="hljs-built_in">max</span>(axis=<span class="hljs-number">1</span>), norm_model.classes_[pv.argmax(axis=<span class="hljs-number">1</span>)] == val.label.to_numpy()
-t_star = <span class="hljs-built_in">next</span>((t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> np.arange(<span class="hljs-number">0.4</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.01</span>) <span class="hljs-keyword">if</span> (top_v &gt;= t).<span class="hljs-built_in">any</span>() <span class="hljs-keyword">and</span> ok_v[top_v &gt;= t].mean() &gt;= <span class="hljs-number">0.90</span>), <span class="hljs-literal">None</span>)
+t_star = <span class="hljs-built_in">next</span>((t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> np.<span class="hljs-built_in">round</span>(np.arange(<span class="hljs-number">0.4</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.01</span>), <span class="hljs-number">2</span>) <span class="hljs-keyword">if</span> (top_v &gt;= t).<span class="hljs-built_in">any</span>() <span class="hljs-keyword">and</span> ok_v[top_v &gt;= t].mean() &gt;= <span class="hljs-number">0.90</span>), <span class="hljs-literal">None</span>)
 <span class="hljs-keyword">if</span> t_star <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:  <span class="hljs-comment"># no threshold reaches the target: stop with a clear message</span>
     <span class="hljs-keyword">raise</span> SystemExit(<span class="hljs-string">&quot;no threshold gives &gt;= 90% accuracy on validation; lower the target or improve the model&quot;</span>)
 <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;threshold chosen on validation: <span class="hljs-subst">{t_star:<span class="hljs-number">.2</span>f}</span>&quot;</span>)
@@ -1538,7 +1538,7 @@ hits_val = rule_hits(val.text)
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{name:16s}</span> <span class="hljs-subst">{<span class="hljs-built_in">int</span>(fired.<span class="hljs-built_in">sum</span>()):5d}</span>  <span class="hljs-subst">{prec:<span class="hljs-number">9.3</span>f}</span>  <span class="hljs-subst">{rec:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
 
 <span class="hljs-comment"># 2) Combine: a message is &#x27;rule spam&#x27; if a rule with precision &gt;= 0.9 on validation fires.</span>
-good = [n <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> RULES <span class="hljs-keyword">if</span> val.y[hits_val[n]].mean() &gt;= <span class="hljs-number">0.9</span>]
+good = [n <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> RULES <span class="hljs-keyword">if</span> hits_val[n].<span class="hljs-built_in">any</span>() <span class="hljs-keyword">and</span> val.y[hits_val[n]].mean() &gt;= <span class="hljs-number">0.9</span>]
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;rules kept (precision &gt;= 0.9 on validation):&quot;</span>, good)
 
 model = make_pipeline(hashed_features(), LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
@@ -1841,7 +1841,7 @@ Exercise 4: char n-gram range vs macro-F1 (news titles, dev, 20k training titles
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=65901a8acc"></script>
+<script src="assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

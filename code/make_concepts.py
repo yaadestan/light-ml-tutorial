@@ -134,7 +134,7 @@ def ch03_pipeline():
     x, w, h, gap = 150, 460, 58, 26
     steps = [
         ("اسم ورودی (query)", "مثلاً «فروشگاه  كتاب» با ك عربی و فاصله‌ی اضافه"),
-        ("نرمال‌سازی", "همان متن روی query و روی فهرست master"),
+        ("نرمال‌سازی", "همان تبدیل روی query و روی فهرست master"),
         ("blocking (برای داده‌ی بزرگ)", "فیلتر ارزان: فقط جفت‌های احتمالی می‌مانند"),
         ("امتیاز شباهت با هر اسم master", "rapidfuzz (ratio، token_set …)، Jaccard یا cosine روی n-gram"),
         ("بهترین امتیاز ≥ threshold ؟", ""),
@@ -182,8 +182,10 @@ def ch09_lifecycle():
              f'stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>')
     b.append(text(xr + 12, (56 + y_end) / 2, "drift دیدی؟", 12.5, ORANGE, anchor="start"))
     b.append(text(xr + 12, (56 + y_end) / 2 + 18, "داده‌ی تازه، دور بعد", 12.5, ORANGE, anchor="start"))
-    # side concerns
-    ys = y_end + 40
+    # side concerns connected to the lifecycle
+    ys = y_end + 48
+    b.append(f'<path d="M{x},{56 + h / 2} H30 V{ys + 31} H40" fill="none" stroke="{GREY}" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah)"/>')
+    b.append(f'<path d="M{x + w / 2},{y_end} V{ys - 18} H{W - 205} V{ys - 2}" fill="none" stroke="{GREY}" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah)"/>')
     b.append(box(40, ys, 330, 62, "۶. حریم خصوصی", "masking و k-anonymity قبل از خروج داده", "#f3f4f6", GREY))
     b.append(box(W - 370, ys, 330, 62, "۷. export به TypeScript / ONNX", "golden test: همان ورودی، همان خروجی", "#f3f4f6", GREY))
     svg("ch09_lifecycle.svg", ys + 84, b, "چرخه‌ی عمر مدل: نسخه‌بندی تا drift")
@@ -353,9 +355,10 @@ def ch10_router():
     b = [text(W / 2, 34, "مسیریاب نظرها در پروژه‌ی پایانی", 18, INK, "bold")]
     x, w, h, gap = 150, 460, 52, 22
     steps = [("نظر مشتری", "متن خام فارسی"),
-             ("نرمال‌سازی + n-gram هش‌شده", "char_wb با طول 2 تا 4، و word یک و دو کلمه‌ای؛ 65536 خانه"),
+             ("نرمال‌سازی + n-gram هش‌شده", "char_wb با طول 2 تا 4، و word یک و دو کلمه‌ای؛ 65536 خانه (پس از هرس: 12937)"),
              ("logistic regression چندکلاسه", "امتیاز سه کلاس: negative، positive، neutral"),
              ("calibration با temperature", "softmax با ضریب beta؛ beta از نیمه‌ی A داده‌ی val"),
+             ("قانون کلمه‌های منفی (اگر ruleWins=true)", "در صورت فعال‌بودن و برخورد با کلمه‌ی منفی ← برچسب منفی با احتمال خودش"),
              ("آیا بیشترین احتمال دست‌کم tau است؟", "")]
     body, y_end = chain(x, 56, w, h, gap, steps)
     b += body
@@ -395,12 +398,179 @@ def p02_leakage():
         b.append(text(cols["text"], yy + 25, f"{i + 1}. {t}", 14, INK, anchor="end"))
         b.append(box(cols["rand"], yy + 5, 160, 28, rnd, "", ORANGE_BG if rnd == "test" else "#f3f4f6", ORANGE if rnd == "test" else GREY))
         b.append(box(cols["grp"], yy + 5, 140, 28, g, "", ORANGE_BG if g == "test" else TEAL_BG, ORANGE if g == "test" else TEAL))
+    # visual teal bracket linking the 3 duplicate rows (1, 3, 6) in the group-split column
+    y_r1 = y + 18 + 0 * 44 + 19
+    y_r3 = y + 18 + 2 * 44 + 19
+    y_r6 = y + 18 + 5 * 44 + 19
+    bx = cols["grp"] - 14
+    b.append(f'<path d="M{cols["grp"]},{y_r1} H{bx} V{y_r6} H{cols["grp"]} M{bx},{y_r3} H{cols["grp"]}" fill="none" stroke="{TEAL}" stroke-width="2"/>')
+    b.append(text(bx - 6, (y_r1 + y_r6) / 2 + 4, "یک hash", 11, TEAL, "bold", anchor="end"))
     ye = y + 18 + len(rows) * 44 + 24
     # the chosen duplicates land on both sides at random, never when split by group
     assert {rows[0][1], rows[2][1]} == {"train", "test"} and len({group[t] for t, _, _ in rows if t == "غذا سرد رسید"}) == 1
     b.append(text(W / 2, ye, "ردیف‌های 1 و 3 و 6 همان متن‌اند: در split تصادفی ردیف 3 به test رفته و مدل جوابش را از ردیف‌های 1 و 6 حفظ کرده.", 13, ORANGE))
     b.append(text(W / 2, ye + 24, "در split گروهی همه‌ی نسخه‌های یک متن، چون hash یکسان دارند، همیشه به یک سمت می‌روند. (ستون‌ها مثال‌اند.)", 13, TEAL))
     svg("p02_leakage.svg", ye + 50, b, "متن تکراری در train و test در split تصادفی، و split گروهی با hash")
+
+
+def ch00a_broadcasting_axis():
+    """Chapter 00a: axis=0 vs axis=1 collapse directions, and (2, 3) - (3,) broadcasting."""
+    b = [text(W / 2, 32, "تفاوت axis=0 و axis=1، و شکلِ کار broadcasting در NumPy", 17, INK, "bold")]
+    mat = [[1, 2, 3], [4, 5, 6]]
+    cw, ch = 48, 36
+    # Right panel (RTL first): axis=0 collapses rows -> [5, 7, 9]
+    rx, ry = 460, 82
+    b.append(text(rx + 1.5 * cw, 64, "axis=0 : جمع روی سطرها (نتیجه به ازای هر ستون)", 13, TEAL, "bold"))
+    for r in range(2):
+        for c in range(3):
+            x0, y0 = rx + c * cw, ry + r * ch
+            b.append(f'<rect x="{x0}" y="{y0}" width="{cw}" height="{ch}" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="1.3"/>')
+            b.append(text(x0 + cw / 2, y0 + 23, str(mat[r][c]), 14, INK, "bold", ltr=True))
+    for c, s in enumerate([5, 7, 9]):
+        cx = rx + c * cw + cw / 2
+        b.append(arrow(cx, ry + 2 * ch + 2, cx, ry + 2 * ch + 26, TEAL))
+        b.append(f'<rect x="{rx + c * cw}" y="{ry + 2 * ch + 28}" width="{cw}" height="{ch}" fill="#ffffff" stroke="{TEAL}" stroke-width="1.6"/>')
+        b.append(text(cx, ry + 2 * ch + 51, str(s), 14, TEAL, "bold", ltr=True))
+
+    # Left panel: axis=1 collapses columns -> [6, 15]
+    lx, ly = 140, 82
+    b.append(text(lx + 1.1 * cw, 64, "axis=1 : جمع روی ستون‌ها (نتیجه به ازای هر سطر)", 13, ORANGE, "bold"))
+    for r in range(2):
+        for c in range(3):
+            x0, y0 = lx + c * cw, ly + r * ch
+            b.append(f'<rect x="{x0}" y="{y0}" width="{cw}" height="{ch}" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1.3"/>')
+            b.append(text(x0 + cw / 2, y0 + 23, str(mat[r][c]), 14, INK, "bold", ltr=True))
+        row_sum = sum(mat[r])
+        ym = ly + r * ch + ch / 2
+        b.append(arrow(lx - 2, ym, lx - 28, ym, ORANGE))
+        b.append(f'<rect x="{lx - 78}" y="{ly + r * ch}" width="{cw}" height="{ch}" fill="#ffffff" stroke="{ORANGE}" stroke-width="1.6"/>')
+        b.append(text(lx - 54, ly + r * ch + 23, str(row_sum), 14, ORANGE, "bold", ltr=True))
+
+    # Bottom section: (2, 3) - (3,) broadcasting
+    by = 236
+    b.append(f'<line x1="40" y1="{by - 18}" x2="{W - 40}" y2="{by - 18}" stroke="#e5e7eb" stroke-width="1.4"/>')
+    b.append(text(W / 2, by + 6, "broadcasting در (2, 3) - (3,) : بردار سطری به‌صورت مجازی روی هر دو سطر کش می‌آید", 14, INK, "bold"))
+    y_mat = by + 28
+    # Matrix A (2x3)
+    ax0 = 540
+    for r in range(2):
+        for c in range(3):
+            x0, y0 = ax0 + c * cw, y_mat + r * ch
+            b.append(f'<rect x="{x0}" y="{y0}" width="{cw}" height="{ch}" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="1.2"/>')
+            b.append(text(x0 + cw / 2, y0 + 23, str(mat[r][c]), 13, INK, "bold", ltr=True))
+    b.append(text(ax0 + 1.5 * cw, y_mat + 2 * ch + 20, "shape (2, 3)", 12, GREY, ltr=True))
+    b.append(text(ax0 - 22, y_mat + ch + 5, "-", 20, INK, "bold", ltr=True))
+    # Broadcasted B (3,) -> (2, 3)
+    bx0 = 335
+    vec = ["2.5", "3.5", "4.5"]
+    for r in range(2):
+        for c in range(3):
+            x0, y0 = bx0 + c * cw, y_mat + r * ch
+            dash = ' stroke-dasharray="4 3"' if r == 1 else ""
+            fill = ORANGE_BG if r == 0 else "#fff8f6"
+            b.append(f'<rect x="{x0}" y="{y0}" width="{cw}" height="{ch}" fill="{fill}" stroke="{ORANGE}" stroke-width="1.2"{dash}/>')
+            b.append(text(x0 + cw / 2, y0 + 23, vec[c], 12.5, ORANGE if r == 0 else GREY, "bold" if r == 0 else "normal", ltr=True))
+    b.append(text(bx0 + 1.5 * cw, y_mat + 2 * ch + 20, "(3,) -> stretched to (2, 3)", 11.5, ORANGE, ltr=True))
+    b.append(text(bx0 - 22, y_mat + ch + 5, "=", 20, INK, "bold", ltr=True))
+    # Result (2x3)
+    cx0 = 130
+    res = [["-1.5", "-1.5", "-1.5"], ["+1.5", "+1.5", "+1.5"]]
+    for r in range(2):
+        for c in range(3):
+            x0, y0 = cx0 + c * cw, y_mat + r * ch
+            b.append(f'<rect x="{x0}" y="{y0}" width="{cw}" height="{ch}" fill="#f3f4f6" stroke="{GREY}" stroke-width="1.2"/>')
+            b.append(text(x0 + cw / 2, y0 + 23, res[r][c], 12.5, INK, "bold", ltr=True))
+    b.append(text(cx0 + 1.5 * cw, y_mat + 2 * ch + 20, "result (2, 3)", 12, GREY, ltr=True))
+    svg("ch00a_broadcasting_axis.svg", y_mat + 2 * ch + 46, b, "تفاوت axis=0 و axis=1 و نحوه‌ی کار broadcasting در NumPy")
+
+
+def ch01_cv_folds():
+    """Chapter 1: KFold (k=5) vs TimeSeriesSplit (5 splits) side-by-side vertically."""
+    b = [text(W / 2, 32, "تفاوت KFold (۵ تکه) با TimeSeriesSplit در داده‌ی زمانی", 17, INK, "bold")]
+    x0, total_w, rh, gap = 70, 560, 24, 8
+    # Top: KFold
+    b.append(text(W - 60, 64, "KFold (k=5): هر بار یک تکه test است؛ برای داده‌ی زمانی آینده به گذشته نشت می‌کند", 13.5, ORANGE, "bold", anchor="end"))
+    y = 78
+    bw = total_w / 5
+    for fold in range(5):
+        b.append(text(W - 60, y + 17, f"دور {fold + 1}", 12, GREY, anchor="end"))
+        for k in range(5):
+            # right-to-left order for fold visual
+            bx = x0 + (4 - k) * bw
+            is_test = k == fold
+            b.append(f'<rect x="{bx + 2}" y="{y}" width="{bw - 4}" height="{rh}" rx="4" fill="{ORANGE if is_test else TEAL}" opacity="{0.9 if is_test else 0.78}"/>')
+            b.append(text(bx + bw / 2, y + 16, "test" if is_test else "train", 11, "#ffffff", "bold", ltr=True))
+        y += rh + gap
+    # Bottom: TimeSeriesSplit
+    y += 22
+    b.append(text(W - 60, y, "TimeSeriesSplit (5): آموزش همیشه گذشته است و آزمون همیشه آینده (بدون نشت زمانی)", 13.5, TEAL, "bold", anchor="end"))
+    y += 16
+    seg = total_w / 6
+    for fold in range(5):
+        b.append(text(W - 60, y + 17, f"دور {fold + 1}", 12, GREY, anchor="end"))
+        train_w = (fold + 1) * seg
+        # Timeline runs left -> right (past -> future)
+        b.append(f'<rect x="{x0}" y="{y}" width="{train_w - 3}" height="{rh}" rx="4" fill="{TEAL}" opacity="0.82"/>')
+        b.append(text(x0 + train_w / 2, y + 16, "train", 11, "#ffffff", "bold", ltr=True))
+        b.append(f'<rect x="{x0 + train_w + 1}" y="{y}" width="{seg - 4}" height="{rh}" rx="4" fill="{ORANGE}" opacity="0.92"/>')
+        b.append(text(x0 + train_w + seg / 2, y + 16, "test", 11, "#ffffff", "bold", ltr=True))
+        rem_x = x0 + (fold + 2) * seg + 1
+        rem_w = x0 + total_w - rem_x
+        if rem_w > 6:
+            b.append(f'<rect x="{rem_x}" y="{y}" width="{rem_w}" height="{rh}" rx="4" fill="#e5e7eb"/>')
+            if rem_w > 70:
+                b.append(text(rem_x + rem_w / 2, y + 16, "آینده‌ی دیده‌نشده", 10.5, GREY))
+        y += rh + gap
+    b.append(arrow(x0 + 40, y + 14, x0 + total_w - 40, y + 14, GREY))
+    b.append(text(x0 + total_w / 2, y + 32, "زمان: گذشته ───► آینده", 12.5, GREY))
+    svg("ch01_cv_folds.svg", y + 52, b, "مقایسه‌ی KFold با TimeSeriesSplit برای جلوگیری از نشت زمانی")
+
+
+def ch11_decision():
+    """Chapter 11: Persian RTL decision flowchart replacing the English ASCII tree."""
+    b = [text(W / 2, 32, "نمودار تصمیم: کی و چطور از مدل سبک فراتر برویم؟", 17.5, INK, "bold")]
+    # The question boxes sit a little right of centre so the "no/yes" exits on the left have room.
+    cx = W / 2 + 25
+    b.append(box(cx - 210, 52, 420, 44, "شروع: مدل سبک فعلی به هدف محصول نمی‌رسد", "", ORANGE_BG, ORANGE))
+    b.append(arrow(cx, 96, cx, 120))
+    # Gate 1
+    b.append(box(cx - 210, 122, 420, 48, "۱. آیا روی test منجمد و در برابر baseline سنجیده شده؟", "", "#fff7e6", "#d97706"))
+    b.append(arrow(cx - 210, 146, 160, 146, ORANGE))
+    b.append(text((cx - 210 + 160) / 2, 138, "نه", 13, ORANGE, "bold"))
+    b.append(box(12, 122, 146, 48, "اول اندازه بگیر", "فصل‌های ۱ و ۹", ORANGE_BG, ORANGE))
+    b.append(arrow(cx, 170, cx, 196, TEAL, "بله", 22))
+    # Gate 2
+    b.append(box(cx - 210, 198, 420, 48, "۲. آیا بیشتر خطاها از داده، برچسب، نشت یا drift است؟", "", "#fff7e6", "#d97706"))
+    b.append(arrow(cx - 210, 222, 160, 222, ORANGE))
+    b.append(text((cx - 210 + 160) / 2, 214, "بله", 13, ORANGE, "bold"))
+    b.append(box(12, 198, 146, 48, "داده را درست کن", "پروژه و فصل ۹", ORANGE_BG, ORANGE))
+    b.append(arrow(cx, 246, cx, 276, TEAL, "نه", 18))
+    # 4 problem branches
+    cx = W / 2
+    b.append(text(cx, 294, "۳. بر اساس نوع خطا و داده، قدم بعدی را انتخاب کن:", 13.5, INK, "bold"))
+    branches = [
+        ("داده‌ی جدولی غیرخطی", "HistGradientBoosting"),
+        ("معنا، نفی یا کنایه", "Embedding → Transformer"),
+        ("برچسب کم، متن زیاد", "LLM معلم + تقطیر به سبک"),
+        ("سری زمانی چندتایی", "Backtest با Naive/ETS/Ridge"),
+    ]
+    bw, bh, gap = 178, 64, 8
+    x_start = (W - (4 * bw + 3 * gap)) / 2
+    yb = 310
+    for i, (t1, t2) in enumerate(branches):
+        bx = x_start + (3 - i) * (bw + gap)
+        # The Embedding -> Transformer step is drawn left to right so the arrow reads in order.
+        b.append(box(bx, yb, bw, bh, t1, t2, TEAL_BG, TEAL, sub_ltr="→" in t2))
+        b.append(arrow(bx + bw / 2, yb + bh, bx + bw / 2, yb + bh + 26, GREY))
+    # Final gate
+    yg = yb + bh + 28
+    b.append(box(cx - 245, yg, 490, 52, "۴. روی همان test منجمد، همان معیار و داخل بودجه‌ی هزینه/تأخیر بهتر شد؟", "", "#fff7e6", "#d97706"))
+    yo = yg + 82
+    b.append(arrow(cx + 120, yg + 52, cx + 150, yo - 2, TEAL, "بله", 26))
+    b.append(arrow(cx - 120, yg + 52, cx - 150, yo - 2, ORANGE, "نه", -34))
+    b.append(box(cx + 35, yo, 250, 50, "انتشار با shadow + rollback", "طبق چرخه‌ی عمر فصل ۹", TEAL_BG, TEAL))
+    b.append(box(cx - 285, yo, 250, 50, "یک پله برگرد عقب", "مدل ساده‌تر برنده است", ORANGE_BG, ORANGE))
+    svg("ch11_decision.svg", yo + 72, b, "نمودار تصمیم برای رفتن از مدل سبک به مدل سنگین‌تر")
 
 
 if __name__ == "__main__":
@@ -414,3 +584,6 @@ if __name__ == "__main__":
     ch09_versioning()
     ch10_router()
     p02_leakage()
+    ch00a_broadcasting_axis()
+    ch01_cv_folds()
+    ch11_decision()

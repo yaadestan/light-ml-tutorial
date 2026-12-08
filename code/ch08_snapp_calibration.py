@@ -107,16 +107,27 @@ for key in ["logistic balanced raw", "logistic balanced + isotonic"]:
     for mp, fp in zip(mean_pred, frac):
         print(f"  {mp:.3f} -> {fp:.3f}")
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-for ax, keys in zip(axes, [["logistic raw", "logistic balanced raw", "logistic balanced + isotonic"],
-                           ["linear SVM + sigmoid", "linear SVM + isotonic", "linear SVM + temperature"]]):
-    ax.plot([0, 1], [0, 1], "k--", label="perfect")
-    for name in keys:
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
+styles = [
+    ("#0f766e", "-", 2.8, 6),
+    ("#e76f51", "--", 2.2, 5),
+    ("#4f46e5", ":", 2.0, 4),
+]
+panels = [
+    ("logistic: raw vs balanced vs isotonic", ["logistic raw", "logistic balanced raw", "logistic balanced + isotonic"]),
+    ("linear SVM: three calibration methods (nearly overlapping)", ["linear SVM + sigmoid", "linear SVM + isotonic", "linear SVM + temperature"]),
+]
+for ax, (title, keys) in zip(axes, panels):
+    ax.plot([0, 1], [0, 1], color="#6b7280", ls="--", lw=1.2, label="perfect")
+    for name, (color, ls, lw, ms) in zip(keys, styles):
         f, m = calibration_curve(y["test"], probs[name], n_bins=10, strategy="quantile")
-        ax.plot(m, f, marker="o", label=name)
+        ax.plot(m, f, color=color, ls=ls, lw=lw, marker="o", ms=ms, label=name)
+    ax.set_title(title, fontsize=10)
     ax.set_xlabel("mean predicted probability")
-    ax.set_ylabel("observed unhappy share")
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper left", fontsize=8)
+axes[0].set_ylabel("observed unhappy share")
+fig.suptitle("SnappFood test reliability curves (10 equal-count bins)", fontsize=11)
+fig.tight_layout()
 (ROOT / "figures").mkdir(exist_ok=True)
 fig.savefig(ROOT / "figures" / "ch08_snapp_reliability.png", dpi=110, bbox_inches="tight")
 print("saved figures/ch08_snapp_reliability.png")

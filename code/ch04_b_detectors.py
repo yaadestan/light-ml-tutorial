@@ -90,7 +90,7 @@ def inject(test: pd.DataFrame, length: int, size: float, n: int, seed: int):
     spans = []
     for s in sorted(starts):
         out.iloc[s : s + length, out.columns.get_loc("pm25")] += size  # positional: no index assumptions
-        spans.append((test.timestamp[s], test.timestamp[s + length - 1]))
+        spans.append((test.timestamp.iloc[s], test.timestamp.iloc[s + length - 1]))
     return out, spans
 
 

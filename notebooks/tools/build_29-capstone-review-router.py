@@ -133,7 +133,7 @@ md("""### گام ۹: drift بین fit و test
 code("""from scipy.stats import ks_2samp
 print(f"length PSI={psi(fit.norm.str.len(), te.norm.str.len()):.3f} "
       f"KS p={ks_2samp(fit.norm.str.len(), te.norm.str.len()).pvalue:.3g}")
-print(f"score PSI(val vs test)={psi(pv.max(axis=1), conf_t):.3f}")"""),
+print(f"score PSI(val vs test)={psi(pv.max(axis=1), pt.max(axis=1)):.3f}")"""),
 
 md("""🎯 **خودت امتحان کن**
 - هدف دقت abstain را از `0.85` به `0.90` ببر. `tau` و پوشش چه می‌شوند؟ (تمرین‌های ablation کتاب را هم ببین.)"""),

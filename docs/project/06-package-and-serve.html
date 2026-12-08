@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="../assets/style.css?v=819a0d48de">
 </head>
 <body data-page="project/06-package-and-serve.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -810,7 +810,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
   });
 
   <span class="hljs-title function_">test</span>(<span class="hljs-string">&quot;a huge body is refused (413, or the connection is cut)&quot;</span>, <span class="hljs-title function_">async</span> () =&gt; {
-    <span class="hljs-comment">// The server stops reading after 16 KB, so the client may see either the 413 or a reset connection.</span>
+    <span class="hljs-comment">// The server stops reading after MAX_BODY_BYTES (~31 KB), so the client may see either the 413 or a reset connection.</span>
     <span class="hljs-keyword">const</span> outcome = <span class="hljs-keyword">await</span> <span class="hljs-title function_">post</span>(<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">text</span>: <span class="hljs-string">&quot;x&quot;</span>.<span class="hljs-title function_">repeat</span>(<span class="hljs-number">40_000</span>) })).<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">r</span>) =&gt;</span> r.<span class="hljs-property">status</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-string">&quot;reset&quot;</span>);
     assert.<span class="hljs-title function_">ok</span>(outcome === <span class="hljs-number">413</span> || outcome === <span class="hljs-string">&quot;reset&quot;</span>, <span class="hljs-title class_">String</span>(outcome));
   });
@@ -835,29 +835,32 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 </div>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">▶ parity with Python
-  ✔ MurmurHash3 matches scikit-learn (0.8727ms)
-  ✔ probabilities match on every golden sample (49.8651ms)
-✔ parity with Python (51.9521ms)
+  ✔ MurmurHash3 matches scikit-learn (0.8806ms)
+  ✔ probabilities match on every golden sample (52.0881ms)
+✔ parity with Python (54.0203ms)
 ▶ text preparation
   ✔ Arabic letters, ZWNJ and digits are unified (0.2008ms)
-  ✔ repeated letters are collapsed and long text is cut (0.4282ms)
-  ✔ empty input does not crash and is deterministic (0.156ms)
-✔ text preparation (1.0793ms)
+  ✔ repeated letters are collapsed and long text is cut (0.5074ms)
+  ✔ empty input does not crash and is deterministic (0.2031ms)
+✔ text preparation (1.2294ms)
 ▶ HTTP service
-  ✔ routes a clear complaint to support and praise to auto (38.2062ms)
-  ✔ same request, same answer (safe to retry) (4.7482ms)
-  ✔ rejects bad input at the boundary (8.2554ms)
-  ✔ a huge body is refused (413, or the connection is cut) (2.8145ms)
-  ✔ health endpoint (4.2337ms)
-✔ HTTP service (75.1796ms)
-ℹ tests 10
+  ✔ routes a clear complaint to support and praise to auto (37.891ms)
+  ✔ same request, same answer (safe to retry) (5.8777ms)
+  ✔ rejects bad input at the boundary (12.2187ms)
+  ✔ routing details: query string, 405 with Allow, exact media type (6.3226ms)
+  ✔ the longest allowed text fits the body cap even when every letter is sent as a 6-byte escape (6.649ms)
+  ✔ a huge body is refused (413, or the connection is cut) (2.9963ms)
+  ✔ port argument is validated (0.8499ms)
+  ✔ health endpoint (6.6585ms)
+✔ HTTP service (96.7142ms)
+ℹ tests 13
 ℹ suites 3
-ℹ pass 10
+ℹ pass 13
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 421.0949
+ℹ duration_ms 353.4272
 </code></pre>
 <div dir="rtl">
 <p>سه گروه تست داریم:</p>
@@ -866,14 +869,14 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <li><strong>آماده‌سازی متن:</strong> نمونه‌های کوچک.</li>
 <li><strong>سرویس HTTP:</strong> مسیر خوب، تکرار درخواست و همه‌ی ورودی‌های بد.</li>
 </ul>
-<p>تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال). چون سرور بعد از 16 کیلوبایت خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.</p>
+<p>تست بدنه‌ی بزرگ عمداً هر دو پایان را می‌پذیرد (413 یا قطع اتصال). چون سرور بعد از <code>MAX_BODY_BYTES</code> (حدود 31 کیلوبایت) خواندن را متوقف می‌کند و کلاینت ممکن است به‌جای پاسخ، reset ببیند.</p>
 <p><a id="run-service"></a></p>
 <h3 id="اجرای-سرویس">اجرای سرویس</h3>
 <div dir="ltr">
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">node code/project/service/server.ts 8099
 </code></pre>
-<p>پورت پیش‌فرض 8080 است. برای مدل دیگری، مسیرش را در <code>MODEL_PATH</code> بگذار.</p>
 </div>
+<p>پورت پیش‌فرض 8080 است. برای مدل دیگری، مسیرش را در <code>MODEL_PATH</code> بگذار.</p>
 <p>سرویس تا وقتی ترمینال باز است کار می‌کند (با <code>Ctrl+C</code> بسته می‌شود؛ سرویس درخواست‌های در حال اجرا را تمام می‌کند و بعد خارج می‌شود). از یک ترمینال دیگر، با <a href="../12-glossary.html#term-curl" class="term"><code>curl</code></a> آن را صدا بزن. curl ابزار خط فرمان برای فرستادن درخواست HTTP است.</p>
 <p>نکته‌ی مهم: متن فارسی را مستقیم در خط فرمان ویندوز ننویس، نه در <code>curl</code> و نه در <code>python -c</code>، چون کدگذاری‌اش خراب می‌شود و مدل متن دیگری می‌بیند. ما همین را دیدیم: احتمال «عالی بود، ممنون» به‌جای 0.000002 شد 0.076.</p>
 <p>به‌جایش حرف‌های فارسی را در دستور Python با <code>\uXXXX</code> بنویس (کد هر حرف در <a href="../12-glossary.html#term-unicode" class="term">Unicode</a>). خود دستور فقط <a href="../12-glossary.html#term-ascii" class="term">ASCII</a> می‌شود و <code>json.dump</code> هم آن را در فایل JSON به همین شکل می‌نویسد:</p>
@@ -1023,7 +1026,7 @@ memory: rss 84 MB
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=65901a8acc"></script>
+<script src="../assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

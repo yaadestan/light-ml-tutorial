@@ -1031,7 +1031,7 @@ ONNX     P(spam) = 0.6014   (spam)
 
 علت: هر دو مدل ابتدا متن را lowercase می‌کنند، ولی با قاعده‌ی متفاوت. پایتون (و جاوااسکریپت) قاعده‌ی کامل یونیکد را اجرا می‌کنند: `İ` (I بزرگ با نقطه) به `i` به‌اضافه‌ی علامت `U+0307` تبدیل می‌شود، پس توکن `i` ساخته می‌شود و `i` در vocabulary هست. گراف ONNX از `StringNormalizer` استفاده می‌کند که `İ` را به `i` نمی‌رساند. توکن `i` گم می‌شود و احتمال عوض می‌شود. در ONNX `win cash` تنها همان 0.6014 را می‌دهد (آزمایش ما). TS این مشکل را نداشت چون `toLowerCase()` در JS هم همان قاعده‌ی پایتون را دارد.
 
-راه‌حل: نرمال‌سازی مشترک **قبل از هر سه مسیر** (آموزش، TS، ONNX): `NFKD` حرف و علامت را جدا می‌کند (`é` می‌شود `e` به‌اضافه‌ی `U+0301`، `İ` می‌شود `I` به‌اضافه‌ی `U+0307`) و علامت‌ها (دسته‌ی `M` در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (`prep`) و در TS (`text.normalize("NFKD").replace(/\p{M}/gu, "")`) هست و golden test **همه‌ی 305 نمونه** را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از `1e-5` بیشتر شود، اسکریپت پایتون با `assert` و اسکریپت Node با `process.exit(1)` بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: `café` حالا `cafe` شده و vocabulary از 4405 به 4421 رسیده است.
+راه‌حل: نرمال‌سازی مشترک **قبل از هر سه مسیر** (آموزش، TS، ONNX): `NFKD` حرف و علامت را جدا می‌کند (`é` می‌شود `e` به‌اضافه‌ی `U+0301`، `İ` می‌شود `I` به‌اضافه‌ی `U+0307`) و علامت‌ها (دسته‌ی `M` در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (`prep`) و در TS (`text.normalize("NFKD").replace(/\p{M}/gu, "")`) هست و golden test **همه‌ی 305 نمونه** را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از `1e-5` بیشتر شود، اسکریپت پایتون با `assert` و اسکریپت Node با `process.exit(1)` بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: `café` حالا `cafe` شده و vocabulary از 4405 به 4421 رسیده است. **هشدار برای فارسی:** این `prep` مخصوص متن لاتین (`[a-z0-9]+`) است؛ آن را کورکورانه به پایپ‌لاین فارسی کپی نکن، چون `NFKD` حرف «آ» را به «ا» + مد می‌شکند و با حذف دسته‌ی `M` کلمه‌هایی مثل «آمار» به «امار» و «مسئله» به «مسيله» خراب می‌شوند (برای فارسی از همان `normalize_fa` فصل‌های قبل استفاده کن).
 
 درس: نمونه‌های لبه‌ای را هرگز از تست حذف نکن؛ دقیقاً همان‌ها جایی‌اند که دو پیاده‌سازی از هم جدا می‌شوند.
 
@@ -1064,6 +1064,8 @@ def prep(text: str) -> str:
     Why: ONNX lowercases one code point at a time, Python/JS use full Unicode rules. They differ on
     "İ" (capital I with dot): Python gives "i" + U+0307 (token "i"), ONNX does not produce "i" at all, so that token is lost.
     NFKD splits letters from accents ("é" -> "e" + U+0301, "İ" -> "I" + U+0307); we drop the marks.
+    Note: this is for Latin/English text ([a-z0-9]+). Do NOT copy NFKD + drop-M blindly to Persian/Arabic,
+    where NFKD decomposes آ -> ا + madda and ئ -> ي + hamza.
     """
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
 
@@ -1123,10 +1125,10 @@ assert worst < 1e-5, "ONNX and sklearn disagree: %d samples" % (np.abs(p_onnx - 
 # ---- 3) how fast is one message? (single-message latency, the service use case) ----
 t0 = time.perf_counter()
 for t in test.text.head(300):
-    pipe.predict_proba([t])
+    pipe.predict_proba([prep(t)])
 t1 = time.perf_counter()
 for t in test.text.head(300):
-    sess.run(None, {inp.name: np.array([t])})
+    sess.run(None, {inp.name: np.array([prep(t)])})
 t2 = time.perf_counter()
 print("per message: sklearn %.2f ms | onnxruntime %.2f ms" % ((t1 - t0) / 300 * 1e3, (t2 - t1) / 300 * 1e3))
 ```
@@ -1173,6 +1175,7 @@ type Artifact = {
   idf: number[];
   coef: number[];
   intercept: number;
+  preprocess?: string;
   threshold: number;
 };
 
@@ -1186,6 +1189,10 @@ export class LinearTextModel {
     this.a = a;
     this.vocab = new Map(Object.entries(a.vocab)); // Map: no prototype-key surprises ("constructor")
     this.tokenRx = new RegExp(a.tokenPattern, "g");
+  }
+
+  get threshold(): number {
+    return this.a.threshold;
   }
 
   /** Probability of the positive class. Pure function: safe to call concurrently. */
@@ -1232,7 +1239,7 @@ function main(): void {
   for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
   const per = (performance.now() - t0) / (20 * golden.length);
   console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
-  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
+  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > model.threshold);
 
   if (maxDiff > 1e-9) {
     console.error("PARITY FAILED");

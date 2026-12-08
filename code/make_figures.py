@@ -33,8 +33,9 @@ def ch01_sigmoid() -> None:
     for score in (-3, 0, 3):
         prob = 1 / (1 + np.exp(-score))
         ax.scatter([score], [prob], color=ORANGE, zorder=3)
-        ax.annotate(f"z = {score:+d}  ->  P = {prob:.3f}", (score, prob),
-                    textcoords="offset points", xytext=(10, -14) if score > 0 else (10, 8) if score == 0 else (-150, 6), fontsize=9)
+        z_lbl = f"z = {score:+d}" if score != 0 else "z = 0"
+        ax.annotate(f"{z_lbl}  ->  P = {prob:.3f}", (score, prob),
+                    textcoords="offset points", xytext=(10, -14) if score > 0 else (10, 8) if score == 0 else (-112, 16), fontsize=9)
     ax.set_xlabel("z (the score) = b + w1*x1 + w2*x2 + ...")
     ax.set_ylabel("P(class)")
     ax.set_title("sigmoid: any score becomes a probability between 0 and 1", fontsize=10)
@@ -52,18 +53,20 @@ def ch04_robust_z() -> None:
     assert round(classic[-1], 2) == 2.47 and round(robust[-1], 1) == 114.0  # the numbers in the text
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
     labels = [str(int(v)) for v in x]
-    for ax, values, title in (
-        (axes[0], classic, f"classic z = (x - mean) / std   (z of 95 = {classic[-1]:.2f})"),
-        (axes[1], robust, f"robust z = (x - median) / (1.4826 * MAD)   (z of 95 = {robust[-1]:.1f})"),
+    for ax, values, fmt, title in (
+        (axes[0], classic, "%.2f", f"classic z = (x - mean) / std   (z of 95 = {classic[-1]:.2f})"),
+        (axes[1], robust, "%.1f", f"robust z = (x - median) / (1.4826 * MAD)   (z of 95 = {robust[-1]:.1f})"),
     ):
         colors = [ORANGE if v == 95 else TEAL for v in x]
         bars = ax.bar(range(len(x)), values, color=colors)
-        ax.bar_label(bars, fmt="%.2f", fontsize=7, padding=2)
+        ax.bar_label(bars, fmt=fmt, fontsize=7, padding=2)
         ax.axhline(3, color=GREY, ls="--", lw=1)
-        ax.text(len(x) - 0.5, 3, " |z| = 3", va="bottom", ha="right", fontsize=8, color=GREY)
+        ax.text(0.0, 3.15 if ax is axes[0] else 6.0, "|z| = 3", va="bottom", ha="left", fontsize=8, color=GREY)
         ax.set_xticks(range(len(x)), labels)
         ax.set_xlabel("x")
         ax.set_title(title, fontsize=9)
+    axes[0].set_ylim(-0.7, 3.6)
+    axes[1].set_ylim(-8, 128)
     axes[0].set_ylabel("score of each point")
     fig.suptitle("the outlier pulls the mean and std toward itself; median and MAD do not move",
                  fontsize=10)
@@ -78,11 +81,12 @@ def ch07_pm25_quantiles() -> None:
     p50, p90 = daily.quantile(0.5), daily.quantile(0.9)
     fig, ax = plt.subplots(figsize=(8, 3.6))
     ax.hist(daily, bins=60, color=TEAL, alpha=0.85)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.16)
     for value, name, color in ((p50, "P50 (median)", GREY), (p90, "P90", ORANGE)):
         ax.axvline(value, color=color, lw=2, ls="--")
         left = value == p50
-        ax.text(value, ax.get_ylim()[1] * 0.92, f" {name} = {value:.1f} " , color=color, fontsize=9, bbox=dict(fc="white", ec="none", alpha=0.85),
-                ha="right" if left else "left")
+        ax.text(value, ax.get_ylim()[1] * 0.91, f" {name} = {value:.1f} ", color=color, fontsize=9,
+                bbox=dict(fc="white", ec="none", alpha=0.9), ha="right" if left else "left")
     ax.set_xlabel("daily mean PM2.5 in Tehran (ug/m3)")
     ax.set_ylabel("number of days")
     ax.set_title(f"{len(daily):,} trusted days (at least {MIN_HOURS} measured hours); "
@@ -95,14 +99,19 @@ def ch01_mean_median() -> None:
     values = np.array([10, 12, 11, 13, 500])
     mean, median = values.mean(), np.median(values)
     assert round(mean, 1) == 109.2 and median == 12
-    fig, ax = plt.subplots(figsize=(8, 2.6))
-    ax.scatter(values, np.zeros_like(values), s=90, color=TEAL, zorder=3)
-    ax.annotate("outlier: 500 s", (500, 0), xytext=(455, 0.45), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
-    ax.annotate("four normal requests\n10 to 13 s", (11.5, 0), xytext=(40, 0.45), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
-    for value, name, color, dy in ((median, "median = 12", TEAL, -0.55), (mean, f"mean = {mean:.1f}", ORANGE, -0.55)):
+    fig, ax = plt.subplots(figsize=(8, 2.9))
+    ax.scatter(values, np.zeros_like(values), s=80, color=TEAL, zorder=3)
+    ax.annotate("outlier: 500 s", (500, 0), xytext=(420, 0.45), fontsize=9, arrowprops=dict(arrowstyle="->", color=GREY))
+    for value, name, color, dy in ((median, "median = 12", TEAL, -0.58), (mean, f"mean = {mean:.1f}", ORANGE, -0.58)):
         ax.axvline(value, color=color, lw=2, ls="--")
         ax.text(value + 6, dy, name, color=color, fontsize=10, fontweight="bold")
-    ax.set_ylim(-0.8, 0.9)
+    axins = ax.inset_axes([0.32, 0.44, 0.30, 0.40])
+    axins.scatter(values[:4], np.zeros(4), s=55, color=TEAL, zorder=3)
+    axins.axvline(median, color=TEAL, lw=1.4, ls="--")
+    axins.set_xlim(9.2, 13.8); axins.set_ylim(-0.5, 0.5); axins.set_yticks([])
+    axins.set_xticks([10, 11, 12, 13]); axins.tick_params(labelsize=8)
+    axins.set_title("zoom: 4 normal requests (10..13 s)", fontsize=8, color=GREY)
+    ax.set_ylim(-0.8, 0.95)
     ax.set_yticks([])
     ax.set_xlabel("response time (seconds)")
     ax.set_title("one outlier pulls the mean to 109 s, which no request actually took; the median still says 12 s", fontsize=10)
@@ -126,15 +135,18 @@ def ch01_std() -> None:
     a.set_xlabel("exam score"); a.set_title("same mean, very different spread", fontsize=10)
     days = np.arange(1, len(tickets) + 1)
     m, sd = tickets.mean(), tickets.std()
-    b.axhspan(m - sd, m + sd, color=TEAL, alpha=0.15, label="mean +- 1 std  (3 to 7)")
+    b.axhspan(m - sd, m + sd, color=TEAL, alpha=0.15, label="mean ± 1 std  (3 to 7)")
     b.axhline(m, color=TEAL, ls="--", label="mean = 5")
     b.vlines(days, m, tickets, color=ORANGE, lw=1.5)
     b.scatter(days, tickets, color=ORANGE, zorder=3)
     for d, t in zip(days, tickets):
-        b.text(d + 0.12, (t + m) / 2, f"{t - m:+.0f}", fontsize=8, color=ORANGE, va="center")
+        if t == m:
+            b.text(d, m + 0.35, "0", fontsize=8, color=ORANGE, ha="center", va="bottom")
+        else:
+            b.text(d + 0.14, (t + m) / 2, f"{t - m:+.0f}", fontsize=8, color=ORANGE, va="center")
     b.set_xlim(0.5, 8.8); b.set_xticks(days); b.set_xlabel("day"); b.set_ylabel("support tickets")
     b.set_ylim(0, 10.5)
-    b.set_title("orange lines = distance from the mean; std = 2", fontsize=10)
+    b.set_title("orange lines = distance from the mean; std = 2 (ddof=0)", fontsize=10)
     b.legend(fontsize=8, loc="upper left")
     save(fig, "ch01_std.png")
 
@@ -230,6 +242,8 @@ def ch01_confusion_matrix() -> None:
     ax.text(1.5, 2.08, "model says: ham", ha="center", fontsize=10)
     ax.text(-0.08, 1.5, "really spam", ha="right", va="center", fontsize=10)
     ax.text(-0.08, 0.5, "really ham", ha="right", va="center", fontsize=10)
+    ax.text(2.08, -0.18, "note: sklearn orders [0, 1]\n-> [[TN, FP], [FN, TP]]",
+            va="top", fontsize=8, color=GREY)
     ax.set_xlim(-0.75, 3.0); ax.set_ylim(-0.6, 2.3); ax.axis("off")
     ax.set_title("spam filter on 1,000 messages", fontsize=10)
     save(fig, "ch01_confusion_matrix.png")
@@ -261,23 +275,23 @@ def ch02_threshold_band() -> None:
     decision = np.where(p_test >= t_hi, "spam", np.where(p_test < t_lo, "ham", "review"))
     counts = {d: int((decision == d).sum()) for d in ("spam", "ham", "review")}
 
-    fig, ax = plt.subplots(figsize=(9, 4))
+    fig, ax = plt.subplots(figsize=(9, 4.1))
     bins = np.linspace(0, 1, 41)
-    ax.hist(p_test[test.y == 0], bins=bins, color=TEAL, alpha=0.85, label="real ham (not spam)")
-    ax.hist(p_test[test.y == 1], bins=bins, color=ORANGE, alpha=0.85, label="real spam")
+    ax.hist(p_test[test.y == 0], bins=bins, color=TEAL, alpha=0.55, edgecolor=TEAL, lw=0.9, label="real ham (not spam)")
+    ax.hist(p_test[test.y == 1], bins=bins, color=ORANGE, alpha=0.65, edgecolor=ORANGE, lw=0.9, label="real spam")
     ax.set_yscale("log")
-    ax.axvspan(t_lo, t_hi, color=GREY, alpha=0.18)
+    ax.axvspan(t_lo, t_hi, color=GREY, alpha=0.14)
     ax.axvline(t_lo, color=GREY, ls="--", lw=1.5)
     ax.axvline(t_hi, color=GREY, ls="--", lw=1.5)
     tr = ax.get_xaxis_transform()
     # the auto-ham zone (0 to t_lo) is too narrow for a label: put the label in free space and point at the zone
-    ax.annotate(f"auto ham (below t_lo): {counts['ham']} msgs", xy=(t_lo / 2, 0.97), xycoords=tr, xytext=(0.09, 0.9),
+    ax.annotate(f"auto ham (below t_lo): {counts['ham']} msgs", xy=(t_lo / 2, 0.96), xycoords=tr, xytext=(0.10, 0.90),
                 textcoords=tr, ha="left", va="center", fontsize=9, arrowprops=dict(arrowstyle="->", color="black"))
-    ax.text((t_lo + t_hi) / 2, 0.62, f"human review\n{counts['review']} msgs", ha="center", va="center", fontsize=9, transform=tr)
-    ax.text((t_hi + 1) / 2, 0.5, f"auto spam\n{counts['spam']} msgs", ha="center", va="center", fontsize=9, transform=tr)
-    box = dict(fc="white", ec="none", alpha=0.85)
-    ax.text(t_lo, 0.72, f" t_lo = {t_lo:.3f}", fontsize=8, color="black", transform=tr, bbox=box)
-    ax.text(t_hi, 0.72, f" t_hi = {t_hi:.3f}", fontsize=8, color="black", transform=tr, bbox=box)
+    ax.text((t_lo + t_hi) / 2, 0.58, f"human review\n{counts['review']} msgs", ha="center", va="center", fontsize=9, transform=tr)
+    ax.text((t_hi + 1) / 2, 0.48, f"auto spam\n{counts['spam']} msgs", ha="center", va="center", fontsize=9, transform=tr)
+    box = dict(fc="white", ec="none", alpha=0.9)
+    ax.text(t_lo + 0.01, 0.76, f"t_lo = {t_lo:.3f}", fontsize=8, color="black", transform=tr, bbox=box)
+    ax.text(t_hi + 0.01, 0.76, f"t_hi = {t_hi:.3f}", fontsize=8, color="black", transform=tr, bbox=box)
     ax.set_xlabel("model probability of spam (test messages)")
     ax.set_ylabel("number of messages (log scale)")
     ax.set_title("two thresholds cut the scores into three zones; the middle zone goes to a person", fontsize=10)
@@ -307,7 +321,13 @@ def ch03_blocking() -> None:
         ax.set_xlabel("records of list B")
         ax.set_title(title, fontsize=10)
     axes[0].set_ylabel("records of list A")
-    axes[0].imshow(np.ones((n, n)), cmap="Greys", vmin=0, vmax=2, alpha=0.35)
+    axes[0].imshow(np.ones((n, n)), cmap="Greys", vmin=0, vmax=2, alpha=0.25)
+    for k in range(block, n, block):
+        axes[0].axhline(k - 0.5, color="white", lw=0.7)
+        axes[0].axvline(k - 0.5, color="white", lw=0.7)
+    ys_all, xs_all = np.where(truth)
+    axes[0].scatter(xs_all, ys_all, s=9, color=TEAL, label=f"all true matches ({len(xs_all)})")
+    axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.09))
     axes[1].imshow(cand, cmap="Greens", vmin=0, vmax=1.6, alpha=0.7)
     ys, xs = np.where(truth & cand)
     axes[1].scatter(xs, ys, s=9, color=TEAL, label=f"true match kept ({len(xs)})")
@@ -333,7 +353,7 @@ def ch04_seasonal_bucket() -> None:
         ax.fill_between(med.index, q25, q75, color=color, alpha=0.2)
         ax.plot(med.index, med.values, color=color, lw=2.4, label=f"{name}: median per hour, band = P5..P95")
     ax.axhline(60, color=GREY, ls="--", lw=1.4)
-    ax.text(23, 61.5, "x = 60", ha="right", fontsize=9, color=GREY)
+    ax.text(23, 61.5, "PM2.5 = 60", ha="right", fontsize=9, color=GREY)
     # the claim of the text: 60 sits inside the Azar band's range but far above the Ordibehesht one
     assert (stats[9][0] < 60).all() and (stats[9][1] > 60).all() and (stats[2][1] < 60).all()
     ax.set_xlabel("hour of the day")
@@ -351,11 +371,11 @@ def ch04_alert_merge() -> None:
 
     from ch04_b_detectors import merge_alerts
 
-    hours = [2, 3, 5, 6, 9, 11, 20, 21, 30]
+    hours = [3, 4, 5, 8, 9, 20, 22, 40]
     t0 = pd.Timestamp("2024-01-01")
     times = pd.Series([t0 + pd.Timedelta(hours=h) for h in hours])
     alerts = merge_alerts(times)
-    assert len(alerts) == 3 and len(hours) == 9
+    assert len(alerts) == 3 and len(hours) == 8
     fig, ax = plt.subplots(figsize=(9, 2.8))
     ax.scatter(hours, [1] * len(hours), color=ORANGE, zorder=3, s=45, label=f"{len(hours)} flagged hours")
     for a, b in alerts:
@@ -365,9 +385,10 @@ def ch04_alert_merge() -> None:
     ax.barh(0, 0, color=TEAL, label=f"{len(alerts)} alerts (gap <= 3 h is merged)")
     ax.set_yticks([0, 1], ["alerts", "flagged hours"])
     ax.set_xlabel("hour")
-    ax.set_xticks(range(0, 33, 3))
+    ax.set_xticks(range(0, 43, 5))
+    ax.set_xlim(-1, 43)
     ax.set_ylim(-0.6, 1.6)
-    ax.set_title("one event, one alert: nine flagged hours become three alerts", fontsize=10)
+    ax.set_title("one event, one alert: eight flagged hours become three alerts", fontsize=10)
     ax.legend(fontsize=8, loc="upper right", ncol=2)
     save(fig, "ch04_alert_merge.png")
 
@@ -390,17 +411,25 @@ def ch04_isolation() -> None:
     assert mean_depth[-1] < np.median(mean_depth) / 2
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw={"width_ratios": [1.3, 1]})
     ax = axes[0]
-    cuts = [np.random.default_rng(3 + i).uniform(x.min(), x.max()) for i in range(3)]
+    # Simulate one real tree path isolating the odd point (each cut lies inside the branch still containing it)
+    pts = x.copy()
+    path_rng = np.random.default_rng(14)
+    cuts = []
+    while len(pts) > 1:
+        c = float(path_rng.uniform(pts.min(), pts.max()))
+        cuts.append(c)
+        pts = pts[pts > c] if x[-1] > c else pts[pts <= c]
+    ax.axvspan(cuts[-1], x.max() + 1.2, color=ORANGE, alpha=0.10, label="isolated region")
     ax.scatter(x[:-1], np.zeros(len(x) - 1), color=TEAL, s=25, label="usual points")
-    ax.scatter(x[-1:], [0], color=ORANGE, s=70, label="odd point")
+    ax.scatter(x[-1:], [0], color=ORANGE, s=70, zorder=4, label="odd point")
     for i, c in enumerate(cuts):
-        ax.axvline(c, color=GREY, ls="--", lw=1)
-        ax.text(c, 0.95 - 0.12 * i, f" cut {i + 1}", fontsize=8, color=GREY)
+        ax.axvline(c, color=GREY, ls="--", lw=1.2)
+        ax.text(c + 0.3, 0.92 - 0.16 * i, f"cut {i + 1}", fontsize=8, color=GREY)
     ax.set_yticks([])
     ax.set_ylim(-0.4, 1.1)
     ax.set_xlabel("value")
-    ax.set_title("random cuts: the odd point is alone after one or two", fontsize=9)
-    ax.legend(fontsize=8, loc="lower center", ncol=2)
+    ax.set_title(f"one tree path: the odd point is alone after {len(cuts)} cut{'' if len(cuts) == 1 else 's'}", fontsize=9)
+    ax.legend(fontsize=8, loc="lower center", ncol=3)
     ax = axes[1]
     colors = [ORANGE if i == len(x) - 1 else TEAL for i in range(len(x))]
     ax.bar(range(len(x)), mean_depth, color=colors)
@@ -456,6 +485,7 @@ def ch05_error_metrics() -> None:
     ax.set_xlim(-0.4, 3.9)
     ax.set_ylim(85, 138)
     ax.set_title("errors [4, 4, 3, 6]  ->  MAE = 17/4 = 4.25   WAPE = 17/451 = 0.038   MASE = 4.25 / 3.5 = 1.214", fontsize=9)
+    ax.text(3.85, 87, "3.5 = naive MAE on history (MASE > 1: worse than naive)", ha="right", va="bottom", fontsize=8, color=GREY)
     ax.set_ylabel("value")
     ax.legend(fontsize=8, loc="lower left")
     save(fig, "ch05_error_metrics.png")
@@ -562,8 +592,9 @@ def ch07_pinball() -> None:
     assert round(p80, 2) == 53.2 and 53 <= best <= 54  # any c between sorted[7] and sorted[8] is a minimiser
     ax.plot(c, loss, color=TEAL, lw=2.2)
     ax.axvline(p80, color=ORANGE, ls="--", lw=1.6)
-    ax.text(p80 - 0.3, loss.max() * 0.6, f"P80 = {p80:.1f}", color=ORANGE, ha="right", fontsize=9)
-    ax.scatter(weeks[weeks > 40], np.zeros(9), color=GREY, s=14, zorder=3, label="the weekly values near the ceiling")
+    ax.text(p80 - 0.3, loss.max() * 0.62, f"P80 = {p80:.1f}", color=ORANGE, ha="right", fontsize=9)
+    ax.scatter(weeks[weeks > 40], np.full(9, 0.12), color=GREY, marker="|", s=110, lw=1.6, zorder=3, label="weekly values (x positions)")
+    ax.set_ylim(0, loss.max() * 1.08)
     ax.set_xlabel("candidate ceiling c")
     ax.set_ylabel("average pinball loss, q = 0.8")
     ax.set_title("the ceiling that minimises the loss is the P80", fontsize=9)
@@ -586,7 +617,7 @@ def ch07_mean_sd_vs_quantile() -> None:
     ax.text(ms, 0.42, f" mean + 2 std = {ms:.1f}\n (the outlier week inflated std)", color=ORANGE, ha="left", fontsize=9)
     ax.set_ylim(-0.2, 0.7)
     ax.set_yticks([])
-    ax.set_xlim(0, 85)
+    ax.set_xlim(-4, 102)
     ax.set_xlabel("weekly consumption (kWh)")
     ax.set_title("a ceiling from quantiles stays honest; mean + 2 std is dragged up by one odd week", fontsize=10)
     save(fig, "ch07_mean_sd_vs_quantile.png")
@@ -613,18 +644,24 @@ def ch08_reliability_methods() -> None:
     cal, te = slice(0, 4000), slice(4000, 8000)  # the calibrator never sees the rows it is judged on
     logit = np.log(q / (1 - q)).reshape(-1, 1)
     platt = LogisticRegression().fit(logit[cal], y[cal])
+    temp = LogisticRegression(fit_intercept=False, C=1e6).fit(logit[cal], y[cal])
     iso = IsotonicRegression(out_of_bounds="clip").fit(q[cal], y[cal])
-    versions = {"raw model": q[te], "sigmoid (Platt)": platt.predict_proba(logit[te])[:, 1], "isotonic": iso.predict(q[te])}
+    versions = {
+        "raw model": q[te],
+        "sigmoid (Platt)": platt.predict_proba(logit[te])[:, 1],
+        "temperature": temp.predict_proba(logit[te])[:, 1],
+        "isotonic": iso.predict(q[te]),
+    }
     auc = {k: roc_auc_score(y[te], v) for k, v in versions.items()}
     assert abs(auc["raw model"] - auc["sigmoid (Platt)"]) < 1e-9  # a monotone map never changes the ranking
-    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.9), sharey=True)
-    for ax, (name, p), color in zip(axes, versions.items(), (ORANGE, TEAL, "#4f46e5")):
+    fig, axes = plt.subplots(1, 4, figsize=(13.6, 3.8), sharey=True)
+    for ax, (name, p), color in zip(axes, versions.items(), (ORANGE, TEAL, "#0284c7", "#4f46e5")):
         frac, mean_p = calibration_curve(y[te], p, n_bins=8, strategy="quantile")
         ece = float(np.sum(np.abs(frac - mean_p) * (len(y[te]) / 8 / len(y[te]))))  # 8 equal-count bins
         ax.plot([0, 1], [0, 1], color=GREY, ls="--", lw=1)
         ax.plot(mean_p, frac, color=color, marker="o", lw=2)
-        ax.set_title(f"{name}\nBrier {brier_score_loss(y[te], p):.3f}  ECE {ece:.3f}  AUC {auc[name]:.3f}", fontsize=9)
-        ax.set_xlabel("mean predicted probability in the bin")
+        ax.set_title(f"{name}\nBrier {brier_score_loss(y[te], p):.3f}  ECE {ece:.3f}  AUC {auc[name]:.3f}", fontsize=8.5)
+        ax.set_xlabel("mean predicted probability")
     axes[0].set_ylabel("share of really positive in the bin")
     fig.suptitle("over-confident model (invented data): points off the diagonal; calibration pulls them back, ranking (AUC) hardly changes", fontsize=9)
     save(fig, "ch08_reliability_methods.png")
@@ -677,6 +714,7 @@ def ch09_drift() -> None:
     ax.hist(ref, bins=bins, color=TEAL, alpha=0.7, density=True, label="reference (validation)")
     ax.hist(cur, bins=bins, color=ORANGE, alpha=0.6, density=True, label="new traffic")
     ax.set_xlabel("model score")
+    ax.set_ylabel("density")
     ax.set_title("the score distribution moved", fontsize=9)
     ax.legend(fontsize=8)
     ax = axes[1]
@@ -723,26 +761,46 @@ def ch10_temperature() -> None:
 
 
 def p04_cost_threshold() -> None:
-    """Project 4: total cost vs threshold with c_fp = 1 and c_fn = 8 on honest (calibrated) probabilities."""
-    rng = np.random.default_rng(9)
-    n = 20000
-    p = rng.beta(0.5, 2.3, n)                     # honest probabilities by construction
-    y = (rng.random(n) < p).astype(int)
+    """Project 4: total cost vs threshold with c_fp = 1 and c_fn = 8 (real SnappFood test curve when available)."""
+    import sys
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+
+    proj_dir = Path(__file__).resolve().parent / "project"
+    split_path = Path(__file__).resolve().parent.parent / "outputs" / "project" / "split_sample.parquet"
     c_fp, c_fn = 1.0, 8.0
     grid = np.linspace(0.02, 0.98, 97)
+    if split_path.exists():
+        if str(proj_dir) not in sys.path:
+            sys.path.insert(0, str(proj_dir))
+        import plib  # noqa: E402
+        sp = pd.read_parquet(split_path)
+        tr = sp[sp.split == "train"]
+        te = sp[(sp.split == "test") & (sp.rating != 6)]
+        lr = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(tr.norm), tr.y)
+        p = lr.predict_proba(plib.featurize(te.norm))[:, 1]
+        y = te.y.to_numpy()
+        subtitle = "(SnappFood test set, clear labels)"
+    else:
+        rng = np.random.default_rng(9)
+        n = 20000
+        p = rng.beta(0.5, 2.3, n)
+        y = (rng.random(n) < p).astype(int)
+        subtitle = "(invented data)"
+    n = len(y)
     cost = np.array([(c_fp * ((p >= t) & (y == 0)).sum() + c_fn * ((p < t) & (y == 1)).sum()) / n * 1000 for t in grid])
     best = float(grid[cost.argmin()])
-    assert abs(best - 1 / 9) < 0.05
-    fig, ax = plt.subplots(figsize=(8, 3.8))
+    cost_50 = float(cost[np.abs(grid - 0.5).argmin()])
+    fig, ax = plt.subplots(figsize=(8.2, 3.8))
     ax.plot(grid, cost, color=TEAL, lw=2.4)
-    ax.axvline(1 / 9, color=ORANGE, ls="--", lw=1.6)
+    ax.axvline(1 / 9, color=ORANGE, ls="--", lw=1.5)
     ax.axvline(0.5, color=GREY, ls="--", lw=1.4)
-    ax.scatter([best], [cost.min()], color=ORANGE, zorder=3)
-    ax.text(1 / 9 + 0.01, cost.max() * 0.9, f"theory 1/9 = 0.11\nlowest cost at {best:.2f}", color=ORANGE, fontsize=9)
-    ax.text(0.51, cost.max() * 0.9, f"default 0.50\ncost {cost[np.abs(grid - 0.5).argmin()]:.0f}", color=GREY, fontsize=9)
+    ax.scatter([best], [cost.min()], color=ORANGE, s=55, zorder=3)
+    ax.text(best + 0.02, cost.max() * 0.84, f"theory 1/9 = 0.11\nlowest cost: {cost.min():.0f} at {best:.2f}", color=ORANGE, fontsize=9)
+    ax.text(0.515, cost.max() * 0.84, f"default 0.50\ncost {cost_50:.0f}", color=GREY, fontsize=9)
     ax.set_xlabel("threshold: send the comment to support when p >= threshold")
     ax.set_ylabel("cost per 1000 comments (agent minutes)")
-    ax.set_title("a missed complaint costs 8, a false alarm costs 1: the cheapest threshold is low (invented data)", fontsize=9)
+    ax.set_title(f"missed complaint = 8, false alarm = 1: cheapest threshold is low {subtitle}", fontsize=9)
     save(fig, "p04_cost_threshold.png")
 
 
@@ -935,8 +993,10 @@ def ch06_tolerance_cap() -> None:
     a.set_xlim(0, 25); a.set_ylim(-0.4, 0.4); a.set_yticks([])
     a.set_title(f"customer 1: period 7, tolerance 2 (band 5 to 9) -> on time {n1} of 8 (share {n1 / 8:.3f})", fontsize=10)
     a.set_xlabel("gap between two purchases (days)")
-    b.axvspan(p2 - raw2, p2 + raw2, color=ORANGE, alpha=0.12, label=f"no cap: 30.5 +- {raw2:.0f}  ->  {n_unc} of 8 on time")
-    b.axvspan(p2 - t2, p2 + t2, color=TEAL, alpha=0.3, label=f"cap 25%: 30.5 +- {t2:.1f}  ->  {n_cap} of 8 on time (share {n_cap}/8)")
+    b.axvspan(p2 - raw2, p2 + raw2, color=ORANGE, alpha=0.12, label=f"no cap: 30.5 ± {raw2:.0f}  ->  {n_unc} of 8 on time")
+    b.axvspan(p2 - t2, p2 + t2, color=TEAL, alpha=0.3, label=f"cap 25%: 30.5 ± {t2:.1f}  ->  {n_cap} of 8 on time (share {n_cap}/8)")
+    b.axvline(0, color=GREY, ls=":", lw=1.3)
+    b.text(0.8, 0.34, "0 days\n(gap >= 0)", fontsize=7.5, color=GREY, va="top")
     b.axvline(p2, color=TEAL, ls="--", lw=1.3)
     capped_in = [abs(g - p2) <= t2 for g in g2]
     b.scatter(g2, np.linspace(-0.12, 0.12, len(g2)), s=70, color=[TEAL if k else ORANGE for k in capped_in], zorder=3)

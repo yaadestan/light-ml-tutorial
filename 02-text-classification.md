@@ -1078,7 +1078,7 @@ from ch02_common import SEED, hashed_features, load_dksf, normalize_fa
 NAMES = ["negative", "positive", "neutral"]
 
 # 1) What does normalization do? Arabic yeh/kaf, ZWNJ, Persian digits, tatweel.
-demo = "كتاب‌هاي ۱۲۳ جـالب"
+demo = "كتاب\u200cهاي ۱۲۳ جـالب"
 print("before:", repr(demo))
 print("after :", repr(normalize_fa(demo)))
 
@@ -1137,7 +1137,7 @@ print(classification_report(test.label, pred, target_names=NAMES, digits=3))
 # Choose the threshold on VALIDATION: the lowest one giving >= 90% accuracy on answered comments.
 pv = norm_model.predict_proba(val.norm)
 top_v, ok_v = pv.max(axis=1), norm_model.classes_[pv.argmax(axis=1)] == val.label.to_numpy()
-t_star = next((t for t in np.arange(0.4, 1.0, 0.01) if (top_v >= t).any() and ok_v[top_v >= t].mean() >= 0.90), None)
+t_star = next((t for t in np.round(np.arange(0.4, 1.0, 0.01), 2) if (top_v >= t).any() and ok_v[top_v >= t].mean() >= 0.90), None)
 if t_star is None:  # no threshold reaches the target: stop with a clear message
     raise SystemExit("no threshold gives >= 90% accuracy on validation; lower the target or improve the model")
 print(f"threshold chosen on validation: {t_star:.2f}")
@@ -1568,7 +1568,7 @@ for name in RULES:
     print(f"{name:16s} {int(fired.sum()):5d}  {prec:9.3f}  {rec:.3f}")
 
 # 2) Combine: a message is 'rule spam' if a rule with precision >= 0.9 on validation fires.
-good = [n for n in RULES if val.y[hits_val[n]].mean() >= 0.9]
+good = [n for n in RULES if hits_val[n].any() and val.y[hits_val[n]].mean() >= 0.9]
 print("rules kept (precision >= 0.9 on validation):", good)
 
 model = make_pipeline(hashed_features(), LogisticRegression(C=10, max_iter=1000))

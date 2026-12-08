@@ -113,7 +113,7 @@ uv run python code/project/p04_threshold_calibration.py  # ~30 s
 uv run python code/project/p05_error_analysis_drift.py # ~1 min
 uv run python code/project/p06_package.py              # ~45 s    -> model.json, golden.json
 node --test code/project/service/router.test.ts        # tests of the TypeScript service
-node code/project/service/server.ts 8099               # run the service (stays in the foreground; Ctrl+C stops it. Use another terminal for the next lines)
+node code/project/service/server.ts 8099               # run the service (stays in the foreground; Ctrl+C stops it — p07/p08 read model.json directly)
 uv run python code/project/p07_promotion.py            # ~40 s
 uv run python code/project/p08_monitoring.py           # ~50 s
 uv run python code/project/p09_exercises.py            # ~2 min  (solutions of the exercises)

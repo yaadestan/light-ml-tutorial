@@ -325,4 +325,170 @@
   }
   addEventListener('hashchange', openTarget);
   openTarget();
+
+  // Full-screen image lightbox modal with zoom in/out, pan, double-click, pinch, and keyboard controls.
+  var imgs = $$('.content img');
+  if (imgs.length) {
+    var modal = document.createElement('div');
+    modal.className = 'img-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'نمای بزرگ تصویر');
+    modal.innerHTML =
+      '<div class="im-top">' +
+        '<div class="im-controls" role="toolbar" aria-label="ابزار بزرگ‌نمایی تصویر">' +
+          '<button class="im-btn" type="button" data-im="in" title="بزرگ‌نمایی (+)" aria-label="بزرگ‌نمایی">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>' +
+          '</button>' +
+          '<button class="im-btn im-pct" type="button" data-im="fit" title="بازنشانی به اندازه‌ی اصلی (0)" aria-label="بازنشانی بزرگ‌نمایی">100%</button>' +
+          '<button class="im-btn" type="button" data-im="out" title="کوچک‌نمایی (-)" aria-label="کوچک‌نمایی">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg>' +
+          '</button>' +
+          '<button class="im-btn" type="button" data-im="fit" title="تنظیم در صفحه (0)" aria-label="تنظیم در صفحه">بازنشانی</button>' +
+        '</div>' +
+        '<div class="im-close-wrap">' +
+          '<button class="im-btn im-close" type="button" data-im="close" title="بستن (Esc)" aria-label="بستن">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="im-stage"><div class="im-wrap"><img alt=""></div></div>' +
+      '<div class="im-foot">' +
+        '<div class="im-cap"></div>' +
+        '<div class="im-hint">اسکرول برای زوم · دوبار کلیک برای بزرگ‌نمایی · کشیدن با موس برای جابه‌جایی · Esc برای بستن</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    var stage = $('.im-stage', modal);
+    var wrap = $('.im-wrap', modal);
+    var pic = $('img', wrap);
+    var pct = $('.im-pct', modal);
+    var cap = $('.im-cap', modal);
+    var closeBtn = $('.im-close', modal);
+    var s = 1, x = 0, y = 0, triggerEl = null;
+
+    function apply(animate) {
+      wrap.classList.toggle('anim', !!animate);
+      wrap.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+      pct.textContent = Math.round(s * 100) + '%';
+    }
+    function reset(animate) {
+      s = 1; x = 0; y = 0;
+      apply(animate);
+    }
+    function zoomAt(factor, px, py, animate) {
+      var r = stage.getBoundingClientRect();
+      if (px === undefined) { px = r.width / 2; py = r.height / 2; }
+      var ns = Math.min(6, Math.max(0.5, s * factor));
+      var o = wrap.getBoundingClientRect();
+      var ox = o.left - r.left - x;
+      var oy = o.top - r.top - y;
+      x = px - ox - (px - ox - x) * (ns / s);
+      y = py - oy - (py - oy - y) * (ns / s);
+      s = ns;
+      apply(animate);
+    }
+    function openModal(img) {
+      triggerEl = img;
+      pic.src = img.currentSrc || img.src;
+      pic.alt = img.alt || '';
+      cap.textContent = img.alt || '';
+      reset(false);
+      modal.classList.add('open');
+      document.body.classList.add('im-open');
+      closeBtn.focus();
+    }
+    function closeModal() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      document.body.classList.remove('im-open');
+      if (triggerEl) triggerEl.focus();
+      triggerEl = null;
+    }
+
+    imgs.forEach(function (img) {
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? 'بزرگ‌نمایی تصویر: ' + img.alt : 'بزرگ‌نمایی تصویر');
+      img.addEventListener('click', function () { openModal(img); });
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(img); }
+      });
+    });
+
+    modal.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-im]');
+      if (!btn) return;
+      var act = btn.dataset.im;
+      if (act === 'in') zoomAt(1.3, undefined, undefined, true);
+      else if (act === 'out') zoomAt(1 / 1.3, undefined, undefined, true);
+      else if (act === 'fit') reset(true);
+      else if (act === 'close') closeModal();
+    });
+
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = stage.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top, false);
+    }, { passive: false });
+
+    stage.addEventListener('dblclick', function (e) {
+      var r = stage.getBoundingClientRect();
+      if (s > 1.05) reset(true);
+      else zoomAt(2.2, e.clientX - r.left, e.clientY - r.top, true);
+    });
+
+    var pts = new Map(), last = null, moved = false, downOnBackdrop = false;
+    function spread() {
+      var p = Array.from(pts.values());
+      return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
+    }
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stage.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      last = pts.size === 2 ? spread() : null;
+      moved = false;
+      // Pointer capture retargets pointerup to the stage, so remember where the press began:
+      // only a click that starts on the dark backdrop (not on the picture) closes the viewer.
+      if (pts.size === 1) downOnBackdrop = e.target === stage;
+      stage.classList.add('grab');
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var p = pts.get(e.pointerId);
+      if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+      if (pts.size === 1) { x += dx; y += dy; apply(false); }
+      p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 2 && last) {
+        var now = spread(), r = stage.getBoundingClientRect();
+        x += now.cx - last.cx; y += now.cy - last.cy;
+        zoomAt(now.d / last.d, now.cx - r.left, now.cy - r.top, false);
+        last = now;
+      }
+    });
+    function pointerEnd(e) {
+      pts.delete(e.pointerId);
+      last = pts.size === 2 ? spread() : null;
+      if (!pts.size) {
+        stage.classList.remove('grab');
+        if (!moved && downOnBackdrop) closeModal();
+      }
+    }
+    stage.addEventListener('pointerup', pointerEnd);
+    stage.addEventListener('pointercancel', pointerEnd);
+
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.3, undefined, undefined, true); }
+      else if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.3, undefined, undefined, true); }
+      else if (e.key === '0') { e.preventDefault(); reset(true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); x += 60; apply(true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); x -= 60; apply(true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); y += 60; apply(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); y -= 60; apply(true); }
+    });
+  }
 })();

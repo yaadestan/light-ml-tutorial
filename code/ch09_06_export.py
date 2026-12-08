@@ -24,6 +24,8 @@ def prep(text: str) -> str:
     Why: ONNX lowercases one code point at a time, Python/JS use full Unicode rules. They differ on
     "İ" (capital I with dot): Python gives "i" + U+0307 (token "i"), ONNX does not produce "i" at all, so that token is lost.
     NFKD splits letters from accents ("é" -> "e" + U+0301, "İ" -> "I" + U+0307); we drop the marks.
+    Note: this is for Latin/English text ([a-z0-9]+). Do NOT copy NFKD + drop-M blindly to Persian/Arabic,
+    where NFKD decomposes آ -> ا + madda and ئ -> ي + hamza.
     """
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
 
@@ -83,9 +85,9 @@ assert worst < 1e-5, "ONNX and sklearn disagree: %d samples" % (np.abs(p_onnx - 
 # ---- 3) how fast is one message? (single-message latency, the service use case) ----
 t0 = time.perf_counter()
 for t in test.text.head(300):
-    pipe.predict_proba([t])
+    pipe.predict_proba([prep(t)])
 t1 = time.perf_counter()
 for t in test.text.head(300):
-    sess.run(None, {inp.name: np.array([t])})
+    sess.run(None, {inp.name: np.array([prep(t)])})
 t2 = time.perf_counter()
 print("per message: sklearn %.2f ms | onnxruntime %.2f ms" % ((t1 - t0) / 300 * 1e3, (t2 - t1) / 300 * 1e3))

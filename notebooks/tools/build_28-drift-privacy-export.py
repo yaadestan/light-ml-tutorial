@@ -215,10 +215,10 @@ md("""### گام ۱۱: سرعت یک پیام
 - زمان‌ها به ماشین بستگی دارند؛ نسبت‌ها مهم‌اند."""),
 code("""t0 = time.perf_counter()
 for t in test.text.head(300):
-    pipe.predict_proba([t])
+    pipe.predict_proba([prep(t)])
 t1 = time.perf_counter()
 for t in test.text.head(300):
-    sess.run(None, {inp.name: np.array([t])})
+    sess.run(None, {inp.name: np.array([prep(t)])})
 t2 = time.perf_counter()
 print("per message: sklearn %.2f ms | onnxruntime %.2f ms" % ((t1 - t0) / 300 * 1e3, (t2 - t1) / 300 * 1e3))"""),
 

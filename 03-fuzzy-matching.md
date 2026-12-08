@@ -277,8 +277,8 @@ vector 1 = [شرکت 1.000, ملی 1.511, ایران 1.511, نفت 1.916]
 vector 2 = [شرکت 1.000, ملی 1.511, ایران 1.511, گاز 1.916]
 
 dot product (shared words only) = 1.000^2 + 1.511^2 + 1.511^2 = 5.565
-length^2 of each vector         = 5.565 + 1.916^2             = 9.237
-cosine = 5.565 / 9.237 = 0.60
+||v1|| = ||v2||                 = sqrt(5.565 + 1.916^2)       = sqrt(9.237) = 3.039
+cosine = dot / (||v1|| * ||v2||) = 5.565 / (3.039 * 3.039)    = 5.565 / 9.237 = 0.60
 ```
 
 <div dir="rtl">
@@ -809,7 +809,7 @@ def similarity_matrices(split, normalize: bool) -> dict[str, np.ndarray]:
     A, B = cv.transform(q), cv.transform(m)
     inter = (A @ B.T).toarray()
     union = np.asarray(A.sum(axis=1)) + np.asarray(B.sum(axis=1)).T - inter
-    sims["jaccard_char3"] = 100 * inter / union
+    sims["jaccard_char3"] = np.where(union > 0, 100 * inter / np.maximum(union, 1), 0.0)
     tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True).fit(q + m)  # no labels used
     sims["tfidf_char_cosine"] = 100 * (tfidf.transform(q) @ tfidf.transform(m).T).toarray()
     return sims

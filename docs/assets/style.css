@@ -103,7 +103,16 @@ a:hover { color: var(--brand-ink); }
 .content li::marker { color: var(--brand); }
 .content strong { font-weight: 700; }
 .content hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
-.content img { display: block; max-width: 100%; height: auto; margin: 20px auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.content img {
+  display: block; max-width: 100%; height: auto; margin: 20px auto; border-radius: var(--radius);
+  border: 1px solid var(--line); background: #fff; cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.content img:hover {
+  border-color: var(--brand);
+  box-shadow: 0 8px 28px -8px color-mix(in srgb, var(--brand) 28%, transparent);
+  transform: translateY(-1px);
+}
 .content a.term { color: inherit; text-decoration: underline dotted var(--brand); text-decoration-thickness: 1.5px; }
 .content a.term:hover { color: var(--brand-ink); }
 
@@ -392,4 +401,64 @@ a.path-step:hover { border-color: var(--brand); transform: translateY(-2px); col
 @media (prefers-reduced-motion: reduce) {
   .promo::before, .pm-path, .pm-n1, .pm-n2, .pm-n3, .promo-cta, .promo-dots i.on::after { animation: none; }
 }
-@media print { .promo { display: none !important; } }
+@media print { .promo, .img-modal { display: none !important; } }
+
+/* Full-screen image lightbox modal with zoom & pan */
+body.im-open { overflow: hidden; }
+.img-modal {
+  position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto 1fr auto;
+  background: rgba(11, 16, 21, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.img-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.im-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 20px; z-index: 2; pointer-events: none;
+}
+.im-controls, .im-close-wrap {
+  display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px;
+  background: rgba(23, 27, 31, 0.78); border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55); pointer-events: auto;
+}
+.im-btn {
+  display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 10px;
+  border: 0; border-radius: 999px; background: transparent; color: #f1f5f9;
+  font: 600 13.5px/1 var(--font); cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+}
+.im-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.im-btn:active { transform: scale(0.95); }
+.im-btn.im-pct { min-width: 58px; font-family: var(--mono); font-size: 12.5px; color: #7fdcd2; }
+.im-btn.im-close:hover { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.im-stage {
+  position: relative; overflow: hidden; display: grid; place-items: center;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.im-stage.grab { cursor: grabbing; }
+.im-wrap {
+  transform-origin: 0 0; will-change: transform;
+  padding: 10px; border-radius: 14px; background: #ffffff;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.7);
+}
+.im-wrap.anim { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.im-wrap img {
+  display: block; max-width: min(92vw, 1320px); max-height: 78vh; width: auto; height: auto;
+  border-radius: 6px; pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+.im-foot {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 20px 18px; text-align: center; z-index: 2; pointer-events: none;
+}
+.im-cap {
+  max-width: 780px; padding: 6px 16px; border-radius: 999px;
+  background: rgba(23, 27, 31, 0.76); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0; font-size: 13.5px; line-height: 1.7; pointer-events: auto;
+}
+.im-cap:empty { display: none; }
+.im-hint { color: rgba(226, 232, 240, 0.58); font-size: 11.5px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .im-top { padding: 10px 12px; }
+  .im-wrap { padding: 6px; border-radius: 10px; }
+  .im-wrap img { max-width: 94vw; max-height: 76vh; }
+  .im-hint { display: none; }
+}

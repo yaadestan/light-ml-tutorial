@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="assets/style.css?v=819a0d48de">
 </head>
 <body data-page="09-model-lifecycle.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -984,7 +984,7 @@ sklearn  P(spam) = 0.2319   (ham)
 ONNX     P(spam) = 0.6014   (spam)
 </code></pre>
 <p>علت: هر دو مدل ابتدا متن را lowercase می‌کنند، ولی با قاعده‌ی متفاوت. پایتون (و جاوااسکریپت) قاعده‌ی کامل یونیکد را اجرا می‌کنند: <code>İ</code> (I بزرگ با نقطه) به <code>i</code> به‌اضافه‌ی علامت <code>U+0307</code> تبدیل می‌شود، پس توکن <code>i</code> ساخته می‌شود و <code>i</code> در vocabulary هست. گراف ONNX از <code>StringNormalizer</code> استفاده می‌کند که <code>İ</code> را به <code>i</code> نمی‌رساند. توکن <code>i</code> گم می‌شود و احتمال عوض می‌شود. در ONNX <code>win cash</code> تنها همان 0.6014 را می‌دهد (آزمایش ما). TS این مشکل را نداشت چون <code>toLowerCase()</code> در JS هم همان قاعده‌ی پایتون را دارد.</p>
-<p>راه‌حل: نرمال‌سازی مشترک <strong>قبل از هر سه مسیر</strong> (آموزش، TS، ONNX): <code>NFKD</code> حرف و علامت را جدا می‌کند (<code>é</code> می‌شود <code>e</code> به‌اضافه‌ی <code>U+0301</code>، <code>İ</code> می‌شود <code>I</code> به‌اضافه‌ی <code>U+0307</code>) و علامت‌ها (دسته‌ی <code>M</code> در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (<code>prep</code>) و در TS (<code>text.normalize(&quot;NFKD&quot;).replace(/\p{M}/gu, &quot;&quot;)</code>) هست و golden test <strong>همه‌ی 305 نمونه</strong> را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از <code>1e-5</code> بیشتر شود، اسکریپت پایتون با <code>assert</code> و اسکریپت Node با <code>process.exit(1)</code> بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: <code>café</code> حالا <code>cafe</code> شده و vocabulary از 4405 به 4421 رسیده است.</p>
+<p>راه‌حل: نرمال‌سازی مشترک <strong>قبل از هر سه مسیر</strong> (آموزش، TS، ONNX): <code>NFKD</code> حرف و علامت را جدا می‌کند (<code>é</code> می‌شود <code>e</code> به‌اضافه‌ی <code>U+0301</code>، <code>İ</code> می‌شود <code>I</code> به‌اضافه‌ی <code>U+0307</code>) و علامت‌ها (دسته‌ی <code>M</code> در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (<code>prep</code>) و در TS (<code>text.normalize(&quot;NFKD&quot;).replace(/\p{M}/gu, &quot;&quot;)</code>) هست و golden test <strong>همه‌ی 305 نمونه</strong> را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از <code>1e-5</code> بیشتر شود، اسکریپت پایتون با <code>assert</code> و اسکریپت Node با <code>process.exit(1)</code> بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: <code>café</code> حالا <code>cafe</code> شده و vocabulary از 4405 به 4421 رسیده است. <strong>هشدار برای فارسی:</strong> این <code>prep</code> مخصوص متن لاتین (<code>[a-z0-9]+</code>) است؛ آن را کورکورانه به پایپ‌لاین فارسی کپی نکن، چون <code>NFKD</code> حرف «آ» را به «ا» + مد می‌شکند و با حذف دسته‌ی <code>M</code> کلمه‌هایی مثل «آمار» به «امار» و «مسئله» به «مسيله» خراب می‌شوند (برای فارسی از همان <code>normalize_fa</code> فصل‌های قبل استفاده کن).</p>
 <p>درس: نمونه‌های لبه‌ای را هرگز از تست حذف نکن؛ دقیقاً همان‌ها جایی‌اند که دو پیاده‌سازی از هم جدا می‌شوند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX).&quot;&quot;&quot;</span>
@@ -1013,6 +1013,8 @@ SUBLINEAR = <span class="hljs-literal">False</span>  <span class="hljs-comment">
     Why: ONNX lowercases one code point at a time, Python/JS use full Unicode rules. They differ on
     &quot;İ&quot; (capital I with dot): Python gives &quot;i&quot; + U+0307 (token &quot;i&quot;), ONNX does not produce &quot;i&quot; at all, so that token is lost.
     NFKD splits letters from accents (&quot;é&quot; -&gt; &quot;e&quot; + U+0301, &quot;İ&quot; -&gt; &quot;I&quot; + U+0307); we drop the marks.
+    Note: this is for Latin/English text ([a-z0-9]+). Do NOT copy NFKD + drop-M blindly to Persian/Arabic,
+    where NFKD decomposes آ -&gt; ا + madda and ئ -&gt; ي + hamza.
     &quot;&quot;&quot;</span>
     <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>.join(c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> unicodedata.normalize(<span class="hljs-string">&quot;NFKD&quot;</span>, text) <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> unicodedata.category(c).startswith(<span class="hljs-string">&quot;M&quot;</span>))
 
@@ -1072,10 +1074,10 @@ worst = np.<span class="hljs-built_in">abs</span>(p_onnx - p_skl).<span class="h
 <span class="hljs-comment"># ---- 3) how fast is one message? (single-message latency, the service use case) ----</span>
 t0 = time.perf_counter()
 <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> test.text.head(<span class="hljs-number">300</span>):
-    pipe.predict_proba([t])
+    pipe.predict_proba([prep(t)])
 t1 = time.perf_counter()
 <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> test.text.head(<span class="hljs-number">300</span>):
-    sess.run(<span class="hljs-literal">None</span>, {inp.name: np.array([t])})
+    sess.run(<span class="hljs-literal">None</span>, {inp.name: np.array([prep(t)])})
 t2 = time.perf_counter()
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;per message: sklearn %.2f ms | onnxruntime %.2f ms&quot;</span> % ((t1 - t0) / <span class="hljs-number">300</span> * <span class="hljs-number">1e3</span>, (t2 - t1) / <span class="hljs-number">300</span> * <span class="hljs-number">1e3</span>))
 </code></pre>
@@ -1115,6 +1117,7 @@ per message: sklearn 0.60 ms | onnxruntime 0.05 ms
   <span class="hljs-attr">idf</span>: <span class="hljs-built_in">number</span>[];
   <span class="hljs-attr">coef</span>: <span class="hljs-built_in">number</span>[];
   <span class="hljs-attr">intercept</span>: <span class="hljs-built_in">number</span>;
+  <span class="hljs-attr">preprocess</span>?: <span class="hljs-built_in">string</span>;
   <span class="hljs-attr">threshold</span>: <span class="hljs-built_in">number</span>;
 };
 
@@ -1128,6 +1131,10 @@ per message: sklearn 0.60 ms | onnxruntime 0.05 ms
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span> = a;
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">vocab</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>(<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(a.<span class="hljs-property">vocab</span>)); <span class="hljs-comment">// Map: no prototype-key surprises (&quot;constructor&quot;)</span>
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">tokenRx</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">RegExp</span>(a.<span class="hljs-property">tokenPattern</span>, <span class="hljs-string">&quot;g&quot;</span>);
+  }
+
+  <span class="hljs-keyword">get</span> <span class="hljs-title function_">threshold</span>(): <span class="hljs-built_in">number</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">a</span>.<span class="hljs-property">threshold</span>;
   }
 
   <span class="hljs-comment">/** Probability of the positive class. Pure function: safe to call concurrently. */</span>
@@ -1174,7 +1181,7 @@ per message: sklearn 0.60 ms | onnxruntime 0.05 ms
   <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> r = <span class="hljs-number">0</span>; r &lt; <span class="hljs-number">20</span>; r++) <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> g <span class="hljs-keyword">of</span> golden) model.<span class="hljs-title function_">predict</span>(g.<span class="hljs-property">text</span>);
   <span class="hljs-keyword">const</span> per = (performance.<span class="hljs-title function_">now</span>() - t0) / (<span class="hljs-number">20</span> * golden.<span class="hljs-property">length</span>);
   <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`avg latency per message: <span class="hljs-subst">${(per * <span class="hljs-number">1000</span>).toFixed(<span class="hljs-number">1</span>)}</span> us`</span>);
-  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;spam?&quot;</span>, model.<span class="hljs-title function_">predict</span>(<span class="hljs-string">&quot;URGENT! you have won 1000 call now&quot;</span>) &gt; <span class="hljs-number">0.5</span>);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;spam?&quot;</span>, model.<span class="hljs-title function_">predict</span>(<span class="hljs-string">&quot;URGENT! you have won 1000 call now&quot;</span>) &gt; model.<span class="hljs-property">threshold</span>);
 
   <span class="hljs-keyword">if</span> (maxDiff &gt; <span class="hljs-number">1e-9</span>) {
     <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">&quot;PARITY FAILED&quot;</span>);
@@ -1359,7 +1366,7 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=65901a8acc"></script>
+<script src="assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

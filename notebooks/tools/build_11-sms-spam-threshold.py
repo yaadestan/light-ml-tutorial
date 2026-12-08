@@ -125,7 +125,7 @@ rows = [{"rule": n, "fires": int(hits_val[n].sum()),
          "precision": val.y[hits_val[n]].mean() if hits_val[n].any() else np.nan,
          "recall_spam": hits_val[n][val.y == 1].mean()} for n in RULES]
 display(pd.DataFrame(rows).round(3))
-good = [n for n in RULES if val.y[hits_val[n]].mean() >= 0.9]
+good = [n for n in RULES if hits_val[n].any() and val.y[hits_val[n]].mean() >= 0.9]
 print("rules kept (precision >= 0.9 on validation):", good)'''),
 
 md("""### ترکیب قاعده و مدل

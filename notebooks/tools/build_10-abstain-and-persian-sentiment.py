@@ -150,7 +150,7 @@ md("""### abstain روی احساس
 - جدول test را ببینید: coverage چقدر می‌ماند؟"""),
 code('''pv = norm_model.predict_proba(val_s.norm)
 top_v, ok_v = pv.max(axis=1), norm_model.classes_[pv.argmax(axis=1)] == val_s.label.to_numpy()
-t_s = next(t for t in np.arange(0.4, 1.0, 0.01) if ok_v[top_v >= t].mean() >= 0.90)
+t_s = next(t for t in np.round(np.arange(0.4, 1.0, 0.01), 2) if (top_v >= t).any() and ok_v[top_v >= t].mean() >= 0.90)
 print(f"threshold chosen on validation: {t_s:.2f}")
 top = proba.max(axis=1)
 rows = []

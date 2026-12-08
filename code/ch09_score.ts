@@ -13,6 +13,7 @@ type Artifact = {
   idf: number[];
   coef: number[];
   intercept: number;
+  preprocess?: string;
   threshold: number;
 };
 
@@ -26,6 +27,10 @@ export class LinearTextModel {
     this.a = a;
     this.vocab = new Map(Object.entries(a.vocab)); // Map: no prototype-key surprises ("constructor")
     this.tokenRx = new RegExp(a.tokenPattern, "g");
+  }
+
+  get threshold(): number {
+    return this.a.threshold;
   }
 
   /** Probability of the positive class. Pure function: safe to call concurrently. */
@@ -72,7 +77,7 @@ function main(): void {
   for (let r = 0; r < 20; r++) for (const g of golden) model.predict(g.text);
   const per = (performance.now() - t0) / (20 * golden.length);
   console.log(`avg latency per message: ${(per * 1000).toFixed(1)} us`);
-  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > 0.5);
+  console.log("spam?", model.predict("URGENT! you have won 1000 call now") > model.threshold);
 
   if (maxDiff > 1e-9) {
     console.error("PARITY FAILED");

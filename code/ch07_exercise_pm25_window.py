@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ch07_nice import checked_quantile  # noqa: E402
 from ch07_pm25 import load_daily  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -23,7 +24,7 @@ def level(day: pd.Timestamp, years: int) -> float:
     hist = pm[(pm.index < day) & (pm.index >= day - pd.Timedelta(days=365 * years))].dropna()
     d = np.abs(hist.index.month - day.month)
     near = hist[np.minimum(d, 12 - d) <= 1]
-    return float(np.quantile(near, 0.90))
+    return checked_quantile(near, 0.90)
 
 
 for years in (1, 2, 3, 5):

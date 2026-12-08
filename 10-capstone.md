@@ -483,7 +483,7 @@ for k, name in enumerate(LABELS):
 print("\n== DRIFT fit vs test ==")
 print(f"length PSI={psi(fit.norm.str.len(), te.norm.str.len()):.3f} "
       f"KS p={ks_2samp(fit.norm.str.len(), te.norm.str.len()).pvalue:.3g}")
-print(f"score  PSI(val vs test)={psi(pv.max(axis=1), conf_t):.3f}")
+print(f"score  PSI(val vs test)={psi(pv.max(axis=1), pt.max(axis=1)):.3f}")
 print("label share fit vs test shifted a lot: that is the benchmark itself, not production drift")
 
 # ----------------------------------------------------------------------------------

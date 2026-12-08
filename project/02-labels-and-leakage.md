@@ -176,7 +176,7 @@ OUT.mkdir(exist_ok=True)
 # ---------------------------------------------------------------------------------------------
 # Persian normalization (plain Python). Arabic yeh/kaf -> Persian, ZWNJ -> space, digits -> ASCII.
 # ---------------------------------------------------------------------------------------------
-CHAR_MAP = {"ي": "ی", "ى": "ی", "ك": "ک", "‌": " ", "‍": " "}
+CHAR_MAP = {"ي": "ی", "ى": "ی", "ك": "ک", "\u200c": " ", "\u200d": " "}
 DIGITS = {ord(c): str(i) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹")}
 DIGITS.update({ord(c): str(i) for i, c in enumerate("٠١٢٣٤٥٦٧٨٩")})
 JUNK = re.compile("[ً-ْـ]")  # harakat (diacritics) and tatweel

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=65901a8acc">
+<link rel="stylesheet" href="assets/style.css?v=819a0d48de">
 </head>
 <body data-page="00a-python-for-data.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -466,6 +466,7 @@ clf.predict_proba(X)[:, 1]   = [0.192 0.382 0.618 0.808]      &lt;- P(class 1) f
 <h4 id="broadcasting-گامبهگام">broadcasting گام‌به‌گام</h4>
 <p>قاعده‌ی broadcasting را با یک مثال کوچک ببین: می‌خواهیم میانگین هر ستون را از ستون کم کنیم (همان کار بخش 5 اسکریپت، ولی با 2 ردیف و 3 ستون):</p>
 </div>
+<p><img src="figures/ch00a_broadcasting_axis.svg" alt="تفاوت axis=0 و axis=1 و نحوه‌ی کار broadcasting در NumPy" loading="lazy"></p>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">m            shape (2, 3)  = [[1, 2, 3],
                               [4, 5, 6]]
 m.mean(axis=0) shape (3,)  = [2.5, 3.5, 4.5]
@@ -829,12 +830,18 @@ matplotlib.use(<span class="hljs-string">&quot;Agg&quot;</span>)  <span class="h
 bike = pd.read_csv(common.dataset_file(<span class="hljs-string">&quot;bike-sharing&quot;</span>, <span class="hljs-string">&quot;day.csv&quot;</span>), parse_dates=[<span class="hljs-string">&quot;dteday&quot;</span>]).set_index(<span class="hljs-string">&quot;dteday&quot;</span>)[<span class="hljs-string">&quot;cnt&quot;</span>]
 
 fig, axes = plt.subplots(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, figsize=(<span class="hljs-number">11</span>, <span class="hljs-number">3.6</span>))
-axes[<span class="hljs-number">0</span>].plot(bike.index, bike.values, lw=<span class="hljs-number">0.6</span>, label=<span class="hljs-string">&quot;daily&quot;</span>)
-axes[<span class="hljs-number">0</span>].plot(bike.index, bike.rolling(<span class="hljs-number">28</span>).mean(), lw=<span class="hljs-number">2</span>, label=<span class="hljs-string">&quot;28-day mean&quot;</span>)
+axes[<span class="hljs-number">0</span>].plot(bike.index, bike.values, lw=<span class="hljs-number">0.6</span>, color=<span class="hljs-string">&quot;#6b7280&quot;</span>, alpha=<span class="hljs-number">0.7</span>, label=<span class="hljs-string">&quot;daily&quot;</span>)
+axes[<span class="hljs-number">0</span>].plot(bike.index, bike.rolling(<span class="hljs-number">28</span>).mean(), lw=<span class="hljs-number">2</span>, color=<span class="hljs-string">&quot;#0f766e&quot;</span>, label=<span class="hljs-string">&quot;28-day mean&quot;</span>)
 axes[<span class="hljs-number">0</span>].set_title(<span class="hljs-string">&quot;Daily bike rentals&quot;</span>)
+axes[<span class="hljs-number">0</span>].set_ylabel(<span class="hljs-string">&quot;rentals / day&quot;</span>)
+axes[<span class="hljs-number">0</span>].tick_params(axis=<span class="hljs-string">&quot;x&quot;</span>, rotation=<span class="hljs-number">25</span>)
 axes[<span class="hljs-number">0</span>].legend()
-bike.groupby(bike.index.day_of_week).median().plot.bar(ax=axes[<span class="hljs-number">1</span>])
-axes[<span class="hljs-number">1</span>].set_title(<span class="hljs-string">&quot;Median by weekday (0=Monday)&quot;</span>)
+by_day = bike.groupby(bike.index.day_of_week).median()
+by_day.index = [<span class="hljs-string">&quot;Mon&quot;</span>, <span class="hljs-string">&quot;Tue&quot;</span>, <span class="hljs-string">&quot;Wed&quot;</span>, <span class="hljs-string">&quot;Thu&quot;</span>, <span class="hljs-string">&quot;Fri&quot;</span>, <span class="hljs-string">&quot;Sat&quot;</span>, <span class="hljs-string">&quot;Sun&quot;</span>]
+by_day.plot.bar(ax=axes[<span class="hljs-number">1</span>], color=<span class="hljs-string">&quot;#0f766e&quot;</span>, rot=<span class="hljs-number">0</span>)
+axes[<span class="hljs-number">1</span>].set_xlabel(<span class="hljs-string">&quot;weekday&quot;</span>)
+axes[<span class="hljs-number">1</span>].set_ylabel(<span class="hljs-string">&quot;median rentals / day&quot;</span>)
+axes[<span class="hljs-number">1</span>].set_title(<span class="hljs-string">&quot;Median by weekday&quot;</span>)
 fig.tight_layout()
 fig_dir = common.ROOT / <span class="hljs-string">&quot;figures&quot;</span>  <span class="hljs-comment"># tracked folder, so the chapter image also shows on the web</span>
 fig_dir.mkdir(exist_ok=<span class="hljs-literal">True</span>)
@@ -958,7 +965,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=65901a8acc"></script>
+<script src="assets/site.js?v=819a0d48de"></script>
 
 </body>
 </html>

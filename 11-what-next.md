@@ -66,7 +66,7 @@
 
 برای جواب دادن به این سؤال چهار عدد لازم داری:
 
-1. **فاصله با baseline و با هدف:** مدل فعلی چقدر بهتر از ساده‌ترین روش است و چقدر با «کافی» فاصله دارد؟ (مثلاً [macro-F1](12-glossary.md#term-f1) برابر 0.68 است و محصول به 0.80 نیاز دارد.)
+1. **فاصله با baseline و با هدف:** مدل فعلی چقدر بهتر از ساده‌ترین روش است و چقدر با «کافی» فاصله دارد؟ (مثلاً [macro-F1](12-glossary.md#term-macro-f1) برابر 0.68 است و محصول به 0.80 نیاز دارد.)
 2. **هزینه‌ی هر خطا:** یک جواب غلط چقدر خرج دارد؟ (وقت پشتیبان، از دست رفتن مشتری، ...)
 3. **حجم داده و ترافیک:** چند نمونه‌ی [برچسب](12-glossary.md#term-label)‌خورده داری و چند درخواست در ثانیه باید جواب بدهی؟
 4. **بودجه‌ی تأخیر و اندازه:** سرویس چند میلی‌ثانیه و چند مگابایت جا دارد؟ (تأخیر یا [latency](12-glossary.md#term-latency) یعنی مدت زمانی که یک درخواست تا رسیدن جواب منتظر می‌ماند.)
@@ -318,7 +318,7 @@ cos(u, w) = 0.8*(-0.6) + 0.6*0.8 = 0.00  -> unrelated
 ### 4.5 MLOps و feature store
 
 - **چیست:** **[MLOps](12-glossary.md#term-mlops)** یعنی مهندسی نگهداری مدل در تولید: ثبت آزمایش‌ها، ثبت نسخه‌ی مدل، پایش، خط لوله‌ی [آموزش دوباره](12-glossary.md#term-retrain). **feature store** جایی است که ویژگی‌ها یک بار تعریف می‌شوند و هم موقع آموزش هم موقع سرویس‌دهی از همان تعریف استفاده می‌کنند (تا نتیجه‌ی آموزش و سرویس با هم نخواند).
-- **کی ارزش دارد:** وقتی چند مدل و چند تیم داری و ویژگی‌های مشترک و گران محاسبه می‌شوند. برای یک مدل سبک و یک سرویس، همان [manifest](12-glossary.md#term-data-versioning) و [registry](12-glossary.md#term-registry) ساده‌ی [فصل 9](09-model-lifecycle.md) کافی است.
+- **کی ارزش دارد:** وقتی چند مدل و چند تیم داری و ویژگی‌های مشترک و گران محاسبه می‌شوند. برای یک مدل سبک و یک سرویس، همان [manifest](12-glossary.md#term-manifest) و [registry](12-glossary.md#term-registry) ساده‌ی [فصل 9](09-model-lifecycle.md) کافی است.
 - **اولین قدم:** ابزارهایی مثل MLflow (ثبت آزمایش و مدل)، Feast (feature store) و Evidently (پایش [drift](12-glossary.md#term-drift)) را مرور کن؛ همه متن‌باز و دارای مستندات‌اند (منابع).
 
 ### 4.6 ارزیابی در مقیاس
@@ -357,25 +357,7 @@ overall         0.20 * 0.70 + 0.80 * 0.95 = 0.14 + 0.76 = 0.90
 
 </div>
 
-```text
-Start: the current light model does not meet the goal
- |
- +-- Is the gap measured on a frozen test set, with a baseline?   no --> measure first (chapters 01, 09)
- |
- +-- Are the errors mostly bad data / labels / leakage / drift?    yes -> fix the data (project, ch 09)
- |
- +-- Tabular columns, non-linear interactions?                     yes -> try HistGradientBoosting
- |
- +-- Errors are about meaning (paraphrase, negation, sarcasm)?     yes -> embeddings, then fine-tuned transformer
- |
- +-- Few labels but many unlabeled texts?                          yes -> LLM as labeller (check on human labels), distil to a light model
- |
- +-- Time series, many related series?                             yes -> compare with naive/ETS/ridge in a backtest first
- |
- +-- After each step: same test, same metric, cost and latency budget respected?
-        no  -> go back one step (the simpler model wins)
-        yes -> promote with shadow + rollback (chapter 09)
-```
+![نمودار تصمیم برای رفتن از مدل سبک به مدل سنگین‌تر](figures/ch11_decision.svg)
 
 <div dir="rtl">
 
@@ -388,7 +370,7 @@ Start: the current light model does not meet the goal
 | # | سؤال | معیار قابل‌اندازه‌گیری | آستانه‌ی نمونه ([threshold](12-glossary.md#term-threshold)؛ مال خودت را بگذار) |
 |---|---|---|---|
 | 1 | فاصله واقعی است؟ | سود مدل جدید نسبت به مدل سبک روی **همان test منجمد**، با بازه‌ی اطمینان (CI) bootstrap جفتی که 0 را شامل نشود | CI تفاوت معیار بالاتر از 0 |
-| 2 | فاصله پول می‌ارزد؟ | سود × حجم × هزینه‌ی هر خطا از هزینه‌ی سالانه‌ی اجرای مدل بزرگ‌تر بیشتر است | حساب در تمرین 2 |
+| 2 | فاصله پول می‌ارزد؟ | سود × حجم × هزینه‌ی هر خطا از هزینه‌ی سالانه‌ی اجرای مدل بزرگ‌تر، بیشتر است | حساب در تمرین 2 |
 | 3 | داده کافی است؟ | تعداد نمونه‌ی برچسب‌خورده در هر کلاس؛ آیا منحنی یادگیری (کیفیت بر حسب تعداد داده‌ی آموزش) هنوز بالا می‌رود؟ | بررسی در تمرین 1 |
 | 4 | در بودجه جا می‌شود؟ | تأخیر p95 و اندازه‌ی مدل داخل بودجه‌ی سرویس | مثلاً زیر 50 میلی‌ثانیه و زیر 100 مگابایت (سرویس تو تعیین می‌کند) |
 | 5 | می‌توانی نگهداری کنی؟ | نسخه‌بندی، shadow، rollback و پایش drift وجود دارند (فصل 9) | هر چهار تا پیش از انتشار اول |
