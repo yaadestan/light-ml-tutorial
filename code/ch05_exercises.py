@@ -46,6 +46,13 @@ def exercise_3(cv: pd.DataFrame) -> None:
     print(f"absolute-error conformal: coverage={np.mean(covered):.3f}  mean width={np.mean(widths):.1f}")
 
 
+def exercise_5(df: pd.DataFrame) -> None:
+    """Lag-1 and lag-7 autocorrelation of the daily series, and of the day-to-day changes."""
+    y = df.set_index("ds").y
+    print(f"lag-1 autocorrelation = {y.autocorr(1):.3f}   lag-7 = {y.autocorr(7):.3f}   "
+          f"lag-1 of the day-to-day changes = {y.diff().autocorr(1):.3f}")
+
+
 def exercise_4(df: pd.DataFrame, cv: pd.DataFrame) -> None:
     """Ablation: how many yearly sin/cos harmonics does the light model need? (0 = none at all)"""
     base = cv[["unique_id", "ds", "cutoff", "y"]]
@@ -62,3 +69,4 @@ if __name__ == "__main__":
     print("\nExercise 2"); exercise_2(cv_all)
     print("\nExercise 3"); exercise_3(cv_all)
     print("\nExercise 4"); exercise_4(data, cv_all)
+    print("\nExercise 5"); exercise_5(data)

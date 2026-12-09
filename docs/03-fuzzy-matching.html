@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="03-fuzzy-matching.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -212,7 +212,7 @@ query  : ملی نفت ایران شرکت
 <td>غلط تایپی کوچک</td>
 </tr>
 <tr>
-<td>cosine روی <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></td>
+<td>cosine روی <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a> (چند خط پایین‌تر توضیح داده می‌شود)</td>
 <td><a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کمیاب وزن بیشتری دارند</td>
 <td>همه‌ی موارد بالا، و n-gramهای رایج را کم‌اهمیت می‌کند</td>
 </tr>
@@ -525,6 +525,7 @@ score_cutoff=99 -&gt; None
 recall    = 90 / 120 = 0.75
 F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
 </code></pre>
+<p><img src="figures/ch03_pair_precision_recall.svg" alt="precision برابر 0.90 و recall برابر 0.75 برای 100 جفت پیشنهادی و 120 جفت درست" loading="lazy"></p>
 <div dir="rtl">
 <blockquote>
 <p><strong>یادآوری: precision و recall و F1 برای جفت‌ها در این فصل</strong></p>
@@ -933,6 +934,7 @@ wrong links: 37; three of them:
 <li>اگر عددهای تو کمی فرق کرد (نسخه‌ی کتابخانه) نگران نباش. مهم رتبه‌ی کلی روش‌هاست، نه رقم سوم اعشار.</li>
 <li><strong>normalization:</strong> برای پنج scorer از شش‌تا بهتر شد. <code>WRatio</code> از F1 برابر 0.787 به 0.888 رسید، <code>tfidf_char_cosine</code> از 0.810 به 0.873، <code>jaccard_char3</code> از 0.865 به 0.899، و <code>ratio</code> و <code>token_sort_ratio</code> هرکدام حدود 0.023 بهتر شدند. فقط <code>token_set_ratio</code> تقریباً ثابت ماند (0.883 در برابر 0.878). چون حدود 45 درصد queryها با کیبورد عربی نوشته شده‌اند، این نتیجه انتظار می‌رود.</li>
 <li><strong>بهترین روش روی dev:</strong> <code>token_sort_ratio</code> روی متن normalize‌شده با threshold برابر 71. روی test: precision برابر 0.958، recall برابر 0.950 و F1 برابر 0.954. این روش را فقط با dev انتخاب کردیم، نه با test.</li>
+<li><strong>چرا فقط dev انتخاب می‌کند (مقایسه‌ی چندگانه):</strong> ما 12 ترکیب (شش scorer در دو حالت متن) را روی همان داده سنجیدیم. هر وقت بهترینِ چند گزینه را روی همان مجموعه انتخاب کنی، نمره‌ی برنده کمی خوش‌بینانه است، چون بخشی از برتری‌اش شانس است. برای همین هم روش (scorer و حالت متن) و هم threshold را روی dev انتخاب کردیم و test را برای گزارش نهایی نگه داشتیم. کد همین کار را می‌کند: <code>best_t</code> و «بهترین روی dev» فقط از <code>dev-F1</code> می‌آیند. نشانه‌اش همین جدول است: برنده روی dev برابر 0.962 بود و روی test 0.954 شد. ستون test برای همه‌ی ردیف‌ها چاپ شده تا ببینی، ولی اگر برنده را از روی ستون test انتخاب می‌کردی، test را «سوزانده» بودی. حتی test هم فقط یک نمونه از داده است؛ فاصله‌ی چند صدم بین دو scorer (مثلاً 0.878 و 0.873) را نشانه‌ی برتری واقعی نگیر.</li>
 <li><strong>چرا token sort برنده شد؟</strong> چون در این benchmark حدود یک‌چهارم queryها ترتیب کلمه‌هایشان عوض شده (552 از 2200) و token sort دقیقاً همین را حل می‌کند. روش‌های char n-gram با ترکیب نویز دیگری (مثلاً غلط تایپی زیاد و ترتیب ثابت) ممکن است برنده شوند. در Abt-Buy (بخش 6) cosine روی TF-IDF برنده است. <strong>scorer جادویی وجود ندارد؛ روی داده‌ی خودت بسنج.</strong></li>
 <li><strong>نویز سخت:</strong> پایین‌ترین recall مربوط به <code>add_prefix</code> است (0.775، یعنی وقتی «شرکت» به اول نام اضافه شده؛ کلمه‌ی اضافه طول رشته را زیاد می‌کند و امتیاز را پایین می‌آورد)، بعد <code>drop_word</code> (0.837) و <code>zwnj</code> (0.846). <code>reorder</code> راحت‌تر است (0.978) و کیبورد عربی هم، چون normalize شده (0.960). تمرین 1 همین ضعف <code>add_prefix</code> را امتحان می‌کند. تعداد نمونه‌ی <code>digits</code> فقط 7 است، پس recall برابر 1.000 آن را جدی نگیر.</li>
 <li><strong>ناشناخته‌ها:</strong> 46 query از 200 query ناشناخته (23 درصد) اشتباهاً به یک اسم وصل شد. این همان «هر چیزی را به نزدیک‌ترین اسم وصل کن» است. با بالا بردن threshold این عدد کم می‌شود ولی recall هم می‌افتد؛ انتخاب با هزینه‌ی خطای شماست.</li>
@@ -1679,7 +1681,7 @@ Exercise 3: Persian names
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

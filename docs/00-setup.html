@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="00-setup.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -187,8 +187,19 @@ uv run python -c <span class="hljs-string">&quot;import sklearn, pandas; print(s
 </tr>
 </tbody>
 </table></div><div dir="rtl">
+<p>همه‌ی این‌ها با <code>uv sync</code> نصب می‌شوند، ولی بیشترشان را همین الان لازم نداری. معنی هرکدام و اینکه کجا به کار می‌آید:</p>
+<ul>
+<li><strong>scipy:</strong> کتابخانه‌ی توابع علمی و آماری (توزیع‌ها، آزمون‌های آماری). از <a href="01-stats-ml-fundamentals.html">فصل 1</a> به بعد.</li>
+<li><strong><a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a></strong> (در کد <code>sklearn</code>): مجموعه‌ی مدل‌های کلاسیک ML و ابزار ارزیابی. همین فصل از آن استفاده می‌کند.</li>
+<li><strong>statsmodels</strong> و <strong>statsforecast:</strong> دو کتابخانه برای مدل‌های آماری سری زمانی (مثل ETS). در <a href="05-forecasting.html">فصل 5</a>.</li>
+<li><strong>mapie:</strong> کتابخانه‌ای که دور یک مدل «بازه‌ی پیش‌بینی» می‌سازد (محدوده‌ای که مقدار واقعی با احتمال مشخص داخل آن می‌افتد؛ به آن <a href="12-glossary.html#term-mapie" class="term">MAPIE</a> هم می‌گویند). در <a href="05-forecasting.html">فصل 5</a>.</li>
+<li><strong><a href="12-glossary.html#term-rapidfuzz" class="term">rapidfuzz</a>:</strong> محاسبه‌ی سریع شباهت دو رشته برای تطبیق نام‌های نزدیک به هم. در <a href="03-fuzzy-matching.html">فصل 3</a>.</li>
+<li><strong><a href="12-glossary.html#term-river" class="term">river</a>:</strong> کتابخانه‌ی «یادگیری آنلاین»، یعنی مدلی که با رسیدن هر نمونه‌ی تازه به‌روز می‌شود، و ابزار تشخیص drift روی جریان داده. در <a href="09-model-lifecycle.html">فصل 9</a>.</li>
+<li><strong><a href="12-glossary.html#term-onnx" class="term">ONNX</a>:</strong> یک فرمت فایل مستقل از زبان برای مدل‌ها. <strong>skl2onnx</strong> مدل sklearn را به این فرمت تبدیل می‌کند و <strong>onnxruntime</strong> فایل ONNX را اجرا می‌کند (مثلاً داخل Node). هر دو در <a href="09-model-lifecycle.html">فصل 9</a>.</li>
+<li><strong>matplotlib:</strong> رسم نمودار. در <a href="00a-python-for-data.html#matplotlib">فصل 0a</a>.</li>
+</ul>
 <h3 id="اجرای-یک-اسکریپت">اجرای یک اسکریپت</h3>
-<p>همیشه از <strong>ریشه‌ی پروژه</strong> اجرا کن، با دستور <code>uv run python code/&lt;<bdi>نام فایل</bdi>&gt;.py</code>. اسکریپت‌ها داخل پوشه‌ی <code>code/</code> هستند. همه‌ی اسکریپت‌ها فایل کمکی <code>common.py</code> را با <code>import common</code> می‌خوانند (این فایل دانلود داده و <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت را انجام می‌دهد). چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند، هیچ تنظیم اضافه‌ای لازم نیست.</p>
+<p>همیشه از <strong>ریشه‌ی پروژه</strong> اجرا کن، با دستور <code>uv run python code/&lt;<bdi>نام فایل</bdi>&gt;.py</code>. اسکریپت‌ها داخل پوشه‌ی <code>code/</code> هستند. همه‌ی اسکریپت‌ها فایل کمکی <code>common.py</code> را با <code>import common</code> می‌خوانند (این فایل دانلود داده و <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت را انجام می‌دهد؛ ساخت آن از صفر در <a href="00b-helpers-and-files.html#common-py">فصل 0b</a> آمده است). چون پایتون پوشه‌ی خود اسکریپت را به مسیر جستجوی importها اضافه می‌کند، هیچ تنظیم اضافه‌ای لازم نیست.</p>
 <p><strong>نکته‌ی ویندوز:</strong> کنسول ویندوز گاهی متن فارسی را خراب نشان می‌دهد یا خطای encoding می‌دهد. فقط بعضی از اسکریپت‌ها خودشان <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> را اجرا می‌کنند. بقیه در کنسول درست چاپ می‌کنند، ولی اگر خروجی را به فایل یا دستور دیگری pipe کنی ممکن است خطای <code>UnicodeEncodeError</code> بدهند. پس بهتر است متغیر محیطی <code>PYTHONUTF8=1</code> را تنظیم کنی. این تنظیم فقط مشکل <strong>کدگذاری</strong> (encoding) ورودی و خروجی را حل می‌کند و فقط برای همان پنجره‌ی ترمینال می‌ماند. در PowerShell و در Git Bash دستورش این است:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">$env:PYTHONUTF8=1       # PowerShell
@@ -644,6 +655,17 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 </code></pre>
 <p><img src="figures/ch00_ladder_comparison.png" alt="مقایسه‌ی نردبان تصمیم فصل صفر: دقت و macro-F1 در برابر اندازه‌ی فایل هر روش" loading="lazy"></p>
 <div dir="rtl">
+<p>اول دو خط بالای اسکریپت: <code>import common</code> فایل <code>code/common.py</code> را وارد می‌کند، یعنی فایل کمکی خودِ دوره (مثل <code>import</code> از یک فایل محلی در TypeScript). <code>common.dataset_file(&quot;dksf-sentiment&quot;, &quot;train.parquet&quot;)</code> مسیر یک فایل داده را برمی‌گرداند و اگر فایل روی دیسک نباشد خودش دانلودش و هشش را بررسی می‌کند. <code>common.SEED</code> همان عدد ثابت 42 است که تصادفی‌بودن را قابل تکرار می‌کند. ساختن این فایل و همه‌ی توابعش از صفر در <a href="00b-helpers-and-files.html#common-py">فصل 0b</a> توضیح داده شده؛ برای ادامه‌ی این فصل لازم نیست آن را بخوانی.</p>
+<p>چند ساختار پایتون در این اسکریپت (جزئیاتش در <a href="00a-python-for-data.html">فصل 0a</a>):</p>
+<ul>
+<li><code>@lru_cache(maxsize=None)</code> بالای یک تابع (decorator) نتیجه‌ی هر ورودی را به خاطر می‌سپارد؛ مثل memoize در JS. اینجا باعث می‌شود regex فقط یک‌بار ساخته شود.</li>
+<li><code>Counter</code> دیکشنری‌ای برای شمارش است و <code>.update(...)</code> شمارنده‌ها را زیاد می‌کند.</li>
+<li><code>f&quot;{name:&lt;28}{acc:&gt;9.3f}&quot;</code> رشته‌ی قالب‌دار است: <code>&lt;28</code> یعنی چپ‌چین در 28 خانه، <code>&gt;9.3f</code> یعنی راست‌چین با سه رقم اعشار.</li>
+<li><code>if __name__ == &quot;__main__&quot;:</code> یعنی «<code>main()</code> فقط وقتی اجرا شود که این فایل مستقیم اجرا شده باشد، نه وقتی از جای دیگر import شده»؛ شبیه <code>require.main === module</code> در Node.</li>
+<li><code>sorted(..., key=lambda kv: (kv[1], kv[0]))</code> مرتب می‌کند بر اساس (نمره، کلمه)؛ <code>lambda</code> همان arrow function است.</li>
+<li>روی جدول pandas: <code>df[&quot;text&quot;].map(f)</code> تابع <code>f</code> را روی هر خانه می‌زند، <code>.isin(<bdi>مجموعه</bdi>)</code> می‌پرسد هر خانه در مجموعه هست یا نه، <code>.to_numpy()</code> ستون را آرایه‌ی numpy می‌کند و <code>~</code> نقیض یک ستون True/False است.</li>
+<li>مدل‌های sklearn سه متد دارند: <code>fit(X, y)</code> یاد می‌گیرد، <code>predict(X)</code> برچسب می‌دهد و <code>predict_proba(X)</code> احتمال هر کلاس را. <code>clf.coef_</code> وزن‌های یادگرفته‌شده است و <code>vec.transform(...)</code> متن را به بردار تبدیل می‌کند.</li>
+</ul>
 <p>چند خط کد را که شاید اولین بار می‌بینی این‌طور بخوان:</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">(pos <span class="hljs-keyword">if</span> y == <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> neg).update(<span class="hljs-built_in">set</span>(t.split()))
@@ -837,6 +859,12 @@ accuracy = (6 + 2) / 10 = 0.80
 <td>همان نظرها و Bike Sharing</td>
 </tr>
 <tr>
+<td><a href="00b-helpers-and-files.html">0b</a></td>
+<td>توابع کمکی و فایل‌های مشترک</td>
+<td><code>common.py</code>، دانلود و راستی‌آزمایی داده، فهرست فایل‌های کمکی</td>
+<td>-</td>
+</tr>
+<tr>
 <td><a href="01-stats-ml-fundamentals.html">1</a></td>
 <td>آمار و مبانی ML</td>
 <td>میانگین و میانه، <a href="12-glossary.html#term-percentile" class="term">quantile</a>، <a href="12-glossary.html#term-split" class="term">split</a>، metric</td>
@@ -915,7 +943,7 @@ accuracy = (6 + 2) / 10 = 0.80
 <td>-</td>
 </tr>
 </tbody>
-</table></div><p>اگر پایتون داده را بلد نیستی، از <a href="00a-python-for-data.html">0a</a> ادامه بده؛ اگر بلدی، برو سراغ <a href="01-stats-ml-fundamentals.html">1</a>.</p>
+</table></div><p>اگر پایتون داده را بلد نیستی، از <a href="00a-python-for-data.html">0a</a> ادامه بده؛ اگر بلدی، دست‌کم بخش‌های 1 تا 3 <a href="00b-helpers-and-files.html">0b</a> را بخوان و بعد برو سراغ <a href="01-stats-ml-fundamentals.html">1</a>. ترتیب پایانی دوره: 10، بعد پروژه‌ی واقعی، بعد 11 و در آخر 12.</p>
 </div>
 <hr>
 <div dir="rtl">
@@ -955,7 +983,7 @@ accuracy = (6 + 2) / 10 = 0.80
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

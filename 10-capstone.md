@@ -70,6 +70,7 @@
 | `code/ch10_text.py` | normalize، analyzer، hasher، [ECE](12-glossary.md#term-ece)، [PSI](12-glossary.md#term-psi)، لود و [split](12-glossary.md#term-split) داده |
 | `code/ch10_pipeline.py` | کل pipeline، گزارش و export |
 | `code/ch10_score.ts` | همتای TypeScript (normalize، hash، امتیاز، abstain) |
+| `code/ch10_explain.py` | توضیح یک نظر: سهم هر ویژگی در تصمیم (بخش 6) |
 | `code/ch10_exercises.py` | حل تمرین‌ها |
 | `code/ch10_normalize_demo.py` | نمایش normalize و analyzer |
 
@@ -84,6 +85,7 @@
 ```bash
 uv run python code/ch10_pipeline.py
 node code/ch10_score.ts
+uv run python code/ch10_explain.py
 ```
 
 ---
@@ -374,7 +376,7 @@ def load_splits():
 
 <div dir="rtl">
 
-- **مدل:** `LogisticRegression` چندکلاسه ([softmax](12-glossary.md#term-softmax)). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در [فصل 1](01-stats-ml-fundamentals.md#sigmoid) دیدیم نمره‌های `[2, 1, 0]` می‌شوند حدود `[0.67, 0.24, 0.09]`. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون `tau` و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
+- **مدل:** `LogisticRegression` چندکلاسه ([softmax](12-glossary.md#term-softmax)). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در [فصل 1](01-stats-ml-fundamentals.md#sigmoid) دیدیم نمره‌های `[2, 1, 0]` می‌شوند حدود `[0.67, 0.24, 0.09]`. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون `tau` (آستانه‌ی «نمی‌دانم»؛ چند خط پایین‌تر تعریف می‌شود) و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
   - `C` سخت‌گیری مدل در برابر وزن‌های بزرگ است، یعنی [regularization](12-glossary.md#term-regularization). `C` کوچک‌تر سخت‌گیرتر است.
   - `C` را از میان 1، 3، 10 و 30 با **[log-loss](12-glossary.md#term-log-loss) روی val** انتخاب می‌کنیم.
 - **Calibration:** احتمال مدل باید با فراوانی واقعی بخواند ([فصل 8](08-calibration.md)).
@@ -410,7 +412,7 @@ beta = 2.0  ->  [0.867, 0.117, 0.016]   top-class probability 0.87  (more sure)
 
 <div dir="rtl">
 
-**مثال عددی انتخاب `tau`.** فرض کن روی ده نظر val، مدل با این confidence جواب داده و درست (1) یا غلط (0) بوده است. هدف دقت پذیرفته‌شده‌ی <bdi>≥ 0.85</bdi> است:
+**مثال عددی انتخاب `tau`.** فرض کن روی ده نظر val، مدل با این confidence جواب داده و درست (1) یا غلط (0) بوده است. هدف دقت پذیرفته‌شده‌ی <bdi>≥ 0.85</bdi> است. در جدول، accepted تعداد نظرهای پذیرفته‌شده است و coverage (در اینجا: سهم نظرهایی که سیستم خودکار جواب می‌دهد) همان accepted تقسیم بر 10 است:
 
 </div>
 
@@ -669,6 +671,9 @@ print("golden samples:", len(golden))
 - `X @ W`: ضرب ماتریسی است.
 - `sparse.csr_array`: ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است).
 - `.T`: ماتریس را ترانهاده می‌کند، یعنی ردیف‌ها و ستون‌ها جا عوض می‌کنند.
+- `any(w in s for w in NEG_WORDS)`: اگر دست‌کم یکی از کلمه‌ها در `s` باشد `True` می‌دهد.
+- میانگینِ آرایه‌ای از `True/False` (مثل `hit_b[...].mean()` یا `np.mean(conf_b >= tau)`) سهم `True`ها است، چون `True` مثل 1 و `False` مثل 0 شمرده می‌شود.
+- `joblib.dump(...)`: شیء مدل را روی دیسک می‌نویسد ([فصل 9](09-model-lifecycle.md)). `sys.stdout.reconfigure(encoding="utf-8")` فقط برای این است که فارسی در کنسول ویندوز درست چاپ شود.
 
 ### خروجی واقعی
 
@@ -779,7 +784,7 @@ golden samples: 208
 5. نرمال‌سازی L2.
 6. ضرب وزن‌ها، `beta` و softmax.
 
-normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با `Math.imul` برای ضرب 32 بیتی) و درستی‌اش را *تجربی* سنجیدیم. برای این کار 208 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.
+normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با `Math.imul` برای ضرب 32 بیتی) و درستی‌اش را *تجربی* سنجیدیم. ریزه‌کاری‌های شیفت بیتی (`<<` و `>>>`) در آن را لازم نیست حفظ کنی؛ فقط باید با نمونه‌های طلایی تست شود. برای این کار 208 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.
 
 </div>
 
@@ -972,11 +977,131 @@ samples: 208, max |ts - python| = 8.88e-16, decision mismatches (both policies) 
 
 سه خط آخر خروجی نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد. endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد.
 
-توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه **«ارسال شد»**، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از `tau = 0.61` است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.
+توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه **«ارسال شد»**، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از `tau = 0.61` است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما؛ بخش 6 نشان می‌دهد کدام ویژگی‌ها این تصمیم را ساخته‌اند). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.
 
 **چرا `Array.from(text)`؟** در پایتون `text[i]` و `len(text)` کاراکتر (code point) می‌شمارند. در جاوااسکریپت `text[i]` و `text.length` واحدهای UTF-16 را می‌شمارند و کاراکتری مثل ایموجی که بالاتر از `U+FFFF` است دو واحد حساب می‌شود. `Array.from(text)` رشته را code point به code point می‌شکند، پس n-gramها و hash آن‌ها مثل پایتون می‌شوند. حروف فارسی تک‌واحدی‌اند و تفاوتی نمی‌بینند؛ ولی نظر کاربر ممکن است ایموجی یا نویسه‌ی نادر داشته باشد و همین قاعده را همه‌جا می‌گذاریم.
 
 یک نکته‌ی کوچک: `tau` را با `round(..., 2)` ذخیره می‌کنیم، چون `np.arange` عددی مثل `0.6100000000000002` می‌دهد که در JSON و گزارش بد به‌نظر می‌رسد. `TextEncoder` هم یک بار بیرون از `murmur3` ساخته می‌شود، چون `murmur3` برای هر n-gram (ده‌ها هزار بار) صدا زده می‌شود. فایل مثل بقیه‌ی فایل‌های Node این کتاب شرط `isMain` دارد: فقط وقتی مستقیم اجرا شود تست را اجرا می‌کند و کلاس `Router` را می‌شود import کرد.
+
+</div>
+
+<a id="explain-one"></a>
+
+<div dir="rtl">
+
+## 6. چرا این جواب؟ توضیح یک نظر
+
+</div>
+
+<div dir="rtl">
+
+`Router.route()` فقط برچسب و confidence برمی‌گرداند (`{ label, confidence }`) و هیچ دلیلی برای تصمیم نمی‌دهد. اگر کارمند پشتیبانی بپرسد «چرا این نظر منفی شد؟» جوابی نداریم. خوشبختانه مدل خطی توضیح‌پذیر است: امتیاز هر کلاس جمع وزن‌دار ویژگی‌هاست، پس سهم هر ویژگی در امتیاز را می‌شود جدا کرد:
+
+</div>
+
+```text
+contribution(f) = beta * x_f * w_f,c    (x_f: feature value after L2 normalisation, w_f,c: its weight for class c)
+```
+
+<div dir="rtl">
+
+مشکل: بردار hashed ستون‌هایش اسم ندارد؛ از شماره‌ی ستون نمی‌شود به n-gram برگشت. راه‌حل: همان نظر را دوباره normalize و با همان `analyzer` و همان hash (`murmurhash3_32`) به ستون‌ها می‌فرستیم و برای هر ستون یادمان می‌ماند کدام n-gramهای **همین نظر** در آن افتاده‌اند. بعد وزن آن ستون را از `router_model.json` (همان فایلی که سرویس Node می‌خواند) برمی‌داریم. اسکریپت زیر کوچک است و بعد از `ch10_pipeline.py` اجرا می‌شود:
+
+</div>
+
+```python
+"""Chapter 10 / part 2: why did the router say that? Top contributing features for ONE review.
+
+Reads the exported artifact (outputs/ch10/router_model.json), so it explains exactly what the Node
+service computes. For a linear model the score of class c is  z_c = beta * (b_c + sum_f x_f * w_fc),
+where x is the L2-normalised hashed vector. So the contribution of one feature is  beta * x_f * w_fc.
+Run (after ch10_pipeline.py): uv run python code/ch10_explain.py
+"""
+import json
+import sys
+from collections import defaultdict
+
+import numpy as np
+from sklearn.utils import murmurhash3_32
+
+import common
+from ch10_text import analyzer, normalize
+
+sys.stdout.reconfigure(encoding="utf-8")
+art = json.loads((common.out_dir() / "ch10" / "router_model.json").read_text(encoding="utf-8"))
+rows = dict(zip(art["index"], art["weights"]))  # pruned: only these columns have non-zero weights
+N, BETA, LABELS, TAU = art["nFeatures"], art["beta"], art["labels"], art["tau"]
+
+
+def explain(text: str, top: int = 5) -> None:
+    norm = normalize(text)
+    # Re-hash this review's n-grams: a column index cannot be turned back into text, but we can
+    # remember which of THIS review's features landed in which column (collisions share a column).
+    value, names = defaultdict(float), defaultdict(list)
+    for f in analyzer(norm):
+        h = int(murmurhash3_32(f, seed=0, positive=False))
+        col = abs(h) % N
+        value[col] += 1.0 if h >= 0 else -1.0
+        names[col].append(f)
+    l2 = np.sqrt(sum(v * v for v in value.values())) or 1.0
+    z = np.array(art["intercept"], dtype=float)
+    for col, v in value.items():
+        if col in rows:
+            z += (v / l2) * np.array(rows[col])
+    z *= BETA
+    p = np.exp(z - z.max())
+    p /= p.sum()
+    k = int(p.argmax())
+    print(f"\nreview: {text!r}\nnormalised: {norm!r}")
+    print("probabilities:", {LABELS[i]: round(float(p[i]), 3) for i in range(len(LABELS))},
+          "->", LABELS[k] if p[k] >= TAU else "human_review", f"(tau={TAU})")
+    contrib = [(BETA * (v / l2) * rows[c][k], c) for c, v in value.items() if c in rows]
+    contrib.sort(key=lambda t: -abs(t[0]))
+    print(f"top {top} features for '{LABELS[k]}' (contribution = beta * value * weight):")
+    for s, c in contrib[:top]:
+        print(f"  {s:+.3f}  {' | '.join(repr(n) for n in names[c])}")
+    print(f"  intercept contribution: {BETA * art['intercept'][k]:+.3f}")
+
+
+for review in ["افتضاح بود؛ اصلاً نخرید", "ارسال شد"]:
+    explain(review)
+```
+
+```text
+review: 'افتضاح بود؛ اصلاً نخرید'
+normalised: 'افتضاح بود اصلا نخرید'
+probabilities: {'negative': 1.0, 'positive': 0.0, 'neutral': 0.0} -> negative (tau=0.61)
+top 5 features for 'negative' (contribution = beta * value * weight):
+  +0.345  'c:صلا '
+  +0.303  'c:فت'
+  +0.287  'c:لا '
+  +0.269  'c: ن'
+  +0.269  'c:د ' | 'c:د '
+  intercept contribution: -0.405
+
+review: 'ارسال شد'
+normalised: 'ارسال شد'
+probabilities: {'negative': 0.75, 'positive': 0.213, 'neutral': 0.037} -> negative (tau=0.61)
+top 5 features for 'negative' (contribution = beta * value * weight):
+  +0.427  'c:رسا'
+  +0.267  'c:شد'
+  -0.229  'c:ال'
+  +0.226  'c: شد'
+  +0.221  'c:د '
+  intercept contribution: -0.405
+```
+
+<div dir="rtl">
+
+چطور بخوانیمش:
+
+- احتمال‌ها (0.75 برای «ارسال شد») دقیقاً همان‌هایی است که TypeScript چاپ کرد (0.7496)، پس توضیح با همان مدل صادرشده است.
+- **«ارسال شد»** با confidence برابر 0.75 منفی خوانده شد. بزرگ‌ترین سهم‌ها از تکه‌ی `رسا` (از «ارسال») و تکه‌های `شد` است، نه از کلمه‌ی منفی. یعنی مدل از شکل نوشتار کوتاه و بی‌احساس به «منفی» می‌رسد. اینکه چرا این تکه‌ها در داده به منفی نزدیک‌اند را بررسی نکرده‌ایم (حدس: پیام‌های مربوط به ارسال و تحویل در نظرهای شکایت زیاد دیده می‌شوند).
+- در نظر «افتضاح بود؛ اصلاً نخرید» سهم‌ها از تکه‌هایی مثل `فت` (از «افتضاح») و `صلا` و `لا` (از «اصلا») می‌آیند. یک ستون می‌تواند دو n-gram داشته باشد (یا یک n-gram دو بار): در خروجی `'c:د '` دو بار در یک ستون آمده و سهمش یک بار حساب شده است.
+- `intercept contribution` سهم عدد ثابت کلاس است. جمعِ همه‌ی سهم‌های ویژگی‌ها (نه فقط پنج‌تای بالا) به‌علاوه‌ی این عدد برابر امتیاز خام کلاس است (`beta` ضرب در `decision_function`). اینجا منفی است، یعنی پیش از دیدن متن این کلاس کمی عقب است و ویژگی‌های نظر باید آن را جبران کنند. این عدد فقط در مقایسه با عدد ثابت کلاس‌های دیگر معنا دارد، چون softmax با جابه‌جایی یکسان همه‌ی امتیازها عوض نمی‌شود.
+- سهم منفی (مثل `c:ال` برابر <bdi>-0.229</bdi>) یعنی آن ویژگی مدل را از کلاس پیش‌بینی‌شده دور می‌کند.
+
+محدودیت‌ها را صادقانه بگوییم: تکه‌های کاراکتری برای آدم خوانا نیستند (`صلا` یعنی چه؟)، پس برای کاربر نهایی بهتر است فقط ویژگی‌های `w:` (کلمه و جفت‌کلمه) را نشان بدهی یا تکه‌ها را به کلمه‌ی اصلی‌شان برگردانی. وزن‌ها بعد از pruning ساخته شده‌اند. این توضیح فقط درباره‌ی کلاس پیش‌بینی‌شده است و علت «چرا نه مثبت؟» را نمی‌گوید. و اگر rule فعال باشد (`ruleWins`)، دلیل واقعی تصمیم خود rule است، نه این فهرست.
 
 </div>
 
@@ -1139,11 +1264,11 @@ print("E3 no normalization                %.3f" % val_accuracy(fit.text.str.lowe
 
 <div dir="rtl">
 
-- scikit-learn — [CalibratedClassifierCV](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html) (گزینه‌ی `temperature`، افزوده‌شده در 1.8)، [FrozenEstimator](https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html)، [HashingVectorizer](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html)، [FeatureHasher](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html)، [murmurhash3_32](https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html)، [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)، [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html) (نسخه‌ی 1.9.1)
-- SciPy — [`ks_2samp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html)
-- MurmurHash — [توضیح الگوریتم](https://en.wikipedia.org/wiki/MurmurHash)
-- Node.js — [Running TypeScript natively](https://nodejs.org/api/typescript.html)
-- داده: [Digikala/SnappFood comments sentiment (hezarai)](https://huggingface.co/datasets/hezarai/sentiment-dksf) — مجوز در صفحه ذکر نشده؛ فقط استفاده‌ی آموزشی
+- scikit-learn: [CalibratedClassifierCV](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html) (گزینه‌ی `temperature`، افزوده‌شده در 1.8)، [FrozenEstimator](https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html)، [HashingVectorizer](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html)، [FeatureHasher](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html)، [murmurhash3_32](https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html)، [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)، [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html) (نسخه‌ی 1.9.1)
+- SciPy: [`ks_2samp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html)
+- MurmurHash: [توضیح الگوریتم](https://en.wikipedia.org/wiki/MurmurHash)
+- Node.js: [Running TypeScript natively](https://nodejs.org/api/typescript.html)
+- داده: [Digikala/SnappFood comments sentiment (hezarai)](https://huggingface.co/datasets/hezarai/sentiment-dksf): مجوز در صفحه ذکر نشده؛ فقط استفاده‌ی آموزشی
 
 </div>
 

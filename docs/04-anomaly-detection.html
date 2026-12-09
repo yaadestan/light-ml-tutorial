@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="04-anomaly-detection.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -422,6 +422,29 @@ NON_STATION = {<span class="hljs-string">&quot;Year&quot;</span>, <span class="h
     os.replace(tmp, cache)
     <span class="hljs-keyword">return</span> st
 </code></pre>
+<p><a id="timezone-dst"></a></p>
+<div dir="rtl">
+<blockquote>
+<p><strong>تاریخ، منطقه‌ی زمانی و DST</strong></p>
+<p><strong>چیست؟</strong> ستون <code>timestamp</code> در این فایل از چهار ستون <code>Year</code>، <code>Month</code>، <code>Day</code> و <code>Hour</code> ساخته می‌شود و <strong>naive</strong> است، یعنی هیچ <a href="12-glossary.html#term-time-zone" class="term">منطقه‌ی زمانی</a>‌ای به آن وصل نیست (<code>t.tz</code> برابر <code>None</code> است). منبع داده (Tehran-Airnow) هم نگفته این ساعت‌ها UTC هستند یا ساعت دیواری تهران. فرض کاری ما این است که «ساعت 18» یعنی ساعت 18 به وقت تهران، یعنی همان ساعتی که آدم‌ها روی ساعت دیواری می‌بینند؛ این را از خود فایل نمی‌شود ثابت کرد؛ شاهدی که پایین‌تر می‌آید فقط «ساعت دیواری با DST» را رد می‌کند و بین UTC و ساعت ثابت تهران فرقی نمی‌گذارد.</p>
+<p><strong>چرا مهم است؟</strong> سطل‌های «ساعت از روز» و «روز هفته» به معنای محلی ساعت وابسته‌اند (ترافیک عصر، تعطیلی جمعه). اگر داده در واقع UTC بود، ایران 3:30 ساعت جلوتر است (UTC+3:30)؛ پس «ساعت 18 از روز» جای ساعت 21:30 تهران را می‌گرفت، اوج ترافیک به سطل اشتباه می‌افتاد، و حدود <code>3.5 / 24 = 15</code> درصد از ردیف‌های هر «جمعه» در واقع شنبه بود. در سالی که ساعت رسمی یک ساعت جلو می‌رفت، فاصله‌ی UTC و تهران هم بین 3:30 و 4:30 جابه‌جا می‌شد، پس یک رویداد ثابت محلی (مثل 18:00) در UTC ساعتش را در طول سال عوض می‌کرد و سطل «ماه × ساعت» در ماه‌های تغییر ساعت دو الگو را قاطی می‌کرد.</p>
+<p><strong>داده چه نشان می‌دهد؟</strong> <code>ch04_g_timezone_check.py</code> را اجرا کردیم. فایل 96432 ردیف دارد، از <code>2011-03-21 00:00</code> تا <code>2022-03-20 23:00</code>، روی یک شبکه‌ی ساعتی کاملاً منظم: 0 ساعت تکراری، 0 ساعت جاافتاده، و همه‌ی 4018 روز دقیقاً 24 ردیف دارند (از جمله روزهای نزدیک 21 و 22 مارس و 21 و 22 سپتامبر). ایران تا سال 1401 (2022) ساعت تابستانی داشت و از 2023 دیگر ندارد (قاعده‌ی دقیق سال‌به‌سال را مطمئن نیستیم و ادعا نمی‌کنیم). اگر ستون‌ها ساعت دیواری واقعی با DST بودند، پایگاه‌داده‌ی منطقه‌ی زمانی‌ای که همراه Python و pandas نصب می‌شود می‌گفت در این 11 سال 11 ساعت اصلاً وجود نداشته (بهار) و 11 ساعت دو بار آمده (پاییز)، یعنی 22 ردیف مشکل‌دار. فایل هیچ‌کدام را ندارد. پس این ساعت‌ها یک برچسب پیوسته‌ی ساعتی هستند، نه ساعت دیواری ثبت‌شده. ما نمی‌دانیم برچسب‌ها ساعت استاندارد تهران بوده‌اند یا ساعت دیواری با DST؛ ولی نتیجه‌ی عملی این است که در هر حالت بیشترین ابهام یک ساعت است و برای سطل‌های «ماه × ساعت» که الگوی نرم روزانه را می‌گیرند قابل‌تحمل است. فقط به «ساعت دقیق» یک رویداد (مثلاً ساعت شروع یک آتش‌بازی) از این داده تکیه نکن.</p>
+<p><strong>چطور محلی‌سازی کنیم؟</strong> اگر داده‌ی خودت naive است و می‌دانی ساعت‌ها UTC هستند، اول با <code>tz_localize(&quot;UTC&quot;)</code> بگو «این ساعت‌ها UTC‌اند» و بعد با <code>tz_convert(&quot;Asia/Tehran&quot;)</code> به ساعت تهران ببر. <code>tz_localize</code> فقط <strong>برچسب منطقه</strong> را به یک زمان naive می‌چسباند و عدد ساعت را عوض نمی‌کند؛ <code>tz_convert</code> همان لحظه را در منطقه‌ی دیگری نشان می‌دهد و ساعت عوض می‌شود. اگر ساعت‌ها ساعت دیواری تهران‌اند، مستقیم <code>tz_localize(&quot;Asia/Tehran&quot;)</code> بزن؛ در ساعت جاافتاده‌ی بهار و ساعت تکراری پاییز pandas خطا می‌دهد، مگر با <code>nonexistent=</code> و <code>ambiguous=</code> تکلیف را روشن کنی.</p>
+</blockquote>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+ts = pd.Series(pd.to_datetime([<span class="hljs-string">&quot;2020-01-10 12:00&quot;</span>, <span class="hljs-string">&quot;2020-07-10 12:00&quot;</span>]))   <span class="hljs-comment"># naive: no time zone</span>
+utc = ts.dt.tz_localize(<span class="hljs-string">&quot;UTC&quot;</span>)                                             <span class="hljs-comment"># label: these are UTC instants</span>
+<span class="hljs-built_in">print</span>(utc.dt.tz_convert(<span class="hljs-string">&quot;Asia/Tehran&quot;</span>).astype(<span class="hljs-built_in">str</span>).tolist())
+<span class="hljs-comment"># [&#x27;2020-01-10 15:30:00+03:30&#x27;, &#x27;2020-07-10 16:30:00+04:30&#x27;]   winter +3:30, DST summer +4:30</span>
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">timestamp dtype: datetime64[us], time zone attached: None
+rows: 96432, duplicated timestamps: 0, missing hours on a full hourly grid: 0
+calendar days: 4018, days without exactly 24 rows: 0
+as real Tehran wall-clock times: 11 hours would not exist (spring), 11 would be ambiguous (autumn)
+[&#x27;2020-01-10 15:30:00+03:30&#x27;, &#x27;2020-07-10 16:30:00+04:30&#x27;]
+</code></pre>
 <div dir="rtl">
 <h3 id="نگاه-اول-به-داده">نگاه اول به داده</h3>
 <p>اسکریپت زیر فقط <strong>دوره‌ی fit</strong> (1392 تا 1396) را نگاه می‌کند؛ fit یعنی همان بخشی از داده که baseline را از آن می‌سازیم (جدول تقسیم زمانی پایین‌تر کامل‌تر توضیح می‌دهد). قاعده‌ی کلی این است که سال‌های test را قبل از ساخت مدل نمی‌بینیم، حتی برای رسم نمودار.</p>
@@ -595,6 +618,7 @@ spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6,
 </code></pre>
 <div dir="rtl">
 <p>در حلقه: <code>k=key</code> و بقیه مقدار همین دور حلقه را «قفل» می‌کنند. بدون آن، هر دو تابع C و D در آخر کار از سطل‌بندی دور آخر استفاده می‌کردند.</p>
+<p><code>d[k].map(m)</code> هر شماره‌ی سطل را با جدول <code>m</code> (یک <code>Series</code> که index آن شماره‌ی سطل است) جست‌وجو می‌کند و median همان سطل را برمی‌گرداند؛ یعنی هر ردیف baseline خودش را می‌گیرد. <code>.fillna(med)</code> جای سطل‌های بی‌جدول را با عدد کل پر می‌کند.</p>
 <ul>
 <li><code>inject(...)</code> به <code>length</code> ساعت پشت‌سرهم در <code>n</code> جای تصادفی (دست‌کم 72 ساعت از هم دور) <code>size</code> میکروگرم اضافه می‌کند و بازه‌های تزریق را برمی‌گرداند. «پشت‌سرهم» یعنی <code>length</code> ردیف که واقعاً <code>length</code> ساعت متوالی‌اند؛ اگر در سری ساعتی خالی (حذف‌شده با <code>dropna</code>) باشد، ردیف‌های همسایه دیگر ساعت‌های همسایه نیستند. کد فقط شروع‌هایی را می‌پذیرد که اختلاف زمانی اول و آخر دقیقاً <code>length - 1</code> ساعت باشد، و با <code>iloc</code> (جای ردیف) می‌نویسد نه با <code>loc</code> (برچسب index). در test این فصل خالی نیست، پس چیزی عوض نمی‌شود. <code>recall(...)</code> می‌شمارد کدام بازه‌ها دست‌کم با یک alert هم‌پوشانی دارند.</li>
 </ul>
@@ -1042,7 +1066,7 @@ threshold 5.94 in raw units               = 5.94 * 22.6 = 134 ug/m3 above normal
 <li><strong>false alert:</strong> چند alert بیرون هر پنجره داریم.</li>
 <li><strong>تأخیر median:</strong> از شروع پنجره تا اولین alert چند ساعت گذشت (median روی پنجره‌های پیداشده).</li>
 </ul>
-<p>امتیاز رسمی NAB را حساب نمی‌کنیم، پس اعداد با جدول رسمی NAB قابل مقایسه نیستند. اجرا: <code>uv run python code/ch04_e_nab_nyc_taxi.py</code>.</p>
+<p>امتیاز رسمی NAB را حساب نمی‌کنیم، پس اعداد با جدول رسمی NAB قابل مقایسه نیستند. اجرا: <code>uv run python code/ch04_e_nab_nyc_taxi.py</code>. در کد <code>parse_dates=[&quot;timestamp&quot;]</code> به pandas می‌گوید این ستون تاریخ است، نه متن. زمان‌های NAB هم naive هستند. شمردیم: 10320 ردیف، فاصله‌ی همه‌ی ردیف‌ها دقیقاً 30 دقیقه و صفر تکراری، حتی در 2 نوامبر 2014 که ساعت تابستانی آمریکا تمام می‌شود. پس این سری هم یک شبکه‌ی پیوسته است و ما آن را همان‌طور که هست به کار می‌بریم.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - robust anomaly detection on the NAB nyc_taxi series.
 
@@ -1209,7 +1233,10 @@ The 6 strongest alerts of detector C, with the explanation a human needs
 <h3 id="چند-entity-و-جایی-که-روش-شکست-میخورد">چند entity و جایی که روش شکست می‌خورد</h3>
 </div>
 <div dir="rtl">
-<p>حالا همان تابع را برای چند سری مختلف NAB اجرا می‌کنیم. هر سری baseline غلطان (rolling) خودش را دارد: baseline همیشه از نقطه‌های قبلی ساخته می‌شود و نقطه‌ی فعلی هیچ‌وقت در آن نیست. اینجا median و MAD روی 288 نقطه‌ی قبلی حساب می‌شوند. این سری‌ها هر 5 دقیقه یک نقطه دارند، پس 288 نقطه یعنی یک شبانه‌روز. دو پارامتر تازه داریم:</p>
+<p>حالا همان تابع را برای چند سری مختلف NAB اجرا می‌کنیم. هر سری baseline غلطان (rolling) خودش را دارد: baseline همیشه از نقطه‌های قبلی ساخته می‌شود و نقطه‌ی فعلی هیچ‌وقت در آن نیست. اینجا median و MAD روی 288 نقطه‌ی قبلی حساب می‌شوند. این سری‌ها هر 5 دقیقه یک نقطه دارند، پس 288 نقطه یعنی یک شبانه‌روز. در کد، <code>s.rolling(288).median()</code> median را روی پنجره‌ی 288 نقطه‌ی آخر حساب می‌کند و <code>.shift(1)</code> همه‌ی مقدارها را یک ردیف پایین می‌برد تا ردیف فعلی فقط baselineِ پیش از خودش را ببیند. دو پارامتر تازه داریم:</p>
+</div>
+<p><img src="figures/ch04_nab_series.png" alt="سری NAB نیویورک تاکسی با پنجره‌های برچسب‌دار و هشدارها، و recall و هشدار اشتباه پنج سری (سری اول با آشکارساز C و چهار سری بعدی با baseline غلطان)" loading="lazy"></p>
+<div dir="rtl">
 <ul>
 <li><code>thr</code>: همان آستانه‌ی z.</li>
 <li><code>k</code>: تعداد نقطه‌ی پشت‌سرهمی که باید بالای آستانه باشند تا alert بدهیم (<code>k = 1</code> یعنی یک نقطه کافی است).</li>
@@ -1353,6 +1380,7 @@ Hard case: machine_temperature (5-min data) - window length x threshold
 <li><strong>ادعای علت بدون شاهد.</strong> «به نظر می‌رسد» با «اثبات شد» فرق دارد؛ در این فصل چهارشنبه‌سوری را به‌عنوان فرضیه نوشتیم.</li>
 <li><strong>ارزیابی فقط با ناهنجاری مصنوعی.</strong> تزریق شکل ناهنجاری را ساده می‌کند. بخش داده‌ی واقعی را حتماً نگاه کن.</li>
 <li><strong>مقایسه‌ی عدد این فصل با جدول رسمی NAB.</strong> ما امتیاز رسمی NAB را حساب نکردیم.</li>
+<li><strong>ساختن سطل «ساعت» و «روز هفته» بدون دانستن معنی timestamp.</strong> اگر ساعت‌ها UTC باشند و به وقت تهران نبرده باشی، سطل‌ها 3:30 (یا 4:30) ساعت جابه‌جا می‌شوند؛ اگر ساعت دیواری باشند، در روز تغییر ساعت یک ساعت جا می‌افتد یا تکرار می‌شود. اول <code>t.tz</code>، تکراری‌ها و روزهای غیر 24 ردیفی را بشمار (<a href="#timezone-dst">تاریخ، منطقه‌ی زمانی و DST</a>).</li>
 </ol>
 </div>
 <p><a id="sec-11"></a></p>
@@ -1360,7 +1388,7 @@ Hard case: machine_temperature (5-min data) - window length x threshold
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
-<p>کد همه‌ی تمرین‌ها در یک فایل است. می‌توانی بعد از تلاش خودت اجرایش کنی: <code>uv run python code/ch04_exercises.py</code>. (توابع <code>load</code>، <code>split</code>، <code>inject</code> و <code>recall</code> از <code>ch04_b_detectors.py</code> می‌آیند؛ اگر خودت کد می‌نویسی همان‌ها را import کن.)</p>
+<p>کد همه‌ی تمرین‌ها در یک فایل است. می‌توانی بعد از تلاش خودت اجرایش کنی: <code>uv run python code/ch04_exercises.py</code>. (توابع <code>load</code>، <code>split</code>، <code>inject</code> و <code>recall</code> از <code>ch04_b_detectors.py</code> می‌آیند؛ اگر خودت کد می‌نویسی همان‌ها را import کن.) در تمرین 1، <code>std(ddof=1)</code> یعنی تقسیم بر <code>n-1</code> (پیش‌فرض numpy تقسیم بر <code>n</code> است، پس باید صریح بنویسی تا با pandas یکی شود).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - code behind the exercise solutions.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
@@ -1535,7 +1563,7 @@ bucket=hm  median/MAD on log  thr= 4.24  false alerts/week=0.09  recall of +80 s
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

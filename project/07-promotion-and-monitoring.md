@@ -236,6 +236,7 @@ print("    state after rollback:", reg.read())
 - `class Registry` یک کلاس پایتون است: بسته‌ای از داده (`self.path`) و تابع‌هایی که روی آن کار می‌کنند. `self` همان `this` در [TypeScript](../12-glossary.md#term-typescript) است.
 - `raise RuntimeError(...)` مثل `throw` خطا پرتاب می‌کند و `try / except` مثل `try / catch` آن را می‌گیرد.
 - `unlink(missing_ok=True)` فایل registry دفعه‌ی قبل را پاک می‌کند تا دمو هر بار از صفر شروع شود.
+- در `served.py`، `np.column_stack([1 - p, p])` دو ستون کنار هم می‌چسباند تا خروجی مثل `predict_proba` scikit-learn شکل «احتمال کلاس 0، احتمال کلاس 1» داشته باشد. «duck-typing» یعنی هر شیئی که همین تابع را با همین شکل داشته باشد، برای بقیه‌ی کد جای مدل scikit-learn می‌نشیند.
 
 خروجی:
 

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="../assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="project/01-messy-data.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -355,6 +355,9 @@ os.replace(tmp, dest)
 <li><code>rename(columns={...})</code> اسم ستون‌ها را عوض می‌کند.</li>
 <li><code>{w for s in ... for w in ...}</code> یک «مجموعه» (set) می‌سازد که هر کلمه را فقط یک بار نگه می‌دارد. پس <code>len</code> آن تعداد کلمه‌های متمایز است.</li>
 <li><code>isna()</code> یعنی «خالی است؟».</li>
+<li><code>pd.to_datetime(..., errors=&quot;coerce&quot;)</code> متن تاریخ را به نوع تاریخ تبدیل می‌کند و هر چه نشد را خالی می‌گذارد.</li>
+<li><code>.sample(n, random_state=...)</code> یک نمونه‌ی تصادفی <code>n</code> تایی می‌گیرد. با <code>random_state</code> ثابت (همان seed) هر بار همان ردیف‌ها می‌آیند.</li>
+<li><code>sort_values(&quot;ts&quot;, kind=&quot;stable&quot;)</code> ردیف‌ها را بر پایه‌ی زمان مرتب می‌کند و ردیف‌های هم‌زمان ترتیب قبلی‌شان را نگه می‌دارند. <code>df.pop(&quot;customerId&quot;)</code> ستون را بیرون می‌کشد و از جدول حذف می‌کند.</li>
 <li><code>pd.to_numeric(..., errors=&quot;coerce&quot;)</code> یعنی «به عدد تبدیل کن و هرچه نشد را خالی بگذار».</li>
 <li><code>value_counts()</code> می‌شمارد هر مقدار چند بار آمده.</li>
 <li><code>duplicated()</code> برای هر ردیف می‌گوید «این مقدار قبلاً در یک ردیف بالاتر آمده؟».</li>
@@ -434,7 +437,7 @@ saved clean.parquet
 <p><strong>4. بیشتر نظرها کوتاه‌اند، ولی تعداد کمی خیلی بلندند (توزیعِ دُم‌بلند).</strong> اگر نمودار طول نظرها را بکشی، بیشتر نظرها سمت چپ جمع شده‌اند و یک دنباله‌ی دراز و باریک به سمت راست کشیده شده است: <a href="../12-glossary.html#term-median" class="term">میانه</a>‌ی طول 38 نویسه است (نیمی از نظرها کوتاه‌تر از 38 نویسه‌اند) ولی طولانی‌ترین نظر 1,736 نویسه دارد؛ p99 برابر 276 یعنی فقط 1٪ نظرها از 276 نویسه بلندترند. 484 نظر فقط یک یا دو نویسه‌اند. برای جلوگیری از کندشدن، متن نرمال‌شده را به 400 نویسه می‌بریم (این برش دقیقاً در <a href="../12-glossary.html#term-typescript" class="term">سرویس TypeScript</a> هم تکرار می‌شود). 99.9٪ نظرها کوتاه‌تر از 481 نویسه‌اند و پس از نرمال‌سازی فقط حدود 0.2٪ ردیف‌ها از 400 نویسه بلندترند، پس تقریباً چیزی از دست نمی‌دهیم.</p>
 <p><strong>5. تکراری‌ها بسیارند: 25.8٪ ردیف‌ها.</strong> «عالی» به‌تنهایی 47,314 بار آمده است. بعد از نرمال‌سازی و حذف ردیف‌های خالی، 29.6٪ ردیف‌ها متنی دارند که قبلاً هم دیده شده است. این تکراری‌ها قضاوت ما را در فصل بعد خراب می‌کنند (<a href="../12-glossary.html#term-leakage" class="term">نشت داده</a> از طریق متن تکراری). نشت یعنی مدل پاسخ را پیش‌تر دیده است: اگر «عالی» هم در train باشد و هم در test، مدل فقط حفظ‌شده‌اش را پس می‌دهد و نمره‌ی test بیش از حد خوب می‌شود. جزئیات: <a href="../01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>. فعلاً فقط ستون <code>seen_before</code> را می‌سازیم تا بعداً بشود با آن کار کرد.</p>
 <p><strong>6. یک مشتری گاهی یک جمله را بارها می‌فرستد.</strong> 10,999 جفت (مشتری، متن) وجود دارد که سه بار یا بیشتر تکرار شده است، و بیشترینش 289 بار. این لزوماً هرزنامه نیست؛ بسیاری از مشتری‌های ثابت هر بار همان «متشکرم» را می‌نویسند. ما این ردیف‌ها را حذف نمی‌کنیم، ولی بعداً که داده را تقسیم می‌کنیم، به آن‌ها حواس داریم.</p>
-<p><strong>7. مقیاس امتیاز در سال 2019 عوض شده است.</strong> از این پس ستون <code>rating</code> را «امتیاز» یا «ستاره» می‌نامیم. مقدارهای بعد از 2019 فقط 2، 4، 6، 8 و 10 هستند. احتمالاً این یک مقیاس پنج‌ستاره‌ی دوبرابرشده است؛ این فقط فرضیه‌ی ماست و مستندی برایش نداریم.</p>
+<p><strong>7. مقیاس امتیاز در سال 2019 عوض شده است.</strong> از این پس ستون <code>rating</code> را «امتیاز» یا «ستاره» می‌نامیم. مقدارهای بعد از 2019 (جز صفر، یعنی «امتیاز ثبت نشده») فقط 2، 4، 6، 8 و 10 هستند. احتمالاً این یک مقیاس پنج‌ستاره‌ی دوبرابرشده است؛ این فقط فرضیه‌ی ماست و مستندی برایش نداریم.</p>
 <p>جدول «scale» را این‌طور بخوان:</p>
 <ul>
 <li>تا 2018 همه‌ی امتیازها صفرند (یعنی ثبت نشده).</li>
@@ -542,7 +545,7 @@ seen_before=1: rows  343512, negative share 0.053
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=ca1880b48b"></script>
+<script src="../assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

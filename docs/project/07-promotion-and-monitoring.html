@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="../assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="project/07-promotion-and-monitoring.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -315,6 +315,7 @@ reg.rollback(reg.read()[<span class="hljs-string">&quot;revision&quot;</span>])
 <li><code>class Registry</code> یک کلاس پایتون است: بسته‌ای از داده (<code>self.path</code>) و تابع‌هایی که روی آن کار می‌کنند. <code>self</code> همان <code>this</code> در <a href="../12-glossary.html#term-typescript" class="term">TypeScript</a> است.</li>
 <li><code>raise RuntimeError(...)</code> مثل <code>throw</code> خطا پرتاب می‌کند و <code>try / except</code> مثل <code>try / catch</code> آن را می‌گیرد.</li>
 <li><code>unlink(missing_ok=True)</code> فایل registry دفعه‌ی قبل را پاک می‌کند تا دمو هر بار از صفر شروع شود.</li>
+<li>در <code>served.py</code>، <code>np.column_stack([1 - p, p])</code> دو ستون کنار هم می‌چسباند تا خروجی مثل <code>predict_proba</code> scikit-learn شکل «احتمال کلاس 0، احتمال کلاس 1» داشته باشد. «duck-typing» یعنی هر شیئی که همین تابع را با همین شکل داشته باشد، برای بقیه‌ی کد جای مدل scikit-learn می‌نشیند.</li>
 </ul>
 <p>خروجی:</p>
 </div>
@@ -649,7 +650,7 @@ fals = <span class="hljs-number">0</span>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=ca1880b48b"></script>
+<script src="../assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

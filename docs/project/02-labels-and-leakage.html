@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="../assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="project/02-labels-and-leakage.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -513,6 +513,9 @@ rating
 </details>
 </blockquote>
 <p>جدول A همه‌چیز را رو می‌کند. امتیاز 2 و 4 همیشه <code>y = 1</code> است، و امتیاز 6 و 8 و 10 همیشه <code>y = 0</code>. استثنا فقط امتیاز 0 (یعنی «امتیاز ثبت نشده») است که 8,100 نظر مثبت و 3,199 نظر منفی دارد. یعنی ستون <code>feeling</code> عملاً از روی ستاره ساخته شده است.</p>
+</div>
+<p><img src="../figures/p02_label_from_stars.png" alt="سهم برچسب بر حسب ستاره: فقط امتیاز 0 مخلوط است و بقیه‌ی سطح‌ها 100 درصد یک برچسب‌اند" loading="lazy"></p>
+<div dir="rtl">
 <p>آزمایش B همین را در عدد نشان می‌دهد:</p>
 <div class="table-wrap"><table><thead>
 <tr>
@@ -617,6 +620,85 @@ rating
 <li>مدل جدید 50.9٪ از نظرهای امتیاز 6 را «منفی» اعلام می‌کند (قبلاً 26.3٪). یعنی خیلی بیشتر از آن‌ها را شکایت می‌داند.</li>
 </ul>
 <p>این لزوماً «بهتر» نیست. فقط وقتی بهتر است که این نظرها واقعاً شکایت باشند. در چالش 5 چند نمونه را با چشم می‌خوانیم. از این پس در ارزیابی هم همین قاعده را داریم: <strong>عدد اصلی روی ردیف‌های با برچسب روشن گزارش می‌شود و نظرهای امتیاز 6 جداگانه بررسی می‌شوند.</strong></p>
+<p><a id="label-quality"></a></p>
+<h3 id="برچسبها-چقدر-خوباند-و-ساختنشان-چقدر-خرج-دارد">برچسب‌ها چقدر خوب‌اند و ساختنشان چقدر خرج دارد؟</h3>
+<p>برچسب «حقیقت» نیست؛ کار یک آدم یا یک قاعده است و خطا دارد. مدل بیشتر از کیفیت برچسب‌هایش خوب نمی‌شود، و عدد ارزیابی هم همین‌طور: اگر برچسب test غلط باشد، حتی مدل درست «اشتباه» حساب می‌شود.</p>
+<p><strong>برچسب‌های این پروژه از کجا می‌آیند؟</strong> هیچ آدمی نخوانده است «این متن شکایت است». ستون <code>feeling</code> را پلتفرم گذاشته و جدول A نشان داد عملاً تابعی از ستاره است. ستاره نظر مشتری درباره‌ی کل سفارش است (غذا، پیک، قیمت)، نه فقط متن. پس گاهی با متن نمی‌خواند. نشانه‌های همین فصل: نظرهای امتیاز 6، 90 نظر <code>HAPPY</code> که مدل بیش از 90٪ مطمئن است منفی‌اند، و 3,308 متن یکتا (0.40٪ از 818,638 متن یکتا) که یک بار با برچسب <code>HAPPY</code> و بار دیگر با <code>SAD</code> آمده‌اند.</p>
+<p><strong>اندازه‌گیری توافق.</strong> برای سنجیدن کیفیت برچسب، دو نفر همان 100 نظر را جدا از هم برچسب می‌زنند. دو عدد حساب می‌کنیم:</p>
+<ul>
+<li><strong><a href="../12-glossary.html#term-annotator-agreement" class="term">توافق</a> (agreement):</strong> سهم نظرهایی که هر دو یک جواب داده‌اند.</li>
+<li><strong><a href="../12-glossary.html#term-cohens-kappa" class="term">ضریب کاپای کوهن</a> (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html" target="_blank" rel="noopener">Cohen's kappa</a>):</strong> توافق را بعد از کم‌کردن توافق تصادفی می‌سنجد. فرمول: <code>kappa = (po - pe) / (1 - pe)</code>. در آن <code>po</code> همان توافق است و <code>pe</code> توافقی است که اگر هرکس فقط با همان نرخ خودش «شکایت» می‌گفت، اتفاقی هم پیش می‌آمد. چون شکایت‌ها کمیاب‌اند، دو نفر که هر دو بیشتر نظرها را «بی‌خطر» بدانند، حتی بدون خواندن هم زیاد با هم موافق‌اند. کاپا همین را کم می‌کند.</li>
+</ul>
+<p>مثال کوچک (<strong>ساختگی</strong>؛ دو برچسب‌زن خیالی، عددها با <code>p10_label_quality.py</code> بازبینی شده‌اند). فرض کن در 100 نظر، هر دو نفر 20 نظر را «شکایت» دانسته‌اند، فقط نفر اول 5 نظر دیگر را، فقط نفر دوم 5 نظر دیگر را، و هر دو 70 نظر را «بی‌خطر»:</p>
+<ul>
+<li><code>po = (20 + 70) / 100 = 0.90</code>.</li>
+<li>هر نفر 25 نظر از 100 را شکایت دانسته، پس <code>pe = 0.25 × 0.25 + 0.75 × 0.75 = 0.625</code>.</li>
+<li><code>kappa = (0.90 - 0.625) / (1 - 0.625) = 0.733</code>.</li>
+</ul>
+<p>حالا دو نفر دیگر که فقط 5 شکایت می‌بینند و روی 2 تایش توافق دارند: توافق <code>0.94</code> بالاتر است، ولی <code>pe = 0.905</code> و کاپا فقط <code>0.368</code> می‌شود. توافق بالا با کاپای پایین یعنی بیشتر توافق از کمیابی شکایت‌ها آمده، نه از فهم مشترک. قاعده‌ی سرانگشتی رایج: کاپای زیر 0.4 ضعیف، 0.4 تا 0.6 متوسط، 0.6 تا 0.8 خوب و بالای 0.8 عالی است. این فقط قاعده‌ی تجربی است. با 100 نظر و 20 شکایت هم خود کاپا نوسان دارد: با <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a> (در <a href="07-promotion-and-monitoring.html">چالش 7</a> توضیح داده می‌شود) بازه‌ی 95٪ برای مثال اول <code>[0.56, 0.87]</code> شد. پس یک کاپای 0.73 از 100 نظر را «دقیقاً 0.73» نخوان.</p>
+<p>همین حساب را می‌شود بین مدل و برچسب هم کرد. روی ردیف‌های test با برچسب روشن توافق مدل (با آستانه‌ی 0.43) و برچسب 0.945 و کاپا 0.827 است. این عدد نمی‌گوید برچسب درست است؛ فقط می‌گوید مدل از روی متن همان قاعده‌ی ستاره را خوب تقلید می‌کند. نکته‌ی عملی: از مدل نباید توافقی بیشتر از توافق خود آدم‌ها با هم انتظار داشت.</p>
+<p><strong>با اختلاف‌ها چه کنیم؟</strong> اختلاف‌ها را میانگین نگیر؛ بخوان‌شان، همان‌طور که در چالش 5 ده نمونه را خواندیم. معمولاً سه علت دارند: دستورالعمل مبهم (آیا «غذا خوب بود ولی سرد رسید» شکایت است؟)، نظر واقعاً مخلوط، یا بی‌دقتی. چند راه:</p>
+<ul>
+<li>برای هر سؤال مبهم یک قاعده‌ی صریح با مثال بنویس (مثلاً «اگر بخشی از نظر شکایت دارد، شکایت است») و دوباره برچسب بزن.</li>
+<li>نفر سوم برای اختلاف‌های باقی‌مانده داوری کند.</li>
+<li>برای نظرهای واقعاً مبهم یک برچسب «نامطمئن» بگذار و آن‌ها را از آموزش و از عدد اصلی ارزیابی بیرون نگه دار. ما با امتیاز 6 همین کار را کردیم.</li>
+<li>نرخ اختلاف را گزارش کن؛ سقف معقول کیفیت مدل است.</li>
+</ul>
+<p><strong>برچسب چقدر می‌ارزد؟</strong> هر برچسب انسانی وقت می‌خرد. فرض ساختگی: یک نفر در دقیقه 3 نظر کوتاه را می‌خواند و برچسب می‌زند. آن‌وقت 100 نظر برای دو نفر حدود 67 نفر-دقیقه، یعنی کمی بیش از یک ساعت است. برای دانستن اینکه برچسب بیشتر چه می‌خرد، باید منحنی یادگیری کشید: فقط n ردیف اول آموزش را بردار و F1 را روی همان test ثابت اندازه بگیر. این ردیف‌ها در پروژه‌ی ما رایگان‌اند (برچسبشان آماده است)، پس ستون ساعت فقط «اگر آدم‌ها باید برچسب می‌زدند» را نشان می‌دهد و با همان فرض ساختگی حساب شده است:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>تعداد ردیف برچسب‌دار</th>
+<th>ساعت برچسب‌زنی (فرض ساختگی)</th>
+<th>F1 روی test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2,000</td>
+<td>11.1</td>
+<td>0.791</td>
+</tr>
+<tr>
+<td>5,000</td>
+<td>27.8</td>
+<td>0.813</td>
+</tr>
+<tr>
+<td>15,000</td>
+<td>83.3</td>
+<td>0.835</td>
+</tr>
+<tr>
+<td>50,000</td>
+<td>277.8</td>
+<td>0.853</td>
+</tr>
+<tr>
+<td>150,000</td>
+<td>833.3</td>
+<td>0.861</td>
+</tr>
+</tbody>
+</table></div><p>از 2,000 به 15,000 ردیف (حدود 72 ساعت بیشتر) F1 حدود 0.044 بالا می‌رود. از 15,000 به 150,000 ردیف، با ده برابر هزینه، فقط 0.026. در مقابل، کنارگذاشتن نظرهای امتیاز 6 از آموزش F1 روی ردیف‌های روشن را از 0.777 به 0.840 رساند (0.063) و تقریباً هزینه‌ای نداشت. درس: قبل از خرید برچسب بیشتر، برچسب‌های موجود را بسنج و تمیز کن، و منحنی یادگیری بکش. اگر منحنی تقریباً تخت شده است، برچسب بیشتر کمک نمی‌کند ولی برچسب بهتر ممکن است. این منحنی مال همین داده و همین مدل است. در مسئله‌ی تو شکلش فرق می‌کند، پس دوباره اندازه بگیر.</p>
+<div dir="ltr">
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">[1] toy: two annotators, 100 comments each (invented)
+  A: 20 both, 5 + 5 one-sided    agreement 0.90 | expected by chance 0.625 | kappa 0.733 (sklearn 0.733)
+  B: 2 both, 3 + 3 one-sided     agreement 0.94 | expected by chance 0.905 | kappa 0.368 (sklearn 0.368)
+  toy A, bootstrap 95% interval of kappa over 1000 resamples of the 100 comments: [0.56, 0.87]
+
+[2] texts that carry both labels: 3308 of 818638 unique texts (0.40%)
+
+[3] model (T=0.43) vs the label on 53074 test rows: agreement 0.945, kappa 0.827
+
+[4] test F1 (T=0.43) when only the first n training rows are labelled (random order, seed 42)
+  n=   2000  F1 0.791
+  n=   5000  F1 0.813
+  n=  15000  F1 0.835
+  n=  50000  F1 0.853
+  n= 150000  F1 0.861
+</code></pre>
+</div>
+<p>اجرا: <code>uv run python code/project/p10_label_quality.py</code> (بعد از <code>p01</code> و <code>p03</code>).</p>
 <p><a id="sec-5"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -685,11 +767,11 @@ clean = pd.read_parquet(<span class="hljs-string">&quot;outputs/project/clean.pa
       </p>
     </footer>
   </main>
-  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل-هر-کدام-با-یک-مثال-کوچک">مفاهیم این فصل (هر کدام با یک مثال کوچک)</a></li><li class="l2"><a href="#فایل-کمکی-plibpy-ویژگیها-و-معیارها">فایل کمکی plib.py: ویژگی‌ها و معیارها</a></li><li class="l2"><a href="#کد">کد</a></li><li class="l2"><a href="#تحلیل-نتیجهها">تحلیل نتیجه‌ها</a></li><li class="l3"><a href="#a-و-b--برچسب-در-واقع-یک-تابع-از-ستارههاست">A و B — برچسب در واقع یک تابع از ستاره‌هاست</a></li><li class="l3"><a href="#c--متنهای-تکراری">C — متن‌های تکراری</a></li><li class="l3"><a href="#d--عدم-توازن">D — عدم توازن</a></li><li class="l3"><a href="#e--برچسبهای-مبهم">E — برچسب‌های مبهم</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#ماجرا">ماجرا</a></li><li class="l2"><a href="#مفاهیم-این-فصل-هر-کدام-با-یک-مثال-کوچک">مفاهیم این فصل (هر کدام با یک مثال کوچک)</a></li><li class="l2"><a href="#فایل-کمکی-plibpy-ویژگیها-و-معیارها">فایل کمکی plib.py: ویژگی‌ها و معیارها</a></li><li class="l2"><a href="#کد">کد</a></li><li class="l2"><a href="#تحلیل-نتیجهها">تحلیل نتیجه‌ها</a></li><li class="l3"><a href="#a-و-b--برچسب-در-واقع-یک-تابع-از-ستارههاست">A و B — برچسب در واقع یک تابع از ستاره‌هاست</a></li><li class="l3"><a href="#c--متنهای-تکراری">C — متن‌های تکراری</a></li><li class="l3"><a href="#d--عدم-توازن">D — عدم توازن</a></li><li class="l3"><a href="#e--برچسبهای-مبهم">E — برچسب‌های مبهم</a></li><li class="l3"><a href="#برچسبها-چقدر-خوباند-و-ساختنشان-چقدر-خرج-دارد">برچسب‌ها چقدر خوب‌اند و ساختنشان چقدر خرج دارد؟</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=ca1880b48b"></script>
+<script src="../assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

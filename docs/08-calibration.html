@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="08-calibration.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -233,7 +233,7 @@ z = +2  -&gt;  p = 0.881
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">p = 0.9   , y = 1  -&gt;  Brier = 0.01   , log loss = 0.105
 p = 0.99  , y = 0  -&gt;  Brier = 0.980  , log loss = 4.61
-p = 0.9999, y = 0  -&gt;  Brier = 0.9998 , log loss = 9.21   (Brier capped at 1; log loss doubles!)
+p = 0.9999, y = 0  -&gt;  Brier = 0.9998 , log loss = 9.21   (Brier capped at 1; log loss doubles)
 </code></pre>
 <div dir="rtl">
 <p>تفاوت دو معیار را با یک تشبیه ساده به خاطر بسپار: <strong>Brier</strong> مثل تیراندازی به هدف است (فقط فاصله‌ی تیر از هدف را مربع می‌کند و هرچقدر هم بد بزنی، جریمه‌اش حداکثر <code>1.0</code> است)، ولی <strong>log loss</strong> مثل جریمه‌ی «اعتمادبه‌نفسِ بی‌جا» است و سقفی ندارد: وقتی مدل با اطمینان <code>0.9999</code> اشتباه می‌کند، Brier تقریباً تکان نمی‌خورد (<code>0.98 -&gt; 0.9998</code>) ولی log loss دو برابر می‌شود (<code>4.61 -&gt; 9.21</code>) و هرچه به 1 نزدیک‌تر شوی به سمت بی‌نهایت می‌رود. فقط یک سقف فنی در کد وجود دارد: چون <code>ln(0)</code> بی‌نهایت است، <code>scikit-learn</code> احتمال را قبل از لگاریتم کمی از 0 و 1 فاصله می‌دهد (<code>eps</code> برای <code>float64</code> حدود <code>2.2e-16</code> است)، پس جریمه‌ی <code>p = 0</code> به‌جای بی‌نهایت یک عدد بسیار بزرگ (<code>-ln(2.2e-16) ≈ 36.04</code>) می‌شود.</p>
@@ -261,7 +261,7 @@ ECE = 0.4 * 0.075 + 0.3 * 0.167 + 0.3 * 0.200 = 0.030 + 0.050 + 0.060 = 0.140
 <p><img src="figures/ch08_handmade_reliability.png" alt="نمودار reliability ده نظر دست‌ساز: سه سطل کم و متوسط و زیاد در برابر خط قطری، که دو سطل بالایی زیر خط‌اند و ECE برابر 0.14 است" loading="lazy"></p>
 <p><img src="figures/ch08_calibration_bins_anim.svg" alt="ده نظر در سه سطل می‌افتند و میانگین پیش‌بینی هر سطل با سهم واقعی ناراضی‌ها مقایسه می‌شود؛ دو سطل بالا زیر خط قطری‌اند و ECE برابر 0.14 است" loading="lazy"></p>
 <div dir="rtl">
-<p>محدودیت: با فقط ده نظر هر عدد نویزی است و ECE به تعداد سطل‌ها حساس است (با 10 سطل جواب دیگری درمی‌آید). سطل‌های این مثال <strong>هم‌تعدادند</strong> (4 و 3 و 3 نظر)، چون با ده نظر سطل‌های هم‌عرض یا خالی می‌مانند یا یک نظر دارند. ولی تابع <code>ece()</code> در کد پایین ده سطل <strong>هم‌عرض</strong> می‌سازد (<code class="fa">0 تا 0.1</code>، <code class="fa">0.1 تا 0.2</code>، ...)، و جدول‌ها و نمودارهای reliability با <code>strategy=&quot;quantile&quot;</code> هم‌تعداد کشیده شده‌اند. پس ECE و جدول reliability یک تعریف سطل ندارند و عددهایشان را مستقیم با هم مقایسه نکن. در این فصل با ده‌ها هزار نظر کار می‌کنیم و به ECE به‌تنهایی تکیه نمی‌کنیم، بلکه آن را کنار Brier و جدول reliability می‌خوانیم.</p>
+<p>محدودیت: با فقط ده نظر هر عدد نویزی است و ECE به تعداد سطل‌ها حساس است (با 10 سطل جواب دیگری درمی‌آید). سطل‌های این مثال <strong>هم‌تعدادند</strong> (4 و 3 و 3 نظر)، چون با ده نظر سطل‌های هم‌عرض یا خالی می‌مانند یا یک نظر دارند. ولی تابع <code>ece()</code> در کد پایین ده سطل <strong>هم‌عرض</strong> می‌سازد (<code class="fa">0 تا 0.1</code>، <code class="fa">0.1 تا 0.2</code>، ...؛ <code>np.digitize</code> شماره‌ی سطل هر احتمال را برمی‌گرداند)، و جدول‌ها و نمودارهای reliability با <code>strategy=&quot;quantile&quot;</code> هم‌تعداد کشیده شده‌اند. پس ECE و جدول reliability یک تعریف سطل ندارند و عددهایشان را مستقیم با هم مقایسه نکن. در این فصل با ده‌ها هزار نظر کار می‌کنیم و به ECE به‌تنهایی تکیه نمی‌کنیم، بلکه آن را کنار Brier و جدول reliability می‌خوانیم.</p>
 <p><strong>ROC-AUC و PR-AUC.</strong> ROC-AUC را از شمردن جفت‌ها می‌شود حساب کرد: همه‌ی جفت‌های (ناراضی، راضی) را بساز و ببین در چند جفت نمره‌ی ناراضی بالاتر است (مساوی نیم‌امتیاز). اینجا 4 ناراضی و 6 راضی داریم، یعنی 24 جفت:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">unhappy p = 0.3 beats 0.1, 0.1, 0.2                 -&gt; 3
@@ -285,18 +285,22 @@ ROC-AUC = (3 + 4 + 5 + 5.5) / 24 = 17.5 / 24 = 0.729
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">raw p            0.10  0.10  0.20  0.30  0.40  0.50  0.60  0.80  0.90  0.90   Brier 0.218
 temperature      0.22  0.22  0.31  0.38  0.44  0.50  0.56  0.69  0.78  0.78   Brier 0.209  (T = 1.72)
-sigmoid (Platt)  0.15  0.15  0.22  0.28  0.34  0.40  0.45  0.60  0.70  0.70   Brier 0.204  (p&#x27; = sigmoid(0.586 z - 0.428))
+sigmoid (Platt)  0.15  0.15  0.22  0.28  0.34  0.39  0.45  0.59  0.70  0.70   Brier 0.204  (p&#x27; = sigmoid(0.586 z - 0.428))
 isotonic         0.00  0.00  0.00  0.50  0.50  0.50  0.50  0.67  0.67  0.67   Brier 0.167
 </code></pre>
 <div dir="rtl">
 <ul>
 <li><strong>temperature</strong> با <code>T = 1.72</code> همه‌ی احتمال‌ها را به سمت 0.5 جمع می‌کند (0.9 می‌شود 0.78) و نقطه‌ی 0.5 را سر جایش نگه می‌دارد. درمان «بیش‌ازحد مطمئن بودن» است و فقط یک عدد دارد، پس تقریباً امکان overfit ندارد. اگر خطای مدل یک جابه‌جایی ثابت باشد (مثلاً همه‌ی احتمال‌ها 0.1 زیادند)، این روش نمی‌تواند آن را درست کند.</li>
-<li><strong>sigmoid</strong> یک شیب (0.586) و یک جابه‌جایی (<code>-0.428</code>) دارد. اینجا هم شیب کم می‌کند و هم نقطه‌ی 0.5 را به 0.40 می‌آورد، که با نرخ ناراضی‌ها (0.4) جور است. دو پارامتر یعنی با چند صد نمونه هم قابل‌اعتماد است.</li>
+<li><strong>sigmoid</strong> یک شیب (0.586) و یک جابه‌جایی (<code>-0.428</code>) دارد. اینجا هم شیب کم می‌کند و هم نقطه‌ی 0.5 را به 0.39 می‌آورد، که با نرخ ناراضی‌ها (0.4) جور است. دو پارامتر یعنی با چند صد نمونه هم قابل‌اعتماد است.</li>
 <li><strong>isotonic</strong> پله می‌سازد. Brier درون‌نمونه‌ای‌اش از همه بهتر است (0.167)، ولی این دقیقاً علامت overfitting است: سه نظر اول را «صفر» کرده، یعنی ادعا می‌کند هرگز ناراضی نمی‌شوند. اگر چنین نظری ناراضی باشد، log loss عملاً بی‌نهایت می‌شود. isotonic وقتی خوب است که داده‌ی calibration بزرگ باشد (هزار نمونه به بالا) و رابطه‌ی خراب مدل غیرخطی باشد.</li>
 </ul>
 <p><strong>قاعده‌ی سرانگشتی:</strong> داده‌ی calibration کم (زیر چند صد): <code>temperature</code> یا <code>sigmoid</code>. چندکلاسه: <code>temperature</code>. داده‌ی زیاد و جدول reliability که شکل خمیده‌ی غیر sigmoid دارد: <code>isotonic</code>. در هر حالت، بعد از calibrate کردن دوباره جدول reliability را روی داده‌ی <strong>جدا</strong> بساز و Brier را مقایسه کن؛ اگر بهتر نشد، calibrate نکن.</p>
 </div>
 <p><img src="figures/ch08_reliability_methods.png" alt="نمودار reliability یک مدل بیش‌ازحد مطمئن، پیش از calibration و بعد از sigmoid، temperature و isotonic" loading="lazy"></p>
+<div dir="rtl">
+<p>400 پیش‌بینی ساختگی؛ ضریب بیش‌اطمینانی را بالا ببر تا نقطه‌ها از قطر جدا شوند، بعد calibrate را بزن.</p>
+</div>
+<div class="lab" data-lab="reliability"></div>
 <div dir="rtl">
 <p>فرض کن مدل از قبل fit شده است. در <code>scikit-learn</code> آن را در کلاس <code>FrozenEstimator</code> می‌پیچیم تا <code>fit</code> آن قفل و بی‌اثر شود، و بعد به کلاس <code>CalibratedClassifierCV</code> (مخفف Cross-Validation) می‌دهیم تا فقط نگاشت calibration را روی داده‌ی جدا یاد بگیرد. (قبلاً برای این کار <code>cv=&quot;prefit&quot;</code> استفاده می‌شد.) جدا نگه‌داشتن داده‌ی calibration از داده‌ی آموزش با خودت است؛ کتابخانه آن را کنترل نمی‌کند.</p>
 <p>دو نکته‌ی <code>CalibratedClassifierCV</code> که باید بدانی:</p>
@@ -645,7 +649,7 @@ saved figures/ch08_snapp_reliability.png
 </div>
 <div class="lab" data-lab="cost-threshold"></div>
 <div dir="rtl">
-<p><code>TunedThresholdClassifierCV</code> کلاسی در scikit-learn است که آستانه را برای بیشینه‌کردن یک معیار تنظیم می‌کند. این کلاس همین عدد را به‌صورت تجربی پیدا می‌کند: 200 آستانه‌ی کاندید (<code>thresholds=200</code>) را امتحان می‌کند و آستانه‌ای را برمی‌دارد که معیار ما را بیشتر کند. معیار ما <code>make_scorer(profit)</code> است، یعنی همان تابع سود خودمان. چون مدل از قبل fit شده، <code>cv=&quot;prefit&quot;</code> و <code>refit=False</code> می‌دهیم و آستانه را روی بخش calibration تنظیم می‌کنیم، نه روی تست. (برای <code>CalibratedClassifierCV</code> در بالا از <code>FrozenEstimator</code> استفاده کردیم، چون آن کلاس دیگر <code>cv=&quot;prefit&quot;</code> را توصیه نمی‌کند؛ <code>TunedThresholdClassifierCV</code> همچنان همین گزینه را دارد.)</p>
+<p><code>TunedThresholdClassifierCV</code> کلاسی در scikit-learn است که آستانه را برای بیشینه‌کردن یک معیار تنظیم می‌کند. این کلاس همین عدد را به‌صورت تجربی پیدا می‌کند: 200 آستانه‌ی کاندید (<code>thresholds=200</code>) را امتحان می‌کند و آستانه‌ای را برمی‌دارد که معیار ما را بیشتر کند. معیار ما <code>make_scorer(profit)</code> است: <code>make_scorer</code> تابع سود خودمان را به قالبی تبدیل می‌کند که scikit-learn می‌شناسد. چون مدل از قبل fit شده، <code>cv=&quot;prefit&quot;</code> و <code>refit=False</code> می‌دهیم و آستانه را روی بخش calibration تنظیم می‌کنیم، نه روی تست. (برای <code>CalibratedClassifierCV</code> در بالا از <code>FrozenEstimator</code> استفاده کردیم، چون آن کلاس دیگر <code>cv=&quot;prefit&quot;</code> را توصیه نمی‌کند؛ <code>TunedThresholdClassifierCV</code> همچنان همین گزینه را دارد.)</p>
 <p><strong>Shadow mode:</strong> سیاست جدید (<a href="12-glossary.html#term-champion-challenger" class="term">challenger</a>، «رقیب») روی ترافیک واقعی اجرا می‌شود و تصمیمش فقط <strong>ثبت</strong> می‌شود. تصمیم‌گیر واقعی هنوز سیاست فعلی (champion، «قهرمان») است. وقتی نتیجه‌ها مشخص شد، بازپخش می‌کنیم: «اگر challenger تصمیم می‌گرفت چه می‌شد؟». اینجا با داده‌ی تست شبیه‌سازی می‌کنیم: champion همان آستانه‌ی 0.5 است و challenger آستانه‌ی تنظیم‌شده.</p>
 <p>برای اینکه بفهمیم تفاوت شانسی نیست، از <strong>paired <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a></strong> استفاده می‌کنیم:</p>
 <ol>
@@ -802,7 +806,7 @@ at the tuned threshold, by star rating on the test slice (share of reviews route
 <li>آستانه‌ی تنظیم‌شده روی بخش calibration برابر <code>0.141</code> شد، نزدیک آستانه‌ی نظری <code>0.125</code>. وقتی احتمال‌ها calibrated باشند، <strong>هزینه‌ها خودشان آستانه را می‌دهند</strong> و جست‌وجوی پیچیده لازم نیست.</li>
 <li>روی تست (100,000 نظر، 17,536 ناراضی): «هیچ را نفرست» سود صفر دارد و «همه را بفرست» 40,288. آستانه‌ی 0.5 سود 76,999 می‌دهد (precision برابر 0.758 و recall برابر 0.657). آستانه‌ی تنظیم‌شده 101,559 می‌دهد، با precision کمتر (0.535) ولی recall بسیار بالاتر (0.944). یعنی با precision <strong>کمتر</strong> سود بیشتری گرفتیم، چون ارزش خالص رسیدن به یک مشتری ناراضی 7 برابر هزینه‌ی خواندن یک نظر اضافه است. آستانه‌ی نظری (0.125) تقریباً همان سود را می‌دهد (101,550).</li>
 <li><strong>Shadow:</strong> دو سیاست روی 84.3٪ نظرها هم‌نظرند. challenger روی جریان بازپخش‌شده 24,560 واحد بیشتر سود می‌دهد و بازه‌ی bootstrap ‏95٪ آن <code>[23613, 25550]</code> است. چون بازه زیر صفر نمی‌رود، طبق قاعده‌ی ما جایگزین می‌شود. توجه: این فقط یک <strong>بازپخش</strong> روی داده‌ی تست است؛ در عمل بازپخش روی ترافیک زنده‌ی چند هفته‌ی اخیر انجام می‌شود.</li>
-<li><strong>Calibration در زمان:</strong> در هر فصل 2024، میانگین احتمال پیش‌بینی‌شده با سهم واقعی ناراضی‌ها فاصله‌ی کمی دارد (مثلاً 0.181 در برابر 0.184 در فصل اول). مدل هنوز صادق است. اگر روزی این فاصله باز شود، نشانه‌ی <a href="12-glossary.html#term-data-drift" class="term">drift</a> است و باید دوباره calibrate یا آموزش داد (<a href="09-model-lifecycle.html">فصل 9</a>).</li>
+<li><strong>Calibration در زمان:</strong> (<code>to_period(&quot;Q&quot;)</code> هر تاریخ را به فصل تقویمی، مثل <code>2024Q1</code>، تبدیل می‌کند.) در هر فصل 2024، میانگین احتمال پیش‌بینی‌شده با سهم واقعی ناراضی‌ها فاصله‌ی کمی دارد (مثلاً 0.181 در برابر 0.184 در فصل اول). مدل هنوز صادق است. اگر روزی این فاصله باز شود، نشانه‌ی <a href="12-glossary.html#term-data-drift" class="term">drift</a> است و باید دوباره calibrate یا آموزش داد (<a href="09-model-lifecycle.html">فصل 9</a>).</li>
 <li><strong>تحلیل خطا بر اساس ستاره:</strong> مدل 96.4٪ نظرهای ستاره‌ی 2 را می‌گیرد ولی فقط 90.4٪ ستاره‌ی 4 را؛ ناراضیِ ملایم سخت‌تر است. در سمت راضی‌ها، 72.0٪ از نظرهای ستاره‌ی 6 هم علامت می‌خورند (به‌ناحق)، ولی فقط 4.3٪ از ستاره‌ی 10. یعنی «راضیِ نیمه‌دل» لحنی شبیه ناراضی‌ها دارد. احتمالاً این برچسب‌ها ذاتاً مرزی‌اند و بخشی از «خطای» مدل در واقع خطای برچسب است؛ این را جداگانه آزمایش نکرده‌ایم.</li>
 <li><strong>هشدار صادقانه:</strong> این سودها به هزینه‌های ساختگی (1 و 8) وابسته‌اند. در واقعیت <code>SAVE_VALUE</code> را باید از یک آزمایش واقعی بگیری و آن را در تحلیل حساسیت (تغییر دادن عدد و دیدن اثرش) تغییر بدهی.</li>
 <li><strong>نکته‌ی روش:</strong> مستندات scikit-learn هشدار می‌دهند که برای آموزش مدل و تنظیم آستانه نباید از همان داده استفاده کرد (خطر overfitting)، و برای <code>cv=&quot;prefit&quot;</code> یک مجموعه‌ی اعتبارسنجی جدید لازم است. ما همین کار را کردیم: مدل روی 2021 و 2022 آموزش دید، آستانه روی 2023 تنظیم شد و گزارش روی 2024 آمد. (امتیازی که روی خودِ داده‌ی تنظیم بهینه شده، همیشه خوش‌بینانه است.)</li>
@@ -818,6 +822,19 @@ at the tuned threshold, by star rating on the test slice (share of reviews route
 <li><code>split_three</code>: داده را طبقه‌بندی‌شده به سه بخش 60 و 20 و 20 درصد می‌شکند. هیچ ردیفی بین بخش‌ها مشترک نیست.</li>
 <li><code>make_preprocessor</code>: ستون‌های عددی را با <code>StandardScaler</code> مقیاس‌دهی می‌کند (هر ستون به میانگین 0 و انحراف معیار 1 می‌رسد تا ستون‌های بزرگ‌مقیاس مثل <code>TotalCharges</code> بر بقیه غالب نشوند). ستون‌های دسته‌ای را هم با <code>OneHotEncoder</code> به چند ستون 0/1 تبدیل می‌کند؛ مثلاً «نوع قرارداد» با سه مقدار می‌شود سه ستون. <code>handle_unknown=&quot;ignore&quot;</code> یعنی اگر در داده‌ی تازه مقداری بیاید که هنگام آموزش نبود، خطا نده و همه‌ی ستون‌هایش را صفر بگذار.</li>
 </ul>
+<p><strong>چرا Telco به این دو ابزار نیاز دارد ولی متن‌های فصل‌های قبل نیاز نداشتند؟</strong> مدل خطی فقط عدد می‌فهمد و وزن هر ستون را با همان مقیاس عددی‌اش یاد می‌گیرد (<code>StandardScaler</code> در <a href="01-stats-ml-fundamentals.html">فصل 1</a> هم آمده است). ستون‌های Telco دو مشکل دارند که ویژگی‌های متنی نداشتند:</p>
+<ol>
+<li><strong>مقیاس‌های متفاوت.</strong> <code>tenure</code> (ماه‌های عضویت) بین 0 و 72 است، ولی <code>TotalCharges</code> بین 0 و 8,684.8 (روی کل فایل: میانگین 2,279.7 و انحراف معیار 2,266.6). بدون مقیاس‌دهی، ستونِ بزرگ‌مقیاس بر امتیاز غالب می‌شود و بهینه‌سازی کندتر و ناپایدارتر همگرا می‌شود. جریمه‌ی regularization هم ناعادلانه می‌شود: ستونی که عددهایش بزرگ است با وزن کوچک هم اثر زیادی دارد، پس کمتر جریمه می‌شود. <code>StandardScaler</code> از هر مقدار میانگین ستون را کم می‌کند و بر انحراف معیار ستون تقسیم می‌کند. مشتری دوم فایل (<code>tenure = 34</code> و <code>TotalCharges = 1889.5</code>) می‌شود <code>(34 - 32.37) / 24.56 = 0.07</code> و <code>(1889.5 - 2279.73) / 2266.63 = -0.17</code>: دو عدد هم‌اندازه.</li>
+<li><strong>ستون‌های دسته‌ای عدد نیستند.</strong> <code>Contract</code> سه مقدار متنی دارد. اگر آن‌ها را 0 و 1 و 2 کدگذاری کنیم، به مدل می‌گوییم «دو سال» دو برابرِ «یک سال» است، که بی‌معناست. <code>OneHotEncoder</code> (<a href="12-glossary.html#term-one-hot" class="term">one-hot</a>) به‌جای آن برای هر مقدار یک ستون 0/1 می‌سازد:</li>
+</ol>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">Contract         Month-to-month  One year  Two year
+Month-to-month          1            0         0
+One year                0            1         0
+Two year                0            0         1
+</code></pre>
+<div dir="rtl">
+<p>متن همین دو مشکل را نداشت. هر ویژگی متنی از قبل یک ستونِ جداست («این تکه‌ی n-gram چند بار آمده؟»)، یعنی <code>HashingVectorizer</code> همان کار one-hot را برای تکه‌های متن می‌کرد. همه‌ی ستون‌ها هم از یک جنس بودند و با <code>norm=&quot;l2&quot;</code> طول هر ردیف یکسان می‌شد، پس ستونی صدها برابر ستون دیگر نبود. (در اجرای واقعی، میانگین و انحراف معیار را فقط از بخش train یاد می‌گیریم؛ اعداد بالا فقط برای دیدن حساب‌اند.)</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 08 - shared data preparation for the Telco churn dataset.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
@@ -1145,7 +1162,7 @@ trained on 2018-2019 (old)  (real unhappy share on test: 0.175)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

@@ -515,6 +515,7 @@ body.im-open { overflow: hidden; }
 }
 .lab-metric small { display: block; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .lab-metric strong { display: block; margin-top: 2px; font: 700 17px/1.4 var(--mono); color: var(--ink); direction: ltr; }
+.lab-metric.brand { display: block; font-size: inherit; font-weight: inherit; line-height: inherit; } /* undo the header .brand flex rule */
 .lab-metric.brand strong { color: var(--brand-ink); }
 .lab-metric.accent strong { color: var(--accent); }
 .lab-svg {

@@ -141,6 +141,7 @@ MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) 
 | [مقدمه](00-introduction.md) | This page | none |
 | [0](00-setup.md) | Setup, the "light model" mindset | Digikala/SnappFood reviews |
 | [0a](00a-python-for-data.md) | Python for data ([numpy](12-glossary.md#term-numpy), [pandas](12-glossary.md#term-pandas), [polars](12-glossary.md#term-polars), matplotlib) | reviews; Bike Sharing |
+| [0b](00b-helpers-and-files.md) | Helper functions and shared files (`common.py`, data download) | none |
 | [1](01-stats-ml-fundamentals.md) | Statistics and ML fundamentals | reviews; SMS Spam; Telco; Bike Sharing |
 | [2](02-text-classification.md) | Text classification ([hashed](12-glossary.md#term-hash) n-grams) | PnSummary news titles; reviews; SMS Spam |
 | [3](03-fuzzy-matching.md) | [Fuzzy matching](12-glossary.md#term-fuzzy-matching), [entity resolution](12-glossary.md#term-entity-resolution) | ArmanPersoNER names; Abt-Buy |
@@ -167,13 +168,13 @@ MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) 
 
 ### منطق ترتیب
 
-1. **فصل 0 و 0a (راه‌اندازی و پایتون):** تا محیطت اجرا نشود و پایتون داده را نشناسی، هیچ فصل دیگری معنا ندارد. فصل 0 همان‌جا یک آزمایش کوچک دارد: یک [rule](12-glossary.md#term-rule) دستی، یک آمار ساده و یک مدل کوچک روی نظرهای فارسی. نتیجه‌ی اندازه‌گیری ما: به ترتیب [accuracy](12-glossary.md#term-accuracy) (درصد پاسخ‌های درست) برابر 0.735، 0.818 و 0.871 شد؛ baseline «همیشه کلاس پرتکرار» 0.482 داشت.
+1. **فصل 0، 0a و 0b (راه‌اندازی، پایتون و فایل‌های کمکی):** فصل 0b توضیح می‌دهد `common.py` و دانلود داده چطور کار می‌کنند؛ بخش‌های 1 تا 3 آن را همین‌جا بخوان و بقیه‌اش را مرجع بدان. تا محیطت اجرا نشود و پایتون داده را نشناسی، هیچ فصل دیگری معنا ندارد. فصل 0 همان‌جا یک آزمایش کوچک دارد: یک [rule](12-glossary.md#term-rule) دستی، یک آمار ساده و یک مدل کوچک روی نظرهای فارسی. نتیجه‌ی اندازه‌گیری ما: به ترتیب [accuracy](12-glossary.md#term-accuracy) (درصد پاسخ‌های درست) برابر 0.735، 0.818 و 0.871 شد؛ baseline «همیشه کلاس پرتکرار» 0.482 داشت.
 2. **فصل 1 (آمار و مبانی ML):** میانه، quantile، احتمال، تقسیم داده به [train](12-glossary.md#term-train-val-test) و test، [overfitting](12-glossary.md#term-overfitting) و metricها. همه‌ی فصل‌های بعد به اینجا ارجاع می‌دهند، پس زودتر از همه می‌آید.
 3. **فصل 2 (متن):** اولین مدل واقعی. متن آسان‌ترین راه برای دیدن کل چرخه است: داده، ویژگی، مدل، آستانه، ارزیابی. روی عنوان‌های خبری، [macro-F1](12-glossary.md#term-f1) برابر 0.690 شد. F1 عددی بین 0 و 1 است که دو سؤال را با هم می‌سنجد: از آنچه به یک کلاس نسبت دادیم چقدرش درست بود (precision)، و از موردهای واقعیِ آن کلاس چقدرش را پیدا کردیم (recall). 1 بهترین است. macro-F1 [میانگین](12-glossary.md#term-mean) F1 همه‌ی کلاس‌هاست ([فصل 1](01-stats-ml-fundamentals.md#precision-recall)). این عدد روی داده‌ی [dev](12-glossary.md#term-dev) حساب شده، یعنی بخشی از داده که برای انتخاب تنظیمات کنار می‌گذاریم.
 4. **فصل 3 (تطبیق نام):** همان n-gramها، این بار برای سنجیدن شباهت دو رشته. [نرمال‌سازی](12-glossary.md#term-normalization) فارسی (یکی‌کردن ي عربی و ی فارسی، و برخورد درست با نیم‌فاصله) اینجا هم دیده می‌شود. بهترین روش، `token_sort_ratio` روی نام‌های نرمال‌شده، به F1 برابر 0.954 رسید.
 5. **فصل 4 و 5 (ناهنجاری و پیش‌بینی):** از متن به عدد در زمان. اول «چه چیزی غیرعادی است» (با آمار مقاوم)، بعد «فردا چه می‌شود» (با backtest و baseline). نتیجه‌ها:
    - در فصل 4 آشکارساز فصلی روی [NAB](12-glossary.md#term-nab) هر 5 پنجره‌ی ناهنجاری [برچسب](12-glossary.md#term-label)‌خورده را پیدا کرد، با 3 هشدار اشتباه.
-   - در فصل 5 مدل سبک [ridge](12-glossary.md#term-ridge) روی PM2.5 تهران [WAPE](12-glossary.md#term-mase) برابر 0.267 داشت. ridge یک مدل خطی است که وزن‌های بزرگ را جریمه می‌کند. دلیلش این است که مدلی با وزن‌های بسیار بزرگ معمولاً به نویز داده چسبیده است (overfitting)؛ جریمه آن را وادار می‌کند ساده‌تر بماند و روی داده‌ی تازه بهتر کار کند ([فصل 5](05-forecasting.md#ridge-light)).
+   - در فصل 5 مدل سبک [ridge](12-glossary.md#term-ridge) روی PM2.5 تهران [WAPE](12-glossary.md#term-wape) برابر 0.267 داشت. ridge یک مدل خطی است که وزن‌های بزرگ را جریمه می‌کند. دلیلش این است که مدلی با وزن‌های بسیار بزرگ معمولاً به نویز داده چسبیده است (overfitting)؛ جریمه آن را وادار می‌کند ساده‌تر بماند و روی داده‌ی تازه بهتر کار کند ([فصل 5](05-forecasting.md#ridge-light)).
    - WAPE مجموع خطاهای مطلق تقسیم بر مجموع مقدار واقعی است و کمتر بهتر است.
 6. **فصل 6 و 7 (رفتار تکرارشونده و quantile):** دو ابزار کوچک ولی بسیار کاربردی که با همان آمار فصل 1 ساخته می‌شوند. در فصل 6 فقط حدود 8 درصد پیش‌بینی‌ها از دروازه‌ی «نظم رفتار» گذشتند و [hit rate](12-glossary.md#term-hit-rate) آن‌ها 0.675 بود. hit rate یعنی کسری از پیش‌بینی‌ها که تاریخشان با خطای حداکثر 7 روز درست بود.
 7. **فصل 8 (calibration):** تا اینجا از «نمره» استفاده کرده‌ایم. حالا یاد می‌گیری نمره را به احتمال قابل‌اعتماد تبدیل کنی و آستانه را با هزینه‌ی واقعی انتخاب کنی.
@@ -195,7 +196,8 @@ MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) 
 flowchart LR
     I[Intro] --> S[00 Setup and mindset]
     S --> P[00a Python for data]
-    P --> F[01 Stats and ML basics]
+    P --> H[00b Helpers and files]
+    H --> F[01 Stats and ML basics]
     F --> T[02 Text classification]
     F --> A[04 Anomalies]
     F --> Q[07 Quantiles]
@@ -221,7 +223,7 @@ flowchart LR
 </div>
 
 ```text
-Intro -> 00 Setup -> 00a Python -> 01 Stats/ML basics
+Intro -> 00 Setup -> 00a Python -> 00b Helpers -> 01 Stats/ML basics
                                      |
         +-------------+--------------+---------------+--------------+
         |             |              |               |              |
@@ -323,6 +325,7 @@ uv run python code/get_data.py --verify            # SHA-256 check of what you d
 | Intro | 0.5 |
 | 0 Setup and mindset | 1.5 |
 | 0a Python for data | 3 |
+| 0b Helpers and files | 1.5 |
 | 1 Stats and ML fundamentals | 4 |
 | 2 Text classification | 3.5 |
 | 3 Fuzzy matching | 3 |
@@ -335,7 +338,7 @@ uv run python code/get_data.py --verify            # SHA-256 check of what you d
 | 10 Capstone | 3 |
 | Real project (7 parts) | 8 |
 | 11 What next | 1.5 |
-| **Total** | **about 48** |
+| **Total** | **about 50** |
 
 <div dir="rtl">
 
@@ -343,9 +346,9 @@ uv run python code/get_data.py --verify            # SHA-256 check of what you d
 
 ### مسیرهای کوتاه‌تر
 
-- **«فقط می‌خواهم یک مدل متنی را به سرویس Node ببرم»:** مقدمه، 0، 0a، 1، 2، 8، 9، 10. (فصل 8 را نگه دار، چون فصل 10 از calibration استفاده می‌کند.)
-- **«سری زمانی و پایش»:** مقدمه، 0، 0a، 1، 4، 5، 7، 2، 8، 9. دو فصل 2 و 8 را نمی‌شود جا انداخت: مثال‌های فصل 9 با طبقه‌بند متن SMS، precision/recall و calibration کار می‌کنند و این‌ها در فصل‌های 2 و 8 یاد داده می‌شوند.
-- **«می‌خواهم ببینم در عمل چه می‌شود»:** مقدمه، 0، 0a، 1، 2، 8، و بعد پروژه‌ی واقعی.
+- **«فقط می‌خواهم یک مدل متنی را به سرویس Node ببرم»:** مقدمه، 0، 0a، 0b (بخش‌های 1 تا 3)، 1، 2، 8، 9، 10. (فصل 8 را نگه دار، چون فصل 10 از calibration استفاده می‌کند.)
+- **«سری زمانی و پایش»:** مقدمه، 0، 0a، 0b (بخش‌های 1 تا 3)، 1، 4، 5، 7، 2، 8، 9. دو فصل 2 و 8 را نمی‌شود جا انداخت: مثال‌های فصل 9 با طبقه‌بند متن SMS، precision/recall و calibration کار می‌کنند و این‌ها در فصل‌های 2 و 8 یاد داده می‌شوند.
+- **«می‌خواهم ببینم در عمل چه می‌شود»:** مقدمه، 0، 0a، 0b (بخش‌های 1 تا 3)، 1، 2، 8، و بعد پروژه‌ی واقعی.
 
 اگر مسیر کوتاه را انتخاب کردی، بقیه‌ی فصل‌ها را بعداً مثل مرجع به‌کار ببر؛ هر فصل لینک پیش‌نیازهایش را دارد.
 

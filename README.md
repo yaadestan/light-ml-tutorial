@@ -183,6 +183,7 @@ node --test
 | [Introduction](00-introduction.md) | Course map, how to study | 0.5 |
 | [0 Setup](00-setup.md) | Environment, light-model mindset, rule vs stats vs model | 1.5 |
 | [0a Python for data](00a-python-for-data.md) | numpy, pandas, polars, matplotlib for a TS developer | 3 |
+| [0b Helpers and files](00b-helpers-and-files.md) | common.py, data download engine, reference list of helper files | 1.5 |
 | [1 Fundamentals](01-stats-ml-fundamentals.md) | Statistics, probability, splits, metrics, baselines | 4 |
 | [2 Text classification](02-text-classification.md) | Hashed n-grams + linear model, abstain, Persian normalization | 3.5 |
 | [3 Fuzzy matching](03-fuzzy-matching.md) | RapidFuzz, blocking, clustering, entity resolution | 3 |
@@ -199,7 +200,7 @@ node --test
 
 <div dir="rtl">
 
-مجموع حدود 48 ساعت است؛ با روزی دو ساعت، حدود سه هفته و نیم.
+مجموع حدود 50 ساعت است؛ با روزی دو ساعت، حدود سه هفته و نیم.
 
 <a id="path"></a>
 
@@ -207,7 +208,7 @@ node --test
 
 ترتیب فصل‌ها عمدی است: هر فصل فقط از چیزهایی استفاده می‌کند که قبلاً آموزش داده شده یا همان‌جا در یکی دو جمله توضیح داده شده است. پس اگر تازه‌کار هستی، به همین ترتیب جلو برو:
 
-1. مقدمه و راه‌اندازی، 2. پایتون برای داده، 3. آمار و مبانی ML، 4. فصل‌های 2 تا 8 که هرکدام یک نوع مدل سبک را آموزش می‌دهند، 5. چرخه‌ی عمر مدل و capstone، 6. پروژه‌ی واقعی، 7. «بعد از این چه؟».
+1. مقدمه و راه‌اندازی، 2. پایتون برای داده (0a) و راهنمای توابع کمکی (0b)، 3. آمار و مبانی ML، 4. فصل‌های 2 تا 8 که هرکدام یک نوع مدل سبک را آموزش می‌دهند، 5. چرخه‌ی عمر مدل (فصل 9)، 6. به‌ترتیب: فصل 10 (capstone)، بعد پروژه‌ی واقعی، بعد فصل 11 («بعد از این چه؟») و در پایان فصل 12 (واژه‌نامه)؛ این همان ترتیبی است که پیوندهای «قبلی/بعدی» پایین هر فصل دنبال می‌کنند.
 
 مسیرهای کوتاه‌تر (متن و سرویس Node، سری زمانی و پایش، یا دیدن سریع نتیجه‌ی عملی در [production](12-glossary.md#term-production) و پروژه‌ی واقعی) در [مقدمه](00-introduction.md#sec-7) آمده‌اند. اصطلاحی را نمی‌دانی؟ [واژه‌نامه](12-glossary.md) را باز کن؛ هر اصطلاح به جایی که آموزش داده شده پیوند دارد.
 

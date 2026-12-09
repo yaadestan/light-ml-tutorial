@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="09-model-lifecycle.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -80,7 +80,7 @@
 <li><em>مدل جدید واقعاً بهتر است یا فقط به‌نظر می‌آید؟ اگر بدتر شد چطور برگردم؟</em></li>
 <li><em>شش ماه بعد که دنیا عوض شد، از کجا بفهمم؟</em></li>
 </ol>
-<p>این فصل برای همین سه سؤال است. سناریوی ما فیلتر پیامک <a href="12-glossary.html#term-spam-ham" class="term">اسپم</a> (SMS Spam Collection) است، چون کوچک است و با لپ‌تاپ در چند ثانیه اجرا می‌شود. هر چیزی که اینجا یاد می‌گیری درباره‌ی هر مدل سبک دیگری هم صدق می‌کند. اگر مدل متنی این فصل (<a href="12-glossary.html#term-tf-idf" class="term">tf-idf</a> و <a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a>) برایت تازه است، اول فصل <a href="02-text-classification.html">2</a> (مدل خطی روی متن) و <a href="03-fuzzy-matching.html#similarity-measures">3</a> (TF-IDF) را ببین؛ هر جا از آن چیزی لازم باشد، همین‌جا هم کوتاه یادآوری می‌کنیم.</p>
+<p>این فصل برای همین سه سؤال است. سناریوی ما فیلتر پیامک <a href="12-glossary.html#term-spam-ham" class="term">اسپم</a> (SMS Spam Collection) است، چون کوچک است و با لپ‌تاپ در چند ثانیه اجرا می‌شود. هر چیزی که اینجا یاد می‌گیری درباره‌ی هر مدل سبک دیگری هم صدق می‌کند. اگر مدل متنی این فصل (<a href="12-glossary.html#term-tf-idf" class="term">tf-idf</a> و <a href="12-glossary.html#term-logistic-regression" class="term">logistic regression</a>) برایت تازه است، دو جا را ببین: tf-idf در <a href="03-fuzzy-matching.html#er-intuition">فصل 3، بخش 1، زیربخش «TF-IDF و cosine»</a> توضیح داده شده، و مدل خطی روی متن (با sigmoid و threshold) در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a>. دقت کن که فصل 2 برای ساخت ویژگی از hashing استفاده می‌کند، نه tf-idf. هر جا از آن‌ها چیزی لازم باشد، همین‌جا هم کوتاه یادآوری می‌کنیم.</p>
 </div>
 <p><a id="sec-1"></a></p>
 <div dir="rtl">
@@ -121,7 +121,7 @@
 </tr>
 <tr>
 <td><code>code/ch09_04_drift.py</code></td>
-<td>PSI، <a href="12-glossary.html#term-ks-test" class="term">KS</a>، <a href="12-glossary.html#term-adwin" class="term">ADWIN</a>، <a href="12-glossary.html#term-online-learning" class="term">یادگیری آنلاین</a> با river</td>
+<td>PSI، <a href="12-glossary.html#term-ks-test" class="term">KS</a>، <a href="12-glossary.html#term-adwin" class="term">ADWIN</a>، <a href="12-glossary.html#term-online-learning" class="term">یادگیری آنلاین</a> با <a href="12-glossary.html#term-river" class="term">river</a></td>
 <td>خروجی 02</td>
 </tr>
 <tr>
@@ -133,6 +133,11 @@
 <td><code>code/ch09_06_export.py</code></td>
 <td>export به <a href="12-glossary.html#term-json" class="term">JSON</a> و <a href="12-glossary.html#term-onnx" class="term">ONNX</a></td>
 <td>خروجی 01</td>
+</tr>
+<tr>
+<td><code>code/ch09_07_sample_size.py</code></td>
+<td>عرض بازه‌ی bootstrap بر حسب n، آزمون علامت برای shadow، PSI طول در برابر امتیاز</td>
+<td>خروجی 02</td>
 </tr>
 <tr>
 <td><code>code/ch09_score.ts</code></td>
@@ -157,6 +162,7 @@ uv run python code/ch09_03_shadow.py
 uv run python code/ch09_04_drift.py
 uv run python code/ch09_05_privacy.py
 uv run python code/ch09_06_export.py
+uv run python code/ch09_07_sample_size.py
 node code/ch09_score.ts
 </code></pre>
 <div dir="rtl">
@@ -218,7 +224,7 @@ node code/ch09_score.ts
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t3/s06-model-registry" target="_blank" rel="noopener">مدل به‌عنوان محصول: رجیستری</a><span class="more-course">از دوره‌ی داربست</span></p><h3 id="شهود">شهود</h3>
 <p>فرض کن دو هفته پیش مدلی ساختی و حالا کسی می‌پرسد «با چه داده‌ای؟». اگر داده یک فایل <code>train.csv</code> است که هر کس گاهی یک ردیف به آن اضافه یا اصلاح می‌کند، جواب نداری. راه‌حل شبیه کاری است که Git و Docker می‌کنند:</p>
 <ul>
-<li>داده را به <strong>shard</strong> (تکه‌های کوچک فایل) می‌شکنیم و هر shard بعد از نوشته‌شدن <strong>هرگز تغییر نمی‌کند</strong> (immutable). داده‌ی جدید یعنی shard جدید.</li>
+<li>داده را به <strong>shard</strong> (تکه‌های کوچک فایل؛ ما از فایل‌های <code>.jsonl</code> استفاده می‌کنیم که هر خطشان یک ردیف JSON است) می‌شکنیم و هر shard بعد از نوشته‌شدن <strong>هرگز تغییر نمی‌کند</strong> (immutable). داده‌ی جدید یعنی shard جدید.</li>
 <li>یک <strong><a href="12-glossary.html#term-manifest" class="term">manifest</a></strong> (فهرست) می‌نویسیم: اسم هر shard، تعداد ردیف، بازه‌ی زمانی، و <strong>sha256</strong> محتوایش. sha256 یک تابع <a href="12-glossary.html#term-hash" class="term">hash</a> است: هر محتوا را به یک «اثر انگشت» 64 نویسه‌ای تبدیل می‌کند و اگر حتی یک بایت عوض شود، اثر انگشت کاملاً فرق می‌کند. به همین اثر انگشت <strong><a href="12-glossary.html#term-checksum" class="term">checksum</a></strong> هم می‌گویند.</li>
 <li><strong>شناسه‌ی نسخه‌ی مجموعه‌داده</strong> = sha256 خودِ manifest. پس نسخه یعنی «این دقیقاً همان مجموعه‌ی بایت‌ها».</li>
 </ul>
@@ -521,7 +527,8 @@ v1 still verifies: OK
 <ul>
 <li>tf-idf هر پیام را به یک بردار عددی تبدیل می‌کند و به کلمه‌های نادرتر وزن بیشتری می‌دهد.</li>
 <li>logistic regression یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> است: برای هر ویژگی یک وزن دارد و جمع وزن‌دار را به احتمال تبدیل می‌کند.</li>
-<li>tf-idf در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> و مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> توضیح داده شده‌اند.</li>
+<li>tf-idf در <a href="03-fuzzy-matching.html#er-intuition">فصل 3، بخش 1</a> (زیربخش «TF-IDF و cosine») توضیح داده شده است. مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> آمده؛ ولی فصل 2 ویژگی‌ها را با hashing می‌سازد و از tf-idf استفاده نمی‌کند.</li>
+<li>سه گزینه‌ی کد را همین‌جا بخوان. <code>min_df=2</code> یعنی n-gramی که در کمتر از 2 پیام آمده نادیده گرفته شود. <code>sublinear_tf=True</code> یعنی شمارش <code>tf</code> به <code>1 + ln(tf)</code> تبدیل شود تا کلمه‌ی تکراری وزن بیش‌ازحد نگیرد (فصل 3 همین را دارد). <code>C=10</code> سخت‌گیری <a href="12-glossary.html#term-regularization" class="term">regularization</a> را تعیین می‌کند: <code>C</code> بزرگ‌تر یعنی مدل آزادتر است که وزن‌های بزرگ بگیرد (در فصل 10 هم می‌بینی).</li>
 </ul>
 </li>
 <li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5، یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای. مثلاً کلمه‌ی «free» که دو سرش یک فاصله می‌گیرد (« free »)، شامل تکه‌هایی مثل « fr»، «fre»، «ree»، «free» و «free » می‌شود. این تکه‌ها در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
@@ -540,6 +547,7 @@ v1 still verifies: OK
 <li><a href="12-glossary.html#term-mean" class="term">میانگین</a> تفاوت از 0 بزرگ‌تر باشد.</li>
 </ol>
 </li>
+<li><strong>هشدار: چند نامزد روی یک test.</strong> اگر چند challenger را روی همان test بسنجی و بهترینشان را برداری، برنده بهتر از واقعیت دیده می‌شود. دلیلش ساده است: هر عدد test کمی نویز دارد و از میان چند عدد نویزی، بزرگ‌ترین معمولاً هم از شانس خوب کمک گرفته است (مثل اینکه چند بار سکه بیندازی و فقط بهترین دور را گزارش کنی). به این مشکل «مقایسه‌ی چندگانه» می‌گویند. راه‌حل همان قاعده‌ی benchmark منجمد است: <strong>test برای هر تصمیم یک بار خوانده می‌شود.</strong> نامزدها را با val غربال کن و فقط یک یا دو نفر نهایی را سراغ test ببر. اگر چند نامزد را روی test دیده‌ای، بازه‌ی اطمینان برنده را خوش‌بینانه حساب کن و برای تصمیم بعدی test تازه بساز.</li>
 </ul>
 </div>
 <p><img src="figures/ch09_promotion_gate.png" alt="قانون promotion روی نتیجه‌ی واقعی: شرط دقت برقرار است ولی شرط recall برقرار نیست، پس challenger جایگزین نمی‌شود" loading="lazy"></p>
@@ -572,7 +580,7 @@ difference         0  0 -1  0 -1  0     mean = -0.333  (challenger - champion)
 ... repeated 2000 times -&gt; the middle 95% of the 2000 means: [-0.667, 0.000]
 </code></pre>
 <div dir="rtl">
-<p>بازه‌ی 95٪ برابر <code>[-0.667, 0.000]</code> شد. قانون promotion را روی آن بخوان: حد پایین (<code>-0.667</code>) از <code>-0.01</code> پایین‌تر است، پس challenger بدتر شده و promote نمی‌شود. بازه‌ی عریض هم یک پیام دارد: با 6 پیام هیچ نتیجه‌ی قابل‌اعتمادی نداریم؛ بازه‌ی کوتاه <code>[-0.129, -0.034]</code> در نتیجه‌ی واقعی پایین فقط با test بزرگ‌تر به دست آمد. پس قبل از bootstrap بپرس test چند نمونه‌ی مثبت دارد.</p>
+<p>بازه‌ی 95٪ برابر <code>[-0.667, 0.000]</code> شد. قانون promotion را روی آن بخوان: حد پایین (<code>-0.667</code>) از <code>-0.01</code> پایین‌تر است، پس challenger بدتر شده و promote نمی‌شود. بازه‌ی عریض هم یک پیام دارد: با 6 پیام هیچ نتیجه‌ی قابل‌اعتمادی نداریم؛ بازه‌ی کوتاه <code>[-0.129, -0.034]</code> در نتیجه‌ی واقعی پایین فقط با test بزرگ‌تر به دست آمد. پس قبل از bootstrap بپرس test چند نمونه‌ی مثبت دارد (حساب دقیق‌تر در <a href="#sample-size">جعبه‌ی «چند نمونه لازم است؟»</a> بعد از خروجی واقعی).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 2: champion vs challenger on the frozen benchmark, promotion rule, rollback.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> json
@@ -722,7 +730,110 @@ after rollback current: champion
 <li>challenger روی test دقیقاً precision = 1.000 ولی recall کمتر (0.825 در برابر 0.905) دارد. یعنی یکی از مدل‌ها سخت‌گیرتر عمل کرده (precision بالاتر، recall پایین‌تر) و دیگری آسان‌گیرتر؛ بنابراین مقایسه‌ی recall به‌تنهایی بدون در نظر گرفتن precision کاملاً منصفانه نیست. ولی طبق قانونی که از قبل نوشتیم، بازه‌ی 95٪ تفاوت recall برابر <bdi>[-0.129, -0.034]</bdi> است؛ کل بازه منفی است و حد پایین آن از <bdi>-0.01</bdi> هم پایین‌تر است، پس کاهش recall واقعی است. <strong>تصمیم: promote نمی‌شود.</strong> این هم یک نتیجه‌ی کاملاً معتبر است: challenger ضعیف‌تر بود و champion می‌ماند.</li>
 <li>«promote با <code>expected_current</code> اشتباه» رد شد (conflict) و rollback کار کرد.</li>
 </ul>
+<p><a id="sample-size"></a></p>
+<blockquote>
+<p><strong>چند نمونه لازم است؟ (اندازه‌ی نمونه و عرض بازه)</strong></p>
+<p><strong>قاعده:</strong> عرض بازه‌ی اطمینان تقریباً با <code>1 / sqrt(n)</code> کم می‌شود. یعنی برای نصف‌کردن عرض، داده را <strong>چهار برابر</strong> کن؛ دو برابر کردن کافی نیست.</p>
+<p><strong>n چیست؟</strong> recall فقط از پیام‌های اسپم ساخته می‌شود. پس n اینجا 1000 پیام test نیست، بلکه <strong>126 پیام اسپم</strong> test است. بازه‌ی واقعی ما <bdi>[-0.129, -0.034]</bdi> است و عرضش <code>0.095</code> است.</p>
+<p><strong>محاسبه با عدد خودمان:</strong> برای نصف‌کردن عرض (به حدود 0.048) به <code>4 × 126 = 504</code> اسپم نیاز داریم. با سهم اسپم 12.6٪ یعنی حدود <code>504 / 0.126 = 4000</code> پیام test. اگر بخواهی تفاوتی به کوچکی 0.02 را از صفر جدا کنی، نیمه‌ی عرض بازه باید زیر 0.02 باشد. نیمه‌ی عرض فعلی 0.0475 است، پس به <code>126 × (0.0475 / 0.02)^2 ≈ 711</code> اسپم، یعنی حدود 5600 پیام نیاز داریم.</p>
+<p><strong>راستی‌آزمایی:</strong> <code>code/ch09_07_sample_size.py</code> همان bootstrap جفتی را روی زیرنمونه‌هایی از 126 اسپم تکرار می‌کند (200 زیرنمونه برای هر اندازه، میانگین عرض). نتیجه: با 32 اسپم عرض 0.173، با 63 اسپم 0.129، و با 126 اسپم 0.092. از 32 به 126 (چهار برابر) عرض به 0.53 برابر رسید؛ قانون <code>1 / sqrt(n)</code> می‌گوید 0.50. (0.092 و 0.095 فقط به‌خاطر تعداد تکرار bootstrap اندکی فرق دارند.)</p>
+<p><strong>معنایش برای shadow mode:</strong> در shadow فقط موردهای اختلاف اطلاعات دارند. در بخش بعد از 1000 پیام فقط 5 اختلاف داشتیم و champion در 4 تا درست بود. آزمون علامت (اگر دو مدل برابر بودند، هر اختلاف مثل شیر یا خط است) برای 4 از 5 مقدار <code>p = 0.375</code> می‌دهد، یعنی هیچ نتیجه‌ای نداریم. با همان نسبت 80٪ به 20٪، 12 از 15 اختلاف <code>p = 0.035</code> می‌دهد و 16 از 20 مقدار <code>p = 0.012</code>. پس اگر تفاوت واقعاً این‌قدر یک‌طرفه باشد، دوره‌ی shadow باید دست‌کم <strong>15 اختلاف</strong> جمع کند. اگر نسبت واقعی نزدیک‌تر باشد (مثلاً 60٪ به 40٪)، به حدود 100 اختلاف یا بیشتر نیاز داری. با نرخ اختلاف 0.5٪ یعنی <code>15 / 0.005 = 3000</code> پیام (این نرخ روی val و خوش‌بینانه است). مدت shadow = تعداد پیام لازم تقسیم بر ترافیک روزانه، به‌علاوه‌ی تأخیر رسیدن برچسب‌ها. اگر ترافیک کم است، یا تفاوت واقعی دو مدل کوچک است، صبر کن؛ زود promote کردن بر پایه‌ی چند اختلاف شرط‌بندی است.</p>
+</blockquote>
 </div>
+<details>
+<summary dir="rtl">کد و خروجی واقعی (<bdi>code/ch09_07_sample_size.py</bdi>)</summary>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 7: how wide is the paired-bootstrap interval, and how does it shrink with n?
+
+Reuses the champion/challenger test scores of ch09_02. We re-run the same paired bootstrap on
+random subsamples of the frozen test set (size m), and measure the 95% interval width.
+Width should shrink like 1/sqrt(m): quadrupling the data halves the width.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+
+<span class="hljs-keyword">import</span> joblib
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">import</span> ch09_lib <span class="hljs-keyword">as</span> lib
+<span class="hljs-keyword">import</span> common
+
+folder = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;dataset_v1&quot;</span>
+models = common.out_dir() / <span class="hljs-string">&quot;ch09&quot;</span> / <span class="hljs-string">&quot;models&quot;</span>
+test = lib.load_split(folder, <span class="hljs-string">&quot;test&quot;</span>)
+thr = json.loads((models / <span class="hljs-string">&quot;thresholds.json&quot;</span>).read_text())
+y = test.label.to_numpy()
+<span class="hljs-comment"># caught[name][i] = 1 if the model flags message i as spam (recall only needs the spam rows)</span>
+caught = {n: (joblib.load(models / <span class="hljs-string">f&quot;<span class="hljs-subst">{n}</span>.joblib&quot;</span>).predict_proba(test.text)[:, <span class="hljs-number">1</span>] &gt;= thr[n]).astype(<span class="hljs-built_in">int</span>)
+          <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;champion&quot;</span>, <span class="hljs-string">&quot;challenger&quot;</span>)}
+d_all = (caught[<span class="hljs-string">&quot;challenger&quot;</span>] - caught[<span class="hljs-string">&quot;champion&quot;</span>])  <span class="hljs-comment"># per-message difference (paired)</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ci_width</span>(<span class="hljs-params">diff_spam, rng, reps=<span class="hljs-number">2000</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Paired bootstrap of the mean recall difference over the spam rows only.&quot;&quot;&quot;</span>
+    n = <span class="hljs-built_in">len</span>(diff_spam)
+    means = diff_spam[rng.integers(<span class="hljs-number">0</span>, n, (reps, n))].mean(axis=<span class="hljs-number">1</span>)
+    lo, hi = np.percentile(means, [<span class="hljs-number">2.5</span>, <span class="hljs-number">97.5</span>])
+    <span class="hljs-keyword">return</span> lo, hi, hi - lo
+
+
+spam_idx = np.where(y == <span class="hljs-number">1</span>)[<span class="hljs-number">0</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;test messages:&quot;</span>, <span class="hljs-built_in">len</span>(y), <span class="hljs-string">&quot;| spam messages (n_pos):&quot;</span>, <span class="hljs-built_in">len</span>(spam_idx))
+lo, hi, w = ci_width(d_all[spam_idx], np.random.default_rng(common.SEED))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;full spam set      n_pos=<span class="hljs-subst">{<span class="hljs-built_in">len</span>(spam_idx):3d}</span>  CI=[<span class="hljs-subst">{lo:+<span class="hljs-number">.3</span>f}</span>, <span class="hljs-subst">{hi:+<span class="hljs-number">.3</span>f}</span>]  width=<span class="hljs-subst">{w:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+<span class="hljs-comment"># Subsample the spam rows (without replacement) 200 times per size and average the width.</span>
+rng = np.random.default_rng(common.SEED)
+base = <span class="hljs-literal">None</span>
+<span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> (<span class="hljs-number">32</span>, <span class="hljs-number">63</span>, <span class="hljs-number">126</span>):
+    widths = []
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">200</span>):
+        sub = rng.choice(spam_idx, size=m, replace=<span class="hljs-literal">False</span>)
+        widths.append(ci_width(d_all[sub], rng, reps=<span class="hljs-number">500</span>)[<span class="hljs-number">2</span>])
+    w_m = <span class="hljs-built_in">float</span>(np.mean(widths))
+    base = base <span class="hljs-keyword">or</span> w_m
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;subsample n_pos=<span class="hljs-subst">{m:3d}</span>  mean width=<span class="hljs-subst">{w_m:<span class="hljs-number">.3</span>f}</span>  ratio to n_pos=32: <span class="hljs-subst">{w_m / base:<span class="hljs-number">.2</span>f}</span>&quot;</span>
+          <span class="hljs-string">f&quot;  (1/sqrt law: <span class="hljs-subst">{np.sqrt(<span class="hljs-number">32</span> / m):<span class="hljs-number">.2</span>f}</span>)&quot;</span>)
+
+<span class="hljs-comment"># Back-of-envelope: width ~ c / sqrt(n_pos). Using the full-data width, n needed to halve / reach +-0.02.</span>
+n_pos = <span class="hljs-built_in">len</span>(spam_idx)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;n_pos to halve the width:&quot;</span>, <span class="hljs-number">4</span> * n_pos, <span class="hljs-string">&quot;| test size at 12.6% spam:&quot;</span>, <span class="hljs-built_in">round</span>(<span class="hljs-number">4</span> * n_pos / <span class="hljs-number">0.126</span>))
+
+<span class="hljs-comment"># Shadow mode: only the disagreements carry information (ch09_03: 5 disagreements, champion right in 4).</span>
+<span class="hljs-comment"># Exact two-sided sign test: if both models were equally good, each disagreement is a fair coin flip.</span>
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> binomtest
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sign test 4 of 5 :  p=%.3f&quot;</span> % binomtest(<span class="hljs-number">4</span>, <span class="hljs-number">5</span>).pvalue)
+<span class="hljs-keyword">for</span> n_d <span class="hljs-keyword">in</span> (<span class="hljs-number">10</span>, <span class="hljs-number">15</span>, <span class="hljs-number">20</span>):
+    k = <span class="hljs-built_in">round</span>(<span class="hljs-number">0.8</span> * n_d)  <span class="hljs-comment"># same 80/20 split as the 4-vs-1 we saw</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;sign test <span class="hljs-subst">{k}</span> of <span class="hljs-subst">{n_d}</span>:  p=<span class="hljs-subst">{binomtest(k, n_d).pvalue:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;messages needed for 15 disagreements at a 0.5%% disagreement rate: %d&quot;</span> % (<span class="hljs-number">15</span> / <span class="hljs-number">0.005</span>))
+
+<span class="hljs-comment"># Label shift vs what PSI sees (same simulated campaign as ch09_04: 30% spam instead of ~13%).</span>
+val = lib.load_split(folder, <span class="hljs-string">&quot;val&quot;</span>)
+champ = joblib.load(models / <span class="hljs-string">&quot;champion.joblib&quot;</span>)
+spam_t, ham_t = test[test.label == <span class="hljs-number">1</span>], test[test.label == <span class="hljs-number">0</span>]
+campaign = pd.concat([spam_t.sample(<span class="hljs-number">300</span>, replace=<span class="hljs-literal">True</span>, random_state=<span class="hljs-number">1</span>), ham_t.sample(<span class="hljs-number">700</span>, replace=<span class="hljs-literal">True</span>, random_state=<span class="hljs-number">1</span>)])
+len_psi = lib.psi(val.text.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>().to_numpy(), campaign.text.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>().to_numpy())
+score_psi = lib.psi(champ.predict_proba(val.text)[:, <span class="hljs-number">1</span>], champ.predict_proba(campaign.text)[:, <span class="hljs-number">1</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;campaign (label shift only): PSI on message length = <span class="hljs-subst">{len_psi:<span class="hljs-number">.3</span>f}</span> | PSI on champion score = <span class="hljs-subst">{score_psi:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">test messages: 1000 | spam messages (n_pos): 126
+full spam set      n_pos=126  CI=[-0.127, -0.032]  width=0.095
+subsample n_pos= 32  mean width=0.173  ratio to n_pos=32: 1.00  (1/sqrt law: 1.00)
+subsample n_pos= 63  mean width=0.129  ratio to n_pos=32: 0.75  (1/sqrt law: 0.71)
+subsample n_pos=126  mean width=0.092  ratio to n_pos=32: 0.53  (1/sqrt law: 0.50)
+n_pos to halve the width: 504 | test size at 12.6% spam: 4000
+sign test 4 of 5 :  p=0.375
+sign test 8 of 10:  p=0.109
+sign test 12 of 15:  p=0.035
+sign test 16 of 20:  p=0.012
+messages needed for 15 disagreements at a 0.5% disagreement rate: 3000
+campaign (label shift only): PSI on message length = 0.102 | PSI on champion score = 0.209
+</code></pre>
+<div dir="rtl">
+<p>بازه‌ی خط دوم خروجی (<code>[-0.127, -0.032]</code>) با <code>[-0.129, -0.034]</code> فصل کمی فرق دارد، چون اینجا فقط ردیف‌های اسپم نمونه‌گیری می‌شوند؛ عرض هر دو 0.095 است.</p>
+</div>
+</details>
 <hr>
 <p><a id="shadow"></a></p>
 <div dir="rtl">
@@ -732,8 +843,8 @@ after rollback current: champion
 <p>گاهی تست آفلاین کافی نیست؛ می‌خواهی مدل جدید را روی <strong>ترافیک واقعی</strong> ببینی بدون اینکه روی کاربر اثر بگذارد. این همان <strong>shadow deployment</strong> است: champion جواب کاربر را می‌دهد، challenger هم روی همان ورودی اجرا می‌شود و فقط نتیجه‌اش <strong>لاگ</strong> می‌شود. بعداً که <a href="12-glossary.html#term-label" class="term">برچسب</a> واقعی رسید، فقط روی موردهایی که دو مدل اختلاف داشتند نگاه می‌کنی کدام درست بود.</p>
 <p>نکات طراحی که در کد رعایت شده:</p>
 <ul>
-<li>مسیر shadow داخل <code>try/except</code> است: خطای challenger هرگز نباید جواب اصلی را خراب کند. در production باید یک <strong>timeout</strong> هم داشته باشد و بعد از ارسال پاسخ به کاربر (یا به‌صورت async) اجرا شود.</li>
-<li>لاگ فقط append می‌شود.</li>
+<li>مسیر shadow داخل <code>try/except</code> است: خطای challenger هرگز نباید جواب اصلی را خراب کند. در production باید یک <strong>timeout</strong> (سقف زمان انتظار؛ بعد از آن کار رها می‌شود) هم داشته باشد و بعد از ارسال پاسخ به کاربر (یا به‌صورت async) اجرا شود.</li>
+<li>لاگ فقط append می‌شود (append-only: ردیف تازه به انتها اضافه می‌شود و ردیف قبلی هرگز ویرایش نمی‌شود، پس بعداً می‌شود به آن اعتماد کرد).</li>
 <li>اینجا ترافیک = shard مربوط به val که پیام‌به‌پیام تکرار می‌شود. چون threshold‌ها هم روی همین val انتخاب شده‌اند، اعداد خوش‌بینانه‌اند؛ هدف نمایش مکانیک است.</li>
 </ul>
 </div>
@@ -789,7 +900,7 @@ champion-only spam flags: 4 | challenger-only flags: 1
 on disagreements -&gt; champion correct: 4 | challenger correct: 1 | of 5
 </code></pre>
 <div dir="rtl">
-<p>فقط 5 مورد اختلاف از 1000 پیام (0.5٪) داشتیم و champion در 4 تا از 5 تا درست بود. اگر challenger برای پیامی خطا بدهد، آن پیام در مقایسه نمی‌آید و تعداد خطاها جدا چاپ می‌شود (اینجا 0)؛ مسیر shadow هرگز نباید جواب کاربر را خراب کند. آستانه‌ی هر دو مدل را <code>ch09_02_promotion.py</code> در <code>thresholds.json</code> می‌نویسد (registry فقط نسخه‌های promote‌شده را نگه می‌دارد). این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود.</p>
+<p>فقط 5 مورد اختلاف از 1000 پیام (0.5٪) داشتیم و champion در 4 تا از 5 تا درست بود. اگر challenger برای پیامی خطا بدهد، آن پیام در مقایسه نمی‌آید و تعداد خطاها جدا چاپ می‌شود (اینجا 0)؛ مسیر shadow هرگز نباید جواب کاربر را خراب کند. آستانه‌ی هر دو مدل را <code>ch09_02_promotion.py</code> در <code>thresholds.json</code> می‌نویسد (registry فقط نسخه‌های promote‌شده را نگه می‌دارد). این عدد کوچک است؛ برای تصمیم واقعی باید دوره‌ی shadow آن‌قدر طول بکشد که تعداد اختلاف‌ها معنادار شود (چقدر؟ <a href="#sample-size">جعبه‌ی «چند نمونه لازم است؟»</a> در بخش 3).</p>
 </div>
 <hr>
 <p><a id="drift"></a></p>
@@ -797,7 +908,15 @@ on disagreements -&gt; champion correct: 4 | challenger correct: 1 | of 5
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t4/s09-project-deploy" target="_blank" rel="noopener">پروژه: استقرار با طرحِ برگشت</a><span class="more-course">از دوره‌ی داربست</span></p><h2 id="5-مانیتورینگ-drift">5. مانیتورینگ drift</h2>
 </div>
 <div dir="rtl">
-<p><strong>Drift (رانش داده)</strong> یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، <a href="12-glossary.html#term-concept-drift" class="term">concept drift</a>. مدل خراب نمی‌شود؛ دنیا عوض می‌شود. چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و <strong>امتیاز (score)</strong> مدل.</p>
+<p><strong>Drift (رانش داده)</strong> یعنی داده‌ی واقعی بعد از آموزش با داده‌ی آموزش فرق کرده است. اگر فقط توزیع ورودی عوض شود، به آن data drift می‌گویند؛ اگر رابطه‌ی ورودی با برچسب عوض شود، <a href="12-glossary.html#term-concept-drift" class="term">concept drift</a>. مدل خراب نمی‌شود؛ دنیا عوض می‌شود.</p>
+<p>سه شکل رایج رانش را از هم جدا کن، چون هر کدام را با ابزار دیگری می‌بینی:</p>
+<ul>
+<li><strong><a href="12-glossary.html#term-covariate-shift" class="term">covariate shift</a></strong> (تغییر توزیع ورودی): خود پیام‌ها فرق می‌کنند ولی رابطه‌ی «این پیام اسپم است یا نه» همان می‌ماند. مثال: کاربران ناگهان پیام‌های بلندتر و پر از لینک می‌فرستند؛ همان پیام بلند، قبل و بعد، همان‌قدر اسپم بود. این همان «data drift» بالاست.</li>
+<li><strong><a href="12-glossary.html#term-label-shift" class="term">label shift</a></strong> (تغییر سهم کلاس‌ها): سهم اسپم عوض می‌شود ولی ظاهر هر اسپم و هر پیام عادی همان می‌ماند. مثال: کمپین شبیه‌سازی‌شده‌ی همین بخش که سهم اسپم را از حدود 13٪ به 30٪ می‌برد.</li>
+<li><strong>concept drift</strong> (تغییر رابطه): ورودی مثل قبل است ولی جواب درست عوض شده. مثال: متنی مثل یک تبلیغ که قبلاً پیام عادی حساب می‌شد، حالا با تغییر قانون یا رفتار فرستنده‌ها باید اسپم حساب شود.</li>
+</ul>
+<p>ربطش به PSI: PSI روی <strong>ورودی‌ها</strong> (مثلاً طول پیام) مستقیم covariate shift را می‌بیند. label shift را هم گاهی می‌بیند، ولی ضعیف‌تر: در کمپین ما PSI طول پیام (val در برابر کمپین) 0.102 شد، در حالی که PSI روی <strong>امتیاز</strong> مدل 0.209 بود (همان عدد جدول پایین؛ هر دو را <code>code/ch09_07_sample_size.py</code> چاپ می‌کند). امتیاز مدل خلاصه‌ی همه‌ی ویژگی‌هایی است که مدل برایشان وزن دارد، پس به جابه‌جایی سهم کلاس‌ها حساس‌تر است. هیچ‌کدام concept drift را نمی‌بینند، چون هم ورودی و هم امتیاز می‌توانند ثابت بمانند؛ برای آن به برچسب واقعی (حتی دیررس) و شمارش خطا نیاز داری.</p>
+<p>چون برچسب واقعی معمولاً دیر می‌رسد، اول ورودی و خروجی مدل را مانیتور می‌کنیم: طول پیام و <strong>امتیاز (score)</strong> مدل.</p>
 <p>سه ابزار:</p>
 <p><strong><a href="12-glossary.html#term-psi" class="term">PSI</a> (Population Stability Index).</strong> مقدارهای مرجع (مثلاً امتیازهای مدل روی val) را به 10 بازه (<a href="12-glossary.html#term-bin" class="term">bin</a>) تقسیم می‌کنیم، طوری که هر بازه 10٪ از مرجع را بگیرد. یعنی مرز بازه‌ها <a href="12-glossary.html#term-percentile" class="term">quantile</a>‌ها هستند (<a href="01-stats-ml-fundamentals.html#quantile">مبانی، quantile</a>). بعد می‌بینیم چه سهمی از داده‌ی جدید در هر بازه افتاده. اگر سهم یک بازه در مرجع <code>r</code> و در داده‌ی جدید <code>c</code> باشد:</p>
 </div>
@@ -855,7 +974,7 @@ KS statistic = 0.6          p-value = 0.357
 <div dir="rtl">
 <p>فاصله‌ی 0.6 بزرگ است (داده‌ی تازه به‌وضوح بالاتر رفته)، ولی p-value برابر 0.357 است، چون با 5 نمونه نمی‌شود مطمئن بود. حالت برعکس در نمونه‌ی بزرگ پیش می‌آید: تفاوت ناچیز است اما p کوچک می‌شود (در <a href="10-capstone.html">فصل 10</a> روی طول نظرها PSI برابر 0.030 است ولی p-value آزمون KS برابر 0.00829). استفاده‌ی عملی: KS را روی یک ویژگی یا روی امتیاز مدل در هر هفته بگیر، <strong>اندازه‌ی</strong> آماره (و PSI) را برای هشدار به کار ببر و p-value را فقط به‌عنوان کمک.</p>
 <p><strong><a href="12-glossary.html#term-adwin" class="term">ADWIN</a></strong> (از کتابخانه‌ی river، کتابخانه‌ای پایتونی برای یادگیری روی جریان داده). روی جریان داده کار می‌کند، یعنی داده‌ای که یکی‌یکی می‌رسد، مثل پیام‌هایی که یکی‌یکی وارد سرور می‌شوند. ADWIN یک پنجره‌ی با اندازه‌ی متغیر از آخرین مقدارها نگه می‌دارد. وقتی میانگین دو نیمه‌ی پنجره دیگر یکی نیست، <code>drift_detected</code> را روشن می‌کند. پارامتر <code>delta</code> حساسیت را تعیین می‌کند: <code>delta</code> بزرگ‌تر یعنی حساس‌تر، یعنی زودتر هشدار می‌دهد ولی هشدار اشتباه هم بیشتر می‌شود. تمرین 3 همین را نشان می‌دهد.</p>
-<p><strong>یادگیری آنلاین با river.</strong> در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. پیام‌ها را یکی‌یکی به مدل می‌دهیم (<code>learn_one</code>) و برای ارزیابی از روش <strong><a href="12-glossary.html#term-prequential" class="term">prequential</a></strong> استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هر پیام همیشه پیش از آنکه مدل آن را ببیند امتحان می‌شود، نه بعد از آن.</p>
+<p><strong>یادگیری آنلاین با river.</strong> در یادگیری آنلاین مدل با هر نمونه‌ی تازه به‌روز می‌شود، نه با یک آموزش یک‌باره. ویژگی‌ها را با <code>BagOfWords</code> می‌سازیم (شمارش ساده‌ی کلمه‌ها و جفت‌کلمه‌ها در هر پیام، بدون وزن tf-idf). پیام‌ها را یکی‌یکی به مدل می‌دهیم (<code>learn_one</code>) و برای ارزیابی از روش <strong><a href="12-glossary.html#term-prequential" class="term">prequential</a></strong> استفاده می‌کنیم: اول برای پیام پیش‌بینی می‌گیریم، بعد از آن یاد می‌گیریم (test-then-train). پس هر پیام همیشه پیش از آنکه مدل آن را ببیند امتحان می‌شود، نه بعد از آن.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 4: drift monitoring (PSI, KS test, river ADWIN) + river online learning.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> json
@@ -1052,6 +1171,9 @@ examples of single-user tokens (would be dropped): [&#x27;000pes&#x27;, &#x27;07
 </div>
 <div dir="rtl">
 <p>دو راه داریم و هر دو را اجرا کردیم:</p>
+</div>
+<p><img src="figures/ch09_export_routes.svg" alt="دو راه export مدل: JSON با TypeScript و ONNX با onnxruntime-node، با golden test روی 305 نمونه" loading="lazy"></p>
+<div dir="rtl">
 <p><strong>راه الف: وزن‌ها در JSON، امتیازدهی با TypeScript.</strong> برای مدل خطی (tf-idf + logistic regression) کل مدل چند <a href="12-glossary.html#term-array" class="term">آرایه</a> است:</p>
 <ul>
 <li><a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>: فهرست کلمه‌ها.</li>
@@ -1189,7 +1311,7 @@ max |onnx - sklearn| on all 305 golden samples: 1.21e-07
 per message: sklearn 0.60 ms | onnxruntime 0.05 ms
 </code></pre>
 <div dir="rtl">
-<p>دو گزینه‌ی <code>to_onnx</code>: <code>options={id(clf): {&quot;zipmap&quot;: False}}</code> می‌گوید احتمال‌ها را به‌صورت آرایه‌ی ساده برگردان، نه فهرستی از دیکشنری‌ها؛ و <code>target_opset=17</code> نسخه‌ی مجموعه‌ی عملگرهای ONNX را ثابت می‌کند تا فایل با runtimeهای معمول خوانده شود. خروجی <code>max |onnx - sklearn|</code> همان بررسی «golden» برای مسیر ONNX است.</p>
+<p><code>average precision</code> (میانگین دقت) یک عدد بین 0 و 1 است که کل منحنی precision-recall را خلاصه می‌کند (به 1 نزدیک‌تر یعنی بهتر)؛ اینجا فقط برای اطمینان از سالم‌بودن مدل قابل‌حمل چاپ شده است. دو گزینه‌ی <code>to_onnx</code>: <code>options={id(clf): {&quot;zipmap&quot;: False}}</code> می‌گوید احتمال‌ها را به‌صورت آرایه‌ی ساده برگردان، نه فهرستی از دیکشنری‌ها؛ و <code>target_opset=17</code> نسخه‌ی مجموعه‌ی عملگرهای ONNX را ثابت می‌کند تا فایل با runtimeهای معمول خوانده شود. خروجی <code>max |onnx - sklearn|</code> همان بررسی «golden» برای مسیر ONNX است.</p>
 <p>حالا اسکریپت TypeScript. چند نکته‌ی طراحی:</p>
 <ul>
 <li>Node نسخه‌ی 24 و بالاتر فایل <code>.ts</code> را مستقیم اجرا می‌کند (<strong>type stripping</strong>: فقط تایپ‌ها پاک می‌شوند). ما 24.21 را آزمودیم؛ برخی نسخه‌های 22 هم این قابلیت را دارند، ولی چون فقط 24 را آزمودیم «24 یا بالاتر» را شرط می‌گیریم. پس فقط سینتکس «قابل‌پاک‌شدن» مجاز است: <code>enum</code>، parameter property (<code>constructor(private x)</code>) و namespace با کد اجرایی خطا می‌دهند. ما اول با parameter property نوشتیم و خطای <code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code> گرفتیم، سپس اصلاح کردیم.</li>
@@ -1402,7 +1524,7 @@ E3 delta=1e-05 : first detection at message 2271
 <li><code>k=10</code>: 961 توکن و 81.1٪.</li>
 <li><code>k=50</code>: 220 توکن و 60.9٪.</li>
 </ul>
-<p>یعنی با نگه‌داشتن کمتر از 12٪ توکن‌ها (<code>k=10</code>) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی <code>[a-z0-9]+</code> است و <code>&lt;PHONE&gt;</code> و امثالش را جدا نمی‌کند.)</p>
+<p>یعنی با نگه‌داشتن حدود 11٪ از توکن‌های متمایز (<code>k=10</code>: 961 از 8745 توکن) بیش از 80٪ متن پوشش داده می‌شود: هزینه‌ی حریم خصوصی کم است. (کاربران ساختگی‌اند. اعداد این بخش با خروجی بخش 6 کمی فرق دارد چون اینجا توکن‌سازی ساده‌ی <code>[a-z0-9]+</code> است و <code>&lt;PHONE&gt;</code> و امثالش را جدا نمی‌کند.)</p>
 </details>
 <p><strong>تمرین 3.</strong> پارامتر <code>delta</code> در ADWIN را روی <code>0.1</code> و <code>0.002</code> و <code>1e-5</code> بگذار (جریان: 2000 پیام با نرخ اسپم 13٪ و بعد 1000 پیام با 30٪). اولین تشخیص کجاست؟</p>
 <details>
@@ -1427,16 +1549,16 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <div dir="rtl">
 <ul>
-<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">TfidfVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html" target="_blank" rel="noopener">precision_recall_curve</a>، <a href="https://scikit-learn.org/stable/modules/model_persistence.html" target="_blank" rel="noopener">Model persistence</a> (نسخه‌ی 1.9.1 در این پروژه)</li>
-<li>SciPy — <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>scipy.stats.ks_2samp</code></a> (نسخه‌ی 1.18.1)</li>
-<li>river — <a href="https://riverml.xyz/latest/api/drift/ADWIN/" target="_blank" rel="noopener">ADWIN</a>، <a href="https://riverml.xyz/latest/api/linear-model/LogisticRegression/" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://riverml.xyz/latest/api/feature-extraction/BagOfWords/" target="_blank" rel="noopener">BagOfWords</a> (نسخه‌ی 0.27.0)</li>
-<li>sklearn-onnx — <a href="https://onnx.ai/sklearn-onnx/" target="_blank" rel="noopener">مستندات</a> (نسخه‌ی 1.20.0)</li>
-<li>ONNX Runtime — <a href="https://onnxruntime.ai/docs/get-started/with-javascript/node.html" target="_blank" rel="noopener">Node.js</a></li>
-<li>Node.js — <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
-<li>Python — <a href="https://docs.python.org/3/library/hashlib.html" target="_blank" rel="noopener">hashlib</a></li>
-<li>k-anonymity — Sweeney، <a href="https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf" target="_blank" rel="noopener">مقاله‌ی اصلی</a> و <a href="https://en.wikipedia.org/wiki/K-anonymity" target="_blank" rel="noopener">توضیح ویکی‌پدیا</a></li>
-<li>ADWIN — Bifet &amp; Gavaldà (2007)، «Learning from time-changing data with adaptive windowing» (به نقل از مستندات river)</li>
-<li>داده: <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">SMS Spam Collection (UCI)</a> — مجوز CC BY 4.0 طبق صفحه‌ی UCI</li>
+<li>scikit-learn: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">TfidfVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html" target="_blank" rel="noopener">precision_recall_curve</a>، <a href="https://scikit-learn.org/stable/modules/model_persistence.html" target="_blank" rel="noopener">Model persistence</a> (نسخه‌ی 1.9.1 در این پروژه)</li>
+<li>SciPy: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>scipy.stats.ks_2samp</code></a> (نسخه‌ی 1.18.1)</li>
+<li>river: <a href="https://riverml.xyz/latest/api/drift/ADWIN/" target="_blank" rel="noopener">ADWIN</a>، <a href="https://riverml.xyz/latest/api/linear-model/LogisticRegression/" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://riverml.xyz/latest/api/feature-extraction/BagOfWords/" target="_blank" rel="noopener">BagOfWords</a> (نسخه‌ی 0.27.0)</li>
+<li>sklearn-onnx: <a href="https://onnx.ai/sklearn-onnx/" target="_blank" rel="noopener">مستندات</a> (نسخه‌ی 1.20.0)</li>
+<li>ONNX Runtime: <a href="https://onnxruntime.ai/docs/get-started/with-javascript/node.html" target="_blank" rel="noopener">Node.js</a></li>
+<li>Node.js: <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
+<li>Python: <a href="https://docs.python.org/3/library/hashlib.html" target="_blank" rel="noopener">hashlib</a></li>
+<li>k-anonymity: Sweeney، <a href="https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf" target="_blank" rel="noopener">مقاله‌ی اصلی</a> و <a href="https://en.wikipedia.org/wiki/K-anonymity" target="_blank" rel="noopener">توضیح ویکی‌پدیا</a></li>
+<li>ADWIN: Bifet &amp; Gavaldà (2007)، «Learning from time-changing data with adaptive windowing» (به نقل از مستندات river)</li>
+<li>داده: <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener">SMS Spam Collection (UCI)</a>: مجوز CC BY 4.0 طبق صفحه‌ی UCI</li>
 </ul>
 </div>
 <!-- nav-footer -->
@@ -1465,7 +1587,7 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

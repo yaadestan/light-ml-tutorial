@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="../assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="project/06-package-and-serve.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -359,6 +359,9 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <p>مدل 262144 جایگاه دارد که 210682 تایش غیرصفر است. فایل <a href="../12-glossary.html#term-pickle" class="term">pickle</a> در <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> حدود 2.1 مگابایت می‌شود.</p>
 <p><strong>هرس تقریباً بی‌هزینه است.</strong> حتی اگر همه‌ی وزن‌هایی را که قدر مطلقشان تا 0.3 است حذف کنیم، هزینه روی validation فقط از 123.1 به 123.7 می‌رسد (حدود 0.5٪ بیشتر) و تنها 8805 وزن می‌ماند.</p>
 <p><strong>اندازه‌ی فایل.</strong> بعد از کوانتیزه‌کردن به int8، فایل <code>model.json</code> فقط <strong>81 کیلوبایت</strong> است. با gzip به 30 کیلوبایت می‌رسد. gzip همان فشرده‌سازی‌ای است که سرور وب معمولاً روی پاسخ‌ها اعمال می‌کند.</p>
+</div>
+<p><img src="../figures/p06_quantize_tradeoff.png" alt="اندازه و F1 مدل کامل، هرس‌شده و هرس‌شده با int8: اندازه 26 برابر کوچک‌تر و F1 تقریباً ثابت" loading="lazy"></p>
+<div dir="rtl">
 <p><strong>اثر روی test:</strong></p>
 <ul>
 <li>هزینه‌ی هر 1000 نظر از 116.9 به 118.1 می‌رود.</li>
@@ -734,6 +737,26 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <li><strong>ورودی خط فرمان:</strong> پورت باید عدد صحیح 1 تا 65535 باشد؛ وگرنه سرویس با یک پیام روشن بسته می‌شود. فایل مدل از متغیر محیطی <code>MODEL_PATH</code> خوانده می‌شود و اگر نباشد، <code>outputs/project/model.json</code> است.</li>
 <li><strong>حریم خصوصی:</strong> متن نظر لاگ نمی‌شود.</li>
 </ul>
+<p><a id="explain-prediction"></a></p>
+<p><strong>پاسخ سرویس دلیل ندارد.</strong> <code>route</code> فقط <code>p</code>، مسیر (<code>support</code> یا <code>auto</code>) و نسخه‌ی مدل را برمی‌گرداند و هیچ توضیحی درباره‌ی دلیل تصمیم نمی‌دهد. اپراتور پشتیبانی «support» می‌بیند ولی نمی‌داند مدل به کدام قسمت نظر واکنش نشان داده است. این را در سرویس پیاده نکرده‌ایم، ولی افزودنش ساده است و دلیلش خود مدل خطی است:</p>
+<ul>
+<li>امتیاز نظر دقیقاً جمع سهم ویژگی‌هاست: <code>z = intercept + <bdi>مجموع</bdi> (<bdi>مقدار ویژگی</bdi> × <bdi>وزن</bdi>)</code>. حلقه‌ی آخر <code>score</code> در <code>router.ts</code> همین سهم‌ها را یکی‌یکی جمع می‌زند.</li>
+<li>اگر هر سهم را به‌جای فقط جمع‌کردن، همراه نام ویژگی (مثلاً <code>w:<bdi>سرد</bdi></code>) در یک فهرست نگه داریم، می‌توانیم فهرست را مرتب کنیم و در پاسخ یک فیلد اختیاری مثل <code>reasons</code> با چند ویژگی بالاترین سهم مثبت (آن‌هایی که نظر را به سمت «شکایت» برده‌اند) و شاید یکی دو سهم منفی برگردانیم. بهتر است فقط ویژگی‌های کلمه‌ای (پیشوند <code>w:</code>) را نشان بدهیم، چون تکه‌ی حرفی مثل <code>c:<bdi>بد</bdi> </code> برای آدم‌ها خوانا نیست.</li>
+</ul>
+<p>برای اپراتور سه فایده دارد:</p>
+<ul>
+<li>در چند ثانیه می‌بیند چه کلمه‌ای نظر را فرستاده است و تصمیم می‌گیرد زود جوابش را بدهد یا ردش کند.</li>
+<li>خطاهای شناخته‌شده را زود می‌شناسد: اگر دلیل فقط «ناراضی» باشد و نظر «هیچ وقت ناراضی نبودم» باشد، مدل نفی را نفهمیده است (چالش 5) و اپراتور می‌داند نباید به این هشدار اعتماد کند.</li>
+<li>اعتماد به سرویس بیشتر می‌شود و بازخورد اپراتور («این دلیل بی‌ربط بود») مواد خام تحلیل خطای بعدی است.</li>
+</ul>
+<p>چند احتیاط:</p>
+<ul>
+<li>سهم‌ها در مقیاس امتیاز (log-odds) هستند، نه احتمال، و فقط می‌گویند مدل چه چیزی را دیده، نه اینکه چرا مشتری ناراضی بوده است.</li>
+<li>به‌خاطر hashing، دو n-gram که در یک خانه افتاده‌اند وزن مشترک دارند؛ و n-gram با وزن هرس‌شده سهم صفر دارد. پس فهرست دلیل‌ها فقط تقریبی است و باید جمع سهم‌ها را با همان <code>model.json</code> بسنجیم.</li>
+<li>دلیل‌ها تکه‌هایی از متن مشتری‌اند. همان قاعده‌ی «متن نظر لاگ نمی‌شود» برای آن‌ها هم برقرار است.</li>
+<li>فیلد جدید باید اختیاری و افزودنی باشد تا کلاینت‌های قدیمی نشکنند، و باید در قرارداد پاسخ ثبت شود. یک تست parity هم لازم است: <code>intercept</code> به‌علاوه‌ی مجموع همه‌ی سهم‌ها باید برابر امتیاز <code>z</code> شود.</li>
+<li>تعداد دلیل‌ها را محدود کن (مثلاً 3) تا اندازه‌ی پاسخ و زمان مرتب‌سازی کم بماند.</li>
+</ul>
 <p>یک نکته‌ی ساختاری هم هست: <code>createService</code> فقط سرور را می‌سازد و گوش نمی‌دهد. شرط <code>isMain</code> پایین فایل فقط وقتی <code>listen</code> را صدا می‌زند که فایل را مستقیم با <code>node server.ts</code> اجرا کرده باشیم. به همین دلیل تست‌ها می‌توانند همین فایل را <code>import</code> کنند و سرور را روی یک پورت آزاد (<code>listen(0)</code>) بالا بیاورند، بدون اینکه سرور دومی راه بیفتد.</p>
 <p>حالا تست‌ها:</p>
 </div>
@@ -896,6 +919,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 ℹ duration_ms 353.4272
 </code></pre>
 <div dir="rtl">
+<p>در فایل تست <code>describe</code> یک گروه تست می‌سازد و <code>test</code> یک تست تکی. <code>before</code> و <code>after</code> یک بار قبل و بعد از همه‌ی تست‌های گروه اجرا می‌شوند (اینجا سرور را بالا می‌آورند و می‌بندند). <code>fetch</code> درخواست HTTP می‌فرستد و <code>await</code> منتظر پاسخ می‌ماند.</p>
 <p>سه گروه تست داریم:</p>
 <ul>
 <li><strong>Parity:</strong> 9 بردار hash که با scikit-learn تولید شده‌اند و 315 نمونه‌ی golden باید با اختلاف کمتر از <code>1e-9</code> برابر شوند. این 315 نمونه شامل 15 ورودی دست‌ساز است (بعضی عمداً عجیب‌اند: رشته‌ی خالی، ایموجی، <code>İ</code> ترکی، 800 نویسه‌ی تکراری، ارقام عربی و فارسی) و 300 نظر واقعی test. هر دو بخش پاس شدند.</li>
@@ -1059,7 +1083,7 @@ memory: rss 84 MB
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=ca1880b48b"></script>
+<script src="../assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

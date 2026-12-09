@@ -640,6 +640,24 @@
       var pos = q * (s.length - 1), lo = Math.floor(pos), hi = Math.ceil(pos);
       return s[lo] + (pos - lo) * (s[hi] - s[lo]);
     };
+    // Average ranks (ties share the mean rank, like scipy.stats.rankdata) and Pearson r; Spearman = Pearson on ranks.
+    var ranksAvg = function (a) {
+      var order = a.map(function (v, i) { return i; }).sort(function (i, j) { return a[i] - a[j]; });
+      var r = new Array(a.length), i = 0, j, k, avg;
+      while (i < order.length) {
+        j = i;
+        while (j + 1 < order.length && a[order[j + 1]] === a[order[i]]) j++;
+        avg = (i + j) / 2 + 1;
+        for (k = i; k <= j; k++) r[order[k]] = avg;
+        i = j + 1;
+      }
+      return r;
+    };
+    var pearsonR = function (x, y) {
+      var mx = meanOf(x), my = meanOf(y), sxy = 0, sxx = 0, syy = 0, i;
+      for (i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); syy += (y[i] - my) * (y[i] - my); }
+      return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+    };
     var erf = function (x) { // Abramowitz-Stegun 7.1.26, abs error < 1.5e-7
       var sgn = x < 0 ? -1 : 1, a = Math.abs(x), t = 1 / (1 + 0.3275911 * a);
       var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
@@ -1649,6 +1667,254 @@
         el.querySelectorAll('.lab-chip').forEach(function (c) {
           c.addEventListener('click', function () { setIn(el, 'q', c.dataset.q); render(); });
         });
+        render();
+      },
+
+      // ---------------- ch01: one outlier vs Pearson and Spearman ----------------
+      'pearson-outlier': function (el) {
+        // Same data as figures/ch01_pearson_outlier.png (code/make_figures.py): five clean days plus one movable day.
+        var T0 = [20, 24, 28, 32, 36], S0 = [30, 45, 50, 70, 85];
+        var stat = function (x, y) {
+          var t = T0.concat([x]), s = S0.concat([y]);
+          return { t: t, s: s, r: pearsonR(t, s), rho: pearsonR(ranksAvg(t), ranksAvg(s)), rank: ranksAvg(s)[5] };
+        };
+        el.innerHTML =
+          head('یک نقطه‌ی پرت در برابر Pearson و Spearman', 'مثال ساختگی') +
+          '<p class="lab-desc">پنج روز تمیز (دما و تعداد بستنی فروخته‌شده، همان داده‌ی شکل فصل) و <strong>یک روز ششم</strong> که تو جابه‌جایش می‌کنی. هر بار <strong>Pearson</strong> (به مقدار حساس است) و <strong>Spearman</strong> (فقط به رتبه حساس است) از نو حساب می‌شوند.</p>' +
+          tryLine('فروش روز ششم را روی 500 بگذار (اشتباه تایپی فصل): Pearson از حدود 0.99 به حدود <bdi dir="ltr">-0.30</bdi> می‌افتد و Spearman روی 0.43 می‌ماند. بعد فروش را از 100 تا 550 ببر: Spearman اصلاً تکان نمی‌خورد، ولی Pearson ادامه می‌دهد.') +
+          '<div class="lab-chips">' +
+            '<button type="button" class="lab-chip" dir="ltr" data-y="500" aria-pressed="false">typo: 22 C, sales 500</button>' +
+            '<button type="button" class="lab-chip" dir="ltr" data-y="50" aria-pressed="false">fixed: 22 C, sales 50</button>' +
+          '</div>' +
+          '<div class="lab-controls">' +
+            rangeRow('فروش روز ششم:', 'y', 'min="0" max="550" step="1"', 500) +
+            rangeRow('دمای روز ششم:', 'x', 'min="17" max="39" step="1"', 22) +
+          '</div>' +
+          '<svg class="lab-svg" viewBox="0 0 480 220" role="img" aria-label="نمودار پراکندگی شش روز: دما در برابر فروش بستنی، با خط رگرسیون"></svg>' +
+          '<div class="lab-metrics">' +
+            '<div class="lab-metric brand"><small>Pearson (شش نقطه)</small><strong data-out="r">0</strong></div>' +
+            '<div class="lab-metric accent"><small>Spearman (شش نقطه)</small><strong data-out="rho">0</strong></div>' +
+            '<div class="lab-metric"><small>Pearson پنج روز تمیز</small><strong data-out="r5">0</strong></div>' +
+            '<div class="lab-metric"><small>رتبه‌ی فروش روز ششم (از 6)</small><strong data-out="rk">0</strong></div>' +
+          '</div>' +
+          insightBox +
+          srcNote('پنج روز: دما <span dir="ltr">[20, 24, 28, 32, 36]</span> و فروش <span dir="ltr">[30, 45, 50, 70, 85]</span>. روز ششم در فصل <span dir="ltr">(22, 500)</span> است. Spearman همان Pearson روی رتبه‌هاست و رتبه‌های مساوی میانگین می‌گیرند. عددها با <span dir="ltr">scipy.stats.pearsonr / spearmanr</span> یکی‌اند.');
+
+        var svg = el.querySelector('svg');
+        var r5 = pearsonR(T0, S0);
+        var render = function () {
+          var y = clamp(Math.round(inVal(el, 'y', 500)), 0, 550), x = clamp(Math.round(inVal(el, 'x', 22)), 17, 39);
+          var st = stat(x, y), hiEnd = stat(x, 550), yy, lo = { r: 9, s: 9 }, hi = { r: -9, s: -9 }, sw;
+          for (yy = 0; yy <= 550; yy += 5) {
+            sw = stat(x, yy);
+            lo.r = Math.min(lo.r, sw.r); hi.r = Math.max(hi.r, sw.r); lo.s = Math.min(lo.s, sw.rho); hi.s = Math.max(hi.s, sw.rho);
+          }
+          setOut(el, 'y', y); setOut(el, 'x', x);
+          setOut(el, 'r', fmt(st.r, 2)); setOut(el, 'rho', fmt(st.rho, 2)); setOut(el, 'r5', fmt(r5, 2)); setOut(el, 'rk', fmt(st.rank, st.rank % 1 ? 1 : 0)); // tied sales share a half rank, e.g. 3.5
+          setPressed(el, function (c) { return Number(c.dataset.y) === y && x === 22; });
+          setHtml(el, 'insight', 'الان ' + b('Pearson = ' + fmt(st.r, 2)) + ' و ' + b('Spearman = ' + fmt(st.rho, 2)) + '. اگر همین نقطه را روی کل محور فروش (0 تا 550) بچرخانی، Pearson از ' + b(fmt(lo.r, 2)) + ' تا ' + b(fmt(hi.r, 2)) +
+            ' می‌رود (پهنای ' + b(fmt(hi.r - lo.r, 2)) + ') ولی Spearman فقط از ' + b(fmt(lo.s, 2)) + ' تا ' + b(fmt(hi.s, 2)) + ' (پهنای ' + b(fmt(hi.s - lo.s, 2)) + '). ' +
+            (st.rank === 6 ? 'این نقطه از همه بالاتر است و رتبه‌اش ثابت است، پس بالاتر بردنش Spearman را عوض نمی‌کند ولی ' + (hiEnd.r < st.r - 0.005 ? 'Pearson را باز هم پایین می‌کشد (تا ' + b(fmt(hiEnd.r, 2)) + ' در فروش 550).' : hiEnd.r > st.r + 0.005 ? 'Pearson هنوز بالا می‌رود (تا ' + b(fmt(hiEnd.r, 2)) + ' در فروش 550)، چون دمای این روز هم بالاست.' : 'Pearson تقریباً ثابت است.') : 'این نقطه هنوز بالاتر از همه نیست و رتبه‌اش با حرکت عوض می‌شود، برای همین Spearman هم کمی تکان می‌خورد؛ فقط وقتی از بقیه رد شد ثابت می‌ماند.'));
+          if (!svg) return;
+          var X = function (v) { return 40 + ((v - 16) / 24) * 420; }, Y = function (v) { return 180 - (v / 560) * 160; };
+          var mt = meanOf(st.t), ms = meanOf(st.s), sxy = 0, sxx = 0, i;
+          for (i = 0; i < 6; i++) { sxy += (st.t[i] - mt) * (st.s[i] - ms); sxx += (st.t[i] - mt) * (st.t[i] - mt); }
+          var slope = sxy / sxx, icpt = ms - slope * mt;
+          var out = '<clipPath id="lab-pearson-outlier-clip"><rect x="40" y="16" width="420" height="168"/></clipPath>' +
+            ln(40, 180, 460, 180, 'var(--line)', 1.5) + ln(40, 20, 40, 180, 'var(--line)', 1.5);
+          [20, 25, 30, 35, 40].forEach(function (t) { out += ln(X(t), 180, X(t), 185, 'var(--line)', 1.5) + tx(X(t), 200, t, { s: 11 }); });
+          [0, 250, 500].forEach(function (v) { out += ln(36, Y(v), 40, Y(v), 'var(--line)', 1.5) + tx(34, Y(v) + 4, v, { a: 'end', s: 11 }); });
+          out += '<g clip-path="url(#lab-pearson-outlier-clip)">' + ln(X(16), Y(slope * 16 + icpt), X(40), Y(slope * 40 + icpt), 'var(--muted)', 2, '5 4') + '</g>';
+          for (i = 0; i < 5; i++) out += '<circle cx="' + fmt(X(st.t[i]), 1) + '" cy="' + fmt(Y(st.s[i]), 1) + '" r="5" fill="var(--brand)"/>';
+          out += '<circle cx="' + fmt(X(x), 1) + '" cy="' + fmt(Y(y), 1) + '" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>' +
+            tx(250, 214, 'temperature (C)', { s: 11 }) + tx(44, 14, 'sales', { a: 'start', s: 11 });
+          svg.innerHTML = out;
+        };
+        listen(el.querySelector('[data-in="y"]'), 'input', render);
+        listen(el.querySelector('[data-in="x"]'), 'input', render);
+        el.querySelectorAll('.lab-chip').forEach(function (c) {
+          c.addEventListener('click', function () { setIn(el, 'y', c.dataset.y); setIn(el, 'x', 22); render(); });
+        });
+        render();
+      },
+
+      // ---------------- ch07: pinball loss and the q-quantile ----------------
+      'pinball-q': function (el) {
+        var weeks = [52, 48, 55, 50, 4, 51, 49, 53, 47, 54]; // the chapter's ten weekly kWh values (week 5 is a holiday)
+        var sorted = weeks.slice().sort(function (a, c) { return a - c; }), n = weeks.length;
+        var pinball = function (q, c) { // mean over weeks of q*(y-c) if y>=c, else (1-q)*(c-y); same as code/make_figures.py
+          return meanOf(weeks.map(function (v) { return Math.max(q * (v - c), (q - 1) * (v - c)); }));
+        };
+        // Exact minimisers: q*n whole -> every c between two neighbouring sorted weeks; otherwise one week value.
+        var minSet = function (qp) {
+          var k = (qp * n) / 100;
+          return k === Math.round(k) ? { lo: sorted[k - 1], hi: sorted[k], flat: true } : { lo: sorted[Math.ceil(k) - 1], hi: sorted[Math.ceil(k) - 1], flat: false };
+        };
+        el.innerHTML =
+          head('زیان pinball و چرا کمینه‌اش همان quantile است', 'مثال ساختگی') +
+          '<p class="lab-desc">ده هفته‌ی مصرف برق فصل (هفته‌ی پنجم تعطیلات بود). برای سقف <code>c</code> زیان pinball را روی همه‌ی هفته‌ها میانگین می‌گیریم: هفته‌ای که از سقف بالاتر رفته <code>q × فاصله</code> و هفته‌ای که پایین‌تر مانده <code>(1 - q) × فاصله</code> جریمه می‌دهد. منحنی زیان را بر حسب <code>c</code> می‌بینی.</p>' +
+          tryLine('q را روی 0.80 بگذار و c را بکش: کمترین زیان درست جایی است که c بین 53 و 54 است و <code>P80 = 53.2</code> (numpy) همان‌جاست. بعد q را روی 0.75 ببر: کمینه یک نقطه‌ی تنها (53) می‌شود و P75 از numpy کمی کنارش است.') +
+          '<div class="lab-chips">' +
+            '<button type="button" class="lab-chip" data-act="pq" aria-pressed="false">c = <bdi dir="ltr">P_q</bdi> (numpy)</button>' +
+            '<button type="button" class="lab-chip" data-act="min" aria-pressed="false">c = وسط کمینه‌ی دقیق</button>' +
+          '</div>' +
+          '<div class="lab-controls">' +
+            rangeRow('سطح quantile (q):', 'q', 'min="10" max="90" step="5"', 80) +
+            rangeRow('سقف پیشنهادی (c):', 'c', 'min="40" max="60" step="0.1"', 50) +
+          '</div>' +
+          '<svg class="lab-svg" viewBox="0 0 480 190" role="img" aria-label="منحنی میانگین زیان pinball بر حسب سقف c، با نشانه‌ی کمینه و c فعلی"></svg>' +
+          '<div class="lab-legend"><span><i class="lg-model"></i>زیان pinball</span><span><i class="lg-train"></i>کمینه‌ی دقیق</span><span><i class="lg-jump"></i>c فعلی</span></div>' +
+          '<div class="lab-metrics">' +
+            '<div class="lab-metric accent"><small>زیان میانگین در c</small><strong data-out="loss">0</strong></div>' +
+            '<div class="lab-metric"><small>زیان کل (10 هفته)</small><strong data-out="tot">0</strong></div>' +
+            '<div class="lab-metric brand"><small>کمترین زیان میانگین</small><strong data-out="min">0</strong></div>' +
+            '<div class="lab-metric brand"><small>جای کمینه‌ی دقیق</small><strong data-out="where">0</strong></div>' +
+            '<div class="lab-metric"><small>P_q با numpy</small><strong data-out="pq">0</strong></div>' +
+          '</div>' +
+          insightBox +
+          srcNote('هفته‌ها: <span dir="ltr">[52, 48, 55, 50, 4, 51, 49, 53, 47, 54] kWh</span>، همان داده‌ی شکل <span dir="ltr">ch07_pinball.png</span>. محور c از 40 شروع می‌شود، پس هفته‌ی 4 پیدا نیست ولی در زیان حساب می‌شود. P_q همان <span dir="ltr">np.quantile(weeks, q)</span> (درون‌یابی linear) است.');
+
+        var svg = el.querySelector('svg');
+        var render = function () {
+          var qp = clamp(Math.round(inVal(el, 'q', 80) / 5) * 5, 10, 90), q = qp / 100, c = clamp(inVal(el, 'c', 50), 40, 60);
+          var pq = quantileLin(weeks, q), ms = minSet(qp), loss = pinball(q, c), lmin = pinball(q, ms.lo);
+          var pts = [], ymax = 0, v, i;
+          for (v = 40; v <= 60.0001; v += 0.25) { pts.push([v, pinball(q, v)]); ymax = Math.max(ymax, pts[pts.length - 1][1]); }
+          ymax *= 1.08;
+          setOut(el, 'q', fmt(q, 2)); setOut(el, 'c', fmt(c, 1));
+          setOut(el, 'loss', fmt(loss, 3)); setOut(el, 'tot', fmt(loss * n, 2)); setOut(el, 'min', fmt(lmin, 3));
+          setOut(el, 'where', ms.flat ? '[' + ms.lo + ', ' + ms.hi + ']' : String(ms.lo)); setOut(el, 'pq', fmt(pq, 2));
+          setPressed(el, function (ch) { return Math.abs(c - (ch.dataset.act === 'pq' ? pq : (ms.lo + ms.hi) / 2)) < 0.05; });
+          var inside = pq >= ms.lo - 1e-9 && pq <= ms.hi + 1e-9, lpq = pinball(q, pq);
+          setHtml(el, 'insight', (ms.flat
+            ? b('q × 10 = ' + fmt(q * n, 0)) + ' عدد صحیح است، پس کمینه یک <strong>بازه</strong> است: هر سقف بین ' + b(ms.lo) + ' و ' + b(ms.hi) + ' زیان یکسان ' + b(fmt(lmin, 3)) + ' دارد (در آن بازه جریمه‌ی هفته‌های بالا و پایین سقف دقیقاً هم را خنثی می‌کنند). ' + b('P' + qp + ' = ' + fmt(pq, 2)) + ' از numpy درون همین بازه است.'
+            : b('q × 10 = ' + fmt(q * n, 1)) + ' عدد صحیح نیست، پس کمینه فقط <strong>یک نقطه</strong> است: خود هفته‌ی ' + b(ms.lo) + ' با زیان ' + b(fmt(lmin, 3)) + '. numpy با درون‌یابی ' + b('P' + qp + ' = ' + fmt(pq, 2)) + ' می‌دهد که ' + (inside ? 'درون کمینه است' : 'کمی کنار آن است و زیانش ' + b(fmt(lpq, 3)) + ' (فقط ' + b(fmt(lpq - lmin, 3)) + ' بیشتر) است') + '؛ یعنی quantile درون‌یابی‌شده و کمینه‌ی دقیق حداکثر یک فاصله‌ی بین دو هفته‌ی کنار هم فرق دارند.') +
+            ' سقف فعلی ' + b('c = ' + fmt(c, 1)) + ' زیان ' + b(fmt(loss, 3)) + ' دارد' + (loss > lmin + 1e-9 ? ' (' + b(fmt(loss - lmin, 3)) + ' بالاتر از کمینه)' : ' و روی کمینه است') + '.');
+          if (!svg) return;
+          var X = function (cv) { return 40 + ((cv - 40) / 20) * 420; }, Y = function (l) { return 150 - (l / ymax) * 125; };
+          var out = ln(40, 150, 460, 150, 'var(--line)', 1.5);
+          [40, 45, 50, 55, 60].forEach(function (t) { out += ln(X(t), 150, X(t), 155, 'var(--line)', 1.5) + tx(X(t), 172, t, { s: 11 }); });
+          weeks.forEach(function (w) { if (w >= 40) out += ln(X(w), 143, X(w), 150, 'var(--muted)', 1.5); });
+          out += '<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="' + pts.map(function (p) { return fmt(X(p[0]), 1) + ',' + fmt(Y(p[1]), 1); }).join(' ') + '"/>';
+          var a = Math.max(ms.lo, 40), z = Math.min(ms.hi, 60);
+          out += ln(X(a), Y(lmin), X(z), Y(lmin), 'var(--brand)', 6) + '<circle cx="' + fmt(X(a), 1) + '" cy="' + fmt(Y(lmin), 1) + '" r="5" fill="var(--brand)"/>' +
+            tx(X((a + z) / 2), Y(lmin) - 12, 'min', { s: 11, f: 'var(--brand-ink)', w: 700 }) +
+            ln(X(c), 20, X(c), 150, 'var(--accent)', 2, '4 3') + '<circle cx="' + fmt(X(c), 1) + '" cy="' + fmt(Y(loss), 1) + '" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>' +
+            tx(460, 16, 'q = ' + fmt(q, 2), { a: 'end', s: 11, w: 700 }) + tx(44, 16, 'loss', { a: 'start', s: 11 });
+          svg.innerHTML = out;
+        };
+        listen(el.querySelector('[data-in="q"]'), 'input', render);
+        listen(el.querySelector('[data-in="c"]'), 'input', render);
+        el.querySelectorAll('.lab-chip').forEach(function (ch) {
+          ch.addEventListener('click', function () {
+            var qp = clamp(Math.round(inVal(el, 'q', 80) / 5) * 5, 10, 90), ms = minSet(qp);
+            var target = ch.dataset.act === 'pq' ? quantileLin(weeks, qp / 100) : (ms.lo + ms.hi) / 2;
+            setIn(el, 'c', fmt(clamp(target, 40, 60), 1)); render();
+          });
+        });
+        render();
+      },
+
+      // ---------------- ch08: reliability diagram, Brier, ECE, AUC and temperature scaling ----------------
+      reliability: function (el) {
+        // 400 deterministic toy predictions: true logit z ~ N(0, 1.5^2); the outcome is drawn from sigmoid(z).
+        // The model reports sigmoid(k * z / T): k > 1 is overconfidence, T is the post-hoc temperature (1 = none).
+        var seed = 8;
+        var rnd = function () { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+        var gauss = function () { return Math.sqrt(-2 * Math.log(Math.max(rnd(), 1e-9))) * Math.cos(2 * Math.PI * rnd()); };
+        var sig = function (u) { return 1 / (1 + Math.exp(-u)); };
+        var zs = [], ys = [], N = 400, i, z;
+        for (i = 0; i < N; i++) { z = gauss() * 1.5; zs.push(z); ys.push(rnd() < sig(z) ? 1 : 0); }
+        var T = 1, before = null;
+        var logLoss = function (kk, tt) { // stable softplus form of the mean negative log-likelihood
+          var s = 0, u;
+          for (var j = 0; j < N; j++) { u = (zs[j] * kk) / tt; s += Math.max(u, 0) + Math.log(1 + Math.exp(-Math.abs(u))) - ys[j] * u; }
+          return s / N;
+        };
+        var metrics = function (kk, tt, nb) {
+          var u = zs.map(function (v) { return (v * kk) / tt; }), p = u.map(sig), j, brier = 0;
+          for (j = 0; j < N; j++) brier += (p[j] - ys[j]) * (p[j] - ys[j]);
+          var edges = []; // same equal-width bins as ece() in the chapter code: digitize against linspace(0, 1, n_bins + 1)[1:-1]
+          for (j = 1; j < nb; j++) edges.push(j / nb);
+          var cnt = [], sp = [], sy = [];
+          for (j = 0; j < nb; j++) { cnt.push(0); sp.push(0); sy.push(0); }
+          p.forEach(function (pv, m) {
+            var bi = 0; while (bi < edges.length && pv >= edges[bi]) bi++;
+            cnt[bi]++; sp[bi] += pv; sy[bi] += ys[m];
+          });
+          var ece = 0, bins = [];
+          for (j = 0; j < nb; j++) if (cnt[j]) { // weighted mean gap over non-empty bins
+            bins.push({ x: sp[j] / cnt[j], y: sy[j] / cnt[j], n: cnt[j], i: j });
+            ece += (cnt[j] / N) * Math.abs(sy[j] / cnt[j] - sp[j] / cnt[j]);
+          }
+          var rk = ranksAvg(u), np = 0, rs = 0;
+          ys.forEach(function (yv, m) { if (yv) { np++; rs += rk[m]; } });
+          var auc = (rs - (np * (np + 1)) / 2) / (np * (N - np)); // Mann-Whitney U / (pos * neg); only the order of u matters
+          return { brier: brier / N, ece: ece, auc: auc, ll: logLoss(kk, tt), bins: bins, cnt: cnt };
+        };
+        el.innerHTML =
+          head('نمودار reliability، ECE و AUC با calibrate', 'مثال ساختگی') +
+          '<p class="lab-desc">400 پیش‌بینی ساختگی که نتیجه‌ی واقعی هرکدام از «احتمال درست» خودش قرعه‌کشی شده. مدل احتمال را با ضریب «بیش‌اطمینانی» روی logit می‌گوید: ضریب 1 یعنی درست، بیشتر از 1 یعنی بیش‌ازحد مطمئن. هر نقطه‌ی نمودار یک سطل است: میانگین پیش‌بینی (افقی) در برابر سهم واقعی (عمودی).</p>' +
+          tryLine('ضریب بیش‌اطمینانی را روی 3 بگذار: نقطه‌ها از خط قطری جدا می‌شوند و ECE بالا می‌رود. بعد «calibrate» را بزن: نقطه‌ها به قطر برمی‌گردند، Brier و ECE پایین می‌آیند، ولی AUC یک رقم هم عوض نمی‌شود.') +
+          '<div class="lab-chips">' +
+            '<button type="button" class="lab-chip" data-act="cal" aria-pressed="false">calibrate: دمای T را با log loss پیدا کن</button>' +
+            '<button type="button" class="lab-chip" data-act="raw" aria-pressed="true">مدل خام (T = 1)</button>' +
+          '</div>' +
+          '<div class="lab-controls">' +
+            rangeRow('بیش‌اطمینانی (ضریب logit):', 'k', 'min="1" max="4" step="0.1"', 2.5) +
+            rangeRow('تعداد سطل‌ها:', 'nb', 'min="3" max="20" step="1"', 10) +
+          '</div>' +
+          '<svg class="lab-svg" viewBox="0 0 480 250" role="img" aria-label="نمودار reliability: میانگین پیش‌بینی هر سطل در برابر سهم واقعی، با خط قطری و تعداد نمونه‌ی هر سطل"></svg>' +
+          '<div class="lab-legend"><span><i class="lg-train"></i>سطل‌ها</span><span><i class="lg-true"></i>قطر (کالیبره)</span><span><i class="lg-jump"></i>فاصله‌ی سطل از قطر</span></div>' +
+          '<div class="lab-metrics">' +
+            '<div class="lab-metric brand"><small>Brier</small><strong data-out="brier">0</strong></div>' +
+            '<div class="lab-metric accent"><small>ECE</small><strong data-out="ece">0</strong></div>' +
+            '<div class="lab-metric"><small>AUC</small><strong data-out="auc">0</strong></div>' +
+            '<div class="lab-metric"><small>log loss</small><strong data-out="ll">0</strong></div>' +
+            '<div class="lab-metric"><small>دمای T</small><strong data-out="t">0</strong></div>' +
+          '</div>' +
+          insightBox +
+          srcNote('داده: 400 نمونه با PRNG ثابت (<span dir="ltr">seed 8</span>)، logit واقعی <span dir="ltr">N(0, 1.5²)</span>. ECE مثل تابع <span dir="ltr">ece()</span> فصل است: سطل‌های هم‌عرض، میانگین وزنی <span dir="ltr">|سهم واقعی - میانگین پیش‌بینی|</span> با وزن سهم نمونه‌های هر سطل (سطل خالی کنار می‌رود). calibrate: جست‌وجوی شبکه‌ای T از 0.2 تا 6 با گام 0.01 که log loss را کمینه می‌کند.');
+
+        var svg = el.querySelector('svg');
+        var render = function () {
+          var kk = clamp(inVal(el, 'k', 2.5), 1, 4), nb = clamp(Math.round(inVal(el, 'nb', 10)), 3, 20);
+          var m = metrics(kk, T, nb), j;
+          setOut(el, 'k', fmt(kk, 1)); setOut(el, 'nb', nb);
+          setOut(el, 'brier', fmt(m.brier, 4)); setOut(el, 'ece', fmt(m.ece, 4)); setOut(el, 'auc', fmt(m.auc, 4)); setOut(el, 'll', fmt(m.ll, 4)); setOut(el, 't', fmt(T, 2));
+          setPressed(el, function (c) { return (c.dataset.act === 'raw') === (T === 1); });
+          if (T !== 1 && before) {
+            setHtml(el, 'insight', 'calibrate دمای ' + b('T = ' + fmt(T, 2)) + ' را پیدا کرد (ضریب بیش‌اطمینانی ' + b(fmt(kk, 1)) + ' بود). ' + b('ECE: ' + fmt(before.ece, 4) + ' ← ' + fmt(m.ece, 4)) + ' و ' + b('Brier: ' + fmt(before.brier, 4) + ' ← ' + fmt(m.brier, 4)) +
+              '، ولی ' + b('AUC: ' + fmt(before.auc, 4) + ' ← ' + fmt(m.auc, 4)) + ' <strong>تغییر نکرد</strong>: تقسیم logit بر عدد ثابت ترتیب نمونه‌ها را عوض نمی‌کند و AUC فقط ترتیب را می‌بیند. calibrate اعتماد به عدد را درست می‌کند، نه توان جداسازی را. ECE هم صفر نمی‌شود، چون با 400 نمونه و ' + b(nb) + ' سطل نویز دارد (سطل بیشتر، نویز بیشتر).' + (m.ece > before.ece ? ' این‌جا ECE حتی کمی بالاتر رفت: مدل از قبل تقریباً کالیبره بود و T فقط log loss را کمینه می‌کند، نه ECE را.' : ''));
+          } else if (kk === 1) {
+            setHtml(el, 'insight', 'با ضریب ' + b('1.0') + ' مدل از ابتدا کالیبره است: ' + b('ECE = ' + fmt(m.ece, 4)) + ' فقط نویز نمونه‌ی 400تایی است. ضریب را بالا ببر تا بیش‌اطمینانی را ببینی.');
+          } else {
+            setHtml(el, 'insight', 'سطل‌های بالای 0.5 زیر قطر و سطل‌های پایین 0.5 بالای آن‌اند: مدل بیش‌ازحد مطمئن است. ' + b('ECE = ' + fmt(m.ece, 4)) + ' یعنی احتمال‌ها به‌طور متوسط ' + b(fmt(m.ece * 100, 1)) + ' واحد درصد از واقعیت دورند، در حالی که ' + b('AUC = ' + fmt(m.auc, 4)) + ' (فقط ترتیب) با بیش‌اطمینانی عوض نمی‌شود. «calibrate» را بزن.');
+          }
+          if (!svg) return;
+          var X = function (v) { return 50 + v * 200; }, Y = function (v) { return 220 - v * 200; };
+          var out = ln(50, 220, 250, 220, 'var(--line)', 1.5) + ln(50, 20, 50, 220, 'var(--line)', 1.5);
+          [0, 0.5, 1].forEach(function (t) { out += ln(X(t), 220, X(t), 225, 'var(--line)', 1.5) + tx(X(t), 240, fmt(t, 1), { s: 11 }) + ln(45, Y(t), 50, Y(t), 'var(--line)', 1.5) + tx(43, Y(t) + 4, fmt(t, 1), { a: 'end', s: 11 }); });
+          out += ln(X(0), Y(0), X(1), Y(1), 'var(--muted)', 2, '5 4');
+          m.bins.forEach(function (bn) { out += ln(X(bn.x), Y(bn.x), X(bn.x), Y(bn.y), 'var(--accent)', 2); });
+          out += '<polyline fill="none" stroke="var(--brand)" stroke-width="1.5" points="' + m.bins.map(function (bn) { return fmt(X(bn.x), 1) + ',' + fmt(Y(bn.y), 1); }).join(' ') + '"/>';
+          m.bins.forEach(function (bn) { out += '<circle cx="' + fmt(X(bn.x), 1) + '" cy="' + fmt(Y(bn.y), 1) + '" r="' + fmt(3 + Math.sqrt(bn.n / N) * 9, 1) + '" fill="var(--brand)" opacity="0.85" stroke="var(--surface)" stroke-width="1.5"/>'; });
+          var mx = Math.max.apply(null, m.cnt), w = 190 / nb;
+          out += tx(270, 16, 'count per bin', { a: 'start', s: 11 }) + ln(270, 220, 460, 220, 'var(--line)', 1.5);
+          for (j = 0; j < nb; j++) if (m.cnt[j]) out += '<rect x="' + fmt(270 + j * w + 0.5, 1) + '" y="' + fmt(220 - (m.cnt[j] / mx) * 180, 1) + '" width="' + fmt(Math.max(w - 1, 1), 1) + '" height="' + fmt((m.cnt[j] / mx) * 180, 1) + '" fill="var(--brand)" opacity="0.35"/>';
+          out += tx(270, 240, '0', { a: 'start', s: 11 }) + tx(460, 240, '1', { a: 'end', s: 11 }) + tx(150, 14, 'actual vs predicted', { s: 11 });
+          svg.innerHTML = out;
+        };
+        var onChange = function () { T = 1; before = null; render(); }; // a new model: the old temperature no longer fits
+        listen(el.querySelector('[data-in="k"]'), 'input', onChange);
+        listen(el.querySelector('[data-in="nb"]'), 'input', render);
+        listen(el.querySelector('[data-act="cal"]'), 'click', function () {
+          var kk = clamp(inVal(el, 'k', 2.5), 1, 4), nb = clamp(Math.round(inVal(el, 'nb', 10)), 3, 20), best = 1, bl = Infinity, t, l;
+          before = metrics(kk, 1, nb);
+          for (t = 20; t <= 600; t++) { l = logLoss(kk, t / 100); if (l < bl) { bl = l; best = t / 100; } }
+          T = best; render();
+        });
+        listen(el.querySelector('[data-act="raw"]'), 'click', function () { T = 1; before = null; render(); });
         render();
       },
 

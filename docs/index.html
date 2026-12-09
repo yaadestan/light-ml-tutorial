@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="index.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -196,6 +196,11 @@ node --<span class="hljs-built_in">test</span>
 <td>3</td>
 </tr>
 <tr>
+<td><a href="00b-helpers-and-files.html">0b Helpers and files</a></td>
+<td>common.py, data download engine, reference list of helper files</td>
+<td>1.5</td>
+</tr>
+<tr>
 <td><a href="01-stats-ml-fundamentals.html">1 Fundamentals</a></td>
 <td>Statistics, probability, splits, metrics, baselines</td>
 <td>4</td>
@@ -262,12 +267,12 @@ node --<span class="hljs-built_in">test</span>
 </tr>
 </tbody>
 </table></div><div dir="rtl">
-<p>مجموع حدود 48 ساعت است؛ با روزی دو ساعت، حدود سه هفته و نیم.</p>
+<p>مجموع حدود 50 ساعت است؛ با روزی دو ساعت، حدود سه هفته و نیم.</p>
 <p><a id="path"></a></p>
 <h2 id="مسیر-یادگیری">مسیر یادگیری</h2>
 <p>ترتیب فصل‌ها عمدی است: هر فصل فقط از چیزهایی استفاده می‌کند که قبلاً آموزش داده شده یا همان‌جا در یکی دو جمله توضیح داده شده است. پس اگر تازه‌کار هستی، به همین ترتیب جلو برو:</p>
 <ol>
-<li>مقدمه و راه‌اندازی، 2. پایتون برای داده، 3. آمار و مبانی ML، 4. فصل‌های 2 تا 8 که هرکدام یک نوع مدل سبک را آموزش می‌دهند، 5. چرخه‌ی عمر مدل و capstone، 6. پروژه‌ی واقعی، 7. «بعد از این چه؟».</li>
+<li>مقدمه و راه‌اندازی، 2. پایتون برای داده (0a) و راهنمای توابع کمکی (0b)، 3. آمار و مبانی ML، 4. فصل‌های 2 تا 8 که هرکدام یک نوع مدل سبک را آموزش می‌دهند، 5. چرخه‌ی عمر مدل (فصل 9)، 6. به‌ترتیب: فصل 10 (capstone)، بعد پروژه‌ی واقعی، بعد فصل 11 («بعد از این چه؟») و در پایان فصل 12 (واژه‌نامه)؛ این همان ترتیبی است که پیوندهای «قبلی/بعدی» پایین هر فصل دنبال می‌کنند.</li>
 </ol>
 <p>مسیرهای کوتاه‌تر (متن و سرویس Node، سری زمانی و پایش، یا دیدن سریع نتیجه‌ی عملی در <a href="12-glossary.html#term-production" class="term">production</a> و پروژه‌ی واقعی) در <a href="00-introduction.html#sec-7">مقدمه</a> آمده‌اند. اصطلاحی را نمی‌دانی؟ <a href="12-glossary.html">واژه‌نامه</a> را باز کن؛ هر اصطلاح به جایی که آموزش داده شده پیوند دارد.</p>
 <p><a id="datasets"></a></p>
@@ -786,7 +791,7 @@ node --<span class="hljs-built_in">test</span>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

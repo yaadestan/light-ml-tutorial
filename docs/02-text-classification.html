@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="02-text-classification.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -382,7 +382,7 @@ P(class) = 1 / (1 + exp(-score))
 &quot;امروز هوا خوب است&quot;      -3.0 (no known piece)  = -3.0   0.047
 </code></pre>
 <div dir="rtl">
-<p>دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. <strong>کاربرد واقعی:</strong> چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم.</p>
+<p>دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. <strong>کاربرد واقعی:</strong> چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم. برای توضیح دقیق یک پیش‌بینی هم در بخش 6.1 n-gramهای پیام را دوباره هش می‌کنیم.</p>
 <p><strong>خودآزمایی:</strong> طبق خروجی قطعه‌ی بالا، امتیاز 0 و امتیاز 4+ چه احتمالی می‌دهند؟ و چرا امتیاز خیلی بزرگ هرگز احتمال بیش از 1 نمی‌دهد؟</p>
 </div>
 <details>
@@ -398,7 +398,7 @@ P(class) = 1 / (1 + exp(-score))
 <li><strong><a href="12-glossary.html#term-one-vs-rest" class="term">one-vs-rest</a>:</strong> به ازای هر کلاس یک مدل مستقل «این کلاس یا بقیه» می‌آموزیم و بالاترین امتیاز برنده است. <code>SGDClassifier</code> این‌طور کار می‌کند.</li>
 </ul>
 <p>دو ابزار برای آموزش این مدل داریم؛ هر دو همان مدل خطی را می‌آموزند، فقط روش پیدا کردن وزن‌ها فرق دارد:</p>
-<p><strong><code>LogisticRegression</code></strong>: وزن‌ها را با یک الگوریتم تکراری (iterative) به نام <code>lbfgs</code> پیدا می‌کند. در هر گام همه‌ی داده‌ها را یک‌جا نگاه می‌کند و وزن‌ها را بهتر می‌کند تا تغییر کمتر از حد <code>tol</code> شود یا به <code>max_iter</code> برسد (اگر زودتر تمام شود، <code>ConvergenceWarning</code> می‌گیری و باید <code>max_iter</code> را بالا ببری). چون شکل خطای این مدل شبیه یک کاسه‌ی ساده با یک کفِ یکتا است (به اصطلاح محدب یا convex است)، همیشه به همان بهترین جواب یکتا می‌رسد. برای داده‌ی کوچک و متوسط عالی است.</p>
+<p><strong><code>LogisticRegression</code></strong>: وزن‌ها را با یک الگوریتم تکراری (iterative) به نام <a href="12-glossary.html#term-lbfgs" class="term"><code>lbfgs</code></a> پیدا می‌کند. در هر گام همه‌ی داده‌ها را یک‌جا نگاه می‌کند و وزن‌ها را بهتر می‌کند تا تغییر کمتر از حد <code>tol</code> شود یا به <code>max_iter</code> برسد (اگر زودتر تمام شود، <code>ConvergenceWarning</code> می‌گیری و باید <code>max_iter</code> را بالا ببری). چون شکل خطای این مدل شبیه یک کاسه‌ی ساده با یک کفِ یکتا است (به اصطلاح محدب یا convex است)، همیشه به همان بهترین جواب یکتا می‌رسد. برای داده‌ی کوچک و متوسط عالی است.</p>
 <p><strong><code>SGDClassifier</code></strong>: همان مدل logistic regression را با روش دیگری می‌آموزد. این‌طور ساخته می‌شود:</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">SGDClassifier(loss=<span class="hljs-string">&quot;log_loss&quot;</span>)
@@ -412,6 +412,13 @@ P(class) = 1 / (1 + exp(-score))
 <li>در <code>LogisticRegression</code> اسمش <code>C</code> است و <code>C</code> بزرگ‌تر یعنی مدل آزادتر.</li>
 <li>در <code>SGDClassifier</code> اسمش <code>alpha</code> است و <code>alpha</code> بزرگ‌تر یعنی مدل ساده‌تر.</li>
 </ul>
+<p><strong>یک گام gradient با اعداد کوچک</strong> (عددها ساخته‌شده‌اند و با Python وارسی شده‌اند). فرض کن فقط دو n-gram داریم. وزن‌ها <code>w = (0.5, -0.3)</code> و مقدار n-gramها در یک پیام <code>x = (1, 2)</code> است. برچسب این پیام <code>y = 1</code> (spam) است و اندازه‌ی گام (learning rate) <code>0.1</code> است.</p>
+<ol>
+<li>نمره: <code>z = 0.5×1 + (-0.3)×2 = -0.1</code>. احتمال: <code>p = 1 / (1 + e^0.1) = 0.475</code>. مدل کمی به ham می‌گوید، در حالی که جواب spam است.</li>
+<li>برای loss لجستیک، gradient هر وزن برابر <code>(p - y) × x</code> است: <code>(0.475 - 1) × (1, 2) = (-0.525, -1.050)</code>.</li>
+<li>هر وزن خلاف جهت gradient حرکت می‌کند: <code>w_new = w - 0.1 × gradient = (0.5 + 0.0525, -0.3 + 0.105) = (0.5525, -0.195)</code>. حالا <code>z = 0.162</code> و <code>p = 0.541</code>، یعنی احتمال spam از 0.475 به 0.541 رفت. یک گام به درستی کمک کرد.</li>
+<li>regularization هر گام وزن را کمی به سمت صفر می‌کشد: <code>w_new = w × (1 - 0.1 × alpha) - 0.1 × gradient</code>. برای نمایش، <code>alpha = 0.5</code> می‌گیریم (عددی بزرگ‌تر از معمول). ضریب <code>1 - 0.05 = 0.95</code> است، پس وزن اول <code>0.5 × 0.95 + 0.0525 = 0.5275</code> می‌شود، نه <code>0.5525</code>، و وزن دوم <code>-0.3 × 0.95 + 0.105 = -0.180</code>. یعنی هر وزن 5 درصد به صفر نزدیک‌تر می‌شود. وزنی که شاهد کافی ندارد (gradientش کوچک است) در گام‌های بعد همین‌طور کوچک می‌شود، و وزنی که واقعاً مفید است توسط gradient دوباره بزرگ می‌شود. این همان اثر <code>alpha</code> در <code>SGDClassifier</code> است.</li>
+</ol>
 <p>در این فصل برای داده‌ی خبری از <code>SGDClassifier</code> استفاده می‌کنیم، چون 80 هزار عنوان دارد.</p>
 </div>
 <p><a id="normalize-fa"></a></p>
@@ -970,7 +977,7 @@ Sports                0.915
 <p>مدل برای هر عنوان یک احتمال می‌دهد. احتمال بیشترین کلاس را «اطمینان» می‌نامیم. مثلاً مدل می‌گوید این عنوان با اطمینان 0.95 «ورزش» است، یا با اطمینان 0.38 «سیاست». ما باید تصمیم بگیریم از چه اطمینانی به بعد جواب بدهیم. این عدد <strong>threshold</strong> (آستانه) است. اگر اطمینان زیر آن باشد، مدل <strong>abstain</strong> می‌کند: جواب نمی‌دهد و عنوان به آدم می‌رسد.</p>
 <p>دو عدد را کنار هم گزارش می‌کنیم:</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-coverage" class="term">coverage</a></strong>: چه کسری از عنوان‌ها را مدل خودش جواب داد.</li>
+<li><strong><a href="12-glossary.html#term-coverage" class="term">coverage</a></strong> (در اینجا: سهمی از موارد که مدل خودش جواب می‌دهد، نه اینکه جوابش درست باشد): چه کسری از عنوان‌ها را مدل خودش جواب داد.</li>
 <li><strong>accuracy روی جواب‌های داده‌شده</strong>: از همان‌ها چند درصد درست بود.</li>
 </ul>
 <p>با بالا بردن threshold، coverage کم و accuracy زیاد می‌شود. هیچ threshold «درستی» وجود ندارد؛ یک معامله است و کسب‌وکار باید انتخاب کند. قانون طلایی: <strong>threshold را روی validation انتخاب کن و فقط یک بار روی test گزارش بده.</strong> اگر روی test تنظیمش کنی، test را «سوزانده‌ای» و عدد نهایی خوش‌بینانه می‌شود.</p>
@@ -1180,6 +1187,9 @@ reviews answered at threshold 0.67: 0.127 (news titles: 0.602); median confidenc
 <li>اثر normalization را با همان stress test کیبورد عربی نشان می‌دهیم.</li>
 <li>دوباره abstain: threshold را طوری روی validation انتخاب می‌کنیم که accuracy روی جواب‌ها حداقل 0.90 شود.</li>
 </ol>
+</div>
+<p><img src="figures/ch02_split_overlap.svg" alt="هم‌پوشانی train و test: 653 نظر مشترک قبل از پاکسازی و صفر بعد از ادغام، normalize و حذف تکراری" loading="lazy"></p>
+<div dir="rtl">
 <p>در این بخش به‌جای <code>SGDClassifier</code> از <code>LogisticRegression</code> استفاده می‌کنیم، چون داده کوچک‌تر است (حدود 30 هزار نظر). دو نکته درباره‌ی کد:</p>
 <ul>
 <li><code>LogisticRegression(C=5, max_iter=300)</code> یعنی regularization با <code>C=5</code> و حداکثر 300 دور بهینه‌سازی.</li>
@@ -1465,6 +1475,94 @@ hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
 </ul>
 </div>
 <div dir="rtl">
+<h4 id="توضیح-یک-پیشبینی-کدام-تکه-امتیاز-را-بالا-برد">توضیح یک پیش‌بینی: کدام تکه امتیاز را بالا برد؟</h4>
+</div>
+<div dir="rtl">
+<p>مدل خطی یک مزیت بزرگ دارد: امتیاز هر پیام فقط جمع است. <code class="fa">نمره = intercept + جمع (weight × value)</code> که <code>value</code> مقدار همان ستون در بردار ورودی است (در این فصل n-gramها با norm برابر <code>l2</code> نرمال شده‌اند، پس مقدارها کوچک‌اند). احتمال spam هم <code>sigmoid(<bdi>نمره</bdi>)</code> است. پس برای توضیح یک پیام کافی است سهم هر n-gram را حساب کنیم و بزرگ‌ترین‌ها را نشان بدهیم.</p>
+<p>مشکل: با <code>HashingVectorizer</code> اسم ستون‌ها را نداریم و از شماره‌ی ستون نمی‌شود n-gram را برگرداند (هش یک‌طرفه است). راه‌حل برعکس است: <strong>خود n-gramهای پیام را دوباره هش می‌کنیم.</strong> تابع <code>build_analyzer()</code> همان n-gramهایی را می‌سازد که vectorizer ساخته بود. هر n-gram را با همان هش (<code>murmurhash3_32</code> با <code>seed=0</code>، قدرمطلق، باقی‌مانده بر <code>n_features</code>) به شماره‌ی ستون می‌رسانیم. بلوک word در <code>FeatureUnion</code> بعد از بلوک char می‌آید، پس شماره‌ی ستون‌هایش با <code>n_features</code> جابه‌جا می‌شود. بعد وزن آن ستون را از <code>coef_</code> برمی‌داریم و در مقدار همان ستون ضرب می‌کنیم. اگر دو n-gram در یک ستون بیفتند (collision)، سهم آن ستون را فقط یک بار می‌شماریم تا جمع دقیق بماند.</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part E2: explain ONE prediction of the hashed SMS model (weight x value per n-gram).&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
+<span class="hljs-keyword">from</span> sklearn.pipeline <span class="hljs-keyword">import</span> make_pipeline
+<span class="hljs-keyword">from</span> sklearn.utils <span class="hljs-keyword">import</span> murmurhash3_32
+
+<span class="hljs-keyword">from</span> ch02_common <span class="hljs-keyword">import</span> SEED, hashed_features, load_sms
+
+df = load_sms().drop_duplicates(<span class="hljs-string">&quot;text&quot;</span>).reset_index(drop=<span class="hljs-literal">True</span>)
+train, test = train_test_split(df, test_size=<span class="hljs-number">0.2</span>, stratify=df.y, random_state=SEED)
+model = make_pipeline(hashed_features(), LogisticRegression(C=<span class="hljs-number">10</span>, max_iter=<span class="hljs-number">1000</span>))
+model.fit(train.text, train.y)
+union, clf = model[<span class="hljs-number">0</span>], model[-<span class="hljs-number">1</span>]
+coef, bias = clf.coef_.ravel(), <span class="hljs-built_in">float</span>(clf.intercept_[<span class="hljs-number">0</span>])
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">explain_one</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, top: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Return (score, rows). Each row: (block, n-gram, column, value, weight, weight*value).&quot;&quot;&quot;</span>
+    x = union.transform([text]).tocsr()          <span class="hljs-comment"># 1 x (2 * n_features), the model&#x27;s real input</span>
+    rows, offset = [], <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> block, vec <span class="hljs-keyword">in</span> union.transformer_list:
+        n = vec.n_features
+        <span class="hljs-keyword">for</span> gram <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(vec.build_analyzer()(text))):   <span class="hljs-comment"># the same n-grams the vectorizer made</span>
+            <span class="hljs-comment"># Re-hash the n-gram exactly like HashingVectorizer does (murmur3, seed 0, abs, modulo).</span>
+            col = offset + <span class="hljs-built_in">abs</span>(murmurhash3_32(gram, seed=<span class="hljs-number">0</span>, positive=<span class="hljs-literal">False</span>)) % n
+            value = <span class="hljs-built_in">float</span>(x[<span class="hljs-number">0</span>, col])
+            rows.append((block, gram, col, value, <span class="hljs-built_in">float</span>(coef[col]), <span class="hljs-built_in">float</span>(coef[col]) * value))
+        offset += n
+    <span class="hljs-comment"># Two n-grams can collide in one column; keep each column once (the sum below stays exact).</span>
+    seen, uniq = <span class="hljs-built_in">set</span>(), []
+    <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows:
+        <span class="hljs-keyword">if</span> r[<span class="hljs-number">2</span>] <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> seen:
+            seen.add(r[<span class="hljs-number">2</span>])
+            uniq.append(r)
+    uniq.sort(key=<span class="hljs-keyword">lambda</span> r: -<span class="hljs-built_in">abs</span>(r[<span class="hljs-number">5</span>]))
+    score = bias + <span class="hljs-built_in">sum</span>(r[<span class="hljs-number">5</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> uniq)
+    <span class="hljs-keyword">return</span> score, uniq[:top], uniq
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    pick = test[(test.y == <span class="hljs-number">1</span>) &amp; (test.text.<span class="hljs-built_in">str</span>.<span class="hljs-built_in">len</span>() &lt; <span class="hljs-number">110</span>)]
+    <span class="hljs-keyword">for</span> p, text <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(model.predict_proba(pick.text)[:, <span class="hljs-number">1</span>], pick.text):
+        <span class="hljs-keyword">if</span> <span class="hljs-number">0.9</span> &lt; p &lt; <span class="hljs-number">0.99</span>:
+            <span class="hljs-keyword">break</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;message:&quot;</span>, text)
+    score, top, allrows = explain_one(text)
+    p_hand = <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + np.exp(-score))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;intercept=<span class="hljs-subst">{bias:+<span class="hljs-number">.3</span>f}</span> | sum of weight*value=<span class="hljs-subst">{score - bias:+<span class="hljs-number">.3</span>f}</span> | score=<span class="hljs-subst">{score:+<span class="hljs-number">.3</span>f}</span> &quot;</span>
+          <span class="hljs-string">f&quot;| probability(spam) by hand=<span class="hljs-subst">{p_hand:<span class="hljs-number">.3</span>f}</span> | predict_proba=<span class="hljs-subst">{model.predict_proba([text])[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>]:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;columns hit: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(allrows)}</span> | check decision_function: <span class="hljs-subst">{<span class="hljs-built_in">float</span>(model.decision_function([text])[<span class="hljs-number">0</span>]):+<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nblock  n-gram            column   value   weight  weight*value&quot;</span>)
+    <span class="hljs-keyword">for</span> block, gram, col, value, w, c <span class="hljs-keyword">in</span> top:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{block:5s}</span>  <span class="hljs-subst">{gram!r:16s}</span> <span class="hljs-subst">{col:7d}</span>  <span class="hljs-subst">{value:<span class="hljs-number">.3</span>f}</span>  <span class="hljs-subst">{w:+<span class="hljs-number">.3</span>f}</span>  <span class="hljs-subst">{c:+<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch02_explain_one.py
+</code></pre>
+<div dir="rtl">
+<p>خروجی واقعی (پیام از test همین فصل است):</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">message: Text BANNEDUK to 89555 to see! cost 150p textoperator g696ga 18+ XXX
+intercept=-5.121 | sum of weight*value=+8.794 | score=+3.673 | probability(spam) by hand=0.975 | predict_proba=0.975
+columns hit: 148 | check decision_function: +3.673
+
+block  n-gram            column   value   weight  weight*value
+word   &#x27;to&#x27;              436315  0.400  +3.128  +1.251
+word   &#x27;text&#x27;            479708  0.200  +3.105  +0.621
+word   &#x27;150p&#x27;            342311  0.200  +2.343  +0.469
+word   &#x27;18&#x27;              405318  0.200  +1.898  +0.380
+char   &#x27;ext&#x27;             194851  0.162  +2.097  +0.339
+word   &#x27;cost&#x27;            336742  0.200  +1.461  +0.292
+char   &#x27;text&#x27;            217564  0.162  +1.749  +0.283
+char   &#x27;tex&#x27;              50466  0.162  +1.731  +0.280
+</code></pre>
+<div dir="rtl">
+<ul>
+<li>جمع سهم 148 ستون برابر <code>+8.794</code> است و <code>intercept</code> برابر <code>-5.121</code>؛ نمره <code>+3.673</code> می‌شود و <code>sigmoid(3.673) = 0.975</code>. همان عدد <code>predict_proba</code> است. پس توضیح دقیق است، نه تقریبی.</li>
+<li>بزرگ‌ترین سهم از کلمه‌ی <code>to</code> می‌آید (<code>0.400 × 3.128 = +1.251</code>؛ مقدار 0.400 است چون کلمه‌ی <code>to</code> دو بار آمده). بعد <code>text</code> و <code>150p</code> و <code>18</code> و <code>cost</code>. به‌همین ترتیب می‌توانی به کاربر یا تیم پشتیبانی بگویی کدام کلمه‌ها پیام را «spam» کردند.</li>
+<li>این توضیح فقط برای مدل خطی ساده است و می‌گوید مدل چرا این نمره را داد، نه اینکه نمره درست است. وزن یک کلمه به کلمه‌های دیگر هم‌بسته با آن وابسته است (مثلاً کلمه‌ی <code>to</code> در حدود 63 درصد از spamهای این داده آمده و فقط در حدود 26 درصد از hamها، پس مدل به آن وزن مثبت داده، ولی <code>to</code> به‌تنهایی نشانه‌ی spam نیست)، پس آن را «علت واقعی» spam بودن نخوان.</li>
+</ul>
+</div>
+<div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s03-baseline" target="_blank" rel="noopener">خطِ پایه: قبل از هر مدلی</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="62-threshold-و-ناحیهی-review">6.2. threshold و ناحیه‌ی review</h3>
 </div>
 <div dir="rtl">
@@ -1575,7 +1673,7 @@ TunedThresholdClassifierCV (F0.5): best_threshold_=0.542 -&gt; test precision=0.
 <div dir="rtl">
 <ul>
 <li>در threshold برابر 0.5، precision برابر 0.982 و recall برابر 0.855 است. با بالا بردن threshold به 0.9، precision به 1.000 می‌رسد ولی recall به 0.664 می‌افتد.</li>
-<li><code>t_hi</code> را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 130 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر (<a href="09-model-lifecycle.html">فصل 9</a>: <a href="12-glossary.html#term-shadow-mode" class="term">shadow mode</a>).</li>
+<li><code>t_hi</code> را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 130 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر (<a href="09-model-lifecycle.html">فصل 9</a>: <a href="12-glossary.html#term-shadow-mode" class="term">shadow mode</a>، یعنی مدل جدید بی‌صدا کنار مدل فعال اجرا می‌شود و فقط جوابش ثبت می‌شود؛ بعد در <a href="08-calibration.html">فصل 8</a> و <a href="09-model-lifecycle.html">فصل 9</a> ادامه می‌دهیم).</li>
 <li>ناحیه‌ی review: 76 پیام از 1035 (حدود 7 درصد) به آدم می‌رسد. بقیه‌ی پیام‌ها، یعنی 92.7 درصد کل، خودکار تصمیم گرفته شد و فقط 7 خطا داشت. 17 spam واقعی داخل review بودند.</li>
 <li>ناحیه‌ی «ham خودکار» 5 spam را از دست داد. این حدود 3.8 درصد از 131 spam در test است و از هدف 1 درصد روی validation بیشتر است. دوباره همان نویز نمونه‌ی کوچک است.</li>
 <li><code>TunedThresholdClassifierCV</code> با معیار امتیازدهی (<a href="12-glossary.html#term-scorer" class="term">scorer</a>) از نوع F0.5 threshold برابر 0.542 پیدا کرد. در <code>F1</code>، precision و recall هم‌وزن‌اند؛ اما در <code>F0.5</code>، precision مهم‌تر از recall است (یعنی اشتباه گرفتن یک پیام عادی به‌جای spam بدتر از از دست دادن چند spam است). برای همین مدل برای رسیدن به precision بالاتر حاضر است کمی recall را فدا کند و threshold بالاتری انتخاب می‌کند. فرمول عمومی <code>Fβ = (1 + β²) · P · R / (β² · P + R)</code> است: با <code>β = 1</code> همان F1 می‌شود و با <code>β = 0.5</code> برابر <code>1.25 · P · R / (0.25 · P + R)</code> (مثلاً برای <code>P = 0.98</code> و <code>R = 0.84</code>، مقدار F1 برابر 0.905 و F0.5 برابر 0.948 است).</li>
@@ -1742,7 +1840,7 @@ test disagreements: 28 messages; examples:
 </div>
 <div dir="rtl">
 <ol>
-<li><strong>vocabulary را روی کل داده fit کردن</strong> (قبل از split). با <code>HashingVectorizer</code> این مشکل اصلاً وجود ندارد، چون vocabulary ندارد. با <code>TfidfVectorizer</code> وجود دارد. <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a> به هر n-gram وزنی می‌دهد که به کمیابی‌اش در کل داده بستگی دارد (n-gram کمیاب وزن بیشتری می‌گیرد). برای حساب این وزن باید کل داده را دید، و اگر test هم در آن باشد، اطلاعات test به آموزش نشت می‌کند.</li>
+<li><strong>vocabulary را روی کل داده fit کردن</strong> (قبل از split). با <code>HashingVectorizer</code> این مشکل اصلاً وجود ندارد، چون vocabulary ندارد. با <code>TfidfVectorizer</code> وجود دارد. <a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a> (در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> توضیح داده شده) به هر n-gram وزنی می‌دهد که به کمیابی‌اش در کل داده بستگی دارد (n-gram کمیاب وزن بیشتری می‌گیرد). برای حساب این وزن باید کل داده را دید، و اگر test هم در آن باشد، اطلاعات test به آموزش نشت می‌کند.</li>
 <li><strong>تنظیم threshold روی test.</strong></li>
 <li><strong>اعتماد به split رسمی</strong> بدون بررسی هم‌پوشانی. در بخش 5 دیدی که چقدر می‌تواند خراب باشد.</li>
 <li><strong>اشتباه گرفتن خروجی <code>predict_proba</code> با احتمال واقعی.</strong> ممکن است مدل بگوید «80٪ مطمئنم»، اما در عمل فقط 60٪ این پیش‌بینی‌ها درست باشد (به این می‌گویند <a href="12-glossary.html#term-calibration" class="term">calibrated</a> نبودن). خروجی <code>LogisticRegression</code> معمولاً خوب است ولی تضمینی نیست؛ و در <code>SGDClassifier</code> چندکلاسه احتمال‌ها از نتیجه‌ی one-vs-rest با یک نرمال‌سازی ساده ساخته می‌شوند و غالباً calibrated نیستند (با <code>class_weight</code> هم همین‌طور). در <a href="08-calibration.html">فصل 8</a> یاد می‌گیریم چطور این عددها را راست‌گو کنیم.</li>
@@ -1768,7 +1866,7 @@ test disagreements: 28 messages; examples:
 </div>
 </details>
 <div dir="rtl">
-<p><strong>تمرین 2.</strong> مدل SMS را با <code>partial_fit</code> و ده mini-batch (تکه‌های کوچکی از داده که یکی‌یکی به مدل داده می‌شوند) بیاموز و AP را بعد از batchهای 1، 5 و 10 ببین. این برای چه سناریویی به درد می‌خورد؟</p>
+<p><strong>تمرین 2.</strong> مدل SMS را با <code>partial_fit</code> و ده <a href="12-glossary.html#term-mini-batch" class="term">mini-batch</a> (تکه‌های کوچکی از داده که یکی‌یکی به مدل داده می‌شوند) بیاموز و AP را بعد از batchهای 1، 5 و 10 ببین. این برای چه سناریویی به درد می‌خورد؟</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
@@ -1805,7 +1903,7 @@ test disagreements: 28 messages; examples:
 <li>cross-validation و ساختن پیش‌بینی‌های <a href="12-glossary.html#term-out-of-fold" class="term">out-of-fold</a> (پیش‌بینی هر نمونه با مدلی که آن نمونه را ندیده). این‌طور همه‌ی داده برای انتخاب threshold استفاده می‌شود. <code>TunedThresholdClassifierCV</code> با <code>cv=5</code> همین کار را می‌کند.</li>
 <li>گزارش بازه‌ی اطمینان (confidence interval، یعنی یک بازه به‌جای یک عدد تنها) برای precision. مثلاً با <a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a>: چند صد بار از همین 20 نمونه‌ی validation <strong>با جایگذاری</strong> (یعنی هر نمونه را بعد از انتخاب دوباره برمی‌گردانی تا شاید تکراری هم انتخاب شود) یک مجموعه‌ی 20تایی جدید بساز، precision هرکدام را حساب کن و ببین عدد چقدر بالا و پایین می‌رود.</li>
 <li>هدف محافظه‌کارانه‌تر.</li>
-<li>اندازه‌گیری در production با shadow mode.</li>
+<li>اندازه‌گیری در production با shadow mode (اجرای بی‌صدای مدل جدید کنار مدل فعال و فقط ثبت جوابش؛ جزئیات در <a href="08-calibration.html">فصل 8</a> و <a href="09-model-lifecycle.html">فصل 9</a>).</li>
 </ol>
 </div>
 </details>
@@ -1948,7 +2046,7 @@ Exercise 4: char n-gram range vs macro-F1 (news titles, dev, 20k training titles
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="00a-python-for-data.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -72,7 +72,7 @@
 <blockquote>
 <p><strong>هدف:</strong> تا پایان این فصل بتوانی با پایتون یک فایل داده را بخوانی، فیلتر و گروه‌بندی کنی، با <a href="12-glossary.html#term-numpy" class="term">numpy</a> محاسبه‌ی برداری انجام بدهی و یک نمودار بکشی. فرض می‌کنیم برنامه‌نویسی را خوب بلدی ولی با ابزارهای داده در پایتون آشنا نیستی.</p>
 </blockquote>
-<p><a href="00-setup.html">فصل قبل: راه‌اندازی</a> · <a href="index.html">فهرست دوره</a> · فصل بعد: <a href="01-stats-ml-fundamentals.html">فصل 1، آمار و مبانی ML</a></p>
+<p><a href="00-setup.html">فصل قبل: راه‌اندازی</a> · <a href="index.html">فهرست دوره</a> · فصل بعد: <a href="00b-helpers-and-files.html">فصل 0b، توابع کمکی و فایل‌های مشترک</a></p>
 </div>
 <hr>
 <div dir="rtl">
@@ -457,7 +457,7 @@ stop=0.801: 11 values, last 0.8 | raw last value: 0.7999999999999998 | == 0.8: F
 ddof=1:  sqrt(8 / 2) = 2.0
 </code></pre>
 <div dir="rtl">
-<p>تله این است که پیش‌فرض‌ها فرق دارند: <code>np.std</code> و <code>a.std()</code> در numpy با <code>ddof=0</code> کار می‌کنند، ولی <code>Series.std()</code> در pandas و <code>.std()</code> در polars با <code>ddof=1</code>. برای داده‌ی کم (چند ده تا) فرق محسوس است؛ برای هزاران نمونه ناچیز. هر وقت دو کتابخانه را مقایسه می‌کنی، <code>ddof</code> را صریح بنویس.</p>
+<p>تله این است که پیش‌فرض‌ها فرق دارند: <code>np.std</code> و <code>a.std()</code> در numpy با <code>ddof=0</code> کار می‌کنند، ولی <code>Series.std()</code> در pandas (<code>Series</code> یک ستون جدول pandas است، بخش 4) و <code>.std()</code> در polars با <code>ddof=1</code>. برای داده‌ی کم (چند ده تا) فرق محسوس است؛ برای هزاران نمونه ناچیز. هر وقت دو کتابخانه را مقایسه می‌کنی، <code>ddof</code> را صریح بنویس.</p>
 <ul>
 <li><strong>sklearn ماتریس دوبعدی می‌خواهد.</strong> ورودی <code>X</code> باید شکل <code class="fa">(تعداد نمونه، تعداد ویژگی)</code> داشته باشد. اگر فقط یک ویژگی داری و آرایه‌ات <code>(3,)</code> است، <code>v[:, None]</code> یک محور تازه اضافه می‌کند و آن را <code>(3, 1)</code> می‌کند (معادل <code>v.reshape(-1, 1)</code> که <code>-1</code> یعنی «این بُعد را خودت حساب کن»، و در TypeScript مثل <code>v.map(x =&gt; [x])</code>). <code>:</code> یعنی «همه‌ی عنصرها» و <code>None</code> یعنی «یک محور جدید با اندازه‌ی 1». برای یک نمونه‌ی تنها هم <code>x.reshape(1, -1)</code> بنویس.</li>
 <li><strong><code>predict_proba(X)[:, 1]</code>.</strong> این متد در sklearn برای هر ردیف یک ردیف احتمال برمی‌گرداند، یک ستون برای هر کلاس به ترتیب <code>clf.classes_</code>؛ پس شکلش <code>(n, 2)</code> است و <code>[:, 1]</code> یعنی «همه‌ی ردیف‌ها، فقط ستون دوم»، یعنی احتمال کلاس 1 (مثلاً «مثبت»). مثال کوچک با 4 ردیف و یک ویژگی: <code>X</code> برابر 1، 2، 3 و 4 است و برچسب دو ردیف اول 0 و دو ردیف آخر 1 است. خروجی زیر خروجی واقعی همین کد است:</li>
@@ -785,7 +785,8 @@ shape: (2, 2)
 <li><strong><code>&amp;</code> و <code>|</code> و <code>~</code> به‌جای <code>and</code> و <code>or</code> و <code>not</code>، و پرانتز اجباری.</strong> <code>and</code> فقط با یک مقدار True/False کار می‌کند، ولی <code>pdf[&quot;label&quot;] == 0</code> یک ستون کامل True/False است؛ برای همین <code>and</code> خطای «The truth value of a Series is ambiguous» می‌دهد (در خروجی بالا می‌بینی). عملگرهای ستونی <code>&amp;</code> (و)، <code>|</code> (یا) و <code>~</code> (نقیض) هستند و در polars هم همین‌طورند. هر مقایسه را باید در پرانتز بگذاری، چون <code>&amp;</code> در اولویت از <code>==</code> و <code>&gt;</code> قوی‌تر است: بدون پرانتز <code>pdf[&quot;label&quot;] == 0 &amp; pdf[&quot;n_chars&quot;] &gt; 300</code> اول <code>0 &amp; pdf[&quot;n_chars&quot;]</code> را حساب می‌کند و خطا یا نتیجه‌ی غلط می‌دهد. <code>~</code> را هم روی کل عبارتِ پرانتزدار بگذار: <code class="fa">~((شرط1) &amp; (شرط2))</code>.</li>
 <li><strong>قبل از پنجره‌ی متحرک، داده را بر اساس زمان مرتب کن.</strong> <code>rolling(7)</code> در pandas و <code>rolling_mean(window_size=7)</code> در polars فقط «هفت ردیف قبلی» را می‌بینند، نه «هفت روز قبلی»؛ اگر ردیف‌ها بر اساس زمان مرتب نباشند، بی‌صدا نتیجه‌ی بی‌معنا می‌دهند. polars در <code>group_by_dynamic</code> هم داده‌ی نامرتب را قبول نمی‌کند و خطای «is not sorted» می‌دهد (pandas در <code>resample</code> خودش مرتب می‌کند). در اسکریپت قبل از این‌ها <code>.sort(&quot;dteday&quot;)</code> زدیم؛ تو هم داده‌ی خودت را اول با <code>sort_index()</code> (pandas) یا <code>.sort(&quot;<bdi>ستون زمان</bdi>&quot;)</code> (polars) مرتب کن.</li>
 <li>میانه‌ی طول نظرهای منفی (96 کاراکتر) از نظرهای مثبت (71) بیشتر است. به نظر می‌رسد آدم‌ها وقتی ناراضی‌اند بیشتر می‌نویسند. چنین عددی را که از روی داده می‌سازیم و ممکن است به پیش‌بینی کمک کند «<a href="12-glossary.html#term-feature" class="term">ویژگی</a>» (feature) می‌نامیم. در فصل‌های بعد با آن کار می‌کنیم.</li>
-<li><code>import common</code> ماژول کمکی <code>code/common.py</code> است. فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند. <code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است. تابع <code>common.out_dir()</code> پوشه‌ی <code>outputs/</code> (خروجی‌های موقت که در git نیستند) را برمی‌گرداند و اگر نبود می‌سازد.</li>
+<li><code>import common</code> ماژول کمکی <code>code/common.py</code> است (ساخت کامل آن در <a href="00b-helpers-and-files.html#common-py">فصل 0b</a>). <code>common.dataset_file(<bdi>نام، فایل</bdi>)</code> مسیر فایل را در <code>data/</code> پیدا می‌کند و اگر نبود دانلود می‌کند. <code>sys.stdout.reconfigure</code> هم برای چاپ درست فارسی در ویندوز است. تابع <code>common.out_dir()</code> پوشه‌ی <code>outputs/</code> (خروجی‌های موقت که در git نیستند) را برمی‌گرداند و اگر نبود می‌سازد.</li>
+<li><code>.alias(&quot;n&quot;)</code> در polars نام ستون نتیجه را می‌گذارد و <code>with_columns</code> ستون‌های تازه را به جدول اضافه می‌کند. <code>roll7.loc[&quot;2011-01-08&quot;]</code> در pandas یعنی «ردیفی که برچسب ایندکسش این تاریخ است».</li>
 <li>ستون <code>label_name</code> با <code>map(LABELS)</code> از روی عدد برچسب ساخته شد. <code>agg(n=(&quot;text&quot;, &quot;size&quot;), ...)</code> یعنی «برای هر گروه، تعداد ردیف‌های ستون text را با نام <code>n</code> بده». در polars <code>pl.len()</code> همان شمارش است و نوع <code>u32</code> یعنی عدد صحیح بدون علامت.</li>
 <li>در join، <code>how=&quot;left&quot;</code> یعنی همه‌ی ردیف‌های جدول چپ می‌مانند و وزن مطابق <code>label_name</code> کنارشان می‌آید. مجموع وزن‌ها: فقط برچسب خنثی وزن 2 دارد و بقیه وزن 1، پس <code>10206 + 9587 + 2 * 8809 = 37411</code>.</li>
 <li>در بخش گمشده‌ها، میانه‌ی <code class="fa">3، 1، 5</code> برابر 3 است. برای همین هر دو جای خالی با 3 پر شدند.</li>
@@ -942,7 +943,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 </details>
 <div dir="rtl">
-<p><strong>تمرین 3.</strong> با polars حساب کن چند درصد نظرها در هر برچسب شامل <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> هستند. نیم‌فاصله یا ZWNJ نویسه‌ای نامرئی با کد <code>U+200C</code> است، مثل میان «می» و «شود» در «می‌شود». چرا این برای متن فارسی مهم است؟</p>
+<p><strong>تمرین 3.</strong> با polars حساب کن چند درصد نظرها در هر برچسب شامل <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> هستند (راهنما: <code>pl.col(&quot;text&quot;).str.contains(&quot;\u200c&quot;)</code> برای هر نظر True یا False می‌دهد و میانگین ستون True/False همان سهم است؛ با <code>group_by(&quot;label&quot;)</code> و <code>.agg(...)</code> برای هر برچسب جدا بگیر). نیم‌فاصله یا ZWNJ نویسه‌ای نامرئی با کد <code>U+200C</code> است، مثل میان «می» و «شود» در «می‌شود». چرا این برای متن فارسی مهم است؟</p>
 </div>
 <details>
 <summary dir="rtl">راه‌حل</summary>
@@ -953,7 +954,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 <hr>
 <div dir="rtl">
 <blockquote>
-<p><strong>قدم بعد:</strong> حالا ابزارهای پایتون (<code>numpy</code>، <code>pandas</code> و <code>matplotlib</code>) دستت آمده است. در <a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a> با همین ابزارها، آمار، احتمال، <code>split</code> و معیارهای ارزیابی را از پایه و با مثال واقعی یاد می‌گیری.</p>
+<p><strong>قدم بعد:</strong> حالا ابزارهای پایتون (<code>numpy</code>، <code>pandas</code> و <code>matplotlib</code>) دستت آمده است. اگر هنوز نخوانده‌ای، بخش‌های 1 تا 3 <a href="00b-helpers-and-files.html">فصل 0b</a> توضیح می‌دهد <code>common.py</code> چطور ساخته شده. بعد در <a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a> با همین ابزارها، آمار، احتمال، <code>split</code> و معیارهای ارزیابی را از پایه و با مثال واقعی یاد می‌گیری.</p>
 </blockquote>
 <p><a id="sec-8"></a></p>
 <h2 id="منابع">منابع</h2>
@@ -1001,7 +1002,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

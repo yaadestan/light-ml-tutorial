@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="12-glossary.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -122,6 +122,13 @@
 <p>مثال: «اگر PSI هفتگی دو هفته‌ی پشت‌سرهم از 0.1 بالاتر رفت، به تیم پیام بده.»</p>
 <p>آموزش کامل: <a href="04-anomaly-detection.html#alert-recall">alert، false alert و recall</a></p>
 </div>
+<p><a id="term-annotator-agreement"></a></p>
+<h3 id="annotator-agreement">annotator agreement</h3>
+<div dir="rtl">
+<p>میزان توافق چند نفر که یک مجموعه نمونه را مستقل از هم برچسب می‌زنند. اگر خود آدم‌ها با هم موافق نباشند، سقف کیفیت هر مدل هم پایین است. ساده‌ترین شکل درصد توافق خام است؛ بهتر است با <a href="#term-cohens-kappa">Cohen's kappa</a> برای اثر شانس تصحیح شود.</p>
+<p>مثال: از 100 نظر، 90 تا را هر دو نفر یکسان برچسب زدند: توافق خام 90٪. آن 10 اختلاف را نگاه کن؛ معمولاً نمونه‌های مبهم‌اند و باید قاعده‌ی برچسب‌زنی روشن‌تر شود.</p>
+<p>آموزش کامل: <a href="project/02-labels-and-leakage.html#ambiguous-labels">برچسب‌های مبهم</a></p>
+</div>
 <p><a id="term-anomaly-detection"></a></p>
 <h3 id="anomaly-detection">anomaly detection</h3>
 <div dir="rtl">
@@ -158,6 +165,13 @@
 <p>مثال: اگر برنامه وسط نوشتن cache قطع شود، فایل موقت می‌ماند و cache قبلی سالم است؛ خواننده یا نسخه‌ی کامل قدیم را می‌بیند یا نسخه‌ی کامل جدید را.</p>
 <p>چرا مهم است: بدون آن، یک crash فایل نیمه‌نوشته می‌سازد که اجرای بعدی بی‌صدا از آن می‌خواند.</p>
 <p>آموزش کامل: <a href="09-model-lifecycle.html#versioning">نسخه‌بندی و registry</a></p>
+</div>
+<p><a id="term-autocorrelation"></a></p>
+<h3 id="autocorrelation">autocorrelation</h3>
+<div dir="rtl">
+<p>همبستگی یک سری زمانی با خودش در گذشته: مقدار الان چقدر شبیه مقدار k گام قبل (lag k) است. عددی بین 1- و 1 است.</p>
+<p>مثال: در ترافیک ساعتی، همبستگی با 24 ساعت قبل حدود 0.9 است؛ یعنی الگوی روزانه هست و ساختن <a href="#term-lag">lag feature</a> با فاصله‌ی 24 مفید است.</p>
+<p>آموزش کامل: <a href="05-forecasting.html#autocorrelation">خودهمبستگی و ایستایی</a></p>
 </div>
 <p><a id="letter-b"></a></p>
 <h2 id="b">B</h2>
@@ -329,6 +343,14 @@
 <p>مثال: 1000 نام نوشته‌شده‌ی فروشگاه را بدون هیچ برچسبی به چند گروه تقسیم می‌کنیم که هر گروه یک فروشگاه است.</p>
 <p>آموزش کامل: <a href="03-fuzzy-matching.html#dedupe-clustering">گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</a></p>
 </div>
+<p><a id="term-cohens-kappa"></a></p>
+<h3 id="cohens-kappa">Cohen's kappa</h3>
+<div dir="rtl">
+<p>معیار توافق دو برچسب‌زن که اثر شانس را کم می‌کند: <code>kappa = (po - pe) / (1 - pe)</code>؛ po سهم توافق واقعی و pe سهم توافقی است که تنها از روی شانس انتظار می‌رفت. 1 یعنی توافق کامل و 0 یعنی در حد شانس.</p>
+<p>مثال: دو نفر 100 نظر را برچسب می‌زنند و در 90 تا موافق‌اند (po = 0.9). اگر دو کلاس نصف‌نصف باشند، pe = 0.5 و kappa = (0.9 - 0.5) / 0.5 = 0.8.</p>
+<p>مرتبط: <a href="#term-annotator-agreement">annotator agreement</a>، <a href="#term-label-noise">label noise</a></p>
+<p>آموزش کامل: <a href="project/02-labels-and-leakage.html#ambiguous-labels">برچسب‌های مبهم</a></p>
+</div>
 <p><a id="term-compare-and-set"></a></p>
 <h3 id="compare-and-set">compare-and-set</h3>
 <div dir="rtl">
@@ -393,14 +415,23 @@
 <p>مثال: false alarm هزینه‌ی 1 و شکایت از دست‌رفته هزینه‌ی 8 دارد؛ پس اشتباه دوم 8 برابر بدتر است و threshold از 0.5 پایین‌تر می‌آید (با احتمال‌های راست، <code>1/9 ≈ 0.11</code>).</p>
 <p>آموزش کامل: <a href="project/04-threshold-and-calibration.html#concepts">مفاهیم این فصل</a></p>
 </div>
+<p><a id="term-covariate-shift"></a></p>
+<h3 id="covariate-shift">covariate shift</h3>
+<div dir="rtl">
+<p>تغییر توزیع ورودی‌ها (ویژگی‌ها) بین زمان آموزش و زمان استفاده، در حالی که رابطه‌ی ورودی با جواب درست عوض نشده است؛ شکلی از <a href="#term-data-drift">data drift</a>.</p>
+<p>مثال: مدل با عنوان‌های خبری آموزش دیده، ولی بعداً بیشتر ورودی‌ها کامنت‌های کوتاه است؛ هر کامنت را هنوز می‌شود درست برچسب زد، فقط نوع ورودی‌ها فرق کرده است.</p>
+<p>آموزش کامل: <a href="09-model-lifecycle.html#drift">مانیتورینگ drift</a></p>
+</div>
 <p><a id="term-coverage"></a></p>
 <h3 id="coverage">coverage</h3>
 <div dir="rtl">
-<p>درصد دفعاتی که مقدار واقعی داخل بازه‌ی پیش‌بینی می‌افتد. بازه‌ی 80 درصدی باید حدود 80 درصد پوشش بدهد.</p>
-<p>معنای دوم (در طبقه‌بندی با abstain): سهمی از نمونه‌ها که مدل خودش جواب داده و به آدم نفرستاده است. با بالا بردن threshold، coverage کم و accuracy روی جواب‌ها زیاد می‌شود.</p>
-<p>مثال: threshold برابر 0.75 یعنی 4 از 10 عنوان خودکار جواب می‌گیرند: coverage = 0.40.</p>
-<p>آموزش کامل برای معنای دوم: <a href="02-text-classification.html">abstain و threshold</a></p>
-<p>آموزش کامل: <a href="05-forecasting.html#prediction-intervals">بازه‌ی پیش‌بینی و پوشش واقعی</a></p>
+<p>این واژه دو معنای جدا دارد؛ هنگام خواندن مشخص کن کدام است.</p>
+<p><strong>پوشش بازه (interval coverage):</strong> درصد دفعاتی که مقدار واقعی داخل <a href="#term-prediction-interval">بازه‌ی پیش‌بینی</a> می‌افتد. بازه‌ی 80 درصدی باید حدود 80 درصد پوشش بدهد.</p>
+<p><strong>پوشش پاسخ (abstain coverage):</strong> در طبقه‌بندی با <a href="#term-abstain">abstain</a>، سهمی از نمونه‌ها که مدل خودش جواب داده و به آدم نفرستاده است. با بالا بردن threshold، coverage کم و accuracy روی جواب‌ها زیاد می‌شود.</p>
+<p>مثال بازه: از 100 مقدار واقعی، 78 تا داخل بازه‌ی 80 درصدی افتاد: coverage = 0.78.</p>
+<p>مثال abstain: threshold برابر 0.75 یعنی 4 از 10 عنوان خودکار جواب می‌گیرند: coverage = 0.40.</p>
+<p>آموزش کامل برای پوشش بازه: <a href="05-forecasting.html#prediction-intervals">بازه‌ی پیش‌بینی و پوشش واقعی</a></p>
+<p>آموزش کامل برای پوشش abstain: <a href="02-text-classification.html#threshold-abstain">abstain و threshold</a></p>
 </div>
 <p><a id="term-cross-validation"></a></p>
 <h3 id="cross-validation">cross-validation</h3>
@@ -945,6 +976,13 @@
 <p>مثال: نظر «کیک سفت و مونده بود» با امتیاز 6 برچسب «راضی» می‌گیرد، با اینکه شکایت است (چالش 2 پروژه).</p>
 <p>آموزش کامل: <a href="project/02-labels-and-leakage.html#ambiguous-labels">E — برچسب‌های مبهم</a></p>
 </div>
+<p><a id="term-label-shift"></a></p>
+<h3 id="label-shift">label shift</h3>
+<div dir="rtl">
+<p>تغییر سهم کلاس‌ها (نرخ پایه) بین زمان آموزش و زمان استفاده، در حالی که ظاهر هر کلاس عوض نشده است. با <a href="#term-concept-drift">concept drift</a> فرق دارد که در آن خودِ رابطه‌ی ورودی و برچسب تغییر می‌کند.</p>
+<p>مثال: هنگام آموزش 5٪ نظرها منفی بودند و بعد از یک خرابی 30٪ منفی شدند؛ هر نظر منفی مثل قبل است، فقط بیشترند. <a href="#term-threshold">threshold</a> و precision که با <a href="#term-base-rate">base rate</a> قدیمی تنظیم شده بود دیگر درست نیست.</p>
+<p>آموزش کامل: <a href="09-model-lifecycle.html#drift">مانیتورینگ drift</a></p>
+</div>
 <p><a id="term-lag"></a></p>
 <h3 id="lag-lag-feature">lag (lag feature)</h3>
 <div dir="rtl">
@@ -965,6 +1003,13 @@
 <p>اجرای تنبل: ابزار اول فقط «برنامه‌ی کار» را می‌سازد و وقتی نتیجه را بخواهی، یک‌جا و بهینه اجرا می‌کند (در polars).</p>
 <p>مثال: <code>scan_parquet</code> فایل را نمی‌خواند؛ <code>.collect()</code> می‌خواند.</p>
 <p>آموزش کامل: <a href="00a-python-for-data.html#dataframe">DataFrame</a></p>
+</div>
+<p><a id="term-lbfgs"></a></p>
+<h3 id="lbfgs--l-bfgs">lbfgs / L-BFGS</h3>
+<div dir="rtl">
+<p>الگوریتم عددی پیش‌فرض <code>LogisticRegression</code> در sklearn برای پیدا کردن وزن‌ها. از شیب و تخمینی از انحنای <a href="#term-loss-function">تابع زیان</a> استفاده می‌کند و با حافظه‌ی کم روی داده‌ی متوسط سریع همگرا می‌شود.</p>
+<p>مثال: <code>LogisticRegression(solver=&quot;lbfgs&quot;, max_iter=1000)</code>. اگر هشدار ConvergenceWarning دیدی، <code>max_iter</code> را بالا ببر یا ویژگی‌ها را مقیاس‌دهی کن.</p>
+<p>آموزش کامل: <a href="02-text-classification.html#linear-model">مدل خطی و sigmoid</a></p>
 </div>
 <p><a id="term-leakage"></a></p>
 <h3 id="leakage">leakage</h3>
@@ -1088,7 +1133,8 @@
 <p>مثال: با MAPIE می‌شود برای پیش‌بینی PM2.5 بازه‌ی 80٪ ساخت و پوشش واقعی آن را سنجید.</p>
 <p>آموزش کامل: <a href="05-forecasting.html#enbpi">MAPIE و EnbPI</a></p>
 </div>
-<p><a id="term-mase"></a></p>
+<p><a id="term-mase"></a>
+<a id="term-wape"></a></p>
 <h3 id="mase--wape">MASE / WAPE</h3>
 <div dir="rtl">
 <p>خطا نسبت به baseline (MASE) یا نسبت به مجموع مقدارهای واقعی (WAPE)؛ برای مقایسه‌ی سری‌های هم‌مقیاس‌نشده مفیدند.</p>
@@ -1122,6 +1168,13 @@
 <p>عضوی از خوشه که مجموع فاصله‌اش تا بقیه‌ی اعضا کمترین است؛ نماینده‌ی طبیعی خوشه برای نام canonical.</p>
 <p>مثال: در خوشه‌ی {الف، ب، ج}، اگر مجموع فاصله‌ی «ب» تا بقیه از همه کمتر باشد، «ب» medoid است.</p>
 <p>آموزش کامل: <a href="03-fuzzy-matching.html#dedupe-clustering">گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)</a></p>
+</div>
+<p><a id="term-mini-batch"></a></p>
+<h3 id="mini-batch">mini-batch</h3>
+<div dir="rtl">
+<p>دسته‌ی کوچکی از نمونه‌ها (مثلاً 10,000 ردیف) که مدل در یک گام به‌روزرسانی می‌بیند؛ حدِ وسط «یک نمونه در هر گام» و «کل داده در هر گام». همان چیزی است که به <code>partial_fit</code> می‌دهیم.</p>
+<p>مثال: 5 میلیون ردیف با دسته‌های 10,000 تایی می‌شود 500 دسته؛ هر دسته وزن‌های <a href="#term-sgd">SGDClassifier</a> را کمی جابه‌جا می‌کند و کل داده هیچ‌وقت یک‌جا در حافظه نمی‌آید. مرتبط: <a href="#term-online-learning">online learning</a></p>
+<p>آموزش کامل: <a href="02-text-classification.html#linear-model">مدل خطی و sigmoid</a></p>
 </div>
 <p><a id="term-mlops"></a></p>
 <h3 id="mlops">MLOps</h3>
@@ -1551,6 +1604,13 @@
 <p>رگرسیون خطی با <a href="#term-regularization">regularization</a> از نوع L2 (جریمه‌ی مجموع مربع وزن‌ها) که وزن‌ها را کوچک نگه می‌دارد تا مدل به یک ویژگی خاص بیش‌ازحد وابسته نشود و overfit نکند.</p>
 <p>آموزش کامل: <a href="05-forecasting.html#ridge-light">یک مدل سبک: ridge روی ویژگی‌های تقویمی و سطح اخیر</a></p>
 </div>
+<p><a id="term-river"></a></p>
+<h3 id="river">river</h3>
+<div dir="rtl">
+<p>کتابخانه‌ی پایتون برای <a href="#term-online-learning">online learning</a>: مدل را با هر نمونه‌ی تازه به‌روز می‌کند و لازم نیست همه‌ی داده یک‌جا در حافظه باشد. آشکارساز drift مثل <a href="#term-adwin">ADWIN</a> هم دارد.</p>
+<p>مثال: برای هر نظر تازه اول پیش‌بینی می‌کنیم، و وقتی برچسب رسید، مدل را با همان یک نمونه به‌روز می‌کنیم.</p>
+<p>آموزش کامل: <a href="09-model-lifecycle.html#drift">مانیتورینگ drift</a></p>
+</div>
 <p><a id="term-robust"></a></p>
 <h3 id="robust-statistics">robust statistics</h3>
 <div dir="rtl">
@@ -1674,6 +1734,13 @@
 <p>چرا مهم است: در داده‌ی چوله «معمولی» را با میانه توصیف کن و برای مقیاس از MAD/IQR استفاده کن؛ اغلب log گرفتن هم توزیع را متقارن‌تر می‌کند.</p>
 <p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#distributions">توزیع‌ها و histogram</a></p>
 </div>
+<p><a id="term-smape"></a></p>
+<h3 id="smape">sMAPE</h3>
+<div dir="rtl">
+<p>نسخه‌ی متقارن MAPE: خطای مطلق را به میانگین اندازه‌ی مقدار واقعی و پیش‌بینی تقسیم می‌کند: <code class="fa">|پیش‌بینی - واقعی| / ((|واقعی| + |پیش‌بینی|) / 2)</code>. وقتی مقدار واقعی صفر یا نزدیک صفر است، کمتر از MAPE منفجر می‌شود (اگر هر دو صفر باشند هنوز تعریف‌نشده است).</p>
+<p>مثال: مقدارهای واقعی 12 و 17 و پیش‌بینی‌های 10 و 20: <code>2/11 ≈ 0.18</code> و <code>3/18.5 ≈ 0.16</code>؛ میانگین sMAPE حدود 17٪.</p>
+<p>آموزش کامل: <a href="01-stats-ml-fundamentals.html#regression-metrics">خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE</a></p>
+</div>
 <p><a id="term-softmax"></a></p>
 <h3 id="softmax">softmax</h3>
 <div dir="rtl">
@@ -1715,6 +1782,13 @@
 <p>ابزاری که از داده چیزی یاد نمی‌گیرد و نتیجه‌اش فقط به ورودی بستگی دارد.</p>
 <p>مثال: <code>HashingVectorizer</code> همیشه یک متن را به یک بردار می‌برد.</p>
 <p>آموزش کامل: <a href="02-text-classification.html#normalize-fa">نرمال‌سازی متن فارسی</a> (نکته‌هایی درباره‌ی <code>HashingVectorizer</code>)</p>
+</div>
+<p><a id="term-stationarity"></a></p>
+<h3 id="stationarity">stationarity</h3>
+<div dir="rtl">
+<p>سری زمانی ایستا یعنی میانگین، پراکندگی و الگوی <a href="#term-autocorrelation">autocorrelation</a> آن در طول زمان تقریباً ثابت بماند (بدون روند یا تغییر فصل بلندمدت). بسیاری از روش‌های آماری فرض می‌کنند سری ایستاست؛ اگر نیست، معمولاً با تفاضل‌گیری (مقدار امروز منهای دیروز) یا حذف روند و فصل آن را ایستا می‌کنیم.</p>
+<p>مثال: فروشی که هر روز 10 واحد بیشتر می‌شود ایستا نیست، ولی تفاضل روزانه‌اش همیشه 10 است: ثابت.</p>
+<p>آموزش کامل: <a href="05-forecasting.html#autocorrelation">خودهمبستگی و ایستایی</a></p>
 </div>
 <p><a id="term-stratified"></a></p>
 <h3 id="stratified">stratified</h3>
@@ -1788,6 +1862,13 @@
 <p>دنباله‌ای از مقدارها که به ترتیب زمان ثبت شده‌اند.</p>
 <p>مثال: PM2.5 روزانه‌ی تهران: یک عدد برای هر روز، به ترتیب تاریخ.</p>
 <p>آموزش کامل: <a href="05-forecasting.html#forecast-baseline">پیش‌بینی یعنی چه، و چرا اول baseline؟</a></p>
+</div>
+<p><a id="term-time-zone"></a></p>
+<h3 id="time-zone--dst">time zone / DST</h3>
+<div dir="rtl">
+<p>منطقه‌ی زمانی (time zone) مشخص می‌کند یک لحظه‌ی واحد روی ساعت دیواری چه عددی است. DST (ساعت تابستانی) یعنی در بخشی از سال ساعت یک ساعت جلو می‌رود؛ پس یک روز 23 ساعت و روز دیگر 25 ساعت می‌شود و یک ساعت ممکن است هیچ‌وقت یا دو بار وجود داشته باشد. راه امن: زمان را به UTC ذخیره کن و فقط هنگام نمایش یا گروه‌بندی روزانه به منطقه‌ی زمانی تبدیل کن.</p>
+<p>مثال: در روز شروع DST ساعت 2 تا 3 بامداد وجود ندارد؛ داده‌ی ساعتی آن روز 23 ردیف دارد و گروه‌بندی روزانه بدون توجه به منطقه‌ی زمانی ردیف‌ها را به روز اشتباه می‌برد.</p>
+<p>آموزش کامل: <a href="04-anomaly-detection.html#timezone-dst">تاریخ، منطقه‌ی زمانی و DST</a></p>
 </div>
 <p><a id="term-token"></a>
 <a id="term-tokenize"></a></p>
@@ -1954,6 +2035,7 @@
 <p><a id="term-fa-ablation"></a><strong>آزمون حذف اجزا</strong>: ← <bdi><a href="#term-ablation">ablation</a></bdi></p>
 <p><a id="term-fa-ks-test"></a><strong>آزمون کولموگروف-اسمیرنوف</strong>: ← <bdi><a href="#term-ks-test">KS test</a></bdi></p>
 <p><a id="term-fa-astane"></a><strong>آستانه</strong>: ← <bdi><a href="#term-threshold">threshold</a></bdi></p>
+<p><a id="term-fa-tuned-threshold"></a><strong>آستانه‌ی تنظیم‌شده</strong>: ← <bdi><a href="#term-tuned-threshold">TunedThresholdClassifierCV</a></bdi></p>
 <p><a id="term-fa-estenbat"></a><strong>استنتاج</strong>: ← <bdi><a href="#term-inference">inference</a></bdi></p>
 <p><a id="term-fa-detector"></a><strong>آشکارساز</strong>: ← <bdi><a href="#term-detector">detector</a></bdi></p>
 <p><a id="term-fa-pii"></a><strong>اطلاعات شناسایی شخصی</strong>: ← <bdi><a href="#term-pii">PII</a></bdi></p>
@@ -1968,8 +2050,9 @@
 <p><a id="term-fa-amoozesh-dobare"></a><strong>آموزش دوباره</strong>: ← <bdi><a href="#term-retrain">retraining</a></bdi></p>
 <p><a id="term-fa-enheraf-meyar"></a><strong>انحراف معیار</strong>: ← <bdi><a href="#term-standard-deviation">variance / standard deviation</a></bdi></p>
 <p><a id="term-fa-triage"></a><strong>اولویت‌بندی</strong>: ← <bdi><a href="#term-triage">triage</a></bdi></p>
+<p><a id="term-fa-stationarity"></a><strong>ایستایی</strong>: ← <bdi><a href="#term-stationarity">stationarity</a></bdi></p>
 <p><a id="term-fa-bazgasht"></a><strong>بازگشت به نسخه‌ی قبل</strong>: ← <bdi><a href="#term-promotion">promotion / rollback</a></bdi></p>
-<p><a id="term-fa-bazeh-etminan"></a><strong>بازه‌ی اطمینان</strong>: ← <bdi><a href="#term-bootstrap">bootstrap</a></bdi></p>
+<p><a id="term-fa-bazeh-etminan"></a><strong>بازه‌ی اطمینان</strong>: ← <bdi><a href="#term-confidence-interval">confidence interval</a></bdi></p>
 <p><a id="term-fa-bazeh"></a><strong>بازه‌ی پیش‌بینی</strong>: ← <bdi><a href="#term-prediction-interval">prediction interval</a></bdi></p>
 <p><a id="term-fa-residual"></a><strong>باقی‌مانده</strong>: ← <bdi><a href="#term-residual">residual</a></bdi></p>
 <p><a id="term-fa-stateless"></a><strong>بدون حالت</strong>: ← <bdi><a href="#term-stateless">stateless</a></bdi></p>
@@ -1985,13 +2068,16 @@
 <p><a id="term-fa-bootstrap-2"></a><strong>بوت‌استرپ</strong>: ← <bdi><a href="#term-bootstrap">bootstrap</a></bdi></p>
 <p><a id="term-fa-bish-barazesh"></a><strong>بیش‌برازش</strong>: ← <bdi><a href="#term-overfitting">overfitting / underfitting</a></bdi></p>
 <p><a id="term-fa-parametr"></a><strong>پارامتر</strong>: ← <bdi><a href="#term-parameter">parameter</a></bdi></p>
+<p><a id="term-fa-broadcasting"></a><strong>پخش‌شدن</strong>: ← <bdi><a href="#term-broadcasting">broadcasting</a></bdi></p>
 <p><a id="term-fa-overdispersion"></a><strong>پراکندگی بیش‌ازحد</strong>: ← <bdi><a href="#term-overdispersion">overdispersion</a></bdi></p>
 <p><a id="term-fa-masking"></a><strong>پوشاندن</strong>: ← <bdi><a href="#term-masking">masking</a></bdi></p>
 <p><a id="term-fa-pooshesh"></a><strong>پوشش</strong>: ← <bdi><a href="#term-coverage">coverage</a></bdi></p>
 <p><a id="term-fa-naive"></a><strong>پیش‌بینی ساده</strong>: ← <bdi><a href="#term-naive">naive / seasonal naive</a></bdi></p>
+<p><a id="term-fa-conformal"></a><strong>پیش‌بینی همدیس</strong>: ← <bdi><a href="#term-conformal">conformal prediction</a></bdi></p>
 <p><a id="term-fa-walk-forward"></a><strong>پیش‌روی زمانی</strong>: ← <bdi><a href="#term-walk-forward">walk-forward</a></bdi></p>
 <p><a id="term-fa-join"></a><strong>پیوند جدول‌ها</strong>: ← <bdi><a href="#term-join">join</a></bdi></p>
 <p><a id="term-fa-linkage"></a><strong>پیوند خوشه‌ای</strong>: ← <bdi><a href="#term-linkage">linkage / average linkage</a></bdi></p>
+<p><a id="term-fa-loss-function"></a><strong>تابع زیان</strong>: ← <bdi><a href="#term-loss-function">loss function</a></bdi></p>
 <p><a id="term-fa-taakhir"></a><strong>تأخیر</strong>: ← <bdi><a href="#term-latency">latency</a></bdi></p>
 <p><a id="term-fa-label-delay"></a><strong>تأخیر برچسب</strong>: ← <bdi><a href="#term-label-delay">label delay</a></bdi></p>
 <p><a id="term-fa-cutoff"></a><strong>تاریخ برش</strong>: ← <bdi><a href="#term-cutoff">cutoff</a></bdi></p>
@@ -2012,6 +2098,7 @@
 <p><a id="term-fa-toleranse"></a><strong>تلورانس</strong>: ← <bdi><a href="#term-tolerance">tolerance</a></bdi></p>
 <p><a id="term-fa-fine-tuning"></a><strong>تنظیم دقیق</strong>: ← <bdi><a href="#term-fine-tuning">fine-tuning</a></bdi></p>
 <p><a id="term-fa-sparse"></a><strong>تُنُک</strong>: ← <bdi><a href="#term-sparse">sparse</a></bdi></p>
+<p><a id="term-fa-annotator-agreement"></a><strong>توافق برچسب‌زن‌ها</strong>: ← <bdi><a href="#term-annotator-agreement">annotator agreement</a></bdi></p>
 <p><a id="term-fa-distribution"></a><strong>توزیع</strong>: ← <bdi><a href="#term-distribution">distribution</a></bdi></p>
 <p><a id="term-fa-tozi-ha"></a><strong>توزیع‌ها</strong>: ← <bdi><a href="#term-distribution">distribution</a></bdi></p>
 <p><a id="term-fa-token"></a><strong>توکن</strong>: ← <bdi><a href="#term-token">token / tokenization</a></bdi></p>
@@ -2026,13 +2113,18 @@
 <p><a id="term-fa-shadow-mode"></a><strong>حالت سایه</strong>: ← <bdi><a href="#term-shadow-mode">shadow mode</a></bdi></p>
 <p><a id="term-fa-dedupe"></a><strong>حذف تکراری‌ها</strong>: ← <bdi><a href="#term-dedupe">dedupe</a></bdi></p>
 <p><a id="term-fa-haqiqat"></a><strong>حقیقت زمینی</strong>: ← <bdi><a href="#term-ground-truth">ground truth</a></bdi></p>
+<p><a id="term-fa-lbfgs"></a><strong>حل‌کننده‌ی L-BFGS</strong>: ← <bdi><a href="#term-lbfgs">lbfgs / L-BFGS</a></bdi></p>
 <p><a id="term-fa-out-of-fold"></a><strong>خارج از فولد</strong>: ← <bdi><a href="#term-out-of-fold">out-of-fold</a></bdi></p>
 <p><a id="term-fa-khat-paye"></a><strong>خط پایه</strong>: ← <bdi><a href="#term-baseline">baseline</a></bdi></p>
 <p><a id="term-fa-pipeline"></a><strong>خط لوله</strong>: ← <bdi><a href="#term-pipeline">pipeline</a></bdi></p>
 <p><a id="term-fa-khata-estandard"></a><strong>خطای استاندارد</strong>: ← <bdi><a href="#term-standard-error">standard error</a></bdi></p>
+<p><a id="term-fa-smape"></a><strong>خطای درصدی متقارن</strong>: ← <bdi><a href="#term-smape">sMAPE</a></bdi></p>
+<p><a id="term-fa-wape"></a><strong>خطای درصدی وزن‌دار</strong>: ← <bdi><a href="#term-wape">MASE / WAPE</a></bdi></p>
 <p><a id="term-fa-ece"></a><strong>خطای کالیبراسیون مورد انتظار</strong>: ← <bdi><a href="#term-ece">ECE</a></bdi></p>
+<p><a id="term-fa-mase"></a><strong>خطای مقیاس‌شده‌ی مطلق</strong>: ← <bdi><a href="#term-mase">MASE / WAPE</a></bdi></p>
 <p><a id="term-fa-idempotent"></a><strong>خودتوان</strong>: ← <bdi><a href="#term-idempotent">idempotent</a></bdi></p>
 <p><a id="term-fa-abstain"></a><strong>خودداری از پاسخ</strong>: ← <bdi><a href="#term-abstain">abstain</a></bdi></p>
+<p><a id="term-fa-autocorrelation"></a><strong>خودهمبستگی</strong>: ← <bdi><a href="#term-autocorrelation">autocorrelation</a></bdi></p>
 <p><a id="term-fa-khooshe"></a><strong>خوشه‌بندی</strong>: ← <bdi><a href="#term-clustering">clustering</a></bdi></p>
 <p><a id="term-fa-train-val-test"></a><strong>داده‌ی آموزش و اعتبارسنجی و آزمون</strong>: ← <bdi><a href="#term-train-val-test">train / validation / test</a></bdi></p>
 <p><a id="term-fa-dade-ye-part"></a><strong>داده‌ی پرت</strong>: ← <bdi><a href="#term-outlier">outlier</a></bdi></p>
@@ -2041,10 +2133,13 @@
 <p><a id="term-fa-derakht"></a><strong>درخت تصمیم</strong>: ← <bdi><a href="#term-decision-tree">decision tree</a></bdi></p>
 <p><a id="term-fa-forecast-gate"></a><strong>دروازه‌ی پیش‌بینی</strong>: ← <bdi><a href="#term-forecast-gate">forecast gate</a></bdi></p>
 <p><a id="term-fa-darhamrikhtegi"></a><strong>درهم‌ریختگی</strong>: ← <bdi><a href="#term-confusion-matrix">confusion matrix</a></bdi></p>
+<p><a id="term-fa-mini-batch"></a><strong>دسته‌ی کوچک</strong>: ← <bdi><a href="#term-mini-batch">mini-batch</a></bdi></p>
 <p><a id="term-fa-deqat"></a><strong>دقت</strong>: ← <bdi><a href="#term-accuracy">accuracy</a></bdi></p>
 <p><a id="term-fa-dataframe"></a><strong>دیتافریم</strong>: ← <bdi><a href="#term-dataframe">DataFrame</a></bdi></p>
 <p><a id="term-fa-drift"></a><strong>رانش</strong>: ← <bdi><a href="#term-drift">drift</a></bdi></p>
+<p><a id="term-fa-label-shift"></a><strong>رانش برچسب</strong>: ← <bdi><a href="#term-label-shift">label shift</a></bdi></p>
 <p><a id="term-fa-ranesh-dade"></a><strong>رانش داده</strong>: ← <bdi><a href="#term-data-drift">data drift</a></bdi></p>
+<p><a id="term-fa-covariate-shift"></a><strong>رانش متغیر ورودی</strong>: ← <bdi><a href="#term-covariate-shift">covariate shift</a></bdi></p>
 <p><a id="term-fa-ranesh-mafhoom"></a><strong>رانش مفهوم</strong>: ← <bdi><a href="#term-concept-drift">concept drift</a></bdi></p>
 <p><a id="term-fa-regression"></a><strong>رگرسیون</strong>: ← <bdi><a href="#term-regression">regression</a></bdi></p>
 <p><a id="term-fa-ridge"></a><strong>رگرسیون ریج</strong>: ← <bdi><a href="#term-ridge">ridge regression</a></bdi></p>
@@ -2061,6 +2156,7 @@
 <p><a id="term-fa-sath-bandi"></a><strong>سطل‌بندی</strong>: ← <bdi><a href="#term-bin">bin / binning</a></bdi></p>
 <p><a id="term-fa-seasonal-bucket"></a><strong>سطل فصلی</strong>: ← <bdi><a href="#term-seasonal-bucket">seasonal bucket</a></bdi></p>
 <p><a id="term-fa-sigmoid"></a><strong>سیگموید</strong>: ← <bdi><a href="#term-sigmoid">sigmoid</a></bdi></p>
+<p><a id="term-fa-psi"></a><strong>شاخص پایداری جمعیت</strong>: ← <bdi><a href="#term-psi">PSI</a></bdi></p>
 <p><a id="term-fa-jaccard"></a><strong>شباهت ژاکارد</strong>: ← <bdi><a href="#term-jaccard">Jaccard</a></bdi></p>
 <p><a id="term-fa-cosine"></a><strong>شباهت کسینوسی</strong>: ← <bdi><a href="#term-cosine">cosine similarity</a></bdi></p>
 <p><a id="term-fa-precision"></a><strong>صحت</strong>: ← <bdi><a href="#term-precision">precision</a></bdi></p>
@@ -2071,8 +2167,10 @@
 <p><a id="term-fa-regex"></a><strong>عبارت باقاعده</strong>: ← <bdi><a href="#term-regex">regex</a></bdi></p>
 <p><a id="term-fa-class-imbalance"></a><strong>عدم توازن کلاس‌ها</strong>: ← <bdi><a href="#term-class-imbalance">class imbalance</a></bdi></p>
 <p><a id="term-fa-edit-distance"></a><strong>فاصله‌ی ویرایش</strong>: ← <bdi><a href="#term-edit-distance">edit distance</a></bdi></p>
+<p><a id="term-fa-artifact"></a><strong>فایل خروجی نهایی</strong>: ← <bdi><a href="#term-artifact">artifact</a></bdi></p>
 <p><a id="term-fa-hyperparameter"></a><strong>فراپارامتر</strong>: ← <bdi><a href="#term-hyperparameter">hyperparameter</a></bdi></p>
 <p><a id="term-fa-farakhani"></a><strong>فراخوانی</strong>: ← <bdi><a href="#term-recall">recall</a></bdi></p>
+<p><a id="term-fa-feature-store"></a><strong>فروشگاه ویژگی</strong>: ← <bdi><a href="#term-feature-store">feature store</a></bdi></p>
 <p><a id="term-fa-lexicon"></a><strong>فرهنگ واژه</strong>: ← <bdi><a href="#term-lexicon">lexicon</a></bdi></p>
 <p><a id="term-fa-fasli"></a><strong>فصلی‌بودن</strong>: ← <bdi><a href="#term-seasonality">seasonality / trend</a></bdi></p>
 <p><a id="term-fa-fold"></a><strong>فولد</strong>: ← <bdi><a href="#term-fold">fold</a></bdi></p>
@@ -2083,10 +2181,13 @@
 <p><a id="term-fa-mad"></a><strong>قدرمطلق انحراف از میانه</strong>: ← <bdi><a href="#term-mad">MAD</a></bdi></p>
 <p><a id="term-fa-bayes"></a><strong>قضیه‌ی بیز</strong>: ← <bdi><a href="#term-bayes">Bayes</a></bdi></p>
 <p><a id="term-fa-champion-challenger"></a><strong>قهرمان و رقیب</strong>: ← <bdi><a href="#term-champion-challenger">champion / challenger</a></bdi></p>
+<p><a id="term-fa-cohens-kappa"></a><strong>کاپای کوهن</strong>: ← <bdi><a href="#term-cohens-kappa">Cohen's kappa</a></bdi></p>
 <p><a id="term-fa-calibrator"></a><strong>کالیبراتور</strong>: ← <bdi><a href="#term-calibrator">calibrator</a></bdi></p>
 <p><a id="term-fa-calibration"></a><strong>کالیبراسیون</strong>: ← <bdi><a href="#term-calibration">calibration</a></bdi></p>
 <p><a id="term-fa-pair-completeness"></a><strong>کامل‌بودن جفت‌ها</strong>: ← <bdi><a href="#term-pair-completeness">pair completeness / reduction ratio</a></bdi></p>
 <p><a id="term-fa-gradient-descent"></a><strong>کاهش گرادیان</strong>: ← <bdi><a href="#term-gradient-descent">gradient descent</a></bdi></p>
+<p><a id="term-fa-sgd"></a><strong>کاهش گرادیان تصادفی</strong>: ← <bdi><a href="#term-sgd">SGDClassifier</a></bdi></p>
+<p><a id="term-fa-river"></a><strong>کتابخانه‌ی یادگیری آنلاین</strong>: ← <bdi><a href="#term-river">river</a></bdi></p>
 <p><a id="term-fa-yekdagh"></a><strong>کدگذاری یک‌داغ</strong>: ← <bdi><a href="#term-one-hot">one-hot encoding</a></bdi></p>
 <p><a id="term-fa-kam-barazesh"></a><strong>کم‌برازش</strong>: ← <bdi><a href="#term-overfitting">overfitting / underfitting</a></bdi></p>
 <p><a id="term-fa-kvantize"></a><strong>کوانتیزه‌کردن</strong>: ← <bdi><a href="#term-quantization">quantization</a></bdi></p>
@@ -2095,6 +2196,7 @@
 <p><a id="term-fa-logits"></a><strong>لوجیت‌ها</strong>: ← <bdi><a href="#term-logits">logits</a></bdi></p>
 <p><a id="term-fa-matris-darhamrikhtegi"></a><strong>ماتریس درهم‌ریختگی</strong>: ← <bdi><a href="#term-confusion-matrix">confusion matrix</a></bdi></p>
 <p><a id="term-fa-matris-hazine"></a><strong>ماتریس هزینه</strong>: ← <bdi><a href="#term-cost-matrix">cost matrix</a></bdi></p>
+<p><a id="term-fa-svm"></a><strong>ماشین بردار پشتیبان</strong>: ← <bdi><a href="#term-svm">SVM</a></bdi></p>
 <p><a id="term-fa-rolling-origin"></a><strong>مبدأ غلتان</strong>: ← <bdi><a href="#term-rolling-origin">rolling origin</a></bdi></p>
 <p><a id="term-fa-false-positive"></a><strong>مثبت کاذب</strong>: ← <bdi><a href="#term-false-positive">false positive / false negative</a></bdi></p>
 <p><a id="term-fa-checksum"></a><strong>مجموع کنترلی</strong>: ← <bdi><a href="#term-checksum">checksum</a></bdi></p>
@@ -2103,13 +2205,16 @@
 <p><a id="term-fa-frozen-benchmark"></a><strong>محک منجمد</strong>: ← <bdi><a href="#term-frozen-benchmark">frozen benchmark</a></bdi></p>
 <p><a id="term-fa-production"></a><strong>محیط تولید</strong>: ← <bdi><a href="#term-production">production</a></bdi></p>
 <p><a id="term-fa-model-khatti"></a><strong>مدل خطی</strong>: ← <bdi><a href="#term-linear-model">linear model</a></bdi></p>
+<p><a id="term-fa-llm"></a><strong>مدل زبانی بزرگ</strong>: ← <bdi><a href="#term-llm">LLM</a></bdi></p>
 <p><a id="term-fa-medoid"></a><strong>مدوید</strong>: ← <bdi><a href="#term-medoid">medoid</a></bdi></p>
 <p><a id="term-fa-compare-and-set"></a><strong>مقایسه و جایگزینی</strong>: ← <bdi><a href="#term-compare-and-set">compare-and-set</a></bdi></p>
 <p><a id="term-fa-nan"></a><strong>مقدار گمشده</strong>: ← <bdi><a href="#term-nan">NaN</a></bdi></p>
 <p><a id="term-fa-meqdar-p"></a><strong>مقدار p</strong>: ← <bdi><a href="#term-p-value">p-value</a></bdi></p>
 <p><a id="term-fa-platt"></a><strong>مقیاس‌دهی پلات</strong>: ← <bdi><a href="#term-platt">Platt scaling (sigmoid)</a></bdi></p>
 <p><a id="term-fa-temperature-scaling"></a><strong>مقیاس‌دهی دما</strong>: ← <bdi><a href="#term-temperature-scaling">temperature scaling</a></bdi></p>
+<p><a id="term-fa-learning-curve"></a><strong>منحنی یادگیری</strong>: ← <bdi><a href="#term-learning-curve">learning curve</a></bdi></p>
 <p><a id="term-fa-deprecation"></a><strong>منسوخ‌شدن</strong>: ← <bdi><a href="#term-deprecation">deprecation</a></bdi></p>
+<p><a id="term-fa-time-zone"></a><strong>منطقه‌ی زمانی</strong>: ← <bdi><a href="#term-time-zone">time zone / DST</a></bdi></p>
 <p><a id="term-fa-manzem"></a><strong>منظم‌سازی</strong>: ← <bdi><a href="#term-regularization">regularization</a></bdi></p>
 <p><a id="term-fa-false-positive-2"></a><strong>منفی کاذب</strong>: ← <bdi><a href="#term-false-positive">false positive / false negative</a></bdi></p>
 <p><a id="term-fa-entity"></a><strong>موجودیت</strong>: ← <bdi><a href="#term-entity">entity</a></bdi></p>
@@ -2125,7 +2230,9 @@
 <p><a id="term-fa-namotavazen"></a><strong>نامتوازن</strong>: ← <bdi><a href="#term-class-imbalance">class imbalance</a></bdi></p>
 <p><a id="term-fa-nahanjari"></a><strong>ناهنجاری</strong>: ← <bdi><a href="#term-anomaly-detection">anomaly detection</a></bdi></p>
 <p><a id="term-fa-hit-rate"></a><strong>نرخ اصابت</strong>: ← <bdi><a href="#term-hit-rate">hit rate</a></bdi></p>
+<p><a id="term-fa-base-rate"></a><strong>نرخ پایه</strong>: ← <bdi><a href="#term-base-rate">base rate</a></bdi></p>
 <p><a id="term-fa-exceed-rate"></a><strong>نرخ عبور</strong>: ← <bdi><a href="#term-exceed-rate">exceed rate</a></bdi></p>
+<p><a id="term-fa-l2-norm"></a><strong>نرم L2</strong>: ← <bdi><a href="#term-l2-norm">L2 norm / L2 normalization</a></bdi></p>
 <p><a id="term-fa-normalsazi"></a><strong>نرمال‌سازی</strong>: ← <bdi><a href="#term-normalization">normalization</a></bdi></p>
 <p><a id="term-fa-nfkc"></a><strong>نرمال‌سازی NFKC</strong>: ← <bdi><a href="#term-nfkc">NFKC</a></bdi></p>
 <p><a id="term-fa-noskhe-dade"></a><strong>نسخه‌بندی داده</strong>: ← <bdi><a href="#term-data-versioning">data versioning</a></bdi></p>
@@ -2190,11 +2297,11 @@
       </p>
     </footer>
   </main>
-  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#a">A</a></li><li class="l3"><a href="#ablation">ablation</a></li><li class="l3"><a href="#abstain">abstain</a></li><li class="l3"><a href="#accuracy">accuracy</a></li><li class="l3"><a href="#adwin">ADWIN</a></li><li class="l3"><a href="#aic">AIC</a></li><li class="l3"><a href="#alert">alert</a></li><li class="l3"><a href="#anomaly-detection">anomaly detection</a></li><li class="l3"><a href="#array">array</a></li><li class="l3"><a href="#artifact">artifact</a></li><li class="l3"><a href="#ascii">ASCII</a></li><li class="l3"><a href="#atomic-write">atomic write</a></li><li class="l2"><a href="#b">B</a></li><li class="l3"><a href="#backtest">backtest</a></li><li class="l3"><a href="#base-rate">base rate</a></li><li class="l3"><a href="#baseline">baseline</a></li><li class="l3"><a href="#bayes">Bayes</a></li><li class="l3"><a href="#benchmark">benchmark</a></li><li class="l3"><a href="#bias-variance">bias-variance</a></li><li class="l3"><a href="#bin--binning">bin / binning</a></li><li class="l3"><a href="#blocking">blocking</a></li><li class="l3"><a href="#bootstrap">bootstrap</a></li><li class="l3"><a href="#brier-score">Brier score</a></li><li class="l3"><a href="#broadcasting">broadcasting</a></li><li class="l3"><a href="#bucket">bucket</a></li><li class="l2"><a href="#c">C</a></li><li class="l3"><a href="#cadence">cadence</a></li><li class="l3"><a href="#calibration">calibration</a></li><li class="l3"><a href="#calibrator">calibrator</a></li><li class="l3"><a href="#canonical-name">canonical name</a></li><li class="l3"><a href="#champion--challenger">champion / challenger</a></li><li class="l3"><a href="#char-n-gram">char n-gram</a></li><li class="l3"><a href="#checksum">checksum</a></li><li class="l3"><a href="#churn">churn</a></li><li class="l3"><a href="#class-imbalance">class imbalance</a></li><li class="l3"><a href="#classifier">classifier</a></li><li class="l3"><a href="#clustering">clustering</a></li><li class="l3"><a href="#compare-and-set">compare-and-set</a></li><li class="l3"><a href="#concept-drift">concept drift</a></li><li class="l3"><a href="#confidence-interval-ci">confidence interval (CI)</a></li><li class="l3"><a href="#conformal-prediction">conformal prediction</a></li><li class="l3"><a href="#confusion-matrix">confusion matrix</a></li><li class="l3"><a href="#connected-components">connected components</a></li><li class="l3"><a href="#correlation">correlation</a></li><li class="l3"><a href="#cosine-similarity">cosine similarity</a></li><li class="l3"><a href="#cost-matrix">cost matrix</a></li><li class="l3"><a href="#coverage">coverage</a></li><li class="l3"><a href="#cross-validation">cross-validation</a></li><li class="l3"><a href="#csv">CSV</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#cutoff">cutoff</a></li><li class="l2"><a href="#d">D</a></li><li class="l3"><a href="#data-augmentation">data augmentation</a></li><li class="l3"><a href="#data-drift">data drift</a></li><li class="l3"><a href="#data-versioning">data versioning</a></li><li class="l3"><a href="#dataframe">DataFrame</a></li><li class="l3"><a href="#decision-tree">decision tree</a></li><li class="l3"><a href="#dedupe">dedupe</a></li><li class="l3"><a href="#dense">dense</a></li><li class="l3"><a href="#deprecation">deprecation</a></li><li class="l3"><a href="#detector">detector</a></li><li class="l3"><a href="#dev-set">dev set</a></li><li class="l3"><a href="#distillation">distillation</a></li><li class="l3"><a href="#distribution">distribution</a></li><li class="l3"><a href="#drift">drift</a></li><li class="l3"><a href="#dtype">dtype</a></li><li class="l2"><a href="#e">E</a></li><li class="l3"><a href="#ece">ECE</a></li><li class="l3"><a href="#edit-distance">edit distance</a></li><li class="l3"><a href="#embedding">embedding</a></li><li class="l3"><a href="#enbpi">EnbPI</a></li><li class="l3"><a href="#ensemble">ensemble</a></li><li class="l3"><a href="#entity">entity</a></li><li class="l3"><a href="#entity-resolution">entity resolution</a></li><li class="l3"><a href="#error-analysis">error analysis</a></li><li class="l3"><a href="#ets">ETS</a></li><li class="l3"><a href="#exceed-rate">exceed rate</a></li><li class="l3"><a href="#exchangeability">exchangeability</a></li><li class="l2"><a href="#f">F</a></li><li class="l3"><a href="#f1">F1</a></li><li class="l3"><a href="#false-alarm">false alarm</a></li><li class="l3"><a href="#false-positive--false-negative">false positive / false negative</a></li><li class="l3"><a href="#feature">feature</a></li><li class="l3"><a href="#feature-store">feature store</a></li><li class="l3"><a href="#fine-tuning">fine-tuning</a></li><li class="l3"><a href="#float32">float32</a></li><li class="l3"><a href="#fold">fold</a></li><li class="l3"><a href="#forecast-gate">forecast gate</a></li><li class="l3"><a href="#frozen-benchmark">frozen benchmark</a></li><li class="l3"><a href="#fuzzy-matching">fuzzy matching</a></li><li class="l2"><a href="#g">G</a></li><li class="l3"><a href="#golden-samples">golden samples</a></li><li class="l3"><a href="#gpu">GPU</a></li><li class="l3"><a href="#gradient-boosting">gradient boosting</a></li><li class="l3"><a href="#gradient-descent">gradient descent</a></li><li class="l3"><a href="#ground-truth">ground truth</a></li><li class="l3"><a href="#groupby">groupby</a></li><li class="l2"><a href="#h">H</a></li><li class="l3"><a href="#harmonics">harmonics</a></li><li class="l3"><a href="#hash--hashing">hash / hashing</a></li><li class="l3"><a href="#hash-collision">hash collision</a></li><li class="l3"><a href="#hashing-trick">hashing trick</a></li><li class="l3"><a href="#hashingvectorizer">HashingVectorizer</a></li><li class="l3"><a href="#held-out">held-out</a></li><li class="l3"><a href="#heuristic">heuristic</a></li><li class="l3"><a href="#histogram">histogram</a></li><li class="l3"><a href="#hit-rate">hit rate</a></li><li class="l3"><a href="#horizon">horizon</a></li><li class="l3"><a href="#http">HTTP</a></li><li class="l3"><a href="#hyperparameter">hyperparameter</a></li><li class="l2"><a href="#i">I</a></li><li class="l3"><a href="#idempotent">idempotent</a></li><li class="l3"><a href="#inference">inference</a></li><li class="l3"><a href="#iqr">IQR</a></li><li class="l3"><a href="#isolationforest">IsolationForest</a></li><li class="l3"><a href="#isotonic-regression">isotonic regression</a></li><li class="l2"><a href="#j">J</a></li><li class="l3"><a href="#jaccard">Jaccard</a></li><li class="l3"><a href="#jaro--jaro-winkler">Jaro / Jaro-Winkler</a></li><li class="l3"><a href="#joblib">joblib</a></li><li class="l3"><a href="#join">join</a></li><li class="l3"><a href="#json">JSON</a></li><li class="l2"><a href="#k">K</a></li><li class="l3"><a href="#k-anonymity">k-anonymity</a></li><li class="l3"><a href="#ks-test">KS test</a></li><li class="l2"><a href="#l">L</a></li><li class="l3"><a href="#l2-norm--l2-normalization">L2 norm / L2 normalization</a></li><li class="l3"><a href="#label">label</a></li><li class="l3"><a href="#label-delay">label delay</a></li><li class="l3"><a href="#label-noise">label noise</a></li><li class="l3"><a href="#lag-lag-feature">lag (lag feature)</a></li><li class="l3"><a href="#latency">latency</a></li><li class="l3"><a href="#lazy">lazy</a></li><li class="l3"><a href="#leakage">leakage</a></li><li class="l3"><a href="#learning-curve">learning curve</a></li><li class="l3"><a href="#lexicon">lexicon</a></li><li class="l3"><a href="#linear-model">linear model</a></li><li class="l3"><a href="#linkage--average-linkage">linkage / average linkage</a></li><li class="l3"><a href="#llm-large-language-model">LLM (Large Language Model)</a></li><li class="l3"><a href="#log-loss">log loss</a></li><li class="l3"><a href="#log-odds">log-odds</a></li><li class="l3"><a href="#logistic-regression">logistic regression</a></li><li class="l3"><a href="#logits">logits</a></li><li class="l3"><a href="#loss-function">loss function</a></li><li class="l2"><a href="#m">M</a></li><li class="l3"><a href="#macro-f1">macro-F1</a></li><li class="l3"><a href="#mad">MAD</a></li><li class="l3"><a href="#mae--rmse--mape">MAE / RMSE / MAPE</a></li><li class="l3"><a href="#manifest">manifest</a></li><li class="l3"><a href="#mapie">MAPIE</a></li><li class="l3"><a href="#mase--wape">MASE / WAPE</a></li><li class="l3"><a href="#masking">masking</a></li><li class="l3"><a href="#mean">mean</a></li><li class="l3"><a href="#median">median</a></li><li class="l3"><a href="#medoid">medoid</a></li><li class="l3"><a href="#mlops">MLOps</a></li><li class="l3"><a href="#mstl">MSTL</a></li><li class="l3"><a href="#murmurhash3">MurmurHash3</a></li><li class="l2"><a href="#n">N</a></li><li class="l3"><a href="#nab">NAB</a></li><li class="l3"><a href="#n-gram">n-gram</a></li><li class="l3"><a href="#naive--seasonal-naive">naive / seasonal naive</a></li><li class="l3"><a href="#nan">NaN</a></li><li class="l3"><a href="#negation">negation</a></li><li class="l3"><a href="#nfkc">NFKC</a></li><li class="l3"><a href="#normalization">normalization</a></li><li class="l3"><a href="#notebook">notebook</a></li><li class="l3"><a href="#numpy">numpy</a></li><li class="l2"><a href="#o">O</a></li><li class="l3"><a href="#one-hot-encoding">one-hot encoding</a></li><li class="l3"><a href="#one-vs-rest">one-vs-rest</a></li><li class="l3"><a href="#online-learning">online learning</a></li><li class="l3"><a href="#onnx">ONNX</a></li><li class="l3"><a href="#oov">OOV</a></li><li class="l3"><a href="#out-of-fold">out-of-fold</a></li><li class="l3"><a href="#outlier">outlier</a></li><li class="l3"><a href="#overdispersion">overdispersion</a></li><li class="l3"><a href="#overfitting--underfitting">overfitting / underfitting</a></li><li class="l2"><a href="#p">P</a></li><li class="l3"><a href="#p-value">p-value</a></li><li class="l3"><a href="#pair-completeness--reduction-ratio">pair completeness / reduction ratio</a></li><li class="l3"><a href="#pandas">pandas</a></li><li class="l3"><a href="#parameter">parameter</a></li><li class="l3"><a href="#parity-test">parity test</a></li><li class="l3"><a href="#parquet">parquet</a></li><li class="l3"><a href="#pearson--spearman">Pearson / Spearman</a></li><li class="l3"><a href="#percentile--quantile">percentile / quantile</a></li><li class="l3"><a href="#pickle">pickle</a></li><li class="l3"><a href="#pii">PII</a></li><li class="l3"><a href="#pinball-loss">pinball loss</a></li><li class="l3"><a href="#pipeline">pipeline</a></li><li class="l3"><a href="#platt-scaling-sigmoid">Platt scaling (sigmoid)</a></li><li class="l3"><a href="#polars">polars</a></li><li class="l3"><a href="#precision">precision</a></li><li class="l3"><a href="#prediction-interval">prediction interval</a></li><li class="l3"><a href="#prequential-evaluation">prequential evaluation</a></li><li class="l3"><a href="#prior">prior</a></li><li class="l3"><a href="#probability">probability</a></li><li class="l3"><a href="#production">production</a></li><li class="l3"><a href="#promotion--rollback">promotion / rollback</a></li><li class="l3"><a href="#proxy-جایگزین">proxy (جایگزین)</a></li><li class="l3"><a href="#pruning">pruning</a></li><li class="l3"><a href="#pseudonymization">pseudonymization</a></li><li class="l3"><a href="#psi">PSI</a></li><li class="l2"><a href="#q">Q</a></li><li class="l3"><a href="#quantization">quantization</a></li><li class="l3"><a href="#quartile">quartile</a></li><li class="l3"><a href="#query--master">query / master</a></li><li class="l2"><a href="#r">R</a></li><li class="l3"><a href="#rapidfuzz">RapidFuzz</a></li><li class="l3"><a href="#recall">recall</a></li><li class="l3"><a href="#regex">regex</a></li><li class="l3"><a href="#registry">registry</a></li><li class="l3"><a href="#regression">regression</a></li><li class="l3"><a href="#regularization">regularization</a></li><li class="l3"><a href="#reliability-diagram">reliability diagram</a></li><li class="l3"><a href="#residual">residual</a></li><li class="l3"><a href="#retraining">retraining</a></li><li class="l3"><a href="#ridge-regression">ridge regression</a></li><li class="l3"><a href="#robust-statistics">robust statistics</a></li><li class="l3"><a href="#robust-z-score">robust z-score</a></li><li class="l3"><a href="#roc-auc--pr-auc">ROC-AUC / PR-AUC</a></li><li class="l3"><a href="#rolling-origin">rolling origin</a></li><li class="l3"><a href="#rule">rule</a></li><li class="l2"><a href="#s">S</a></li><li class="l3"><a href="#schema">schema</a></li><li class="l3"><a href="#scikit-learn">scikit-learn</a></li><li class="l3"><a href="#scorer">scorer</a></li><li class="l3"><a href="#seasonal-bucket">seasonal bucket</a></li><li class="l3"><a href="#seasonality--trend">seasonality / trend</a></li><li class="l3"><a href="#seed">seed</a></li><li class="l3"><a href="#sentiment-analysis">sentiment analysis</a></li><li class="l3"><a href="#sgdclassifier">SGDClassifier</a></li><li class="l3"><a href="#sha-256">SHA-256</a></li><li class="l3"><a href="#shadow-mode">shadow mode</a></li><li class="l3"><a href="#sigmoid">sigmoid</a></li><li class="l3"><a href="#skewness">skewness</a></li><li class="l3"><a href="#softmax">softmax</a></li><li class="l3"><a href="#spam--ham">spam / ham</a></li><li class="l3"><a href="#sparse">sparse</a></li><li class="l3"><a href="#split">split</a></li><li class="l3"><a href="#standard-error">standard error</a></li><li class="l3"><a href="#stateless">stateless</a></li><li class="l3"><a href="#stratified">stratified</a></li><li class="l3"><a href="#stress-test">stress test</a></li><li class="l3"><a href="#supervised--unsupervised">supervised / unsupervised</a></li><li class="l3"><a href="#svd">SVD</a></li><li class="l3"><a href="#svm--linearsvc">SVM / LinearSVC</a></li><li class="l2"><a href="#t">T</a></li><li class="l3"><a href="#temperature-scaling">temperature scaling</a></li><li class="l3"><a href="#temporal-split">temporal split</a></li><li class="l3"><a href="#tf-idf">TF-IDF</a></li><li class="l3"><a href="#threshold">threshold</a></li><li class="l3"><a href="#time-series">time series</a></li><li class="l3"><a href="#token--tokenization-و-tokenize">token / tokenization (و tokenize)</a></li><li class="l3"><a href="#tolerance">tolerance</a></li><li class="l3"><a href="#train--validation--test">train / validation / test</a></li><li class="l3"><a href="#transformer">transformer</a></li><li class="l3"><a href="#triage">triage</a></li><li class="l3"><a href="#tunedthresholdclassifiercv">TunedThresholdClassifierCV</a></li><li class="l3"><a href="#typescript--node">TypeScript / Node</a></li><li class="l2"><a href="#u">U</a></li><li class="l3"><a href="#unicode">Unicode</a></li><li class="l3"><a href="#uv">uv</a></li><li class="l2"><a href="#v">V</a></li><li class="l3"><a href="#variance--standard-deviation">variance / standard deviation</a></li><li class="l3"><a href="#vectorization">vectorization</a></li><li class="l3"><a href="#vocabulary">vocabulary</a></li><li class="l2"><a href="#w">W</a></li><li class="l3"><a href="#walk-forward">walk-forward</a></li><li class="l3"><a href="#weight--bias">weight / bias</a></li><li class="l3"><a href="#winsorized-mean">winsorized mean</a></li><li class="l3"><a href="#winsorizing--trimmed-mean">winsorizing / trimmed mean</a></li><li class="l2"><a href="#z">Z</a></li><li class="l3"><a href="#z-score">z-score</a></li><li class="l3"><a href="#zwnj">ZWNJ</a></li><li class="l2"><a href="#فهرست-فارسی-الفبایی">فهرست فارسی (الفبایی)</a></li></ul></aside>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#a">A</a></li><li class="l3"><a href="#ablation">ablation</a></li><li class="l3"><a href="#abstain">abstain</a></li><li class="l3"><a href="#accuracy">accuracy</a></li><li class="l3"><a href="#adwin">ADWIN</a></li><li class="l3"><a href="#aic">AIC</a></li><li class="l3"><a href="#alert">alert</a></li><li class="l3"><a href="#annotator-agreement">annotator agreement</a></li><li class="l3"><a href="#anomaly-detection">anomaly detection</a></li><li class="l3"><a href="#array">array</a></li><li class="l3"><a href="#artifact">artifact</a></li><li class="l3"><a href="#ascii">ASCII</a></li><li class="l3"><a href="#atomic-write">atomic write</a></li><li class="l3"><a href="#autocorrelation">autocorrelation</a></li><li class="l2"><a href="#b">B</a></li><li class="l3"><a href="#backtest">backtest</a></li><li class="l3"><a href="#base-rate">base rate</a></li><li class="l3"><a href="#baseline">baseline</a></li><li class="l3"><a href="#bayes">Bayes</a></li><li class="l3"><a href="#benchmark">benchmark</a></li><li class="l3"><a href="#bias-variance">bias-variance</a></li><li class="l3"><a href="#bin--binning">bin / binning</a></li><li class="l3"><a href="#blocking">blocking</a></li><li class="l3"><a href="#bootstrap">bootstrap</a></li><li class="l3"><a href="#brier-score">Brier score</a></li><li class="l3"><a href="#broadcasting">broadcasting</a></li><li class="l3"><a href="#bucket">bucket</a></li><li class="l2"><a href="#c">C</a></li><li class="l3"><a href="#cadence">cadence</a></li><li class="l3"><a href="#calibration">calibration</a></li><li class="l3"><a href="#calibrator">calibrator</a></li><li class="l3"><a href="#canonical-name">canonical name</a></li><li class="l3"><a href="#champion--challenger">champion / challenger</a></li><li class="l3"><a href="#char-n-gram">char n-gram</a></li><li class="l3"><a href="#checksum">checksum</a></li><li class="l3"><a href="#churn">churn</a></li><li class="l3"><a href="#class-imbalance">class imbalance</a></li><li class="l3"><a href="#classifier">classifier</a></li><li class="l3"><a href="#clustering">clustering</a></li><li class="l3"><a href="#cohens-kappa">Cohen's kappa</a></li><li class="l3"><a href="#compare-and-set">compare-and-set</a></li><li class="l3"><a href="#concept-drift">concept drift</a></li><li class="l3"><a href="#confidence-interval-ci">confidence interval (CI)</a></li><li class="l3"><a href="#conformal-prediction">conformal prediction</a></li><li class="l3"><a href="#confusion-matrix">confusion matrix</a></li><li class="l3"><a href="#connected-components">connected components</a></li><li class="l3"><a href="#correlation">correlation</a></li><li class="l3"><a href="#cosine-similarity">cosine similarity</a></li><li class="l3"><a href="#cost-matrix">cost matrix</a></li><li class="l3"><a href="#covariate-shift">covariate shift</a></li><li class="l3"><a href="#coverage">coverage</a></li><li class="l3"><a href="#cross-validation">cross-validation</a></li><li class="l3"><a href="#csv">CSV</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#cutoff">cutoff</a></li><li class="l2"><a href="#d">D</a></li><li class="l3"><a href="#data-augmentation">data augmentation</a></li><li class="l3"><a href="#data-drift">data drift</a></li><li class="l3"><a href="#data-versioning">data versioning</a></li><li class="l3"><a href="#dataframe">DataFrame</a></li><li class="l3"><a href="#decision-tree">decision tree</a></li><li class="l3"><a href="#dedupe">dedupe</a></li><li class="l3"><a href="#dense">dense</a></li><li class="l3"><a href="#deprecation">deprecation</a></li><li class="l3"><a href="#detector">detector</a></li><li class="l3"><a href="#dev-set">dev set</a></li><li class="l3"><a href="#distillation">distillation</a></li><li class="l3"><a href="#distribution">distribution</a></li><li class="l3"><a href="#drift">drift</a></li><li class="l3"><a href="#dtype">dtype</a></li><li class="l2"><a href="#e">E</a></li><li class="l3"><a href="#ece">ECE</a></li><li class="l3"><a href="#edit-distance">edit distance</a></li><li class="l3"><a href="#embedding">embedding</a></li><li class="l3"><a href="#enbpi">EnbPI</a></li><li class="l3"><a href="#ensemble">ensemble</a></li><li class="l3"><a href="#entity">entity</a></li><li class="l3"><a href="#entity-resolution">entity resolution</a></li><li class="l3"><a href="#error-analysis">error analysis</a></li><li class="l3"><a href="#ets">ETS</a></li><li class="l3"><a href="#exceed-rate">exceed rate</a></li><li class="l3"><a href="#exchangeability">exchangeability</a></li><li class="l2"><a href="#f">F</a></li><li class="l3"><a href="#f1">F1</a></li><li class="l3"><a href="#false-alarm">false alarm</a></li><li class="l3"><a href="#false-positive--false-negative">false positive / false negative</a></li><li class="l3"><a href="#feature">feature</a></li><li class="l3"><a href="#feature-store">feature store</a></li><li class="l3"><a href="#fine-tuning">fine-tuning</a></li><li class="l3"><a href="#float32">float32</a></li><li class="l3"><a href="#fold">fold</a></li><li class="l3"><a href="#forecast-gate">forecast gate</a></li><li class="l3"><a href="#frozen-benchmark">frozen benchmark</a></li><li class="l3"><a href="#fuzzy-matching">fuzzy matching</a></li><li class="l2"><a href="#g">G</a></li><li class="l3"><a href="#golden-samples">golden samples</a></li><li class="l3"><a href="#gpu">GPU</a></li><li class="l3"><a href="#gradient-boosting">gradient boosting</a></li><li class="l3"><a href="#gradient-descent">gradient descent</a></li><li class="l3"><a href="#ground-truth">ground truth</a></li><li class="l3"><a href="#groupby">groupby</a></li><li class="l2"><a href="#h">H</a></li><li class="l3"><a href="#harmonics">harmonics</a></li><li class="l3"><a href="#hash--hashing">hash / hashing</a></li><li class="l3"><a href="#hash-collision">hash collision</a></li><li class="l3"><a href="#hashing-trick">hashing trick</a></li><li class="l3"><a href="#hashingvectorizer">HashingVectorizer</a></li><li class="l3"><a href="#held-out">held-out</a></li><li class="l3"><a href="#heuristic">heuristic</a></li><li class="l3"><a href="#histogram">histogram</a></li><li class="l3"><a href="#hit-rate">hit rate</a></li><li class="l3"><a href="#horizon">horizon</a></li><li class="l3"><a href="#http">HTTP</a></li><li class="l3"><a href="#hyperparameter">hyperparameter</a></li><li class="l2"><a href="#i">I</a></li><li class="l3"><a href="#idempotent">idempotent</a></li><li class="l3"><a href="#inference">inference</a></li><li class="l3"><a href="#iqr">IQR</a></li><li class="l3"><a href="#isolationforest">IsolationForest</a></li><li class="l3"><a href="#isotonic-regression">isotonic regression</a></li><li class="l2"><a href="#j">J</a></li><li class="l3"><a href="#jaccard">Jaccard</a></li><li class="l3"><a href="#jaro--jaro-winkler">Jaro / Jaro-Winkler</a></li><li class="l3"><a href="#joblib">joblib</a></li><li class="l3"><a href="#join">join</a></li><li class="l3"><a href="#json">JSON</a></li><li class="l2"><a href="#k">K</a></li><li class="l3"><a href="#k-anonymity">k-anonymity</a></li><li class="l3"><a href="#ks-test">KS test</a></li><li class="l2"><a href="#l">L</a></li><li class="l3"><a href="#l2-norm--l2-normalization">L2 norm / L2 normalization</a></li><li class="l3"><a href="#label">label</a></li><li class="l3"><a href="#label-delay">label delay</a></li><li class="l3"><a href="#label-noise">label noise</a></li><li class="l3"><a href="#label-shift">label shift</a></li><li class="l3"><a href="#lag-lag-feature">lag (lag feature)</a></li><li class="l3"><a href="#latency">latency</a></li><li class="l3"><a href="#lazy">lazy</a></li><li class="l3"><a href="#lbfgs--l-bfgs">lbfgs / L-BFGS</a></li><li class="l3"><a href="#leakage">leakage</a></li><li class="l3"><a href="#learning-curve">learning curve</a></li><li class="l3"><a href="#lexicon">lexicon</a></li><li class="l3"><a href="#linear-model">linear model</a></li><li class="l3"><a href="#linkage--average-linkage">linkage / average linkage</a></li><li class="l3"><a href="#llm-large-language-model">LLM (Large Language Model)</a></li><li class="l3"><a href="#log-loss">log loss</a></li><li class="l3"><a href="#log-odds">log-odds</a></li><li class="l3"><a href="#logistic-regression">logistic regression</a></li><li class="l3"><a href="#logits">logits</a></li><li class="l3"><a href="#loss-function">loss function</a></li><li class="l2"><a href="#m">M</a></li><li class="l3"><a href="#macro-f1">macro-F1</a></li><li class="l3"><a href="#mad">MAD</a></li><li class="l3"><a href="#mae--rmse--mape">MAE / RMSE / MAPE</a></li><li class="l3"><a href="#manifest">manifest</a></li><li class="l3"><a href="#mapie">MAPIE</a></li><li class="l3"><a href="#mase--wape">MASE / WAPE</a></li><li class="l3"><a href="#masking">masking</a></li><li class="l3"><a href="#mean">mean</a></li><li class="l3"><a href="#median">median</a></li><li class="l3"><a href="#medoid">medoid</a></li><li class="l3"><a href="#mini-batch">mini-batch</a></li><li class="l3"><a href="#mlops">MLOps</a></li><li class="l3"><a href="#mstl">MSTL</a></li><li class="l3"><a href="#murmurhash3">MurmurHash3</a></li><li class="l2"><a href="#n">N</a></li><li class="l3"><a href="#nab">NAB</a></li><li class="l3"><a href="#n-gram">n-gram</a></li><li class="l3"><a href="#naive--seasonal-naive">naive / seasonal naive</a></li><li class="l3"><a href="#nan">NaN</a></li><li class="l3"><a href="#negation">negation</a></li><li class="l3"><a href="#nfkc">NFKC</a></li><li class="l3"><a href="#normalization">normalization</a></li><li class="l3"><a href="#notebook">notebook</a></li><li class="l3"><a href="#numpy">numpy</a></li><li class="l2"><a href="#o">O</a></li><li class="l3"><a href="#one-hot-encoding">one-hot encoding</a></li><li class="l3"><a href="#one-vs-rest">one-vs-rest</a></li><li class="l3"><a href="#online-learning">online learning</a></li><li class="l3"><a href="#onnx">ONNX</a></li><li class="l3"><a href="#oov">OOV</a></li><li class="l3"><a href="#out-of-fold">out-of-fold</a></li><li class="l3"><a href="#outlier">outlier</a></li><li class="l3"><a href="#overdispersion">overdispersion</a></li><li class="l3"><a href="#overfitting--underfitting">overfitting / underfitting</a></li><li class="l2"><a href="#p">P</a></li><li class="l3"><a href="#p-value">p-value</a></li><li class="l3"><a href="#pair-completeness--reduction-ratio">pair completeness / reduction ratio</a></li><li class="l3"><a href="#pandas">pandas</a></li><li class="l3"><a href="#parameter">parameter</a></li><li class="l3"><a href="#parity-test">parity test</a></li><li class="l3"><a href="#parquet">parquet</a></li><li class="l3"><a href="#pearson--spearman">Pearson / Spearman</a></li><li class="l3"><a href="#percentile--quantile">percentile / quantile</a></li><li class="l3"><a href="#pickle">pickle</a></li><li class="l3"><a href="#pii">PII</a></li><li class="l3"><a href="#pinball-loss">pinball loss</a></li><li class="l3"><a href="#pipeline">pipeline</a></li><li class="l3"><a href="#platt-scaling-sigmoid">Platt scaling (sigmoid)</a></li><li class="l3"><a href="#polars">polars</a></li><li class="l3"><a href="#precision">precision</a></li><li class="l3"><a href="#prediction-interval">prediction interval</a></li><li class="l3"><a href="#prequential-evaluation">prequential evaluation</a></li><li class="l3"><a href="#prior">prior</a></li><li class="l3"><a href="#probability">probability</a></li><li class="l3"><a href="#production">production</a></li><li class="l3"><a href="#promotion--rollback">promotion / rollback</a></li><li class="l3"><a href="#proxy-جایگزین">proxy (جایگزین)</a></li><li class="l3"><a href="#pruning">pruning</a></li><li class="l3"><a href="#pseudonymization">pseudonymization</a></li><li class="l3"><a href="#psi">PSI</a></li><li class="l2"><a href="#q">Q</a></li><li class="l3"><a href="#quantization">quantization</a></li><li class="l3"><a href="#quartile">quartile</a></li><li class="l3"><a href="#query--master">query / master</a></li><li class="l2"><a href="#r">R</a></li><li class="l3"><a href="#rapidfuzz">RapidFuzz</a></li><li class="l3"><a href="#recall">recall</a></li><li class="l3"><a href="#regex">regex</a></li><li class="l3"><a href="#registry">registry</a></li><li class="l3"><a href="#regression">regression</a></li><li class="l3"><a href="#regularization">regularization</a></li><li class="l3"><a href="#reliability-diagram">reliability diagram</a></li><li class="l3"><a href="#residual">residual</a></li><li class="l3"><a href="#retraining">retraining</a></li><li class="l3"><a href="#ridge-regression">ridge regression</a></li><li class="l3"><a href="#river">river</a></li><li class="l3"><a href="#robust-statistics">robust statistics</a></li><li class="l3"><a href="#robust-z-score">robust z-score</a></li><li class="l3"><a href="#roc-auc--pr-auc">ROC-AUC / PR-AUC</a></li><li class="l3"><a href="#rolling-origin">rolling origin</a></li><li class="l3"><a href="#rule">rule</a></li><li class="l2"><a href="#s">S</a></li><li class="l3"><a href="#schema">schema</a></li><li class="l3"><a href="#scikit-learn">scikit-learn</a></li><li class="l3"><a href="#scorer">scorer</a></li><li class="l3"><a href="#seasonal-bucket">seasonal bucket</a></li><li class="l3"><a href="#seasonality--trend">seasonality / trend</a></li><li class="l3"><a href="#seed">seed</a></li><li class="l3"><a href="#sentiment-analysis">sentiment analysis</a></li><li class="l3"><a href="#sgdclassifier">SGDClassifier</a></li><li class="l3"><a href="#sha-256">SHA-256</a></li><li class="l3"><a href="#shadow-mode">shadow mode</a></li><li class="l3"><a href="#sigmoid">sigmoid</a></li><li class="l3"><a href="#skewness">skewness</a></li><li class="l3"><a href="#smape">sMAPE</a></li><li class="l3"><a href="#softmax">softmax</a></li><li class="l3"><a href="#spam--ham">spam / ham</a></li><li class="l3"><a href="#sparse">sparse</a></li><li class="l3"><a href="#split">split</a></li><li class="l3"><a href="#standard-error">standard error</a></li><li class="l3"><a href="#stateless">stateless</a></li><li class="l3"><a href="#stationarity">stationarity</a></li><li class="l3"><a href="#stratified">stratified</a></li><li class="l3"><a href="#stress-test">stress test</a></li><li class="l3"><a href="#supervised--unsupervised">supervised / unsupervised</a></li><li class="l3"><a href="#svd">SVD</a></li><li class="l3"><a href="#svm--linearsvc">SVM / LinearSVC</a></li><li class="l2"><a href="#t">T</a></li><li class="l3"><a href="#temperature-scaling">temperature scaling</a></li><li class="l3"><a href="#temporal-split">temporal split</a></li><li class="l3"><a href="#tf-idf">TF-IDF</a></li><li class="l3"><a href="#threshold">threshold</a></li><li class="l3"><a href="#time-series">time series</a></li><li class="l3"><a href="#time-zone--dst">time zone / DST</a></li><li class="l3"><a href="#token--tokenization-و-tokenize">token / tokenization (و tokenize)</a></li><li class="l3"><a href="#tolerance">tolerance</a></li><li class="l3"><a href="#train--validation--test">train / validation / test</a></li><li class="l3"><a href="#transformer">transformer</a></li><li class="l3"><a href="#triage">triage</a></li><li class="l3"><a href="#tunedthresholdclassifiercv">TunedThresholdClassifierCV</a></li><li class="l3"><a href="#typescript--node">TypeScript / Node</a></li><li class="l2"><a href="#u">U</a></li><li class="l3"><a href="#unicode">Unicode</a></li><li class="l3"><a href="#uv">uv</a></li><li class="l2"><a href="#v">V</a></li><li class="l3"><a href="#variance--standard-deviation">variance / standard deviation</a></li><li class="l3"><a href="#vectorization">vectorization</a></li><li class="l3"><a href="#vocabulary">vocabulary</a></li><li class="l2"><a href="#w">W</a></li><li class="l3"><a href="#walk-forward">walk-forward</a></li><li class="l3"><a href="#weight--bias">weight / bias</a></li><li class="l3"><a href="#winsorized-mean">winsorized mean</a></li><li class="l3"><a href="#winsorizing--trimmed-mean">winsorizing / trimmed mean</a></li><li class="l2"><a href="#z">Z</a></li><li class="l3"><a href="#z-score">z-score</a></li><li class="l3"><a href="#zwnj">ZWNJ</a></li><li class="l2"><a href="#فهرست-فارسی-الفبایی">فهرست فارسی (الفبایی)</a></li></ul></aside>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

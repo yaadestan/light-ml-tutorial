@@ -1047,18 +1047,19 @@ def ch06_tolerance_cap() -> None:
     ins = [abs(g - p1) <= t1 for g in g1]
     a.scatter(g1, np.zeros(len(g1)) + np.linspace(-0.08, 0.08, len(g1)), s=70, color=[TEAL if k else ORANGE for k in ins], zorder=3)
     a.set_xlim(0, 25); a.set_ylim(-0.4, 0.4); a.set_yticks([])
-    a.set_title(f"customer 1: period 7, tolerance 2 (band 5 to 9) -> on time {n1} of 8 (share {n1 / 8:.3f})", fontsize=10)
+    a.set_title(f"customer 1 (toy gaps): period 7, tolerance 2 (band 5 to 9) -> on time {n1} of 8 (share {n1 / 8:.3f})", fontsize=10)
     a.set_xlabel("gap between two purchases (days)")
     b.axvspan(p2 - raw2, p2 + raw2, color=ORANGE, alpha=0.12, label=f"no cap: 30.5 ± {raw2:.0f}  ->  {n_unc} of 8 on time")
     b.axvspan(p2 - t2, p2 + t2, color=TEAL, alpha=0.3, label=f"cap 25%: 30.5 ± {t2:.1f}  ->  {n_cap} of 8 on time (share {n_cap}/8)")
     b.axvline(0, color=GREY, ls=":", lw=1.3)
-    b.text(0.8, 0.34, "0 days\n(gap >= 0)", fontsize=7.5, color=GREY, va="top")
+    b.text(-13.5, 0.37, "a gap cannot be below 0 days (dotted line):\nthe orange band's part left of it is unreachable",
+           fontsize=8, color=GREY, va="top")
     b.axvline(p2, color=TEAL, ls="--", lw=1.3)
     capped_in = [abs(g - p2) <= t2 for g in g2]
     b.scatter(g2, np.linspace(-0.12, 0.12, len(g2)), s=70, color=[TEAL if k else ORANGE for k in capped_in], zorder=3)
     b.set_xlim(-15, 80); b.set_ylim(-0.75, 0.4); b.set_yticks([])
     b.set_xlabel("gap between two purchases (days)")
-    b.set_title("customer 2: gaps [30, 45, 14, 60, 28, 75, 31, 16]; without the cap everything but 75 counts as regular", fontsize=9)
+    b.set_title("customer 2 (toy gaps): [30, 45, 14, 60, 28, 75, 31, 16]; without the cap everything but 75 counts as regular", fontsize=9)
     b.legend(fontsize=8, loc="lower center")
     save(fig, "ch06_tolerance_cap.png")
 
@@ -1602,14 +1603,16 @@ def ch05_gate_example() -> None:
     fig, ax = plt.subplots(figsize=(7.5, 3.6))
     colors = [GREY, TEAL, ORANGE]
     bars = ax.bar(list(wape), list(wape.values()), color=colors, width=0.55)
-    ax.bar_label(bars, labels=[f"{v:.3f}" for v in wape.values()], fontsize=9, padding=3)
+    # A's value (0.258) would touch the dashed line (0.279) above its bar, so it is written inside the bar
+    ax.bar_label(bars, labels=[f"{v:.3f}" if k != "model A" else "" for k, v in wape.items()], fontsize=9, padding=3)
+    ax.text(1, wape["model A"] - 0.005, f"{wape['model A']:.3f}", ha="center", va="top", color="white", fontsize=9)
     ax.axhline(need, color="black", ls="--", lw=1.3)
     ax.text(1, need + 0.007, f"needed to show: 0.95 x Naive = {need:.3f}", ha="center", fontsize=8.5)
-    ax.text(1, wape["model A"] / 2, "SHOW", ha="center", color="white", fontsize=11, fontweight="bold")
+    ax.text(1, wape["model A"] / 2 - 0.01, "SHOW", ha="center", color="white", fontsize=11, fontweight="bold")
     ax.text(2, wape["model B"] / 2, "HIDE", ha="center", color="white", fontsize=11, fontweight="bold")
     ax.set_ylim(0, 0.34)
     ax.set_ylabel("WAPE over the 6 finished windows")
-    ax.set_title("forecast gate: B beats Naive, but not by 5%, so it stays hidden; A is shown", fontsize=10)
+    ax.set_title("forecast gate (toy numbers): B beats Naive, but not by 5%, so it stays hidden; A is shown", fontsize=10)
     save(fig, "ch05_gate_example.png")
 
 
@@ -1749,6 +1752,304 @@ def p01_row_waterfall() -> None:
     save(fig, "p01_row_waterfall.png")
 
 
+# ---------------------------------------------------------------- figures added for the second round of the text
+
+
+# Matplotlib 3.11 shapes and orders Persian text itself, so Persian strings are passed as they are.
+FA_FONT = ["Tahoma", "B Nazanin", "DejaVu Sans"]
+
+
+def ch01_accuracy_lie() -> None:
+    """1000 messages (134 spam): 'always ham' gets accuracy 0.866 and finds no spam; the example filter of the confusion matrix."""
+    import re
+
+    from ch02_common import load_sms
+
+    df = load_sms()
+    spam_n, n = int(df.y.sum()), len(df)
+    assert (spam_n, n) == (747, 5574) and round(spam_n / n, 3) == 0.134  # the share used in chapters 1 and 2
+    spam, ham = round(1000 * spam_n / n), 1000 - round(1000 * spam_n / n)
+    assert (spam, ham) == (134, 866)
+    # The illustrative 1000-message filter of chapter 1 (the confusion matrix just above): TP 110, FN 24, FP 15, TN 851.
+    tp, fn, fp, tn = 110, 24, 15, 851
+    assert (tp + fn, fp + tn) == (spam, ham)
+    model_acc, model_recall = (tp + tn) / 1000, tp / spam
+    assert round(model_acc, 3) == 0.961
+    always_acc, always_recall = ham / 1000, 0.0
+    assert always_acc == 0.866
+
+    fig = plt.figure(figsize=(9, 5.2))
+    gs = fig.add_gridspec(2, 2, height_ratios=[0.55, 1.6], hspace=0.9)
+    top = fig.add_subplot(gs[0, :])
+    top.barh([0], [ham], color=GREY, alpha=0.45, height=0.6)
+    top.barh([0], [spam], left=[ham], color=ORANGE, height=0.6)
+    top.text(ham / 2, 0, f"{ham} ham (normal messages)", ha="center", va="center", fontsize=10)
+    top.text(ham + spam / 2, 0, f"{spam} spam", ha="center", va="center", fontsize=10, color="white", fontweight="bold")
+    top.set_xlim(0, 1000); top.set_yticks([]); top.set_xticks([0, 1000])
+    top.set_title("1000 messages: 13.4% are spam", fontsize=10)
+    for ax, title, vals in (
+        (fig.add_subplot(gs[1, 0]), "accuracy", (always_acc, model_acc)),
+        (fig.add_subplot(gs[1, 1]), "spam recall (spam found / all spam)", (always_recall, model_recall)),
+    ):
+        bars = ax.bar(["always say ham", "the filter (110 of 134)"], vals, color=[GREY, TEAL], width=0.55)
+        ax.bar_label(bars, labels=[f"{v:.3f}" for v in vals], fontsize=10, padding=3)
+        ax.set_ylim(0, 1.12)
+        ax.set_title(title, fontsize=10)
+    fig.text(0.5, 0.01, "illustrative filter: the same 1000-message example as the confusion matrix (TP 110, FN 24, FP 15, TN 851); both bars use the same 1000 messages",
+             ha="center", fontsize=8, color=GREY)
+    fig.suptitle("accuracy 0.866 looks good, yet the model that never says spam finds 0 of 134 spam", fontsize=11)
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.86, bottom=0.14)
+    fig.savefig(FIG / "ch01_accuracy_lie.png", dpi=120)
+    plt.close(fig)
+    print("saved ch01_accuracy_lie.png")
+
+
+def ch01_seasonality_trend() -> None:
+    """Daily bike rentals: the raw series, the mean per weekday, and the 28-day rolling mean."""
+    import pandas as pd
+
+    import common
+
+    bike = pd.read_csv(common.dataset_file("bike-sharing", "day.csv"), parse_dates=["dteday"]).set_index("dteday")["cnt"]
+    by_day = bike.groupby(bike.index.day_of_week).mean()
+    roll = bike.rolling(28).mean()
+    assert len(bike) == 731 and bike.index.min() == pd.Timestamp("2011-01-01") and bike.index.max() == pd.Timestamp("2012-12-31")
+    assert [round(v, 1) for v in by_day] == [4338.1, 4510.7, 4548.5, 4667.3, 4690.3, 4550.5, 4228.8]  # Monday first
+    assert round(roll.iloc[27], 1) == 1231.9 and round(roll.iloc[-1], 1) == 3844.2
+    assert roll.idxmax() == pd.Timestamp("2012-10-06") and round(roll.max(), 1) == 7477.4
+
+    fig, axes = plt.subplots(3, 1, figsize=(9, 9.2), gridspec_kw={"height_ratios": [1, 0.9, 1]})
+    a, b, c = axes
+    a.plot(bike.index, bike.values, lw=0.7, color=GREY)
+    a.set_ylabel("rentals / day")
+    a.set_title("1. raw daily series: noisy, with a yearly wave and growth from 2011 to 2012", fontsize=10)
+    names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    bars = b.bar(names, by_day.values, color=[TEAL] * 5 + [ORANGE] * 2, width=0.6)
+    b.bar_label(bars, labels=[f"{v:,.0f}" for v in by_day.values], fontsize=8, padding=2)
+    b.set_ylim(0, by_day.max() * 1.18)
+    b.set_ylabel("mean rentals / day")
+    b.set_title(f"2. mean by weekday over the two years: the weekly pattern is weak here ({by_day.min():.0f} to {by_day.max():.0f})", fontsize=10)
+    c.plot(bike.index, bike.values, lw=0.5, color=GREY, alpha=0.4, label="daily")
+    c.plot(roll.index, roll.values, lw=2.2, color=TEAL, label="28-day rolling mean (trend + season, week noise removed)")
+    c.legend(fontsize=8, loc="upper left")
+    c.set_ylabel("rentals / day")
+    c.set_title("3. 28-day rolling mean: the slow trend and the summer peaks", fontsize=10)
+    save(fig, "ch01_seasonality_trend.png")
+
+
+def ch04_nab_series() -> None:
+    """NAB nyc_taxi: labelled windows, flags of the seasonal robust z (detector C of the text), and per-series results."""
+    from ch04_e_nab_nyc_taxi import FIT_END, TRAIN_END, alerts_from_flags, evaluate, load
+    from ch04_f_nab_entities import SERIES, run
+    from common import dataset_file
+    from scipy.stats import median_abs_deviation
+    import json
+
+    df, windows = load()
+    train = df[df.timestamp < FIT_END]
+    calib = df[(df.timestamp >= FIT_END) & (df.timestamp < TRAIN_END)]
+    test = df[df.timestamp >= TRAIN_END].copy()
+    g = train.groupby("slot").value
+    slot_med = g.median()
+    slot_mad = g.apply(lambda s: median_abs_deviation(s, scale="normal")).clip(lower=1.0)
+    score = lambda d: ((d.value - d.slot.map(slot_med)) / d.slot.map(slot_mad)).abs()
+    thr = float(np.max(score(calib)))
+    flag = score(test) > thr
+    alerts = alerts_from_flags(test.loc[flag, "timestamp"])
+    det, fa, _ = evaluate(alerts, windows)
+    assert (len(train), len(calib), len(test), len(windows)) == (4320, 1344, 4656, 5)  # the chapter's first line
+    assert round(thr, 2) == 8.55 and (det, fa) == (5, 3)  # detector C row of the chapter's table
+
+    with open(dataset_file("nab", "combined_windows.json"), encoding="utf-8") as fh:
+        windows_all = json.load(fh)
+    rows = [("nyc_taxi\n(detector C)", det, len(windows), fa)]
+    for name in SERIES:
+        d_, n_, fa_, _ = run(name, windows_all, window=288, thr=8, k=1)
+        short = name.replace("_system_failure", "").replace("_asg_misconfiguration", "")
+        rows.append((short.replace("_", "\n", 1).replace("_", " "), d_, n_, fa_))
+    assert [(r[1], r[2], r[3]) for r in rows[1:]] == [(3, 3, 0), (4, 4, 9), (0, 2, 0), (1, 1, 6)]  # ch04_f table
+
+    fig = plt.figure(figsize=(10, 7.4))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.5, wspace=0.28)
+    top = fig.add_subplot(gs[0, :])
+    top.plot(test.timestamp, test.value, lw=0.6, color=GREY, label="taxi rides per 30 min")
+    for i, (s, e) in enumerate(windows):
+        top.axvspan(s, e, color=ORANGE, alpha=0.3, label="labelled anomaly window" if i == 0 else None)
+    hit = lambda s, e: any(s <= wb and e >= wa for wa, wb in windows)
+    for i, kind in enumerate((True, False)):
+        pts = [(s, e) for s, e in alerts if hit(s, e) == kind]
+        xs = [s + (e - s) / 2 for s, e in pts]
+        ys = [test.value[(test.timestamp >= s) & (test.timestamp <= e)].max() for s, e in pts]
+        top.scatter(xs, np.array(ys) + 1500, marker="v", s=60, color=TEAL if kind else "black", zorder=4,
+                    label=f"alert inside a window ({sum(hit(s, e) for s, e in alerts)})" if kind else
+                    f"false alert ({sum(not hit(s, e) for s, e in alerts)})")
+    top.set_ylim(0, test.value.max() * 1.3)
+    top.set_ylabel("rides per 30 minutes")
+    top.legend(fontsize=8, loc="upper left", ncol=2)
+    top.set_title(f"NAB nyc_taxi, test part (from 27 Oct 2014): seasonal robust z, threshold {thr:.2f} from the calibration slice "
+                  f"-> {det} of {len(windows)} windows, {fa} false alerts", fontsize=9.5)
+    names = [r[0] for r in rows]
+    rec = fig.add_subplot(gs[1, 0])
+    bars = rec.bar(range(len(rows)), [r[1] / r[2] for r in rows], color=[TEAL if r[1] == r[2] else ORANGE for r in rows], width=0.6)
+    rec.bar_label(bars, labels=[f"{r[1]}/{r[2]}" for r in rows], fontsize=9, padding=2)
+    rec.set_xticks(range(len(rows)), names, fontsize=7)
+    rec.set_ylim(0, 1.15)
+    rec.set_title("recall: labelled windows found", fontsize=10)
+    fal = fig.add_subplot(gs[1, 1])
+    bars = fal.bar(range(len(rows)), [r[3] for r in rows], color=GREY, width=0.6)
+    fal.bar_label(bars, fontsize=9, padding=2)
+    fal.set_xticks(range(len(rows)), names, fontsize=7)
+    fal.set_ylim(0, max(r[3] for r in rows) * 1.2)
+    fal.set_title("false alerts (no labelled window)", fontsize=10)
+    fig.suptitle("no method works everywhere: it finds sudden, large events and misses slow, small ones", fontsize=11)
+    fig.text(0.5, 0.012, "nyc_taxi: detector C on the 4,656-point test part above. The other four: rolling baseline (288 points, thr = 8, k = 1) on the whole series (ch04_f); series lengths differ, so counts are not comparable across bars.",
+             ha="center", fontsize=7, color=GREY, wrap=True)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.9, bottom=0.14)
+    fig.savefig(FIG / "ch04_nab_series.png", dpi=120)
+    plt.close(fig)
+    print("saved ch04_nab_series.png")
+
+
+def ch11_embedding_space() -> None:
+    """Toy 2D embedding of short Persian sentences: synonyms are close, an unrelated sentence is far, cosine angle of a query."""
+    # (sentence, x, y): hand-made coordinates, NOT a real model
+    pts = [
+        ("تحویل دیر شد", 2.6, 1.0),
+        ("پیک با تأخیر رسید", 3.0, 1.7),
+        ("غذا عالی بود", -2.4, 2.3),
+        ("طعم فوق‌العاده‌ای داشت", -2.9, 1.5),
+        ("بسته‌بندی خراب بود", 0.3, -2.6),
+        ("ظرف ریخته بود", 1.0, -2.9),
+        ("هوا امروز آفتابی است", -3.4, -2.6),
+    ]
+    query = ("سفارشم دیر رسید", 3.4, 0.5)
+    vec = {t: np.array([x, y]) for t, x, y in pts + [query]}
+    cos = lambda u, v: float(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))
+    q = vec[query[0]]
+    sims = {t: cos(q, v) for t, v in vec.items() if t != query[0]}
+    nearest = max(sims, key=sims.get)
+    assert nearest == "تحویل دیر شد" and round(sims[nearest], 3) == 0.976
+    assert sims["پیک با تأخیر رسید"] > 0.9 and sims["هوا امروز آفتابی است"] < 0 and len(pts) == 7
+    angle = float(np.degrees(np.arccos(sims[nearest])))
+    assert round(angle, 1) == 12.7
+
+    fig, ax = plt.subplots(figsize=(8.4, 6.2))
+    groups = [(0, 2, TEAL), (2, 4, "#4f46e5"), (4, 6, "#d97706"), (6, 7, GREY)]
+    for lo, hi, col in groups:
+        for t, x, y in pts[lo:hi]:
+            ax.scatter([x], [y], s=70, color=col, zorder=3)
+            ax.annotate(t, (x, y), textcoords="offset points", xytext=(0, 9), ha="center", fontsize=10.5,
+                        family=FA_FONT)
+    tq, xq, yq = query
+    ax.scatter([xq], [yq], s=120, color=ORANGE, marker="*", zorder=4)
+    ax.annotate(tq, (xq, yq), textcoords="offset points", xytext=(0, -20), ha="center", fontsize=10.5,
+                color=ORANGE, family=FA_FONT)
+    nx, ny = vec[nearest]
+    ax.scatter([nx], [ny], s=200, facecolors="none", edgecolors=ORANGE, linewidths=2, zorder=4)
+    for end in (np.array([xq, yq]), np.array([nx, ny])):
+        ax.annotate("", xy=end, xytext=(0, 0), arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.4))
+    ax.add_patch(matplotlib.patches.Arc((0, 0), 3.0, 3.0, theta1=np.degrees(np.arctan2(yq, xq)), theta2=np.degrees(np.arctan2(ny, nx)),
+                                        color=ORANGE, lw=1.6))
+    ax.text(1.65, 0.62, f"angle {angle:.1f} deg\ncosine = {sims[nearest]:.3f}", fontsize=9, color=ORANGE, va="center")
+    far = "هوا امروز آفتابی است"
+    ax.text(-4.3, -2.05, f"cosine with the query = {sims[far]:.2f} (opposite direction)", fontsize=8.5, color=GREY, ha="left")
+    ax.text(-4.3, 3.0, "star = the query, ringed point = its nearest neighbour,\narrows = the two vectors whose angle is measured", fontsize=8.5, color=ORANGE, va="top")
+    ax.axhline(0, color=GREY, lw=0.6); ax.axvline(0, color=GREY, lw=0.6)
+    ax.set_xlim(-4.4, 4.6); ax.set_ylim(-3.6, 3.3)
+    ax.set_xlabel("embedding dimension 1 (toy)"); ax.set_ylabel("embedding dimension 2 (toy)")
+    ax.set_title("meaning as direction: the nearest neighbour is the one with the smallest angle (largest cosine)", fontsize=10)
+    ax.text(0.98, 0.02, "نمونه‌ی ساختگی", transform=ax.transAxes, ha="right", va="bottom", fontsize=13, color=ORANGE,
+            family=FA_FONT, bbox=dict(fc="white", ec=ORANGE, boxstyle="round"))
+    save(fig, "ch11_embedding_space.png")
+
+
+def p02_label_from_stars() -> None:
+    """Project 2: share of the two labels for every star rating (the label is a function of the rating)."""
+    import pandas as pd
+
+    import common
+
+    d = pd.read_parquet(common.out_dir() / "project" / "clean.parquet", columns=["rating", "y"])
+    ct = pd.crosstab(d.rating, d.y)
+    assert ct.index.tolist() == [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]
+    assert ct.values.tolist() == [[8100, 3199], [0, 143343], [0, 67690], [129909, 0], [148385, 0], [661524, 0]]  # project 2, [A]
+    share_neg = ct[1] / ct.sum(axis=1)
+    assert round(share_neg[0.0], 3) == 0.283 and share_neg[2.0] == 1 and share_neg[10.0] == 0
+    fig, ax = plt.subplots(figsize=(8.4, 4.2))
+    x = np.arange(len(ct))
+    ax.bar(x, 1 - share_neg, color=TEAL, width=0.65, label="label 0: HAPPY (positive)")
+    ax.bar(x, share_neg, bottom=1 - share_neg, color=ORANGE, width=0.65, label="label 1: SAD (negative)")
+    for i, (r, row) in enumerate(ct.iterrows()):
+        ax.text(i, 1.03, f"{int(row.sum()):,} rows", ha="center", fontsize=8, color=GREY)
+        pos, neg = int(row[0]), int(row[1])
+        if pos and neg:
+            ax.text(i, 0.35, f"{100 * (1 - share_neg[r]):.1f}%", ha="center", color="white", fontsize=9, fontweight="bold")
+            ax.text(i, 0.86, f"{100 * share_neg[r]:.1f}%", ha="center", color="black", fontsize=9, fontweight="bold")
+    ax.set_xticks(x, [f"{int(r)}" for r in ct.index])
+    ax.set_xlabel("star rating (rating column, 0 to 10)")
+    ax.set_ylabel("share of rows")
+    ax.set_ylim(0, 1.15)
+    ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.0, 0.5))
+    ax.set_title("the label is made from the rating: only rating 0 is mixed, the other five levels are 100% one label", fontsize=9.5)
+    save(fig, "p02_label_from_stars.png")
+
+
+def p06_quantize_tradeoff() -> None:
+    """Project 6: size and test F1 of the full model, the pruned one (|w| > 0.3) and the pruned + int8 one."""
+    import json
+
+    import joblib
+    import pandas as pd
+
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "project"))
+    import plib
+
+    art = json.loads((plib.OUT / "model.json").read_text(encoding="utf-8"))
+    sp = pd.read_parquet(plib.OUT / "split_sample.parquet")
+    te = sp[(sp.split == "test") & (sp.rating != 6)]
+    yt = te.y.to_numpy()
+    Xte = plib.featurize(te.norm)
+    model = joblib.load(plib.OUT / "model_sklearn.joblib")
+    w, b, tau = model.coef_[0], float(model.intercept_[0]), art["threshold"]
+    f1 = lambda W: plib.prf(yt, ((1 / (1 + np.exp(-(Xte @ W + b)))) >= tau).astype(int))[2]
+    keep = np.abs(w) > 0.3
+    w_pruned = np.where(keep, w, 0.0)
+    w_q = np.zeros_like(w)
+    w_q[art["index"]] = np.array(art["q"]) * art["scale"]
+    f_full, f_pruned, f_q = f1(w), f1(w_pruned), f1(w_q)
+    pickle_bytes = (plib.OUT / "model_sklearn.joblib").stat().st_size
+    json_q = (plib.OUT / "model.json").stat().st_size
+    idx = np.flatnonzero(keep)
+    json_pruned = len(json.dumps({"intercept": b, "index": idx.tolist(), "w": w[idx].tolist()}, separators=(",", ":")).encode())
+    assert (int((w != 0).sum()), int(keep.sum()), len(art["index"])) == (210682, 8805, 8805)  # project 6 output
+    assert round(pickle_bytes / 1e6, 2) == 2.10 and round(json_q / 1e3) == 81 and round(tau, 2) == 0.14
+    assert (round(f_full, 3), round(f_pruned, 3), round(f_q, 3)) == (0.817, 0.814, 0.813)  # the int8 value is computed here  # full: p06 output; pruned: exercise 1 of the project
+    sizes = [pickle_bytes / 1e3, json_pruned / 1e3, json_q / 1e3]
+    names = ["full\n(210,682 weights,\nscikit-learn pickle)", "pruned |w| > 0.3\n(8,805 weights,\nJSON, float)", "pruned + int8\n(8,805 weights,\nmodel.json)"]
+    fig, (a, c) = plt.subplots(1, 2, figsize=(10, 4.2))
+    bars = a.bar(range(3), sizes, color=[GREY, "#d97706", TEAL], width=0.6)
+    a.bar_label(bars, labels=[f"{s:,.0f} KB" for s in sizes], fontsize=9, padding=3)
+    a.set_xticks(range(3), names, fontsize=8)
+    a.set_ylim(0, max(sizes) * 1.15)
+    a.set_ylabel("file size (KB)")
+    a.set_title(f"size drops {sizes[0] / sizes[2]:.0f} times (pickle to model.json)", fontsize=10)
+    scores = [f_full, f_pruned, f_q]
+    bars = c.bar(range(3), scores, color=[GREY, "#d97706", TEAL], width=0.6)
+    c.bar_label(bars, labels=[f"{s:.3f}" for s in scores], fontsize=9, padding=3)
+    c.set_xticks(range(3), names, fontsize=8)
+    c.set_ylim(0, 1)
+    c.set_ylabel(f"F1 on test (threshold {tau:.2f})")
+    c.set_title("F1 barely moves (y axis from 0 to 1)", fontsize=10)
+    fig.suptitle("review-triage model: pruning and int8 shrink the file, the decisions stay almost the same", fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(FIG / "p06_quantize_tradeoff.png", dpi=120)
+    plt.close(fig)
+    print("saved p06_quantize_tradeoff.png")
+    print("  F1 full/pruned/pruned+int8:", round(f_full, 4), round(f_pruned, 4), round(f_q, 4), "| sizes KB", [round(s, 1) for s in sizes])
+
+
 if __name__ == "__main__":
     ch01_robust()
     ch01_mean_median()
@@ -1801,3 +2102,9 @@ if __name__ == "__main__":
     ch09_promotion_gate()
     ch11_light_vs_heavy()
     p01_row_waterfall()
+    ch01_accuracy_lie()
+    ch01_seasonality_trend()
+    ch04_nab_series()
+    ch11_embedding_space()
+    p02_label_from_stars()
+    p06_quantize_tradeoff()

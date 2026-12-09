@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="06-recurring-events.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -165,7 +165,7 @@
 gap (days)             -     7      8      6      7      7      9      7     21
 </code></pre>
 <div dir="rtl">
-<p>مشتری تقریباً هفتگی سفارش می‌دهد، ولی سفارش آخر 21 روز بعد از قبلی آمده (مثلاً سفر رفته بود). می‌خواهیم بدانیم «آیا این مشتری هفتگی است؟» و «سفارش بعدی کِی می‌رسد؟». اصطلاح‌های این فصل را یکی‌یکی روی همین مشتری حساب می‌کنیم.</p>
+<p>مشتری تقریباً هفتگی سفارش می‌دهد، ولی سفارش آخر 21 روز بعد از قبلی آمده (مثلاً سفر رفته بود). می‌خواهیم بدانیم «آیا این مشتری هفتگی است؟» و «سفارش بعدی کِی می‌رسد؟». تاریخ‌های این مثال و آشکارساز کد 1 فقط <strong>روز تقویمی</strong> هستند (نوع <code>date</code> در پایتون)، بدون ساعت و بدون منطقه‌ی زمانی؛ فاصله همیشه عدد صحیحِ روز است. اصطلاح‌های این فصل را یکی‌یکی روی همین مشتری حساب می‌کنیم.</p>
 <h4 id="فاصله-gap-و-الگوی-تکرار-cadence">فاصله (gap) و الگوی تکرار (cadence)</h4>
 <p><strong>فاصله</strong> تعداد روزهای بین دو رویداد پشت‌سرهم است. 9 سفارش 8 فاصله می‌دهند: <code>[7, 8, 6, 7, 7, 9, 7, 21]</code> (همیشه یکی کمتر از تعداد رویدادها). <strong><a href="12-glossary.html#term-cadence" class="term">cadence</a></strong> (الگوی تکرار) ریتم منظم رویداد است، مثل «هفتگی» یا «ماهانه»؛ هدف فصل این است که cadence را فقط از روی تاریخ‌ها پیدا کنیم. کاربردش در کار واقعی: یادآوری «موعد سفارش مجدد» برای مشتری، یا هشدار «این پرداخت ماهانه این ماه نیامد».</p>
 <h4 id="دوره-period">دوره (period)</h4>
@@ -361,7 +361,7 @@ CADENCES = {<span class="hljs-string">&quot;weekly&quot;</span>: <span class="hl
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-meta">@dataclass(<span class="hljs-params">frozen=<span class="hljs-literal">True</span></span>)</span>
 </code></pre>
 <div dir="rtl">
-<p>یک کلاس ساده برای نگه‌داشتن چند مقدار کنار هم می‌سازد (<code>Cadence</code> شش فیلد دارد و بعد از ساخته‌شدن تغییر نمی‌کند). <code>Cadence | None</code> در امضای تابع یعنی «یا یک <code>Cadence</code> برمی‌گردد یا هیچ (<code>None</code>)».</p>
+<p>یک کلاس ساده برای نگه‌داشتن چند مقدار کنار هم می‌سازد (<code>Cadence</code> شش فیلد دارد و بعد از ساخته‌شدن تغییر نمی‌کند). <code>Cadence | None</code> در امضای تابع یعنی «یا یک <code>Cadence</code> برمی‌گردد یا هیچ (<code>None</code>)». در <code>next_date</code>، <code>timedelta(days=7)</code> یعنی «یک بازه‌ی زمانی 7 روزه» و جمع‌کردنش با یک <code>date</code> همان تاریخِ 7 روز بعد را می‌دهد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">set</span>(dates))
 </code></pre>
@@ -516,7 +516,7 @@ jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date 
 <p><strong>هش</strong> (<a href="12-glossary.html#term-hash" class="term">hash</a>) تابعی است که هر مقدار را به یک عدد با طول ثابت تبدیل می‌کند. از روی آن عدد نمی‌شود مقدار اصلی را خواند و دو مقدار برابر همیشه عدد برابر می‌دهند. برای گروه‌بندی فقط به «یکی بودن» دو شناسه نیاز داریم، نه به مقدارشان. (این روش <strong><a href="12-glossary.html#term-pseudonymization" class="term">pseudonymization</a></strong> است و ناشناس‌سازی کامل نیست: اگر کسی هم کلید و هم داده‌ی اصلی را داشته باشد، می‌تواند شناسه‌ها را بازسازی کند. در <a href="09-model-lifecycle.html">فصل 9</a> درباره‌ی حریم خصوصی بیشتر می‌گوییم.)</p>
 <p>خروجی <code>load_reviews</code> یک جدول با این ستون‌هاست:</p>
 <ul>
-<li><code>created</code>: زمان ثبت نظر.</li>
+<li><code>created</code>: زمان ثبت نظر، با ساعت و ثانیه ولی <strong>بدون منطقه‌ی زمانی</strong> (مثل <code>2025-01-06 15:11:22</code>؛ pandas آن را بدون <code>tz</code> می‌خواند). ما فقط <strong>روز</strong> را نگه می‌داریم: <code>.dt.normalize()</code> ساعت را به نیمه‌شب همان روز می‌برد، پس ساعت ثبت روی فاصله‌ها اثر ندارد و فاصله‌ها روزِ کامل‌اند. چون منطقه‌ی زمانی در داده نیست، فرض می‌کنیم همه‌ی ساعت‌ها به یک ساعت محلی ثبت شده‌اند؛ اگر این فرض غلط باشد، نظرِ نزدیک نیمه‌شب حداکثر یک روز جابه‌جا می‌شود، که در برابر تلورانس چندروزه‌ی ما ناچیز است.</li>
 <li><code>cust</code>: شناسه‌ی هش‌شده‌ی مشتری (0 یعنی شناسه نداشت).</li>
 <li><code>vendor</code>: کد رستوران.</li>
 <li><code>rating</code>: ستاره.</li>
@@ -637,7 +637,7 @@ predict each gap from the gaps before it. Nothing from the future is ever used.
 target  = gaps[3]  = 7
 </code></pre>
 <div dir="rtl">
-<p>پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از <code>min_past_gaps + 2 = 5</code> «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود. همین شرط را <code>groupby(keys)[&quot;day&quot;].transform(&quot;size&quot;)</code> اعمال می‌کند: <code>transform</code> نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. <code>predict_gap</code> همان منطق تلورانس را دارد که در <code>cadence_stats</code> دیدی. فقط شرط <code>MIN_PERIOD_DAYS = 5</code> را ندارد: اینجا هر فاصله را می‌سنجیم، حتی اگر دوره‌ی پیش‌بینی‌شده کمتر از 5 روز باشد. <code>walk_forward</code> خودش ردیف‌ها را بر اساس <code>day</code> مرتب می‌کند، چون <code>np.diff</code> فقط روی روزهای مرتب معنا دارد.</p>
+<p>پیش‌بینی بعدی با چهار فاصله‌ی قبلی ساخته می‌شود. به همین دلیل زوجی که کمتر از <code>min_past_gaps + 2 = 5</code> «روز نظر» (روزی که دست‌کم یک نظر دارد) داشته باشد اصلاً وارد حلقه نمی‌شود. همین شرط را <code>groupby(keys)[&quot;day&quot;].transform(&quot;size&quot;)</code> اعمال می‌کند: <code>transform</code> نتیجه‌ی هر گروه (اینجا اندازه‌ی گروه) را به همه‌ی ردیف‌های همان گروه برمی‌گرداند، پس می‌شود با آن ردیف‌ها را فیلتر کرد. <code>predict_gap</code> همان منطق تلورانس را دارد که در <code>cadence_stats</code> دیدی. فقط شرط <code>MIN_PERIOD_DAYS = 5</code> را ندارد: اینجا هر فاصله را می‌سنجیم، حتی اگر دوره‌ی پیش‌بینی‌شده کمتر از 5 روز باشد. <code>walk_forward</code> خودش ردیف‌ها را بر اساس <code>day</code> مرتب می‌کند، چون <code>np.diff</code> فقط روی روزهای مرتب معنا دارد. <code>.astype(&quot;datetime64[D]&quot;)</code> تاریخ‌ها را به نوع «روز» در numpy تبدیل می‌کند، تا <code>np.diff</code> فاصله را بر حسب روز بدهد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - repeat reviews of the same customer on the same vendor (SnappFood), walk-forward.
 
@@ -741,7 +741,7 @@ chosen = <span class="hljs-literal">None</span>
 <li>خط <code>sys.path.insert(...)</code> فقط به پایتون می‌گوید فایل‌های کنار همین اسکریپت (مثل <code>snapp_common.py</code> و <code>ch06_walkforward.py</code>) را هم import کند.</li>
 <li><code>pd.cut(test.share, [...])</code> مقدارهای پیوسته‌ی <code>share</code> را در بازه‌هایی مثل <code>(0.2, 0.4]</code> می‌ریزد تا بتوانیم برای هر بازه جدا hit rate بگیریم (همان کاری که در فصل 5 دیدی).</li>
 </ul>
-<p>اجرای اول چند دقیقه طول می‌کشد، چون فایل 476 مگابایتی تکه‌تکه خوانده می‌شود و یک نسخه‌ی کوچک (parquet) کنارش ذخیره می‌شود؛ اجراهای بعدی از همان نسخه می‌خوانند و سریع‌اند.</p>
+<p>اجرای اول چند دقیقه طول می‌کشد، چون فایل 476 مگابایتی تکه‌تکه خوانده می‌شود و یک نسخه‌ی کوچک (<a href="12-glossary.html#term-parquet" class="term">parquet</a>، فرمت فشرده و سریع برای جدول) کنارش ذخیره می‌شود؛ اجراهای بعدی از همان نسخه می‌خوانند و سریع‌اند.</p>
 <p>خروجی واقعی:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reviews: 1,290,549   range: 2015-10-17 .. 2025-01-08
@@ -803,10 +803,10 @@ threshold chosen on dev (first share with hit rate &gt;= 0.5 and n &gt;= 200): 0
 <li>فقط <code>Quantity &gt; 0</code> و <code>Price &gt; 0</code> می‌ماند.</li>
 <li>فقط کالاهای واقعی نگه داشته می‌شوند (کد کالا با 5 رقم شروع شود، چون کدهایی مثل <code>POST</code> هزینه‌ی ارسال‌اند).</li>
 </ul>
-<p>بعد هر زوج (مشتری، محصول) را در سطح <strong>روز</strong> جمع می‌کنیم.</p>
+<p>بعد هر زوج (مشتری، محصول) را در سطح <strong>روز</strong> جمع می‌کنیم. ستون <code>InvoiceDate</code> ساعت و دقیقه دارد و منطقه‌ی زمانی ندارد؛ با <code>.dt.normalize()</code> (ساعت را به نیمه‌شب می‌برد) فقط روز می‌ماند. پس چند فاکتورِ همان روز یک «روز خرید» حساب می‌شوند و ساعت فاکتور روی فاصله‌ها اثری ندارد.</p>
 <p><strong>ارزیابی:</strong></p>
 <ol>
-<li>زوج‌هایی را انتخاب می‌کنیم که تا <code>2011-06-30</code> دست‌کم 5 روز خرید داشته‌اند.</li>
+<li>زوج‌هایی را انتخاب می‌کنیم که تا <code>2011-06-30</code> دست‌کم 5 روز خرید داشته‌اند و median فاصله‌هایشان دست‌کم 5 روز است (همان دو قاعده‌ی <code>MIN_EVENTS</code> و <code>MIN_PERIOD_DAYS</code> در <code>cadence_stats</code>).</li>
 <li>تاریخ بعدی را این‌طور می‌گیریم: <code>last_purchase + median(gaps)</code>، یعنی آخرین خرید به‌اضافه‌ی median فاصله‌ها.</li>
 <li>فقط زوج‌هایی را می‌شماریم که تاریخ پیش‌بینی‌شده‌شان در 60 روز بعد از cutoff می‌افتد.</li>
 <li>«Hit» یعنی اولین خرید واقعی بعد از cutoff حداکثر 7 روز با تاریخ پیش‌بینی‌شده فاصله دارد.</li>
@@ -1038,7 +1038,7 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 </ul>
 <p><a id="sec-9"></a></p>
 <h2 id="تمرینها">تمرین‌ها</h2>
-<p><strong>تمرین 1.</strong> آشکارساز را طوری تغییر بده که فاصله‌ی نزدیک به <code>2 × period</code> را هم «سر وقت» بداند (یک رویداد جاافتاده). روی سری‌های منظم با 25٪ رویداد جاافتاده، recall و false accept را با نسخه‌ی اصلی مقایسه کن.</p>
+<p><strong>تمرین 1.</strong> آشکارساز را طوری تغییر بده که فاصله‌ی نزدیک به <code>2 × period</code> را هم «سر وقت» بداند (یک رویداد جاافتاده). روی سری‌های منظم با 25٪ رویداد جاافتاده (دوره‌ی 14 روز، لرزش 1.5 روز، 10 رویداد؛ سری تصادفی هم با میانگین فاصله‌ی 14 روز، با <code>regular_series</code> و <code>random_series</code> از کد 2)، recall و false accept را با نسخه‌ی اصلی مقایسه کن.</p>
 <details>
 <summary>راه‌حل</summary>
 <p>در <code>code/ch06_exercises.py</code> (اجرا: <code>uv run python code/ch06_exercises.py</code>؛ کد این فایل را در متن نیاورده‌ایم) تابع <code>detect_with_skips</code> شرط «سر وقت» را به <code>|gap - period| &lt;= tol</code> یا <code>|gap - 2*period| &lt;= tol</code> تغییر می‌دهد. نتیجه (از خروجی انتهای فصل): recall از 60.2٪ به 81.0٪ می‌رسد، <strong>ولی false accept هم از 2.6٪ به 9.8٪ می‌رسد.</strong> هر تغییری که آشکارساز را «بخشنده‌تر» کند، دقت را قربانی می‌کند؛ این مصالحه را باید با هزینه‌ی هر نوع خطا سنجید.</p>
@@ -1141,7 +1141,7 @@ min past gaps=5: test predictions= 19919  hit rate=0.363  gate (share &gt;= 0.7)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

@@ -117,6 +117,7 @@ node code/project/service/server.ts 8099               # run the service (stays 
 uv run python code/project/p07_promotion.py            # ~40 s
 uv run python code/project/p08_monitoring.py           # ~50 s
 uv run python code/project/p09_exercises.py            # ~2 min  (solutions of the exercises)
+uv run python code/project/p10_label_quality.py        # ~1 min  (label quality section of challenge 2; needs p01 and p03)
 ```
 
 <div dir="rtl">
@@ -151,6 +152,7 @@ code/project/
   p07_promotion.py             champion vs challenger, registry, rollback
   p08_monitoring.py            weekly monitor, simulated drift, retrain decision
   p09_exercises.py             solutions of all exercises
+  p10_label_quality.py         annotator agreement (toy), model vs label kappa, learning curve
   service/router.ts            scoring core (same output as Python)
   service/server.ts            HTTP service
   service/router.test.ts       parity and HTTP tests (node:test)
@@ -168,7 +170,7 @@ code/project/
 - **واقعی:** همه‌ی نظرها، امتیازها، دوره‌های زمانی، اعداد و جدول‌های تحلیل و مشکلات داده (ID متنی، تکراری‌ها، تغییر مقیاس، برچسب مبهم).
 - **ساختگی:** هزینه‌ی خطاها در چالش 4 (1 و 8 واحد)؛ drift املایی در چالش 7 (شبیه‌سازی شده و در متن هم گفته شده)؛ نام نسخه‌ها در دموی [registry](../12-glossary.md#term-registry).
 - **قضاوت دستی کوچک:** خواندن ده نمونه‌ی false alarm در چالش 5؛ فقط ده مورد است و نباید تعمیم داده شود.
-- **محدودیت:** هیچ برچسب انسانی «این نظر شکایت است» نداریم؛ برچسب ما از امتیاز مشتری می‌آید. به همین دلیل بخشی از «خطاهای» مدل در واقع خطای برچسب‌اند (چالش 2 و 5).
+- **محدودیت:** هیچ برچسب انسانی «این نظر شکایت است» نداریم؛ برچسب ما از امتیاز مشتری می‌آید. به همین دلیل بخشی از «خطاهای» مدل در واقع خطای برچسب‌اند (چالش 2 و 5). در [چالش 2](02-labels-and-leakage.md#label-quality) می‌بینی اگر برچسب انسانی داشتیم، کیفیتش را چطور (توافق و کاپا) و هزینه‌اش را چطور می‌سنجیدیم.
 
 <a id="sec-8"></a>
 

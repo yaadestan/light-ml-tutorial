@@ -109,6 +109,20 @@
 
 </div>
 
+<a id="term-annotator-agreement"></a>
+
+### annotator agreement
+
+<div dir="rtl">
+
+میزان توافق چند نفر که یک مجموعه نمونه را مستقل از هم برچسب می‌زنند. اگر خود آدم‌ها با هم موافق نباشند، سقف کیفیت هر مدل هم پایین است. ساده‌ترین شکل درصد توافق خام است؛ بهتر است با [Cohen's kappa](#term-cohens-kappa) برای اثر شانس تصحیح شود.
+
+مثال: از 100 نظر، 90 تا را هر دو نفر یکسان برچسب زدند: توافق خام 90٪. آن 10 اختلاف را نگاه کن؛ معمولاً نمونه‌های مبهم‌اند و باید قاعده‌ی برچسب‌زنی روشن‌تر شود.
+
+آموزش کامل: [برچسب‌های مبهم](project/02-labels-and-leakage.md#ambiguous-labels)
+
+</div>
+
 <a id="term-anomaly-detection"></a>
 
 ### anomaly detection
@@ -181,6 +195,20 @@
 چرا مهم است: بدون آن، یک crash فایل نیمه‌نوشته می‌سازد که اجرای بعدی بی‌صدا از آن می‌خواند.
 
 آموزش کامل: [نسخه‌بندی و registry](09-model-lifecycle.md#versioning)
+
+</div>
+
+<a id="term-autocorrelation"></a>
+
+### autocorrelation
+
+<div dir="rtl">
+
+همبستگی یک سری زمانی با خودش در گذشته: مقدار الان چقدر شبیه مقدار k گام قبل (lag k) است. عددی بین 1- و 1 است.
+
+مثال: در ترافیک ساعتی، همبستگی با 24 ساعت قبل حدود 0.9 است؛ یعنی الگوی روزانه هست و ساختن [lag feature](#term-lag) با فاصله‌ی 24 مفید است.
+
+آموزش کامل: [خودهمبستگی و ایستایی](05-forecasting.md#autocorrelation)
 
 </div>
 
@@ -525,6 +553,22 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 
 </div>
 
+<a id="term-cohens-kappa"></a>
+
+### Cohen's kappa
+
+<div dir="rtl">
+
+معیار توافق دو برچسب‌زن که اثر شانس را کم می‌کند: `kappa = (po - pe) / (1 - pe)`؛ po سهم توافق واقعی و pe سهم توافقی است که تنها از روی شانس انتظار می‌رفت. 1 یعنی توافق کامل و 0 یعنی در حد شانس.
+
+مثال: دو نفر 100 نظر را برچسب می‌زنند و در 90 تا موافق‌اند (po = 0.9). اگر دو کلاس نصف‌نصف باشند، pe = 0.5 و kappa = (0.9 - 0.5) / 0.5 = 0.8.
+
+مرتبط: [annotator agreement](#term-annotator-agreement)، [label noise](#term-label-noise)
+
+آموزش کامل: [برچسب‌های مبهم](project/02-labels-and-leakage.md#ambiguous-labels)
+
+</div>
+
 <a id="term-compare-and-set"></a>
 
 ### compare-and-set
@@ -653,21 +697,39 @@ n-gram روی حرف‌ها، نه کلمه‌ها. با آن غلط املای�
 
 </div>
 
+<a id="term-covariate-shift"></a>
+
+### covariate shift
+
+<div dir="rtl">
+
+تغییر توزیع ورودی‌ها (ویژگی‌ها) بین زمان آموزش و زمان استفاده، در حالی که رابطه‌ی ورودی با جواب درست عوض نشده است؛ شکلی از [data drift](#term-data-drift).
+
+مثال: مدل با عنوان‌های خبری آموزش دیده، ولی بعداً بیشتر ورودی‌ها کامنت‌های کوتاه است؛ هر کامنت را هنوز می‌شود درست برچسب زد، فقط نوع ورودی‌ها فرق کرده است.
+
+آموزش کامل: [مانیتورینگ drift](09-model-lifecycle.md#drift)
+
+</div>
+
 <a id="term-coverage"></a>
 
 ### coverage
 
 <div dir="rtl">
 
-درصد دفعاتی که مقدار واقعی داخل بازه‌ی پیش‌بینی می‌افتد. بازه‌ی 80 درصدی باید حدود 80 درصد پوشش بدهد.
+این واژه دو معنای جدا دارد؛ هنگام خواندن مشخص کن کدام است.
 
-معنای دوم (در طبقه‌بندی با abstain): سهمی از نمونه‌ها که مدل خودش جواب داده و به آدم نفرستاده است. با بالا بردن threshold، coverage کم و accuracy روی جواب‌ها زیاد می‌شود.
+**پوشش بازه (interval coverage):** درصد دفعاتی که مقدار واقعی داخل [بازه‌ی پیش‌بینی](#term-prediction-interval) می‌افتد. بازه‌ی 80 درصدی باید حدود 80 درصد پوشش بدهد.
 
-مثال: threshold برابر 0.75 یعنی 4 از 10 عنوان خودکار جواب می‌گیرند: coverage = 0.40.
+**پوشش پاسخ (abstain coverage):** در طبقه‌بندی با [abstain](#term-abstain)، سهمی از نمونه‌ها که مدل خودش جواب داده و به آدم نفرستاده است. با بالا بردن threshold، coverage کم و accuracy روی جواب‌ها زیاد می‌شود.
 
-آموزش کامل برای معنای دوم: [abstain و threshold](02-text-classification.md)
+مثال بازه: از 100 مقدار واقعی، 78 تا داخل بازه‌ی 80 درصدی افتاد: coverage = 0.78.
 
-آموزش کامل: [بازه‌ی پیش‌بینی و پوشش واقعی](05-forecasting.md#prediction-intervals)
+مثال abstain: threshold برابر 0.75 یعنی 4 از 10 عنوان خودکار جواب می‌گیرند: coverage = 0.40.
+
+آموزش کامل برای پوشش بازه: [بازه‌ی پیش‌بینی و پوشش واقعی](05-forecasting.md#prediction-intervals)
+
+آموزش کامل برای پوشش abstain: [abstain و threshold](02-text-classification.md#threshold-abstain)
 
 </div>
 
@@ -1761,6 +1823,20 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 
 </div>
 
+<a id="term-label-shift"></a>
+
+### label shift
+
+<div dir="rtl">
+
+تغییر سهم کلاس‌ها (نرخ پایه) بین زمان آموزش و زمان استفاده، در حالی که ظاهر هر کلاس عوض نشده است. با [concept drift](#term-concept-drift) فرق دارد که در آن خودِ رابطه‌ی ورودی و برچسب تغییر می‌کند.
+
+مثال: هنگام آموزش 5٪ نظرها منفی بودند و بعد از یک خرابی 30٪ منفی شدند؛ هر نظر منفی مثل قبل است، فقط بیشترند. [threshold](#term-threshold) و precision که با [base rate](#term-base-rate) قدیمی تنظیم شده بود دیگر درست نیست.
+
+آموزش کامل: [مانیتورینگ drift](09-model-lifecycle.md#drift)
+
+</div>
+
 <a id="term-lag"></a>
 
 ### lag (lag feature)
@@ -1800,6 +1876,20 @@ false positive یعنی هشدار یا برچسب مثبتِ اشتباه؛ fal
 مثال: `scan_parquet` فایل را نمی‌خواند؛ `.collect()` می‌خواند.
 
 آموزش کامل: [DataFrame](00a-python-for-data.md#dataframe)
+
+</div>
+
+<a id="term-lbfgs"></a>
+
+### lbfgs / L-BFGS
+
+<div dir="rtl">
+
+الگوریتم عددی پیش‌فرض `LogisticRegression` در sklearn برای پیدا کردن وزن‌ها. از شیب و تخمینی از انحنای [تابع زیان](#term-loss-function) استفاده می‌کند و با حافظه‌ی کم روی داده‌ی متوسط سریع همگرا می‌شود.
+
+مثال: `LogisticRegression(solver="lbfgs", max_iter=1000)`. اگر هشدار ConvergenceWarning دیدی، `max_iter` را بالا ببر یا ویژگی‌ها را مقیاس‌دهی کن.
+
+آموزش کامل: [مدل خطی و sigmoid](02-text-classification.md#linear-model)
 
 </div>
 
@@ -2044,6 +2134,7 @@ median absolute deviation: میانه‌ی فاصله‌ی داده‌ها از 
 </div>
 
 <a id="term-mase"></a>
+<a id="term-wape"></a>
 
 ### MASE / WAPE
 
@@ -2110,6 +2201,20 @@ median absolute deviation: میانه‌ی فاصله‌ی داده‌ها از 
 مثال: در خوشه‌ی {الف، ب، ج}، اگر مجموع فاصله‌ی «ب» تا بقیه از همه کمتر باشد، «ب» medoid است.
 
 آموزش کامل: [گام سوم: dedupe یک ستون کثیف (خوشه‌بندی)](03-fuzzy-matching.md#dedupe-clustering)
+
+</div>
+
+<a id="term-mini-batch"></a>
+
+### mini-batch
+
+<div dir="rtl">
+
+دسته‌ی کوچکی از نمونه‌ها (مثلاً 10,000 ردیف) که مدل در یک گام به‌روزرسانی می‌بیند؛ حدِ وسط «یک نمونه در هر گام» و «کل داده در هر گام». همان چیزی است که به `partial_fit` می‌دهیم.
+
+مثال: 5 میلیون ردیف با دسته‌های 10,000 تایی می‌شود 500 دسته؛ هر دسته وزن‌های [SGDClassifier](#term-sgd) را کمی جابه‌جا می‌کند و کل داده هیچ‌وقت یک‌جا در حافظه نمی‌آید. مرتبط: [online learning](#term-online-learning)
+
+آموزش کامل: [مدل خطی و sigmoid](02-text-classification.md#linear-model)
 
 </div>
 
@@ -2969,6 +3074,20 @@ promotion یعنی جایگزین کردن champion با challenger؛ rollback �
 
 </div>
 
+<a id="term-river"></a>
+
+### river
+
+<div dir="rtl">
+
+کتابخانه‌ی پایتون برای [online learning](#term-online-learning): مدل را با هر نمونه‌ی تازه به‌روز می‌کند و لازم نیست همه‌ی داده یک‌جا در حافظه باشد. آشکارساز drift مثل [ADWIN](#term-adwin) هم دارد.
+
+مثال: برای هر نظر تازه اول پیش‌بینی می‌کنیم، و وقتی برچسب رسید، مدل را با همان یک نمونه به‌روز می‌کنیم.
+
+آموزش کامل: [مانیتورینگ drift](09-model-lifecycle.md#drift)
+
+</div>
+
 <a id="term-robust"></a>
 
 ### robust statistics
@@ -3211,6 +3330,20 @@ baseline جداگانه برای هر ترکیب زمانی (مثلاً سه‌�
 
 </div>
 
+<a id="term-smape"></a>
+
+### sMAPE
+
+<div dir="rtl">
+
+نسخه‌ی متقارن MAPE: خطای مطلق را به میانگین اندازه‌ی مقدار واقعی و پیش‌بینی تقسیم می‌کند: `|پیش‌بینی - واقعی| / ((|واقعی| + |پیش‌بینی|) / 2)`. وقتی مقدار واقعی صفر یا نزدیک صفر است، کمتر از MAPE منفجر می‌شود (اگر هر دو صفر باشند هنوز تعریف‌نشده است).
+
+مثال: مقدارهای واقعی 12 و 17 و پیش‌بینی‌های 10 و 20: `2/11 ≈ 0.18` و `3/18.5 ≈ 0.16`؛ میانگین sMAPE حدود 17٪.
+
+آموزش کامل: [خطای پیش‌بینی عددی: MAE، RMSE، MAPE، WAPE، MASE](01-stats-ml-fundamentals.md#regression-metrics)
+
+</div>
+
 <a id="term-softmax"></a>
 
 ### softmax
@@ -3292,6 +3425,20 @@ baseline جداگانه برای هر ترکیب زمانی (مثلاً سه‌�
 مثال: `HashingVectorizer` همیشه یک متن را به یک بردار می‌برد.
 
 آموزش کامل: [نرمال‌سازی متن فارسی](02-text-classification.md#normalize-fa) (نکته‌هایی درباره‌ی `HashingVectorizer`)
+
+</div>
+
+<a id="term-stationarity"></a>
+
+### stationarity
+
+<div dir="rtl">
+
+سری زمانی ایستا یعنی میانگین، پراکندگی و الگوی [autocorrelation](#term-autocorrelation) آن در طول زمان تقریباً ثابت بماند (بدون روند یا تغییر فصل بلندمدت). بسیاری از روش‌های آماری فرض می‌کنند سری ایستاست؛ اگر نیست، معمولاً با تفاضل‌گیری (مقدار امروز منهای دیروز) یا حذف روند و فصل آن را ایستا می‌کنیم.
+
+مثال: فروشی که هر روز 10 واحد بیشتر می‌شود ایستا نیست، ولی تفاضل روزانه‌اش همیشه 10 است: ثابت.
+
+آموزش کامل: [خودهمبستگی و ایستایی](05-forecasting.md#autocorrelation)
 
 </div>
 
@@ -3440,6 +3587,20 @@ calibration با یک عدد (دما) که امتیازها را مقیاس می
 مثال: PM2.5 روزانه‌ی تهران: یک عدد برای هر روز، به ترتیب تاریخ.
 
 آموزش کامل: [پیش‌بینی یعنی چه، و چرا اول baseline؟](05-forecasting.md#forecast-baseline)
+
+</div>
+
+<a id="term-time-zone"></a>
+
+### time zone / DST
+
+<div dir="rtl">
+
+منطقه‌ی زمانی (time zone) مشخص می‌کند یک لحظه‌ی واحد روی ساعت دیواری چه عددی است. DST (ساعت تابستانی) یعنی در بخشی از سال ساعت یک ساعت جلو می‌رود؛ پس یک روز 23 ساعت و روز دیگر 25 ساعت می‌شود و یک ساعت ممکن است هیچ‌وقت یا دو بار وجود داشته باشد. راه امن: زمان را به UTC ذخیره کن و فقط هنگام نمایش یا گروه‌بندی روزانه به منطقه‌ی زمانی تبدیل کن.
+
+مثال: در روز شروع DST ساعت 2 تا 3 بامداد وجود ندارد؛ داده‌ی ساعتی آن روز 23 ردیف دارد و گروه‌بندی روزانه بدون توجه به منطقه‌ی زمانی ردیف‌ها را به روز اشتباه می‌برد.
+
+آموزش کامل: [تاریخ، منطقه‌ی زمانی و DST](04-anomaly-detection.md#timezone-dst)
 
 </div>
 
@@ -3777,6 +3938,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-astane"></a>**آستانه**: ← <bdi>[threshold](#term-threshold)</bdi>
 
+<a id="term-fa-tuned-threshold"></a>**آستانه‌ی تنظیم‌شده**: ← <bdi>[TunedThresholdClassifierCV](#term-tuned-threshold)</bdi>
+
 <a id="term-fa-estenbat"></a>**استنتاج**: ← <bdi>[inference](#term-inference)</bdi>
 
 <a id="term-fa-detector"></a>**آشکارساز**: ← <bdi>[detector](#term-detector)</bdi>
@@ -3805,9 +3968,11 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-triage"></a>**اولویت‌بندی**: ← <bdi>[triage](#term-triage)</bdi>
 
+<a id="term-fa-stationarity"></a>**ایستایی**: ← <bdi>[stationarity](#term-stationarity)</bdi>
+
 <a id="term-fa-bazgasht"></a>**بازگشت به نسخه‌ی قبل**: ← <bdi>[promotion / rollback](#term-promotion)</bdi>
 
-<a id="term-fa-bazeh-etminan"></a>**بازه‌ی اطمینان**: ← <bdi>[bootstrap](#term-bootstrap)</bdi>
+<a id="term-fa-bazeh-etminan"></a>**بازه‌ی اطمینان**: ← <bdi>[confidence interval](#term-confidence-interval)</bdi>
 
 <a id="term-fa-bazeh"></a>**بازه‌ی پیش‌بینی**: ← <bdi>[prediction interval](#term-prediction-interval)</bdi>
 
@@ -3839,6 +4004,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-parametr"></a>**پارامتر**: ← <bdi>[parameter](#term-parameter)</bdi>
 
+<a id="term-fa-broadcasting"></a>**پخش‌شدن**: ← <bdi>[broadcasting](#term-broadcasting)</bdi>
+
 <a id="term-fa-overdispersion"></a>**پراکندگی بیش‌ازحد**: ← <bdi>[overdispersion](#term-overdispersion)</bdi>
 
 <a id="term-fa-masking"></a>**پوشاندن**: ← <bdi>[masking](#term-masking)</bdi>
@@ -3847,11 +4014,15 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-naive"></a>**پیش‌بینی ساده**: ← <bdi>[naive / seasonal naive](#term-naive)</bdi>
 
+<a id="term-fa-conformal"></a>**پیش‌بینی همدیس**: ← <bdi>[conformal prediction](#term-conformal)</bdi>
+
 <a id="term-fa-walk-forward"></a>**پیش‌روی زمانی**: ← <bdi>[walk-forward](#term-walk-forward)</bdi>
 
 <a id="term-fa-join"></a>**پیوند جدول‌ها**: ← <bdi>[join](#term-join)</bdi>
 
 <a id="term-fa-linkage"></a>**پیوند خوشه‌ای**: ← <bdi>[linkage / average linkage](#term-linkage)</bdi>
+
+<a id="term-fa-loss-function"></a>**تابع زیان**: ← <bdi>[loss function](#term-loss-function)</bdi>
 
 <a id="term-fa-taakhir"></a>**تأخیر**: ← <bdi>[latency](#term-latency)</bdi>
 
@@ -3893,6 +4064,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-sparse"></a>**تُنُک**: ← <bdi>[sparse](#term-sparse)</bdi>
 
+<a id="term-fa-annotator-agreement"></a>**توافق برچسب‌زن‌ها**: ← <bdi>[annotator agreement](#term-annotator-agreement)</bdi>
+
 <a id="term-fa-distribution"></a>**توزیع**: ← <bdi>[distribution](#term-distribution)</bdi>
 
 <a id="term-fa-tozi-ha"></a>**توزیع‌ها**: ← <bdi>[distribution](#term-distribution)</bdi>
@@ -3921,6 +4094,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-haqiqat"></a>**حقیقت زمینی**: ← <bdi>[ground truth](#term-ground-truth)</bdi>
 
+<a id="term-fa-lbfgs"></a>**حل‌کننده‌ی L-BFGS**: ← <bdi>[lbfgs / L-BFGS](#term-lbfgs)</bdi>
+
 <a id="term-fa-out-of-fold"></a>**خارج از فولد**: ← <bdi>[out-of-fold](#term-out-of-fold)</bdi>
 
 <a id="term-fa-khat-paye"></a>**خط پایه**: ← <bdi>[baseline](#term-baseline)</bdi>
@@ -3929,11 +4104,19 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-khata-estandard"></a>**خطای استاندارد**: ← <bdi>[standard error](#term-standard-error)</bdi>
 
+<a id="term-fa-smape"></a>**خطای درصدی متقارن**: ← <bdi>[sMAPE](#term-smape)</bdi>
+
+<a id="term-fa-wape"></a>**خطای درصدی وزن‌دار**: ← <bdi>[MASE / WAPE](#term-wape)</bdi>
+
 <a id="term-fa-ece"></a>**خطای کالیبراسیون مورد انتظار**: ← <bdi>[ECE](#term-ece)</bdi>
+
+<a id="term-fa-mase"></a>**خطای مقیاس‌شده‌ی مطلق**: ← <bdi>[MASE / WAPE](#term-mase)</bdi>
 
 <a id="term-fa-idempotent"></a>**خودتوان**: ← <bdi>[idempotent](#term-idempotent)</bdi>
 
 <a id="term-fa-abstain"></a>**خودداری از پاسخ**: ← <bdi>[abstain](#term-abstain)</bdi>
+
+<a id="term-fa-autocorrelation"></a>**خودهمبستگی**: ← <bdi>[autocorrelation](#term-autocorrelation)</bdi>
 
 <a id="term-fa-khooshe"></a>**خوشه‌بندی**: ← <bdi>[clustering](#term-clustering)</bdi>
 
@@ -3951,13 +4134,19 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-darhamrikhtegi"></a>**درهم‌ریختگی**: ← <bdi>[confusion matrix](#term-confusion-matrix)</bdi>
 
+<a id="term-fa-mini-batch"></a>**دسته‌ی کوچک**: ← <bdi>[mini-batch](#term-mini-batch)</bdi>
+
 <a id="term-fa-deqat"></a>**دقت**: ← <bdi>[accuracy](#term-accuracy)</bdi>
 
 <a id="term-fa-dataframe"></a>**دیتافریم**: ← <bdi>[DataFrame](#term-dataframe)</bdi>
 
 <a id="term-fa-drift"></a>**رانش**: ← <bdi>[drift](#term-drift)</bdi>
 
+<a id="term-fa-label-shift"></a>**رانش برچسب**: ← <bdi>[label shift](#term-label-shift)</bdi>
+
 <a id="term-fa-ranesh-dade"></a>**رانش داده**: ← <bdi>[data drift](#term-data-drift)</bdi>
+
+<a id="term-fa-covariate-shift"></a>**رانش متغیر ورودی**: ← <bdi>[covariate shift](#term-covariate-shift)</bdi>
 
 <a id="term-fa-ranesh-mafhoom"></a>**رانش مفهوم**: ← <bdi>[concept drift](#term-concept-drift)</bdi>
 
@@ -3991,6 +4180,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-sigmoid"></a>**سیگموید**: ← <bdi>[sigmoid](#term-sigmoid)</bdi>
 
+<a id="term-fa-psi"></a>**شاخص پایداری جمعیت**: ← <bdi>[PSI](#term-psi)</bdi>
+
 <a id="term-fa-jaccard"></a>**شباهت ژاکارد**: ← <bdi>[Jaccard](#term-jaccard)</bdi>
 
 <a id="term-fa-cosine"></a>**شباهت کسینوسی**: ← <bdi>[cosine similarity](#term-cosine)</bdi>
@@ -4011,9 +4202,13 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-edit-distance"></a>**فاصله‌ی ویرایش**: ← <bdi>[edit distance](#term-edit-distance)</bdi>
 
+<a id="term-fa-artifact"></a>**فایل خروجی نهایی**: ← <bdi>[artifact](#term-artifact)</bdi>
+
 <a id="term-fa-hyperparameter"></a>**فراپارامتر**: ← <bdi>[hyperparameter](#term-hyperparameter)</bdi>
 
 <a id="term-fa-farakhani"></a>**فراخوانی**: ← <bdi>[recall](#term-recall)</bdi>
+
+<a id="term-fa-feature-store"></a>**فروشگاه ویژگی**: ← <bdi>[feature store](#term-feature-store)</bdi>
 
 <a id="term-fa-lexicon"></a>**فرهنگ واژه**: ← <bdi>[lexicon](#term-lexicon)</bdi>
 
@@ -4035,6 +4230,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-champion-challenger"></a>**قهرمان و رقیب**: ← <bdi>[champion / challenger](#term-champion-challenger)</bdi>
 
+<a id="term-fa-cohens-kappa"></a>**کاپای کوهن**: ← <bdi>[Cohen's kappa](#term-cohens-kappa)</bdi>
+
 <a id="term-fa-calibrator"></a>**کالیبراتور**: ← <bdi>[calibrator](#term-calibrator)</bdi>
 
 <a id="term-fa-calibration"></a>**کالیبراسیون**: ← <bdi>[calibration](#term-calibration)</bdi>
@@ -4042,6 +4239,10 @@ z = (70 - 35) / 17 = 2.06
 <a id="term-fa-pair-completeness"></a>**کامل‌بودن جفت‌ها**: ← <bdi>[pair completeness / reduction ratio](#term-pair-completeness)</bdi>
 
 <a id="term-fa-gradient-descent"></a>**کاهش گرادیان**: ← <bdi>[gradient descent](#term-gradient-descent)</bdi>
+
+<a id="term-fa-sgd"></a>**کاهش گرادیان تصادفی**: ← <bdi>[SGDClassifier](#term-sgd)</bdi>
+
+<a id="term-fa-river"></a>**کتابخانه‌ی یادگیری آنلاین**: ← <bdi>[river](#term-river)</bdi>
 
 <a id="term-fa-yekdagh"></a>**کدگذاری یک‌داغ**: ← <bdi>[one-hot encoding](#term-one-hot)</bdi>
 
@@ -4059,6 +4260,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-matris-hazine"></a>**ماتریس هزینه**: ← <bdi>[cost matrix](#term-cost-matrix)</bdi>
 
+<a id="term-fa-svm"></a>**ماشین بردار پشتیبان**: ← <bdi>[SVM](#term-svm)</bdi>
+
 <a id="term-fa-rolling-origin"></a>**مبدأ غلتان**: ← <bdi>[rolling origin](#term-rolling-origin)</bdi>
 
 <a id="term-fa-false-positive"></a>**مثبت کاذب**: ← <bdi>[false positive / false negative](#term-false-positive)</bdi>
@@ -4075,6 +4278,8 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-model-khatti"></a>**مدل خطی**: ← <bdi>[linear model](#term-linear-model)</bdi>
 
+<a id="term-fa-llm"></a>**مدل زبانی بزرگ**: ← <bdi>[LLM](#term-llm)</bdi>
+
 <a id="term-fa-medoid"></a>**مدوید**: ← <bdi>[medoid](#term-medoid)</bdi>
 
 <a id="term-fa-compare-and-set"></a>**مقایسه و جایگزینی**: ← <bdi>[compare-and-set](#term-compare-and-set)</bdi>
@@ -4087,7 +4292,11 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-temperature-scaling"></a>**مقیاس‌دهی دما**: ← <bdi>[temperature scaling](#term-temperature-scaling)</bdi>
 
+<a id="term-fa-learning-curve"></a>**منحنی یادگیری**: ← <bdi>[learning curve](#term-learning-curve)</bdi>
+
 <a id="term-fa-deprecation"></a>**منسوخ‌شدن**: ← <bdi>[deprecation](#term-deprecation)</bdi>
+
+<a id="term-fa-time-zone"></a>**منطقه‌ی زمانی**: ← <bdi>[time zone / DST](#term-time-zone)</bdi>
 
 <a id="term-fa-manzem"></a>**منظم‌سازی**: ← <bdi>[regularization](#term-regularization)</bdi>
 
@@ -4119,7 +4328,11 @@ z = (70 - 35) / 17 = 2.06
 
 <a id="term-fa-hit-rate"></a>**نرخ اصابت**: ← <bdi>[hit rate](#term-hit-rate)</bdi>
 
+<a id="term-fa-base-rate"></a>**نرخ پایه**: ← <bdi>[base rate](#term-base-rate)</bdi>
+
 <a id="term-fa-exceed-rate"></a>**نرخ عبور**: ← <bdi>[exceed rate](#term-exceed-rate)</bdi>
+
+<a id="term-fa-l2-norm"></a>**نرم L2**: ← <bdi>[L2 norm / L2 normalization](#term-l2-norm)</bdi>
 
 <a id="term-fa-normalsazi"></a>**نرمال‌سازی**: ← <bdi>[normalization](#term-normalization)</bdi>
 

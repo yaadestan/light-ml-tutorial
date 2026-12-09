@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
+<link rel="stylesheet" href="assets/style.css?v=a78f5fad82">
 </head>
 <body data-page="10-capstone.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -158,6 +158,10 @@
 <td>همتای TypeScript (normalize، hash، امتیاز، abstain)</td>
 </tr>
 <tr>
+<td><code>code/ch10_explain.py</code></td>
+<td>توضیح یک نظر: سهم هر ویژگی در تصمیم (بخش 6)</td>
+</tr>
+<tr>
 <td><code>code/ch10_exercises.py</code></td>
 <td>حل تمرین‌ها</td>
 </tr>
@@ -172,6 +176,7 @@
 </div>
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch10_pipeline.py
 node code/ch10_score.ts
+uv run python code/ch10_explain.py
 </code></pre>
 <hr>
 <p><a id="fa-normalization-capstone"></a></p>
@@ -359,7 +364,7 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 </code></pre>
 <p><a id="sec-6"></a></p>
 <div dir="rtl">
-<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 21 درس رایگان</span><p class="ad-title">ژرفا — خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</p><p class="ad-pitch">زیر سطحِ ابزارهایی که تا حالا فقط استفاده می‌کردی.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/zharfa/lessons/t1/s01-tensors" target="_blank" rel="noopener">درس رایگان: tensor: چرا یک آرایهٔ دیگر لازم شد</a></div></div></aside><h2 id="3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</h2>
+<h2 id="3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</h2>
 </div>
 <div dir="rtl">
 <p>قبل از مدل، «فاصله‌ی ما با واقعیت» را در داده صاف می‌کنیم:</p>
@@ -395,12 +400,12 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 </div>
 <p><a id="sec-7"></a></p>
 <div dir="rtl">
-<h2 id="4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 21 درس رایگان</span><p class="ad-title">ژرفا — خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</p><p class="ad-pitch">زیر سطحِ ابزارهایی که تا حالا فقط استفاده می‌کردی.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/zharfa/lessons/t1/s01-tensors" target="_blank" rel="noopener">درس رایگان: tensor: چرا یک آرایهٔ دیگر لازم شد</a></div></div></aside><h2 id="4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</h2>
 </div>
 <p><img src="figures/ch10_data_roles.svg" alt="پاک‌سازی و تقسیم داده‌ی فصل 10: fit، val با نیمه‌ی A برای calibrator و نیمه‌ی B برای tau، و benchmark منجمد با 1660 نظر" loading="lazy"></p>
 <div dir="rtl">
 <ul>
-<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون <code>tau</code> و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
+<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون <code>tau</code> (آستانه‌ی «نمی‌دانم»؛ چند خط پایین‌تر تعریف می‌شود) و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
 <ul>
 <li><code>C</code> سخت‌گیری مدل در برابر وزن‌های بزرگ است، یعنی <a href="12-glossary.html#term-regularization" class="term">regularization</a>. <code>C</code> کوچک‌تر سخت‌گیرتر است.</li>
 <li><code>C</code> را از میان 1، 3، 10 و 30 با <strong><a href="12-glossary.html#term-log-loss" class="term">log-loss</a> روی val</strong> انتخاب می‌کنیم.</li>
@@ -436,7 +441,7 @@ beta = 2.0  -&gt;  [0.867, 0.117, 0.016]   top-class probability 0.87  (more sur
 </div>
 <p><img src="figures/ch10_temperature.png" alt="softmax با beta‌های مختلف روی امتیازهای 2، 1 و 0" loading="lazy"></p>
 <div dir="rtl">
-<p><strong>مثال عددی انتخاب <code>tau</code>.</strong> فرض کن روی ده نظر val، مدل با این confidence جواب داده و درست (1) یا غلط (0) بوده است. هدف دقت پذیرفته‌شده‌ی <bdi>≥ 0.85</bdi> است:</p>
+<p><strong>مثال عددی انتخاب <code>tau</code>.</strong> فرض کن روی ده نظر val، مدل با این confidence جواب داده و درست (1) یا غلط (0) بوده است. هدف دقت پذیرفته‌شده‌ی <bdi>≥ 0.85</bdi> است. در جدول، accepted تعداد نظرهای پذیرفته‌شده است و coverage (در اینجا: سهم نظرهایی که سیستم خودکار جواب می‌دهد) همان accepted تقسیم بر 10 است:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">confidence  0.95 0.90 0.85 0.80 0.70 0.65 0.60 0.55 0.50 0.45
 correct       1    1    1    1    1    0    1    0    0    1
@@ -667,6 +672,9 @@ joblib.dump({<span class="hljs-string">&quot;model&quot;</span>: model, <span cl
 <li><code>X @ W</code>: ضرب ماتریسی است.</li>
 <li><code>sparse.csr_array</code>: ماتریسی است که فقط درایه‌های غیرصفر را نگه می‌دارد (بردار hashed تقریباً همه‌اش صفر است).</li>
 <li><code>.T</code>: ماتریس را ترانهاده می‌کند، یعنی ردیف‌ها و ستون‌ها جا عوض می‌کنند.</li>
+<li><code>any(w in s for w in NEG_WORDS)</code>: اگر دست‌کم یکی از کلمه‌ها در <code>s</code> باشد <code>True</code> می‌دهد.</li>
+<li>میانگینِ آرایه‌ای از <code>True/False</code> (مثل <code>hit_b[...].mean()</code> یا <code>np.mean(conf_b &gt;= tau)</code>) سهم <code>True</code>ها است، چون <code>True</code> مثل 1 و <code>False</code> مثل 0 شمرده می‌شود.</li>
+<li><code>joblib.dump(...)</code>: شیء مدل را روی دیسک می‌نویسد (<a href="09-model-lifecycle.html">فصل 9</a>). <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> فقط برای این است که فارسی در کنسول ویندوز درست چاپ شود.</li>
 </ul>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="خروجی-واقعی">خروجی واقعی</h3>
 </div>
@@ -764,7 +772,7 @@ golden samples: 208
 <li>نرمال‌سازی L2.</li>
 <li>ضرب وزن‌ها، <code>beta</code> و softmax.</li>
 </ol>
-<p>normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با <code>Math.imul</code> برای ضرب 32 بیتی) و درستی‌اش را <em>تجربی</em> سنجیدیم. برای این کار 208 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.</p>
+<p>normalize و analyzer را قدم‌به‌قدم از پایتون به TypeScript ترجمه کرده‌ایم؛ تنها تکه‌ی تازه MurmurHash است. آن را در حدود 30 خط TS نوشتیم (با <code>Math.imul</code> برای ضرب 32 بیتی) و درستی‌اش را <em>تجربی</em> سنجیدیم. ریزه‌کاری‌های شیفت بیتی (<code>&lt;&lt;</code> و <code>&gt;&gt;&gt;</code>) در آن را لازم نیست حفظ کنی؛ فقط باید با نمونه‌های طلایی تست شود. برای این کار 208 نمونه‌ی «طلایی» (golden) داریم: ورودی‌هایی که خروجی درستشان را از پایتون ذخیره کرده‌ایم، شامل نظرهای واقعی test، نمونه‌های دستی با ارقام فارسی و حروف عربی، و رشته‌ی خالی. این نمونه‌ها در TypeScript هم اجرا و با پایتون مقایسه شدند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">ts</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-comment">// TypeScript twin of ch10_pipeline.py: normalize -&gt; hashed n-grams -&gt; linear scores -&gt; softmax -&gt; abstain.</span>
 <span class="hljs-comment">// Run: node code/ch10_score.ts   (Node &gt;= 24; needs outputs/ch10/*.json from the Python script)</span>
@@ -948,9 +956,110 @@ golden samples: 208
 <div dir="rtl">
 <p>بیشینه‌ی اختلاف TS و پایتون: <strong>8.88e-16</strong>، یعنی عملاً یکی. تصمیم‌ها هم یکی‌اند (0 اختلاف): برای هر نمونه‌ی golden، برچسب و confidence هر دو سیاست ذخیره شده است، هم سیاست ذخیره‌شده در artifact (<code>ruleWins = false</code>) و هم حالتی که rule را به‌زور روشن می‌کنیم؛ پس مسیر rule هم تست می‌شود، حتی وقتی در تولید خاموش است. در 6 نمونه از 208 نمونه rule برچسب را عوض می‌کند. اگر TS این مسیر را نداشت، این تست بلند خطا می‌داد.</p>
 <p>سه خط آخر خروجی نشان می‌دهد یک endpoint واقعی چطور تصمیم می‌گیرد. endpoint یعنی نشانیِ سرویس که درخواست می‌گیرد و جواب می‌دهد.</p>
-<p>توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه <strong>«ارسال شد»</strong>، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از <code>tau = 0.61</code> است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما، بررسی‌اش نکرده‌ایم). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.</p>
+<p>توجه کن نمونه‌ی سوم، یعنی جمله‌ی کوتاه <strong>«ارسال شد»</strong>، با اطمینان 0.75 منفی خوانده شد. چون 0.75 بالاتر از <code>tau = 0.61</code> است، به human_review نرفت. این همان ضعف مدل ساده است. احتمالاً جمله‌ی کوتاه و بی‌احساس را شبیه چیزی می‌بیند که در داده بیشتر منفی بوده (حدس ما؛ بخش 6 نشان می‌دهد کدام ویژگی‌ها این تصمیم را ساخته‌اند). قبل از انتشار واقعی، چنین نمونه‌هایی را در یک مجموعه‌ی «موارد مرزی» جمع کن و جداگانه بسنج.</p>
 <p><strong>چرا <code>Array.from(text)</code>؟</strong> در پایتون <code>text[i]</code> و <code>len(text)</code> کاراکتر (code point) می‌شمارند. در جاوااسکریپت <code>text[i]</code> و <code>text.length</code> واحدهای UTF-16 را می‌شمارند و کاراکتری مثل ایموجی که بالاتر از <code>U+FFFF</code> است دو واحد حساب می‌شود. <code>Array.from(text)</code> رشته را code point به code point می‌شکند، پس n-gramها و hash آن‌ها مثل پایتون می‌شوند. حروف فارسی تک‌واحدی‌اند و تفاوتی نمی‌بینند؛ ولی نظر کاربر ممکن است ایموجی یا نویسه‌ی نادر داشته باشد و همین قاعده را همه‌جا می‌گذاریم.</p>
 <p>یک نکته‌ی کوچک: <code>tau</code> را با <code>round(..., 2)</code> ذخیره می‌کنیم، چون <code>np.arange</code> عددی مثل <code>0.6100000000000002</code> می‌دهد که در JSON و گزارش بد به‌نظر می‌رسد. <code>TextEncoder</code> هم یک بار بیرون از <code>murmur3</code> ساخته می‌شود، چون <code>murmur3</code> برای هر n-gram (ده‌ها هزار بار) صدا زده می‌شود. فایل مثل بقیه‌ی فایل‌های Node این کتاب شرط <code>isMain</code> دارد: فقط وقتی مستقیم اجرا شود تست را اجرا می‌کند و کلاس <code>Router</code> را می‌شود import کرد.</p>
+</div>
+<p><a id="explain-one"></a></p>
+<div dir="rtl">
+<h2 id="6-چرا-این-جواب-توضیح-یک-نظر">6. چرا این جواب؟ توضیح یک نظر</h2>
+</div>
+<div dir="rtl">
+<p><code>Router.route()</code> فقط برچسب و confidence برمی‌گرداند (<code>{ label, confidence }</code>) و هیچ دلیلی برای تصمیم نمی‌دهد. اگر کارمند پشتیبانی بپرسد «چرا این نظر منفی شد؟» جوابی نداریم. خوشبختانه مدل خطی توضیح‌پذیر است: امتیاز هر کلاس جمع وزن‌دار ویژگی‌هاست، پس سهم هر ویژگی در امتیاز را می‌شود جدا کرد:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">contribution(f) = beta * x_f * w_f,c    (x_f: feature value after L2 normalisation, w_f,c: its weight for class c)
+</code></pre>
+<div dir="rtl">
+<p>مشکل: بردار hashed ستون‌هایش اسم ندارد؛ از شماره‌ی ستون نمی‌شود به n-gram برگشت. راه‌حل: همان نظر را دوباره normalize و با همان <code>analyzer</code> و همان hash (<code>murmurhash3_32</code>) به ستون‌ها می‌فرستیم و برای هر ستون یادمان می‌ماند کدام n-gramهای <strong>همین نظر</strong> در آن افتاده‌اند. بعد وزن آن ستون را از <code>router_model.json</code> (همان فایلی که سرویس Node می‌خواند) برمی‌داریم. اسکریپت زیر کوچک است و بعد از <code>ch10_pipeline.py</code> اجرا می‌شود:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 / part 2: why did the router say that? Top contributing features for ONE review.
+
+Reads the exported artifact (outputs/ch10/router_model.json), so it explains exactly what the Node
+service computes. For a linear model the score of class c is  z_c = beta * (b_c + sum_f x_f * w_fc),
+where x is the L2-normalised hashed vector. So the contribution of one feature is  beta * x_f * w_fc.
+Run (after ch10_pipeline.py): uv run python code/ch10_explain.py
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> defaultdict
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.utils <span class="hljs-keyword">import</span> murmurhash3_32
+
+<span class="hljs-keyword">import</span> common
+<span class="hljs-keyword">from</span> ch10_text <span class="hljs-keyword">import</span> analyzer, normalize
+
+sys.stdout.reconfigure(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)
+art = json.loads((common.out_dir() / <span class="hljs-string">&quot;ch10&quot;</span> / <span class="hljs-string">&quot;router_model.json&quot;</span>).read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+rows = <span class="hljs-built_in">dict</span>(<span class="hljs-built_in">zip</span>(art[<span class="hljs-string">&quot;index&quot;</span>], art[<span class="hljs-string">&quot;weights&quot;</span>]))  <span class="hljs-comment"># pruned: only these columns have non-zero weights</span>
+N, BETA, LABELS, TAU = art[<span class="hljs-string">&quot;nFeatures&quot;</span>], art[<span class="hljs-string">&quot;beta&quot;</span>], art[<span class="hljs-string">&quot;labels&quot;</span>], art[<span class="hljs-string">&quot;tau&quot;</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">explain</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, top: <span class="hljs-built_in">int</span> = <span class="hljs-number">5</span></span>) -&gt; <span class="hljs-literal">None</span>:
+    norm = normalize(text)
+    <span class="hljs-comment"># Re-hash this review&#x27;s n-grams: a column index cannot be turned back into text, but we can</span>
+    <span class="hljs-comment"># remember which of THIS review&#x27;s features landed in which column (collisions share a column).</span>
+    value, names = defaultdict(<span class="hljs-built_in">float</span>), defaultdict(<span class="hljs-built_in">list</span>)
+    <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> analyzer(norm):
+        h = <span class="hljs-built_in">int</span>(murmurhash3_32(f, seed=<span class="hljs-number">0</span>, positive=<span class="hljs-literal">False</span>))
+        col = <span class="hljs-built_in">abs</span>(h) % N
+        value[col] += <span class="hljs-number">1.0</span> <span class="hljs-keyword">if</span> h &gt;= <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> -<span class="hljs-number">1.0</span>
+        names[col].append(f)
+    l2 = np.sqrt(<span class="hljs-built_in">sum</span>(v * v <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> value.values())) <span class="hljs-keyword">or</span> <span class="hljs-number">1.0</span>
+    z = np.array(art[<span class="hljs-string">&quot;intercept&quot;</span>], dtype=<span class="hljs-built_in">float</span>)
+    <span class="hljs-keyword">for</span> col, v <span class="hljs-keyword">in</span> value.items():
+        <span class="hljs-keyword">if</span> col <span class="hljs-keyword">in</span> rows:
+            z += (v / l2) * np.array(rows[col])
+    z *= BETA
+    p = np.exp(z - z.<span class="hljs-built_in">max</span>())
+    p /= p.<span class="hljs-built_in">sum</span>()
+    k = <span class="hljs-built_in">int</span>(p.argmax())
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nreview: <span class="hljs-subst">{text!r}</span>\nnormalised: <span class="hljs-subst">{norm!r}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;probabilities:&quot;</span>, {LABELS[i]: <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(p[i]), <span class="hljs-number">3</span>) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(LABELS))},
+          <span class="hljs-string">&quot;-&gt;&quot;</span>, LABELS[k] <span class="hljs-keyword">if</span> p[k] &gt;= TAU <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;human_review&quot;</span>, <span class="hljs-string">f&quot;(tau=<span class="hljs-subst">{TAU}</span>)&quot;</span>)
+    contrib = [(BETA * (v / l2) * rows[c][k], c) <span class="hljs-keyword">for</span> c, v <span class="hljs-keyword">in</span> value.items() <span class="hljs-keyword">if</span> c <span class="hljs-keyword">in</span> rows]
+    contrib.sort(key=<span class="hljs-keyword">lambda</span> t: -<span class="hljs-built_in">abs</span>(t[<span class="hljs-number">0</span>]))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;top <span class="hljs-subst">{top}</span> features for &#x27;<span class="hljs-subst">{LABELS[k]}</span>&#x27; (contribution = beta * value * weight):&quot;</span>)
+    <span class="hljs-keyword">for</span> s, c <span class="hljs-keyword">in</span> contrib[:top]:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{s:+<span class="hljs-number">.3</span>f}</span>  <span class="hljs-subst">{<span class="hljs-string">&#x27; | &#x27;</span>.join(<span class="hljs-built_in">repr</span>(n) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> names[c])}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  intercept contribution: <span class="hljs-subst">{BETA * art[<span class="hljs-string">&#x27;intercept&#x27;</span>][k]:+<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">for</span> review <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;افتضاح بود؛ اصلاً نخرید&quot;</span>, <span class="hljs-string">&quot;ارسال شد&quot;</span>]:
+    explain(review)
+</code></pre>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">review: &#x27;افتضاح بود؛ اصلاً نخرید&#x27;
+normalised: &#x27;افتضاح بود اصلا نخرید&#x27;
+probabilities: {&#x27;negative&#x27;: 1.0, &#x27;positive&#x27;: 0.0, &#x27;neutral&#x27;: 0.0} -&gt; negative (tau=0.61)
+top 5 features for &#x27;negative&#x27; (contribution = beta * value * weight):
+  +0.345  &#x27;c:صلا &#x27;
+  +0.303  &#x27;c:فت&#x27;
+  +0.287  &#x27;c:لا &#x27;
+  +0.269  &#x27;c: ن&#x27;
+  +0.269  &#x27;c:د &#x27; | &#x27;c:د &#x27;
+  intercept contribution: -0.405
+
+review: &#x27;ارسال شد&#x27;
+normalised: &#x27;ارسال شد&#x27;
+probabilities: {&#x27;negative&#x27;: 0.75, &#x27;positive&#x27;: 0.213, &#x27;neutral&#x27;: 0.037} -&gt; negative (tau=0.61)
+top 5 features for &#x27;negative&#x27; (contribution = beta * value * weight):
+  +0.427  &#x27;c:رسا&#x27;
+  +0.267  &#x27;c:شد&#x27;
+  -0.229  &#x27;c:ال&#x27;
+  +0.226  &#x27;c: شد&#x27;
+  +0.221  &#x27;c:د &#x27;
+  intercept contribution: -0.405
+</code></pre>
+<div dir="rtl">
+<p>چطور بخوانیمش:</p>
+<ul>
+<li>احتمال‌ها (0.75 برای «ارسال شد») دقیقاً همان‌هایی است که TypeScript چاپ کرد (0.7496)، پس توضیح با همان مدل صادرشده است.</li>
+<li><strong>«ارسال شد»</strong> با confidence برابر 0.75 منفی خوانده شد. بزرگ‌ترین سهم‌ها از تکه‌ی <code class="fa">رسا</code> (از «ارسال») و تکه‌های <code class="fa">شد</code> است، نه از کلمه‌ی منفی. یعنی مدل از شکل نوشتار کوتاه و بی‌احساس به «منفی» می‌رسد. اینکه چرا این تکه‌ها در داده به منفی نزدیک‌اند را بررسی نکرده‌ایم (حدس: پیام‌های مربوط به ارسال و تحویل در نظرهای شکایت زیاد دیده می‌شوند).</li>
+<li>در نظر «افتضاح بود؛ اصلاً نخرید» سهم‌ها از تکه‌هایی مثل <code class="fa">فت</code> (از «افتضاح») و <code class="fa">صلا</code> و <code class="fa">لا</code> (از «اصلا») می‌آیند. یک ستون می‌تواند دو n-gram داشته باشد (یا یک n-gram دو بار): در خروجی <code>'c:<bdi>د</bdi> '</code> دو بار در یک ستون آمده و سهمش یک بار حساب شده است.</li>
+<li><code>intercept contribution</code> سهم عدد ثابت کلاس است. جمعِ همه‌ی سهم‌های ویژگی‌ها (نه فقط پنج‌تای بالا) به‌علاوه‌ی این عدد برابر امتیاز خام کلاس است (<code>beta</code> ضرب در <code>decision_function</code>). اینجا منفی است، یعنی پیش از دیدن متن این کلاس کمی عقب است و ویژگی‌های نظر باید آن را جبران کنند. این عدد فقط در مقایسه با عدد ثابت کلاس‌های دیگر معنا دارد، چون softmax با جابه‌جایی یکسان همه‌ی امتیازها عوض نمی‌شود.</li>
+<li>سهم منفی (مثل <code>c:<bdi>ال</bdi></code> برابر <bdi>-0.229</bdi>) یعنی آن ویژگی مدل را از کلاس پیش‌بینی‌شده دور می‌کند.</li>
+</ul>
+<p>محدودیت‌ها را صادقانه بگوییم: تکه‌های کاراکتری برای آدم خوانا نیستند (<code class="fa">صلا</code> یعنی چه؟)، پس برای کاربر نهایی بهتر است فقط ویژگی‌های <code>w:</code> (کلمه و جفت‌کلمه) را نشان بدهی یا تکه‌ها را به کلمه‌ی اصلی‌شان برگردانی. وزن‌ها بعد از pruning ساخته شده‌اند. این توضیح فقط درباره‌ی کلاس پیش‌بینی‌شده است و علت «چرا نه مثبت؟» را نمی‌گوید. و اگر rule فعال باشد (<code>ruleWins</code>)، دلیل واقعی تصمیم خود rule است، نه این فهرست.</p>
 </div>
 <hr>
 <p><a id="sec-9"></a></p>
@@ -970,7 +1079,7 @@ golden samples: 208
 </div>
 <p><a id="sec-10"></a></p>
 <div dir="rtl">
-<h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 </div>
 <div dir="rtl">
 <ol>
@@ -984,7 +1093,7 @@ golden samples: 208
 </div>
 <p><a id="sec-11"></a></p>
 <div dir="rtl">
-<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><h2 id="تمرینها">تمرین‌ها</h2>
+<h2 id="تمرینها">تمرین‌ها</h2>
 </div>
 <div dir="rtl">
 <p>خروجی اجرای واقعی <code>code/ch10_exercises.py</code> (همه با val، نه test):</p>
@@ -1065,11 +1174,11 @@ fit, val, _, _ = load_splits()
 </div>
 <div dir="rtl">
 <ul>
-<li>scikit-learn — <a href="https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html" target="_blank" rel="noopener">CalibratedClassifierCV</a> (گزینه‌ی <code>temperature</code>، افزوده‌شده در 1.8)، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html" target="_blank" rel="noopener">FrozenEstimator</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener">HashingVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html" target="_blank" rel="noopener">FeatureHasher</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html" target="_blank" rel="noopener">murmurhash3_32</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">Probability calibration</a> (نسخه‌ی 1.9.1)</li>
-<li>SciPy — <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>ks_2samp</code></a></li>
-<li>MurmurHash — <a href="https://en.wikipedia.org/wiki/MurmurHash" target="_blank" rel="noopener">توضیح الگوریتم</a></li>
-<li>Node.js — <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
-<li>داده: <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Digikala/SnappFood comments sentiment (hezarai)</a> — مجوز در صفحه ذکر نشده؛ فقط استفاده‌ی آموزشی</li>
+<li>scikit-learn: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html" target="_blank" rel="noopener">CalibratedClassifierCV</a> (گزینه‌ی <code>temperature</code>، افزوده‌شده در 1.8)، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.frozen.FrozenEstimator.html" target="_blank" rel="noopener">FrozenEstimator</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.HashingVectorizer.html" target="_blank" rel="noopener">HashingVectorizer</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.FeatureHasher.html" target="_blank" rel="noopener">FeatureHasher</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.murmurhash3_32.html" target="_blank" rel="noopener">murmurhash3_32</a>، <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression</a>، <a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">Probability calibration</a> (نسخه‌ی 1.9.1)</li>
+<li>SciPy: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html" target="_blank" rel="noopener"><code>ks_2samp</code></a></li>
+<li>MurmurHash: <a href="https://en.wikipedia.org/wiki/MurmurHash" target="_blank" rel="noopener">توضیح الگوریتم</a></li>
+<li>Node.js: <a href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Running TypeScript natively</a></li>
+<li>داده: <a href="https://huggingface.co/datasets/hezarai/sentiment-dksf" target="_blank" rel="noopener">Digikala/SnappFood comments sentiment (hezarai)</a>: مجوز در صفحه ذکر نشده؛ فقط استفاده‌ی آموزشی</li>
 </ul>
 </div>
 <!-- nav-footer -->
@@ -1094,11 +1203,11 @@ fit, val, _, _ = load_splits()
       </p>
     </footer>
   </main>
-  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#سناریو">سناریو</a></li><li class="l2"><a href="#پیشنیازها">پیش‌نیازها</a></li><li class="l2"><a href="#فایلها">فایل‌ها</a></li><li class="l2"><a href="#1-نرمالسازی-فارسی">1. نرمال‌سازی فارسی</a></li><li class="l2"><a href="#2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</a></li><li class="l2"><a href="#3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</a></li><li class="l2"><a href="#4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</a></li><li class="l3"><a href="#خروجی-واقعی">خروجی واقعی</a></li><li class="l3"><a href="#تفسیر">تفسیر</a></li><li class="l2"><a href="#5-همتای-typescript">5. همتای TypeScript</a></li><li class="l2"><a href="#چکلیست-انتشار-چیزهایی-که-این-پروژه-رعایت-کرد">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#سناریو">سناریو</a></li><li class="l2"><a href="#پیشنیازها">پیش‌نیازها</a></li><li class="l2"><a href="#فایلها">فایل‌ها</a></li><li class="l2"><a href="#1-نرمالسازی-فارسی">1. نرمال‌سازی فارسی</a></li><li class="l2"><a href="#2-ویژگیها-hashing-trick">2. ویژگی‌ها: hashing trick</a></li><li class="l2"><a href="#3-داده-انضباط-بهجای-خوشبینی">3. داده: انضباط به‌جای خوش‌بینی</a></li><li class="l2"><a href="#4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</a></li><li class="l3"><a href="#خروجی-واقعی">خروجی واقعی</a></li><li class="l3"><a href="#تفسیر">تفسیر</a></li><li class="l2"><a href="#5-همتای-typescript">5. همتای TypeScript</a></li><li class="l2"><a href="#6-چرا-این-جواب-توضیح-یک-نظر">6. چرا این جواب؟ توضیح یک نظر</a></li><li class="l2"><a href="#چکلیست-انتشار-چیزهایی-که-این-پروژه-رعایت-کرد">چک‌لیست انتشار (چیزهایی که این پروژه رعایت کرد)</a></li><li class="l2"><a href="#اشتباهات-رایج">اشتباهات رایج</a></li><li class="l2"><a href="#تمرینها">تمرین‌ها</a></li><li class="l2"><a href="#منابع">منابع</a></li></ul></aside>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=ca1880b48b"></script>
+<script src="assets/site.js?v=a78f5fad82"></script>
 
 </body>
 </html>

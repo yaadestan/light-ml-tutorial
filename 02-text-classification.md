@@ -317,7 +317,7 @@ title                  score                          P(sport) = 1 / (1 + exp(-s
 
 <div dir="rtl">
 
-دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. **کاربرد واقعی:** چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم.
+دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. **کاربرد واقعی:** چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم. برای توضیح دقیق یک پیش‌بینی هم در بخش 6.1 n-gramهای پیام را دوباره هش می‌کنیم.
 
 **خودآزمایی:** طبق خروجی قطعه‌ی بالا، امتیاز 0 و امتیاز 4+ چه احتمالی می‌دهند؟ و چرا امتیاز خیلی بزرگ هرگز احتمال بیش از 1 نمی‌دهد؟
 
@@ -343,7 +343,7 @@ title                  score                          P(sport) = 1 / (1 + exp(-s
 
 دو ابزار برای آموزش این مدل داریم؛ هر دو همان مدل خطی را می‌آموزند، فقط روش پیدا کردن وزن‌ها فرق دارد:
 
-**`LogisticRegression`**: وزن‌ها را با یک الگوریتم تکراری (iterative) به نام `lbfgs` پیدا می‌کند. در هر گام همه‌ی داده‌ها را یک‌جا نگاه می‌کند و وزن‌ها را بهتر می‌کند تا تغییر کمتر از حد `tol` شود یا به `max_iter` برسد (اگر زودتر تمام شود، `ConvergenceWarning` می‌گیری و باید `max_iter` را بالا ببری). چون شکل خطای این مدل شبیه یک کاسه‌ی ساده با یک کفِ یکتا است (به اصطلاح محدب یا convex است)، همیشه به همان بهترین جواب یکتا می‌رسد. برای داده‌ی کوچک و متوسط عالی است.
+**`LogisticRegression`**: وزن‌ها را با یک الگوریتم تکراری (iterative) به نام [`lbfgs`](12-glossary.md#term-lbfgs) پیدا می‌کند. در هر گام همه‌ی داده‌ها را یک‌جا نگاه می‌کند و وزن‌ها را بهتر می‌کند تا تغییر کمتر از حد `tol` شود یا به `max_iter` برسد (اگر زودتر تمام شود، `ConvergenceWarning` می‌گیری و باید `max_iter` را بالا ببری). چون شکل خطای این مدل شبیه یک کاسه‌ی ساده با یک کفِ یکتا است (به اصطلاح محدب یا convex است)، همیشه به همان بهترین جواب یکتا می‌رسد. برای داده‌ی کوچک و متوسط عالی است.
 
 **`SGDClassifier`**: همان مدل logistic regression را با روش دیگری می‌آموزد. این‌طور ساخته می‌شود:
 
@@ -365,6 +365,13 @@ SGDClassifier(loss="log_loss")
 
 - در `LogisticRegression` اسمش `C` است و `C` بزرگ‌تر یعنی مدل آزادتر.
 - در `SGDClassifier` اسمش `alpha` است و `alpha` بزرگ‌تر یعنی مدل ساده‌تر.
+
+**یک گام gradient با اعداد کوچک** (عددها ساخته‌شده‌اند و با Python وارسی شده‌اند). فرض کن فقط دو n-gram داریم. وزن‌ها `w = (0.5, -0.3)` و مقدار n-gramها در یک پیام `x = (1, 2)` است. برچسب این پیام `y = 1` (spam) است و اندازه‌ی گام (learning rate) `0.1` است.
+
+1. نمره: `z = 0.5×1 + (-0.3)×2 = -0.1`. احتمال: `p = 1 / (1 + e^0.1) = 0.475`. مدل کمی به ham می‌گوید، در حالی که جواب spam است.
+2. برای loss لجستیک، gradient هر وزن برابر `(p - y) × x` است: `(0.475 - 1) × (1, 2) = (-0.525, -1.050)`.
+3. هر وزن خلاف جهت gradient حرکت می‌کند: `w_new = w - 0.1 × gradient = (0.5 + 0.0525, -0.3 + 0.105) = (0.5525, -0.195)`. حالا `z = 0.162` و `p = 0.541`، یعنی احتمال spam از 0.475 به 0.541 رفت. یک گام به درستی کمک کرد.
+4. regularization هر گام وزن را کمی به سمت صفر می‌کشد: `w_new = w × (1 - 0.1 × alpha) - 0.1 × gradient`. برای نمایش، `alpha = 0.5` می‌گیریم (عددی بزرگ‌تر از معمول). ضریب `1 - 0.05 = 0.95` است، پس وزن اول `0.5 × 0.95 + 0.0525 = 0.5275` می‌شود، نه `0.5525`، و وزن دوم `-0.3 × 0.95 + 0.105 = -0.180`. یعنی هر وزن 5 درصد به صفر نزدیک‌تر می‌شود. وزنی که شاهد کافی ندارد (gradientش کوچک است) در گام‌های بعد همین‌طور کوچک می‌شود، و وزنی که واقعاً مفید است توسط gradient دوباره بزرگ می‌شود. این همان اثر `alpha` در `SGDClassifier` است.
 
 در این فصل برای داده‌ی خبری از `SGDClassifier` استفاده می‌کنیم، چون 80 هزار عنوان دارد.
 
@@ -964,7 +971,7 @@ Sports                0.915
 
 دو عدد را کنار هم گزارش می‌کنیم:
 
-- **[coverage](12-glossary.md#term-coverage)**: چه کسری از عنوان‌ها را مدل خودش جواب داد.
+- **[coverage](12-glossary.md#term-coverage)** (در اینجا: سهمی از موارد که مدل خودش جواب می‌دهد، نه اینکه جوابش درست باشد): چه کسری از عنوان‌ها را مدل خودش جواب داد.
 - **accuracy روی جواب‌های داده‌شده**: از همان‌ها چند درصد درست بود.
 
 با بالا بردن threshold، coverage کم و accuracy زیاد می‌شود. هیچ threshold «درستی» وجود ندارد؛ یک معامله است و کسب‌وکار باید انتخاب کند. قانون طلایی: **threshold را روی validation انتخاب کن و فقط یک بار روی test گزارش بده.** اگر روی test تنظیمش کنی، test را «سوزانده‌ای» و عدد نهایی خوش‌بینانه می‌شود.
@@ -1208,6 +1215,12 @@ reviews answered at threshold 0.67: 0.127 (news titles: 0.602); median confidenc
 2. راه‌حل: train و test را ادغام می‌کنیم، normalize می‌کنیم، متن‌های تکراری و متن‌هایی را که برچسب متناقض دارند حذف می‌کنیم و خودمان یک split طبقه‌ای ([stratified](12-glossary.md#term-stratified)، یعنی نسبت کلاس‌ها در هر بخش یکسان) 60/20/20 می‌سازیم.
 3. اثر normalization را با همان stress test کیبورد عربی نشان می‌دهیم.
 4. دوباره abstain: threshold را طوری روی validation انتخاب می‌کنیم که accuracy روی جواب‌ها حداقل 0.90 شود.
+
+</div>
+
+![هم‌پوشانی train و test: 653 نظر مشترک قبل از پاکسازی و صفر بعد از ادغام، normalize و حذف تکراری](figures/ch02_split_overlap.svg)
+
+<div dir="rtl">
 
 در این بخش به‌جای `SGDClassifier` از `LogisticRegression` استفاده می‌کنیم، چون داده کوچک‌تر است (حدود 30 هزار نظر). دو نکته درباره‌ی کد:
 
@@ -1543,6 +1556,111 @@ hash buckets: 524288 | non-zero weights: 99901 | float32 size if dense: 2.1 MB
 
 <div dir="rtl">
 
+#### توضیح یک پیش‌بینی: کدام تکه امتیاز را بالا برد؟
+
+</div>
+
+<div dir="rtl">
+
+مدل خطی یک مزیت بزرگ دارد: امتیاز هر پیام فقط جمع است. `نمره = intercept + جمع (weight × value)` که `value` مقدار همان ستون در بردار ورودی است (در این فصل n-gramها با norm برابر `l2` نرمال شده‌اند، پس مقدارها کوچک‌اند). احتمال spam هم `sigmoid(نمره)` است. پس برای توضیح یک پیام کافی است سهم هر n-gram را حساب کنیم و بزرگ‌ترین‌ها را نشان بدهیم.
+
+مشکل: با `HashingVectorizer` اسم ستون‌ها را نداریم و از شماره‌ی ستون نمی‌شود n-gram را برگرداند (هش یک‌طرفه است). راه‌حل برعکس است: **خود n-gramهای پیام را دوباره هش می‌کنیم.** تابع `build_analyzer()` همان n-gramهایی را می‌سازد که vectorizer ساخته بود. هر n-gram را با همان هش (`murmurhash3_32` با `seed=0`، قدرمطلق، باقی‌مانده بر `n_features`) به شماره‌ی ستون می‌رسانیم. بلوک word در `FeatureUnion` بعد از بلوک char می‌آید، پس شماره‌ی ستون‌هایش با `n_features` جابه‌جا می‌شود. بعد وزن آن ستون را از `coef_` برمی‌داریم و در مقدار همان ستون ضرب می‌کنیم. اگر دو n-gram در یک ستون بیفتند (collision)، سهم آن ستون را فقط یک بار می‌شماریم تا جمع دقیق بماند.
+
+</div>
+
+```python
+"""Chapter 02 / part E2: explain ONE prediction of the hashed SMS model (weight x value per n-gram)."""
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.utils import murmurhash3_32
+
+from ch02_common import SEED, hashed_features, load_sms
+
+df = load_sms().drop_duplicates("text").reset_index(drop=True)
+train, test = train_test_split(df, test_size=0.2, stratify=df.y, random_state=SEED)
+model = make_pipeline(hashed_features(), LogisticRegression(C=10, max_iter=1000))
+model.fit(train.text, train.y)
+union, clf = model[0], model[-1]
+coef, bias = clf.coef_.ravel(), float(clf.intercept_[0])
+
+
+def explain_one(text: str, top: int = 8):
+    """Return (score, rows). Each row: (block, n-gram, column, value, weight, weight*value)."""
+    x = union.transform([text]).tocsr()          # 1 x (2 * n_features), the model's real input
+    rows, offset = [], 0
+    for block, vec in union.transformer_list:
+        n = vec.n_features
+        for gram in sorted(set(vec.build_analyzer()(text))):   # the same n-grams the vectorizer made
+            # Re-hash the n-gram exactly like HashingVectorizer does (murmur3, seed 0, abs, modulo).
+            col = offset + abs(murmurhash3_32(gram, seed=0, positive=False)) % n
+            value = float(x[0, col])
+            rows.append((block, gram, col, value, float(coef[col]), float(coef[col]) * value))
+        offset += n
+    # Two n-grams can collide in one column; keep each column once (the sum below stays exact).
+    seen, uniq = set(), []
+    for r in rows:
+        if r[2] not in seen:
+            seen.add(r[2])
+            uniq.append(r)
+    uniq.sort(key=lambda r: -abs(r[5]))
+    score = bias + sum(r[5] for r in uniq)
+    return score, uniq[:top], uniq
+
+
+if __name__ == "__main__":
+    pick = test[(test.y == 1) & (test.text.str.len() < 110)]
+    for p, text in zip(model.predict_proba(pick.text)[:, 1], pick.text):
+        if 0.9 < p < 0.99:
+            break
+    print("message:", text)
+    score, top, allrows = explain_one(text)
+    p_hand = 1 / (1 + np.exp(-score))
+    print(f"intercept={bias:+.3f} | sum of weight*value={score - bias:+.3f} | score={score:+.3f} "
+          f"| probability(spam) by hand={p_hand:.3f} | predict_proba={model.predict_proba([text])[0, 1]:.3f}")
+    print(f"columns hit: {len(allrows)} | check decision_function: {float(model.decision_function([text])[0]):+.3f}")
+    print("\nblock  n-gram            column   value   weight  weight*value")
+    for block, gram, col, value, w, c in top:
+        print(f"{block:5s}  {gram!r:16s} {col:7d}  {value:.3f}  {w:+.3f}  {c:+.3f}")
+```
+
+```bash
+uv run python code/ch02_explain_one.py
+```
+
+<div dir="rtl">
+
+خروجی واقعی (پیام از test همین فصل است):
+
+</div>
+
+```text
+message: Text BANNEDUK to 89555 to see! cost 150p textoperator g696ga 18+ XXX
+intercept=-5.121 | sum of weight*value=+8.794 | score=+3.673 | probability(spam) by hand=0.975 | predict_proba=0.975
+columns hit: 148 | check decision_function: +3.673
+
+block  n-gram            column   value   weight  weight*value
+word   'to'              436315  0.400  +3.128  +1.251
+word   'text'            479708  0.200  +3.105  +0.621
+word   '150p'            342311  0.200  +2.343  +0.469
+word   '18'              405318  0.200  +1.898  +0.380
+char   'ext'             194851  0.162  +2.097  +0.339
+word   'cost'            336742  0.200  +1.461  +0.292
+char   'text'            217564  0.162  +1.749  +0.283
+char   'tex'              50466  0.162  +1.731  +0.280
+```
+
+<div dir="rtl">
+
+- جمع سهم 148 ستون برابر `+8.794` است و `intercept` برابر `-5.121`؛ نمره `+3.673` می‌شود و `sigmoid(3.673) = 0.975`. همان عدد `predict_proba` است. پس توضیح دقیق است، نه تقریبی.
+- بزرگ‌ترین سهم از کلمه‌ی `to` می‌آید (`0.400 × 3.128 = +1.251`؛ مقدار 0.400 است چون کلمه‌ی `to` دو بار آمده). بعد `text` و `150p` و `18` و `cost`. به‌همین ترتیب می‌توانی به کاربر یا تیم پشتیبانی بگویی کدام کلمه‌ها پیام را «spam» کردند.
+- این توضیح فقط برای مدل خطی ساده است و می‌گوید مدل چرا این نمره را داد، نه اینکه نمره درست است. وزن یک کلمه به کلمه‌های دیگر هم‌بسته با آن وابسته است (مثلاً کلمه‌ی `to` در حدود 63 درصد از spamهای این داده آمده و فقط در حدود 26 درصد از hamها، پس مدل به آن وزن مثبت داده، ولی `to` به‌تنهایی نشانه‌ی spam نیست)، پس آن را «علت واقعی» spam بودن نخوان.
+
+</div>
+
+<div dir="rtl">
+
 ### 6.2. threshold و ناحیه‌ی review
 
 </div>
@@ -1673,7 +1791,7 @@ TunedThresholdClassifierCV (F0.5): best_threshold_=0.542 -> test precision=0.982
 <div dir="rtl">
 
 - در threshold برابر 0.5، precision برابر 0.982 و recall برابر 0.855 است. با بالا بردن threshold به 0.9، precision به 1.000 می‌رسد ولی recall به 0.664 می‌افتد.
-- `t_hi` را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 130 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر ([فصل 9](09-model-lifecycle.md): [shadow mode](12-glossary.md#term-shadow-mode)).
+- `t_hi` را روی validation برای precision حداقل 0.99 پیدا کردیم (0.591)، ولی روی test فقط 0.982 شد. این طبیعی است: validation فقط حدود 130 spam دارد و تخمین precision نویز دارد. پس هدف را روی validation کمی سخت‌گیرانه‌تر از نیاز واقعی بگذار و بعد از release در production اندازه بگیر ([فصل 9](09-model-lifecycle.md): [shadow mode](12-glossary.md#term-shadow-mode)، یعنی مدل جدید بی‌صدا کنار مدل فعال اجرا می‌شود و فقط جوابش ثبت می‌شود؛ بعد در [فصل 8](08-calibration.md) و [فصل 9](09-model-lifecycle.md) ادامه می‌دهیم).
 - ناحیه‌ی review: 76 پیام از 1035 (حدود 7 درصد) به آدم می‌رسد. بقیه‌ی پیام‌ها، یعنی 92.7 درصد کل، خودکار تصمیم گرفته شد و فقط 7 خطا داشت. 17 spam واقعی داخل review بودند.
 - ناحیه‌ی «ham خودکار» 5 spam را از دست داد. این حدود 3.8 درصد از 131 spam در test است و از هدف 1 درصد روی validation بیشتر است. دوباره همان نویز نمونه‌ی کوچک است.
 - `TunedThresholdClassifierCV` با معیار امتیازدهی ([scorer](12-glossary.md#term-scorer)) از نوع F0.5 threshold برابر 0.542 پیدا کرد. در `F1`، precision و recall هم‌وزن‌اند؛ اما در `F0.5`، precision مهم‌تر از recall است (یعنی اشتباه گرفتن یک پیام عادی به‌جای spam بدتر از از دست دادن چند spam است). برای همین مدل برای رسیدن به precision بالاتر حاضر است کمی recall را فدا کند و threshold بالاتری انتخاب می‌کند. فرمول عمومی `Fβ = (1 + β²) · P · R / (β² · P + R)` است: با `β = 1` همان F1 می‌شود و با `β = 0.5` برابر `1.25 · P · R / (0.25 · P + R)` (مثلاً برای `P = 0.98` و `R = 0.84`، مقدار F1 برابر 0.905 و F0.5 برابر 0.948 است).
@@ -1864,7 +1982,7 @@ test disagreements: 28 messages; examples:
 
 <div dir="rtl">
 
-1. **vocabulary را روی کل داده fit کردن** (قبل از split). با `HashingVectorizer` این مشکل اصلاً وجود ندارد، چون vocabulary ندارد. با `TfidfVectorizer` وجود دارد. [TF-IDF](12-glossary.md#term-tf-idf) به هر n-gram وزنی می‌دهد که به کمیابی‌اش در کل داده بستگی دارد (n-gram کمیاب وزن بیشتری می‌گیرد). برای حساب این وزن باید کل داده را دید، و اگر test هم در آن باشد، اطلاعات test به آموزش نشت می‌کند.
+1. **vocabulary را روی کل داده fit کردن** (قبل از split). با `HashingVectorizer` این مشکل اصلاً وجود ندارد، چون vocabulary ندارد. با `TfidfVectorizer` وجود دارد. [TF-IDF](12-glossary.md#term-tf-idf) (در [فصل 3](03-fuzzy-matching.md#similarity-measures) توضیح داده شده) به هر n-gram وزنی می‌دهد که به کمیابی‌اش در کل داده بستگی دارد (n-gram کمیاب وزن بیشتری می‌گیرد). برای حساب این وزن باید کل داده را دید، و اگر test هم در آن باشد، اطلاعات test به آموزش نشت می‌کند.
 2. **تنظیم threshold روی test.**
 3. **اعتماد به split رسمی** بدون بررسی هم‌پوشانی. در بخش 5 دیدی که چقدر می‌تواند خراب باشد.
 4. **اشتباه گرفتن خروجی `predict_proba` با احتمال واقعی.** ممکن است مدل بگوید «80٪ مطمئنم»، اما در عمل فقط 60٪ این پیش‌بینی‌ها درست باشد (به این می‌گویند [calibrated](12-glossary.md#term-calibration) نبودن). خروجی `LogisticRegression` معمولاً خوب است ولی تضمینی نیست؛ و در `SGDClassifier` چندکلاسه احتمال‌ها از نتیجه‌ی one-vs-rest با یک نرمال‌سازی ساده ساخته می‌شوند و غالباً calibrated نیستند (با `class_weight` هم همین‌طور). در [فصل 8](08-calibration.md) یاد می‌گیریم چطور این عددها را راست‌گو کنیم.
@@ -1907,7 +2025,7 @@ macro-F1 برابر 0.365 و 0.543 و 0.621 شد (با 20 هزار عنوان آ
 
 <div dir="rtl">
 
-**تمرین 2.** مدل SMS را با `partial_fit` و ده mini-batch (تکه‌های کوچکی از داده که یکی‌یکی به مدل داده می‌شوند) بیاموز و AP را بعد از batchهای 1، 5 و 10 ببین. این برای چه سناریویی به درد می‌خورد؟
+**تمرین 2.** مدل SMS را با `partial_fit` و ده [mini-batch](12-glossary.md#term-mini-batch) (تکه‌های کوچکی از داده که یکی‌یکی به مدل داده می‌شوند) بیاموز و AP را بعد از batchهای 1، 5 و 10 ببین. این برای چه سناریویی به درد می‌خورد؟
 
 </div>
 
@@ -1972,7 +2090,7 @@ macro-F1 برابر 0.571، 0.597 و 0.604 شد (با 20 هزار عنوان آ�
 1. cross-validation و ساختن پیش‌بینی‌های [out-of-fold](12-glossary.md#term-out-of-fold) (پیش‌بینی هر نمونه با مدلی که آن نمونه را ندیده). این‌طور همه‌ی داده برای انتخاب threshold استفاده می‌شود. `TunedThresholdClassifierCV` با `cv=5` همین کار را می‌کند.
 2. گزارش بازه‌ی اطمینان (confidence interval، یعنی یک بازه به‌جای یک عدد تنها) برای precision. مثلاً با [bootstrap](12-glossary.md#term-bootstrap): چند صد بار از همین 20 نمونه‌ی validation **با جایگذاری** (یعنی هر نمونه را بعد از انتخاب دوباره برمی‌گردانی تا شاید تکراری هم انتخاب شود) یک مجموعه‌ی 20تایی جدید بساز، precision هرکدام را حساب کن و ببین عدد چقدر بالا و پایین می‌رود.
 3. هدف محافظه‌کارانه‌تر.
-4. اندازه‌گیری در production با shadow mode.
+4. اندازه‌گیری در production با shadow mode (اجرای بی‌صدای مدل جدید کنار مدل فعال و فقط ثبت جوابش؛ جزئیات در [فصل 8](08-calibration.md) و [فصل 9](09-model-lifecycle.md)).
 
 </div>
 

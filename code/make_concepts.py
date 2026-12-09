@@ -954,6 +954,366 @@ def ch00a_groupby_join():
     svg("ch00a_groupby_join.svg", y3 + 4 * rh + 50, b, "groupby روی پنج سفارش و join از نوع left و inner روی دو جدول کوچک")
 
 
+def ch01_vocabulary_anatomy():
+    """Chapter 1: one SMS row -> feature columns (vocabulary words) -> model (learned parameters) -> prediction vs label.
+    Hyperparameters sit outside the model. All values are toy (made up)."""
+    row = {"free": 1, "win": 1, "prize": 1, "now": 1, "call": 0}
+    w = {"free": 2.1, "win": 1.4, "prize": 1.8, "now": 0.6, "call": 0.9}
+    bias = -3.0
+    z = bias + sum(w[k] * row[k] for k in row)
+    p = 1 / (1 + 2.718281828459045 ** (-z))
+    assert round(z, 1) == 2.9 and round(p, 2) == 0.95  # the toy numbers shown below
+    b = [text(W / 2, 30, "از یک پیامک تا پیش‌بینی: پارامتر و hyperparameter", 18, INK, "bold"),
+         text(W / 2, 52, "نمونه‌ی ساختگی: همه‌ی عددها برای نشان دادن ساختار ساخته شده‌اند", 13, ORANGE, "bold")]
+    # (1) the SMS text and its row of feature columns
+    b.append(box(480, 76, 250, 62, "یک پیامک (یک ردیف)", "WIN a FREE prize now", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(arrow(478, 107, 442, 107))
+    cols = list(row)
+    cw, x0, y0, rh = 56, 150, 76, 28
+    b.append(text(x0 + cw * 2.5, y0 - 6, "ستون‌های ویژگی: هر ستون یک کلمه‌ی vocabulary است", 13, GREY))
+    for i, k in enumerate(cols):
+        x = x0 + i * cw
+        b.append(f'<rect x="{x}" y="{y0}" width="{cw}" height="{rh}" fill="#e5e7eb" stroke="{GREY}"/>')
+        b.append(text(x + cw / 2, y0 + 19, k, 13, INK, "bold", ltr=True))
+        on = row[k] > 0
+        b.append(f'<rect x="{x}" y="{y0 + rh}" width="{cw}" height="{rh}" fill="{TEAL_BG if on else "#ffffff"}" stroke="{GREY}"/>')
+        b.append(text(x + cw / 2, y0 + rh + 19, str(row[k]), 13, INK, ltr=True))
+    b.append(text(x0 + cw * 2.5, y0 + 2 * rh + 20, "مقدار هر ستون: تعداد آن کلمه در پیامک", 12.5, GREY))
+    # (2) the model box with its parameters
+    my, mh, mx, mw = 210, 142, 232, 312
+    b.append(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" rx="12" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="2.4"/>')
+    b.append(text(mx + mw / 2, my + 24, "مدل (logistic regression)", 15, INK, "bold"))
+    b.append(text(mx + mw / 2, my + 46, "پارامترها: وزن‌های یادگرفته‌شده", 13, TEAL, "bold"))
+    for i, k in enumerate(cols):
+        b.append(text(mx + 56 + (i % 3) * 100, my + 72 + (i // 3) * 22, f"w_{k} = {w[k]:+.1f}", 12.5, INK, ltr=True))
+    b.append(text(mx + mw / 2, my + 120, f"bias b = {bias:+.1f}", 12.5, INK, ltr=True))
+    b.append(f'<path d="M{x0 + cw * 2.5},{y0 + 2 * rh + 28} V{my - 2}" fill="none" stroke="{GREY}" stroke-width="1.8" marker-end="url(#ah)"/>')
+    # hyperparameters: outside the box, set by us
+    b.append(box(576, 196, 154, 56, "regularization", "C = 10 (بزرگ‌تر = ضعیف‌تر)", ORANGE_BG, ORANGE, sub_ltr=True))
+    b.append(box(576, 268, 154, 56, "اندازه‌ی n-gram", "ngram_range = (1, 2)", ORANGE_BG, ORANGE, sub_ltr=True))
+    b.append(text(653, 346, "hyperparameter", 13, ORANGE, "bold"))
+    b.append(text(653, 364, "را ما از قبل تعیین می‌کنیم", 12.5, ORANGE))
+    b.append(arrow(574, 224, 546, 250, ORANGE))
+    b.append(arrow(574, 296, 546, 296, ORANGE))
+    # (3) prediction and label
+    b.append(arrow(230, my + 71, 194, my + 71, TEAL))
+    b.append(box(30, my, 162, 62, "پیش‌بینی مدل", f"P(spam) = {p:.2f}", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(box(30, my + 82, 162, 62, "برچسب واقعی", "spam", ORANGE_BG, ORANGE, sub_ltr=True))
+    b.append(text(111, my + 166, "مقایسه‌ی این دو", 12.5, GREY))
+    b.append(text(111, my + 184, "وزن‌ها را اصلاح می‌کند", 12.5, GREY))
+    # (4) the three data parts
+    ys = 430
+    b.append(text(W / 2, ys - 10, "هر بخش از داده برای یک کار است", 15, INK, "bold"))
+    right = 730
+    for title, sub, frac, fill, stroke in [("train", "پارامترها اینجا یاد گرفته می‌شوند", 0.5, TEAL_BG, TEAL),
+                                           ("validation", "C و n-gram اینجا انتخاب می‌شوند", 0.3, "#eef2ff", "#4f46e5"),
+                                           ("test", "فقط یک بار", 0.2, ORANGE_BG, ORANGE)]:
+        wd = 690 * frac
+        b.append(box(right - wd, ys, wd - 4, 62, title, sub, fill, stroke))
+        right -= wd
+    b.append(text(W / 2, ys + 92, "پارامتر را داده تعیین می‌کند؛ hyperparameter را ما، با سنجیدن روی validation.", 13, GREY))
+    svg("ch01_vocabulary_anatomy.svg", ys + 112, b, "یک پیامک، ستون‌های ویژگی، مدل با پارامترهای یادگرفته‌شده، پیش‌بینی و برچسب؛ hyperparameterها بیرون مدل‌اند")
+
+
+def ch02_split_overlap():
+    """Chapter 2, section 5: the official split of the Digikala/SnappFood comments overlaps; our own pool does not."""
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+
+    from ch02_common import SEED, load_dksf, normalize_fa
+
+    tr, te = load_dksf()
+    ntr, nte = tr.text.map(normalize_fa), te.text.map(normalize_fa)
+    shared = set(ntr) & set(nte)
+    n_shared_rows = int(nte.isin(set(ntr)).sum())
+    pool = pd.concat([tr, te], ignore_index=True)
+    pool["norm"] = pool.text.map(normalize_fa)
+    lab_tr, lab_te = (d.groupby("norm").label.agg(set) for d in (pool.iloc[:len(tr)], pool.iloc[len(tr):]))
+    clash = sum(len(lab_tr[t] | lab_te[t]) > 1 for t in shared)  # shared texts whose labels disagree
+    conflicting = pool.groupby("norm").label.nunique().loc[lambda s: s > 1].index
+    clean = pool[~pool.norm.isin(conflicting)].drop_duplicates("norm").reset_index(drop=True)
+    rest, test = train_test_split(clean, test_size=0.2, stratify=clean.label, random_state=SEED)
+    train, val = train_test_split(rest, test_size=0.25, stratify=rest.label, random_state=SEED)
+    after = [(len(train), len(val), len(test)), len(set(train.norm) & set(test.norm)), len(set(train.norm) & set(val.norm)),
+             len(set(val.norm) & set(test.norm))]
+    assert (len(tr), len(te), n_shared_rows, len(shared), clash) == (28602, 2315, 653, 636, 14)  # chapter 2, section 5
+    assert (len(pool), len(conflicting), len(clean)) == (30917, 59, 29887) and after == [(17931, 5978, 5978), 0, 0, 0]
+
+    b = [text(W / 2, 32, "هم‌پوشانی train و test، قبل و بعد از ادغام، normalize و حذف تکراری", 18, INK, "bold")]
+    # before: official split (bar widths proportional to the row counts)
+    b.append(text(W - 30, 70, "قبل: split رسمی", 15, TEAL, "bold", anchor="end"))
+    scale = 470 / len(tr)
+    x_right, y = 730, 84
+    wt, we = len(tr) * scale, len(te) * scale
+    b.append(box(x_right - wt, y, wt, 54, "train", f"{len(tr):,} نظر", TEAL_BG, TEAL))
+    gap_x = x_right - wt - 20 - we * 4.0  # the test bar is drawn 4x wider so its 653 part is readable
+    wd_te = we * 4.0
+    b.append(f'<rect x="{gap_x}" y="{y}" width="{wd_te}" height="54" rx="8" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1.6"/>')
+    ov = wd_te * n_shared_rows / len(te)
+    b.append(f'<rect x="{gap_x + wd_te - ov}" y="{y}" width="{ov}" height="54" rx="8" fill="{ORANGE}" opacity="0.85"/>')
+    b.append(text(gap_x + wd_te / 2, y + 22, "test", 15, INK, "bold"))
+    b.append(text(gap_x + wd_te / 2, y + 42, f"{len(te):,} نظر", 12, GREY))
+    b.append(text(W / 2, y + 74, "(نوار test برای خوانایی 4 برابر درشت‌تر کشیده شده است)", 12, GREY))
+    b.append(text(W / 2, y + 98, f"{n_shared_rows} از {len(te):,} نظر test (حدود {100 * n_shared_rows / len(te):.0f}٪) عیناً در train هم هست؛ این‌ها {len(shared)} متن متمایزند.", 13.5, ORANGE, "bold"))
+    b.append(text(W / 2, y + 122, f"در {clash} متنِ مشترک، برچسب ثبت‌شده یکسان نیست: همان متن با بیش از یک برچسب آمده است (بیشترشان درون یک بخش).", 13.5, ORANGE, "bold"))
+    # the cleaning steps
+    ys = y + 160
+    steps = [("ادغام", "train و test با هم", f"{len(pool):,} ردیف"),
+             ("normalize", "همان normalize_fa روی همه", "متن‌ها هم‌شکل می‌شوند"),
+             ("حذف متناقض", f"{len(conflicting)} متن با چند برچسب حذف", "بعد حذف تکراری"),
+             ("نتیجه", "هر متن فقط یک بار", f"{len(clean):,} ردیف")]
+    sw, sg = 160, 16
+    x = 730
+    for i, (t1, t2, t3) in enumerate(steps):
+        b.append(box(x - sw, ys, sw, 78, t1, t2, "#f3f4f6" if i < 3 else TEAL_BG, GREY if i < 3 else TEAL))
+        b.append(text(x - sw / 2, ys + 94, t3, 12.5, GREY, ltr=False))
+        if i < 3:
+            b.append(arrow(x - sw - 1, ys + 39, x - sw - sg + 3, ys + 39))
+        x -= sw + sg
+    # after: our own stratified 60/20/20 split
+    ya = ys + 134
+    b.append(text(W - 30, ya, "بعد: split خودمان (stratified، 60/20/20)", 15, TEAL, "bold", anchor="end"))
+    parts = [("train", after[0][0], TEAL_BG, TEAL), ("validation", after[0][1], "#eef2ff", "#4f46e5"), ("test", after[0][2], ORANGE_BG, ORANGE)]
+    x = 730
+    total = sum(p[1] for p in parts)
+    for t1, n, fill, stroke in parts:
+        wd = 690 * n / total
+        b.append(box(x - wd, ya + 14, wd - 4, 54, t1, f"{n:,} نظر", fill, stroke))
+        x -= wd
+    b.append(text(W / 2, ya + 96, "متن مشترک بین هر دو بخشِ دلخواه: 0؛ برچسب متناقض: 0", 13.5, TEAL, "bold"))
+    b.append(text(W / 2, ya + 120, "پس نمره‌ی test دیگر از حفظ‌کردن متن‌های دیده‌شده خوش‌بین نمی‌شود.", 13, GREY))
+    svg("ch02_split_overlap.svg", ya + 142, b, "قبل از پاکسازی 653 نظر test در train هم هست؛ بعد از ادغام، normalize و حذف تکراری هم‌پوشانی صفر است")
+
+
+def ch03_pair_precision_recall():
+    """Chapter 3 (and 1): 100 suggested pairs, 120 true pairs, 90 in common; and why F1 is not the plain mean."""
+    import math
+
+    sug, true, both = 100, 120, 90
+    p, r = both / sug, both / true
+    f1 = 2 * p * r / (p + r)
+    assert (round(p, 2), round(r, 2), round(f1, 2)) == (0.9, 0.75, 0.82)  # the example of chapter 3, section 3
+    p2, r2 = 1.0, 0.01
+    mean2, f2 = (p2 + r2) / 2, 2 * p2 * r2 / (p2 + r2)
+    assert round(mean2, 3) == 0.505 and round(f2, 4) == 0.0198  # chapter 3, section 3 and chapter 1
+
+    k = 7.0  # circle area proportional to the pair counts: area = pi * r**2 with r = k * sqrt(n)
+    ra, rb = k * math.sqrt(sug), k * math.sqrt(true)
+
+    def lens(d):  # intersection area of two circles with centers d apart
+        if d >= ra + rb:
+            return 0.0
+        if d <= abs(ra - rb):
+            return math.pi * min(ra, rb) ** 2
+        a1 = math.acos((d * d + ra * ra - rb * rb) / (2 * d * ra))
+        a2 = math.acos((d * d + rb * rb - ra * ra) / (2 * d * rb))
+        return ra * ra * a1 + rb * rb * a2 - 0.5 * math.sqrt((-d + ra + rb) * (d + ra - rb) * (d - ra + rb) * (d + ra + rb))
+
+    target = math.pi * k * k * both
+    lo, hi = abs(ra - rb), ra + rb
+    for _ in range(60):  # bisection: the overlap area must stand for 90 pairs
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if lens(mid) > target else (lo, mid)
+    d = (lo + hi) / 2
+    assert abs(lens(d) - target) < 1.0
+    cy, cx_true = 190, 300
+    cx_sug = cx_true - d  # suggested circle slightly to the left (Venn drawn left to right as math figures are)
+    b = [text(W / 2, 32, "precision و recall روی جفت‌های یک fuzzy matching", 18, INK, "bold")]
+    b.append(f'<circle cx="{cx_sug}" cy="{cy}" r="{ra}" fill="{TEAL}" fill-opacity="0.22" stroke="{TEAL}" stroke-width="2"/>')
+    b.append(f'<circle cx="{cx_true}" cy="{cy}" r="{rb}" fill="{ORANGE}" fill-opacity="0.2" stroke="{ORANGE}" stroke-width="2"/>')
+    b.append(text(cx_sug - 40, cy - rb - 12, f"پیشنهاد سیستم: {sug} جفت", 14, TEAL, "bold", anchor="end"))
+    b.append(text(cx_true + 40, cy - rb - 12, f"جفت‌های درست: {true} جفت", 14, ORANGE, "bold", anchor="start"))
+    b.append(text((cx_sug + ra + cx_true - rb) / 2, cy + 5, f"{both}", 22, INK, "bold", ltr=True))
+    b.append(text((cx_sug + ra + cx_true - rb) / 2, cy + 26, "مشترک", 12.5, GREY))
+    only_s, only_t = sug - both, true - both
+    ls, rs = cx_sug - ra, cx_true + rb  # outer edges of the two circles
+    b.append(f'<line x1="{ls + 10}" y1="{cy}" x2="{ls - 30}" y2="{cy - 40}" stroke="{TEAL}" stroke-width="1.4"/>')
+    b.append(text(ls - 34, cy - 56, f"فقط پیشنهاد (اشتباه): {only_s}", 12.5, TEAL, "bold", anchor="end"))
+    b.append(f'<line x1="{rs - 10}" y1="{cy + 6}" x2="{rs + 20}" y2="{cy + rb + 10}" stroke="{ORANGE}" stroke-width="1.4"/>')
+    b.append(text(rs + 24, cy + rb + 26, f"فقط درست (از دست رفته): {only_t}", 12.5, ORANGE, "bold", anchor="start"))
+    # formulas on the right
+    fx = 560
+    b.append(text(fx + 70, 70, "مثال اصلی", 15, TEAL, "bold"))
+    for i, (name, line, note) in enumerate([
+            ("precision", f"{both} / {sug} = {p:.2f}", "از پیشنهادها چند تا درست بود"),
+            ("recall", f"{both} / {true} = {r:.2f}", "از جفت‌های درست چند تا پیدا شد"),
+            ("F1", f"2 * {p:.2f} * {r:.2f} / ({p:.2f} + {r:.2f}) = {f1:.2f}", "میانگین هماهنگ دو عدد بالا")]):
+        yy = 96 + i * 62
+        b.append(text(fx + 170, yy, name, 14, INK, "bold", anchor="end", ltr=True))
+        b.append(text(fx + 170, yy + 20, line, 13, INK, anchor="end", ltr=True))
+        b.append(text(fx + 170, yy + 38, note, 12, GREY, anchor="end"))
+    # side panel: why not the plain mean
+    sy = 330
+    b.append(f'<rect x="40" y="{sy}" width="{W - 80}" height="184" rx="12" fill="#f9fafb" stroke="{GREY}" stroke-width="1.4"/>')
+    b.append(text(W / 2, sy + 28, "چرا میانگین معمولی نه؟ سیستمی که فقط جفت‌های خیلی مطمئن را پیشنهاد می‌دهد", 14.5, INK, "bold"))
+    b.append(text(W / 2, sy + 54, f"precision = {p2:g}      recall = {r2:g}", 14, INK, "bold", ltr=True))
+    b.append(text(W / 2, sy + 76, "تقریباً همه‌ی جفت‌های درست از دست رفته‌اند", 13.5, GREY))
+    b.append(box(400, sy + 90, 300, 52, "میانگین معمولی", f"(1 + 0.01) / 2 = {mean2:.3f}", ORANGE_BG, ORANGE, sub_ltr=True))
+    b.append(box(60, sy + 90, 300, 52, "F1", f"2 * 1 * 0.01 / (1 + 0.01) = {f2:.4f}", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(text(W / 2, sy + 120, "در برابر", 12.5, GREY))
+    b.append(text(W / 2, sy + 168, "F1 به عدد کوچک‌تر سخت می‌گیرد و جلوی نمره‌ی خوش‌بینانه را می‌گیرد.", 13, GREY))
+    svg("ch03_pair_precision_recall.svg", sy + 208, b, "100 جفت پیشنهادی و 120 جفت درست با 90 جفت مشترک: precision برابر 0.90 و recall برابر 0.75")
+
+
+def ch05_ridge_feature_table():
+    """Chapter 5, section 4: the columns of the ridge model of code/ch05_light.py (toy values, real formulas)."""
+    import numpy as np
+    import pandas as pd
+
+    src = (ROOT / "code" / "ch05_light.py").read_text(encoding="utf-8")
+    assert "K_HARMONICS = 2" in src and "(dow == d).astype(float) for d in range(1, 7)" in src and "cols.append(event.astype(float))" in src
+    assert "X = np.column_stack([ly[t], last7[t], calendar(" in src  # the column order of the model
+    y = np.array([200, 220, 180, 210, 190, 205, 195, 215, 185, 208, 192, 210], float)  # toy daily values
+    ly = np.log(y)
+    last7 = pd.Series(ly).rolling(7).mean().to_numpy()
+    days = pd.date_range("2024-03-04", periods=len(y), freq="D")  # toy dates, Monday first
+    rows = []
+    for t in range(6, 11):  # horizon k = 1: the target of row t is the value of day t + 1
+        tgt = days[t + 1]
+        doy, dow = tgt.day_of_year, tgt.day_of_week
+        cal = [f(2 * np.pi * kk * doy / 365.25) for kk in (1, 2) for f in (np.sin, np.cos)]
+        dummies = "".join(str(int(dow == d)) for d in range(1, 7))
+        rows.append((days[t].strftime("%m-%d"), ly[t], last7[t], *cal, dummies, 0, ly[t + 1]))
+    assert len(rows) == 5 and abs(rows[0][2] - np.mean(ly[0:7])) < 1e-12 and rows[1][1] == rows[0][-1]  # next row's ly[t] is this row's target
+
+    head = ["ly[t]", "last7[t]", "sin1", "cos1", "sin2", "cos2", "dow 1..6", "event", "target ly[t+1]"]
+    wid = [66, 72, 56, 56, 56, 56, 84, 52, 98]
+    x0, y0, rh = 92, 128, 30
+    xs = [x0]
+    for wd in wid:
+        xs.append(xs[-1] + wd)
+    b = [text(W / 2, 32, "جدول ویژگی‌های مدل ridge فصل 5: هر ردیف یک روز", 18, INK, "bold"),
+         text(W / 2, 54, "نمونه‌ی ساختگی: مقدارها ساخته شده‌اند، فرمول ستون‌ها همان کد ch05_light.py است", 13, ORANGE, "bold")]
+    fills = ["#eef2ff", "#eef2ff", TEAL_BG, TEAL_BG, TEAL_BG, TEAL_BG, TEAL_BG, TEAL_BG, ORANGE_BG]
+    for c, h in enumerate(head):
+        b.append(f'<rect x="{xs[c]}" y="{y0}" width="{wid[c]}" height="{rh}" fill="{fills[c]}" stroke="{GREY}"/>')
+        b.append(text(xs[c] + wid[c] / 2, y0 + 20, h, 12, INK, "bold", ltr=True))
+    for r, row in enumerate(rows):
+        for c, v in enumerate(row[1:]):
+            yy = y0 + (r + 1) * rh
+            b.append(f'<rect x="{xs[c]}" y="{yy}" width="{wid[c]}" height="{rh}" fill="#ffffff" stroke="{GREY}"/>')
+            s = v if isinstance(v, str) else (f"{v:.3f}" if c != 7 else str(v))
+            b.append(text(xs[c] + wid[c] / 2, yy + 20, s, 12, INK, ltr=True))
+    for r, row in enumerate(rows):  # day label to the left of the table
+        b.append(text(x0 - 4, y0 + (r + 1) * rh + 20, row[0], 11, GREY, anchor="end", ltr=True))
+    # brackets over the column groups
+    def bracket(c0, c1, label, color, ytop):
+        xa, xb = xs[c0] + 3, xs[c1 + 1] - 3
+        return [f'<path d="M{xa},{ytop + 14} V{ytop} H{xb} V{ytop + 14}" fill="none" stroke="{color}" stroke-width="2"/>',
+                text((xa + xb) / 2, ytop - 8, label, 13, color, "bold")]
+    b += bracket(0, 1, "فقط مقدارهای گذشته", "#4f46e5", y0 - 36)
+    b += bracket(2, 7, "از تقویمِ روز هدف: از قبل معلوم", TEAL, y0 - 36)
+    b += bracket(8, 8, "هدف", ORANGE, y0 - 36)
+    yb = y0 + 6 * rh + 24
+    b.append(text(W / 2, yb, "لگاریتم y را ly می‌نامیم؛ last7 میانگین لگاریتم 7 روز اخیر است؛ sin و cos دو هارمونیک سالانه از روز سال‌اند", 13, GREY))
+    b.append(text(W / 2, yb + 22, "ستون‌های dow شش ستون صفر و یک برای روز هفته‌اند (دوشنبه مبنا)؛ ستون event نشان می‌دهد روز هدف رویداد (نوروز) است", 13, GREY))
+    b.append(text(W / 2, yb + 44, "هدف هر ردیف همان ورودی ly ردیف بعد است: مدل فقط روزهایی را می‌بیند که تا لحظه‌ی پیش‌بینی گذشته‌اند.", 13, INK, "bold"))
+    svg("ch05_ridge_feature_table.svg", yb + 66, b, "جدول ویژگی‌های مدل ridge: مقدارهای گذشته، ستون‌های تقویم روز هدف و هدف")
+
+
+def ch00b_data_engine():
+    """Chapter 0b: how common.dataset_file reaches get_data.ensure_dataset, the registry, .part, sha256, .bad and the cache."""
+    import re
+
+    gd = (ROOT / "code" / "get_data.py").read_text(encoding="utf-8")
+    for needle in ('part = dest.with_name(dest.name + ".part")', 'dest.name + ".bad"', "os.replace(part, dest)",
+                   "def ensure_dataset", "def check_dir", "sha256_file(part)"):
+        assert needle in gd, needle
+    cm = (ROOT / "code" / "common.py").read_text(encoding="utf-8")
+    assert "def dataset_file" in cm and "get_data.ensure_dataset(name, prefer_bundled=True" in cm
+    reg = (ROOT / "code" / "datasets_registry.py").read_text(encoding="utf-8")
+    assert all(f"'{k}'" in reg for k in ("url", "sha256", "size_bytes", "filename"))
+    users = sorted(p.name for p in (ROOT / "code").glob("*.py") if re.search(r"^\s*(import common\b|from common import)", p.read_text(encoding="utf-8"), re.M))
+    shown = ["ch00a_d_plot.py", "ch01_common.py", "ch02_common.py", "ch05_backtest.py", "ch08_data.py", "ch09_lib.py"]
+    assert all(s in users for s in shown) and "get_data.py" not in users
+
+    b = [text(W / 2, 30, "موتور دانلود داده: از dataset_file تا فایل تأییدشده", 18, INK, "bold")]
+    x, w, h = 250, 270, 50
+    y = 54
+    b.append(box(x, y, w, h, "اسکریپت فصل", "common.dataset_file(name, file)", TEAL_BG, TEAL, sub_ltr=True))
+    y1 = y + h + 22
+    b.append(arrow(x + w / 2, y + h, x + w / 2, y1 - 2))
+    b.append(box(x, y1, w, h, "get_data.py", "ensure_dataset(name)", TEAL_BG, TEAL, sub_ltr=True))
+    y2 = y1 + h + 22
+    b.append(arrow(x + w / 2, y1 + h, x + w / 2, y2 - 2))
+    b.append(box(x, y2, w, h + 6, "فایل هست و هش درست است؟", "data/name (یا کپی آفلاین datasets/name)", "#fff7e6", "#d97706", sub_ltr=True))
+    y3 = y2 + h + 6 + 24
+    b.append(arrow(x + w / 2, y2 + h + 6, x + w / 2, y3 - 2, ORANGE, "نه", 18))
+    b.append(box(x, y3, w, h + 6, "registry", "url ، sha256 ، size_bytes", ORANGE_BG, ORANGE, sub_ltr=True))
+    y4 = y3 + h + 6 + 24
+    b.append(arrow(x + w / 2, y3 + h + 6, x + w / 2, y4 - 2))
+    b.append(box(x, y4, w, h, "دانلود در name.part", "timeout و retry با backoff", TEAL_BG, TEAL))
+    y5 = y4 + h + 24
+    b.append(arrow(x + w / 2, y4 + h, x + w / 2, y5 - 2))
+    b.append(box(x, y5, w, h, "هش sha256 فایل را بسنج", "", "#fff7e6", "#d97706"))
+    y6 = y5 + h + 52
+    # match goes to the cache box on the left, mismatch to the error box on the right
+    b.append(arrow(x + w * 0.2, y5 + h, 205, y6 - 2, TEAL, "خواند", -44))
+    b.append(arrow(x + w * 0.8, y5 + h, x + w - 20, y6 - 2, ORANGE, "نخواند", 34))
+    b.append(box(40, y6, 210, 70, "نوشتن در cache", "rename اتمی، فقط بعد از تطابق", TEAL_BG, TEAL))
+    b.append(text(145, y6 + 90, "data/name/file", 12.5, TEAL, "bold", ltr=True))
+    b.append(box(x + w - 190, y6, 190, 70, "خطا و فایل name.bad", "هرگز بی‌صدا رد نمی‌شود", ORANGE_BG, ORANGE))
+    # second run: the file is already there and verified, so everything in between is skipped
+    b.append(f'<path d="M{x},{y2 + 28} H95 V{y6 - 2}" fill="none" stroke="{TEAL}" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>')
+    b.append(text(104, y3 + 10, "بله: اجرای دوم", 13, TEAL, "bold", anchor="start"))
+    b.append(text(104, y3 + 28, "دانلود رد می‌شود", 12.5, TEAL, anchor="start"))
+    # who imports common.py
+    ux, uw = 560, 175
+    b.append(f'<rect x="{ux}" y="60" width="{uw}" height="280" rx="12" fill="#f9fafb" stroke="{GREY}" stroke-width="1.4"/>')
+    b.append(text(ux + uw / 2, 86, "اسکریپت‌هایی که", 13.5, INK, "bold"))
+    b.append(text(ux + uw / 2, 106, "import common", 13.5, INK, "bold", ltr=True))
+    b.append(text(ux + uw / 2, 126, "دارند", 13.5, INK, "bold"))
+    b.append(text(ux + uw / 2, 150, f"{len(users)} فایل، مثلاً:", 13, GREY))
+    for i, s in enumerate(shown):
+        b.append(text(ux + uw / 2, 176 + i * 24, s, 12.5, INK, ltr=True))
+    b.append(text(ux + uw / 2, 176 + len(shown) * 24 + 4, "و بقیه‌ی فصل‌ها", 12.5, GREY))
+    b.append(f'<path d="M{ux},{y + h / 2} H{x + w + 4}" fill="none" stroke="{GREY}" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah)"/>')
+    svg("ch00b_data_engine.svg", y6 + 112, b, "جریان get_data.py: registry، دانلود در part، بررسی sha256، خطا و bad یا نوشتن در cache؛ اجرای دوم دانلود را رد می‌کند")
+
+
+def ch09_export_routes():
+    """Chapter 9, section 7: two export routes of the SMS model and one golden test (305 samples) against Python."""
+    import re
+
+    md = (ROOT / "09-model-lifecycle.md").read_text(encoding="utf-8")
+    ex = (ROOT / "code" / "ch09_06_export.py").read_text(encoding="utf-8")
+    ts = (ROOT / "code" / "ch09_score.ts").read_text(encoding="utf-8")
+    mjs = (ROOT / "code" / "ch09_score_onnx.mjs").read_text(encoding="utf-8")
+    import ast
+
+    edge = next(n.value for n in ast.walk(ast.parse(ex)) if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "edge")
+    n_edge = len(edge.elts)  # the hand-written edge cases of the export script
+    assert "texts = edge + list(test.text.head(300))" in ex and n_edge + 300 == 305
+    assert "golden samples: 305" in md and "samples: 305, max |ts - python| = 3.33e-16" in md and "samples: 305, max |onnx-node - python| = 7.77e-8" in md
+    assert "maxDiff > 1e-9" in ts and "maxDiff > 1e-5" in mjs and "worst < 1e-5" in ex
+    assert "sms_model.json size: 245.4 KB" in md and "sms_model.onnx size: 135.5 KB" in md
+
+    b = [text(W / 2, 30, "دو راه بردن مدل به TypeScript و یک golden test برای هر دو", 18, INK, "bold")]
+    b.append(box(260, 54, 240, 56, "مدل پایتون", "tf-idf + logistic regression", TEAL_BG, TEAL, sub_ltr=True))
+    # route A (right) and route B (left)
+    xa, xb, wcol = 400, 40, 320
+    b.append(text(xa + wcol / 2, 150, "راه الف: JSON", 15, TEAL, "bold"))
+    b.append(text(xb + wcol / 2, 150, "راه ب: ONNX", 15, "#4f46e5", "bold"))
+    b.append(arrow(380, 110, xa + wcol / 2, 160, TEAL))
+    b.append(arrow(380, 110, xb + wcol / 2, 160, "#4f46e5"))
+    b.append(box(xa, 164, wcol, 56, "sms_model.json (245 KB)", "vocab، idf، coef، intercept", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(box(xb, 164, wcol, 56, "sms_model.onnx (135.5 KB)", "skl2onnx", "#eef2ff", "#4f46e5", sub_ltr=True))
+    b.append(arrow(xa + wcol / 2, 220, xa + wcol / 2, 252, TEAL))
+    b.append(arrow(xb + wcol / 2, 220, xb + wcol / 2, 252, "#4f46e5"))
+    b.append(box(xa, 254, wcol, 56, "همان فرمول در TypeScript", "ch09_score.ts", TEAL_BG, TEAL, sub_ltr=True))
+    b.append(box(xb, 254, wcol, 56, "onnxruntime-node", "ch09_score_onnx.mjs", "#eef2ff", "#4f46e5", sub_ltr=True))
+    # golden test
+    b.append(arrow(xa + wcol / 2, 310, xa + wcol / 2, 352, TEAL, "تلورانس 1e-9", 14))
+    b.append(arrow(xb + wcol / 2, 310, xb + wcol / 2, 352, "#4f46e5", "تلورانس 1e-5", 14))
+    b.append(f'<rect x="40" y="354" width="{W - 80}" height="92" rx="12" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="2"/>')
+    b.append(text(W / 2, 380, "golden test: همان ورودی‌ها، مقایسه با احتمال پایتون", 15, INK, "bold"))
+    b.append(text(W / 2, 404, f"{n_edge + 300} نمونه: {n_edge} ورودی دست‌ساز (خالی، فاصله، ایموجی، İ) و 300 پیام واقعی test", 13.5, INK))
+    b.append(text(W / 2, 428, "یک نمونه بیرون از تلورانس باشد: اسکریپت با خطا می‌ایستد، نه اینکه بی‌صدا رد شود", 13, GREY))
+    b.append(text(xa + wcol / 2, 468, "اختلاف اندازه‌گیری‌شده: 3.33e-16", 12.5, TEAL, ltr=False))
+    b.append(text(xb + wcol / 2, 468, "اختلاف اندازه‌گیری‌شده: 7.77e-8", 12.5, "#4f46e5", ltr=False))
+    svg("ch09_export_routes.svg", 486, b, "راه الف: JSON و TypeScript، راه ب: ONNX و onnxruntime-node؛ هر دو با golden test روی 305 نمونه در برابر پایتون")
+
+
 if __name__ == "__main__":
     ch01_split()
     ch01_bayes_area()
@@ -979,3 +1339,9 @@ if __name__ == "__main__":
     ch04_eval_split()
     ch10_data_roles()
     ch00a_groupby_join()
+    ch01_vocabulary_anatomy()
+    ch02_split_overlap()
+    ch03_pair_precision_recall()
+    ch05_ridge_feature_table()
+    ch00b_data_engine()
+    ch09_export_routes()

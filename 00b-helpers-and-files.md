@@ -164,6 +164,8 @@ def dataset_file(name: str, filename: str) -> Path:
 
 </div>
 
+![جریان get_data.py: registry، دانلود در part، بررسی sha256، خطا و bad یا نوشتن در cache](figures/ch00b_data_engine.svg)
+
 <details>
 <summary dir="rtl">جواب</summary>
 

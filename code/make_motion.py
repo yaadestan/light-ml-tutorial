@@ -645,8 +645,90 @@ def ch10_tau_sweep():
     a.save()
 
 
+# =========================================================================================
+def ch05_enbpi():
+    """Chapter 5, EnbPI as in ch05_mapie_enbpi.py: BlockBootstrap(n_resamplings=20, n_blocks=10, overlapping=False).
+    The series (20 days in 10 blocks) and the residuals are a toy; a model is out-of-bag (OOB) for a day when
+    its bootstrap sample did not draw the day's block. Each of the 20 days gets ONE residual: the actual value minus
+    the mean (agg_function="mean") of the predictions of its OOB models. The interval is forecast +- the 80%
+    quantile of these 20 absolute residuals (confidence_level = 0.8)."""
+    import random
+    rnd = random.Random(11)
+    NM, NB = 20, 10
+    counts = []                                     # counts[m][b] = how often model m drew block b
+    for _ in range(NM):
+        c = [0] * NB
+        for _ in range(NB):
+            c[rnd.randrange(NB)] += 1
+        counts.append(c)
+    tb = max(range(NB), key=lambda b: (sum(1 for m in range(NM) if counts[m][b] == 0) in (7, 8), -abs(b - 5)))
+    oob = [m for m in range(NM) if counts[m][tb] == 0]
+    res = [max(-185.0, min(185.0, rnd.gauss(0, 1) * 85)) for _ in range(20)]  # toy residual of each of the 20 days
+    srt = sorted(abs(r) for r in res)
+    q = srt[min(len(srt) - 1, math.ceil(0.8 * len(srt)) - 1)]
+    a = Anim("ch05_enbpi_anim.svg", 580, "EnbPI: بازه از خطای مدل‌هایی که آن روز را ندیده‌اند",
+             "از سری ساختگی 20 نمونه‌ی بلوکی با جایگذاری می‌گیریم، روی هر نمونه یک مدل آموزش می‌دهیم، برای هر روز فقط خطای مدل‌هایی را نگه می‌داریم که بلوک آن روز را ندیده‌اند و بازه را از آن خطاها می‌سازیم",
+             T=12)
+    x0, ys, rh = 180, 152, 11
+    cx = lambda b: x0 + b * 40
+    ry = lambda m: ys + m * rh
+    a.add(a.show(text(W / 2, 54, "نمونه‌ی ساختگی؛ 20 روز در 10 بلوک", 13.5, GREY), 0.3))
+    # the series: 10 blocks of 2 days, toy values
+    vals = [52, 47, 58, 61, 55, 49, 44, 50, 63, 68, 60, 56, 51, 46, 53, 59, 66, 62, 57, 54]
+    px = lambda d: x0 + d * 20 + 10 - (1 if d % 2 == 0 else -1)
+    py = lambda v: 136 - (v - 40) * 2.2
+    strip = ""
+    for b in range(NB):
+        strip += rect(cx(b), 66, 38, 72, LIGHT, "none", 5) + text(cx(b) + 19, 150, str(b + 1), 10.5, GREY, ltr=True)
+    pts = " ".join(f"{px(d)},{py(v):.1f}" for d, v in enumerate(vals))
+    strip += f'<polyline points="{pts}" fill="none" stroke="{TEAL}" stroke-width="2.2" stroke-linejoin="round"/>'
+    for d, v in enumerate(vals):
+        strip += circle(px(d), f"{py(v):.1f}", 2.6, TEAL)
+    a.add(a.show(strip, 0.5, fade=0.6))
+    a.add(a.show(text(x0 - 12, 100, "سری", 13, GREY, anchor="end"), 0.6))
+    # step 1: one row per model, cells = how many times the block was drawn
+    for m in range(NM):
+        row = text(x0 - 10, ry(m) + 9, str(m + 1), 9.5, GREY, anchor="end", ltr=True)
+        for b in range(NB):
+            n = counts[m][b]
+            if n:
+                row += rect(cx(b), ry(m), 38, 10, TEAL_BG, TEAL, 2, 1) + text(cx(b) + 19, ry(m) + 8.5, str(n), 9, INK, "bold", ltr=True)
+            else:
+                row += rect(cx(b), ry(m), 38, 10, "#ffffff", LINE, 2, 1, "3 2")
+        a.add(a.show(row, 1.0 + m * 0.09, fade=0.25))
+    a.add(a.show(text(x0 - 12, ys - 4, "نمونه", 12, GREY, anchor="end"), 1.0))
+    # step 2: a small model per sample
+    a.add(a.show(text(600, ys - 4, "مدل", 12, GREY), 3.4))
+    for m in range(NM):
+        a.add(a.show(circle(600, ry(m) + 5, 4.2, INDIGO), 3.4 + m * 0.07, fade=0.2))
+    # step 3: target day (block tb); OOB rows get an outline, the others are dimmed
+    a.add(a.show(rect(cx(tb) - 2, 64, 42, 312, "none", ORANGE, 6, 2.6), 5.4, fade=0.3))
+    dim = "".join(f'<rect x="{x0 - 4}" y="{ry(m) - 0.5}" width="440" height="11" fill="#ffffff" fill-opacity="0.78"/>'
+                  for m in range(NM) if m not in oob)
+    a.add(a.show(dim, 5.9, fade=0.5))
+    a.add(a.show("".join(rect(x0 - 4, ry(m) - 0.5, 440, 11, "none", ORANGE, 3, 1.5) for m in oob), 5.9, fade=0.5))
+    a.add(a.show(text(660, 200, "OOB", 13, ORANGE, "bold", ltr=True) + text(660, 220, f"{len(oob)} مدل", 13, ORANGE, "bold"), 6.2, fade=0.4))
+    # step 4: residuals of the OOB models, then the interval
+    X0, Y = 380, 442
+    a.add(a.show(text(W / 2, 402, "خطای هر یک از 20 روز: مقدار واقعی منهای میانگین پیش‌بینی مدل‌های OOB همان روز (ساختگی)", 13, GREY), 8.0))
+    a.add(a.show(line(180, Y, 580, Y, LINE, 1.6), 8.0))
+    band = f'<rect x="{X0 - q:.1f}" y="414" width="{2 * q:.1f}" height="56" rx="8" fill="{TEAL_BG}" fill-opacity="0.7" stroke="{TEAL}" stroke-width="2"/>'
+    a.add(a.track(band, [(9.6, {"opacity": 0, "transform": tf(0, 0, 0.001, 1)}), (10.3, {"opacity": 1, "transform": tf(0, 0, 1, 1)})], origin="50% 50%"))
+    for i, r in enumerate(res):
+        a.add(a.show(circle(X0 + r, Y + (i % 3 - 1) * 9, 4.5, ORANGE_BG, ORANGE, 1.6), 8.2 + i * 0.07, fade=0.2, rise=-8))
+    a.add(a.show(line(X0, 410, X0, 474, INK, 2) + text(X0, 488, "forecast", 12, INK, "bold", ltr=True)
+                 + text(X0 - q, 488, "forecast - q", 12, TEAL, "bold", ltr=True)
+                 + text(X0 + q, 488, "forecast + q", 12, TEAL, "bold", ltr=True), 9.6, fade=0.5))
+    a.add(a.show(text(W / 2 + 232, 436, "بازه‌ی 80٪", 14, TEAL, "bold"), 10.2))
+    a.captions([(0.4, "20 بار 10 بلوک پیوسته با جایگذاری برمی‌داریم؛ عدد هر خانه یعنی چند بار آمده"),
+                (3.4, "روی هر نمونه یک مدل کوچک آموزش می‌دهیم؛ جمعاً 20 مدل"),
+                (5.4, "هر روز فقط مدل‌هایی می‌ماند که بلوکش را ندیده‌اند (خانه‌ی خالی)؛ اینجا یک روز نمونه"),
+                (8.0, "همین کار را برای هر 20 روز می‌کنیم؛ صدک 80٪ این 20 خطا نیم‌پهنای بازه می‌شود")])
+    a.save()
+
+
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
     for f in (ch02_ngram_window, ch03_edit_distance, ch04_robust_z, ch05_rolling_origin, ch06_gaps_next_date,
-              ch07_quantile_p80, ch08_calibration_bins, ch09_shadow_deploy, ch09_psi_drift, ch10_router, ch10_tau_sweep):
+              ch07_quantile_p80, ch08_calibration_bins, ch09_shadow_deploy, ch09_psi_drift, ch10_router, ch10_tau_sweep, ch05_enbpi):
         f()
