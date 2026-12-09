@@ -6,11 +6,10 @@
 و فقط نکته‌های هر قدم را یادآوری می‌کنند؛ توضیح کامل در ویدیو و در [متن آموزش](https://yaadestan.github.io/light-ml-tutorial/) است.
 
 - 37 قسمت، در مجموع حدود 16 ساعت و 58 دقیقه.
-- اول سلول **Setup** را اجرا کن: آموزش را از GitHub می‌گیرد، بسته‌های لازم را نصب می‌کند و داده‌ها را دانلود و با SHA-256 بررسی می‌کند.
+- اول سلول **Setup** را اجرا کن: هر notebook **کاملاً مستقل** است (نیازی به `git clone` مخزن ندارد)؛ توابع کمکی مورد نیاز را از داخل خود notebook استخراج می‌کند، بسته‌های لازم را نصب می‌کند و داده‌ها را مستقیم از منبع اصلی دانلود و با SHA-256 بررسی می‌کند.
 - اگر Setup گفت Restart session بزن، از منوی Runtime همین کار را بکن و Setup را دوباره اجرا کن (یعنی نسخه‌ی قدیمی یک کتابخانه به‌روز شد).
 - هر notebook جدا اجرا می‌شود و به قسمت قبلی نیازی ندارد.
 
-</div>
 
 ### شروع و پایتون برای داده
 
@@ -109,8 +108,6 @@
 | P6 | پروژه‌ی واقعی: کوچک‌کردن مدل و آماده‌سازی برای سرویس (داده‌ی ~0.5GB) | 30 دقیقه | [باز کن](https://colab.research.google.com/github/yaadestan/light-ml-tutorial/blob/main/notebooks/p6-package-and-serve.ipynb) |
 | P7 | پروژه‌ی واقعی: promotion، rollback و مانیتورینگ (داده‌ی ~0.5GB) | 35 دقیقه | [باز کن](https://colab.research.google.com/github/yaadestan/light-ml-tutorial/blob/main/notebooks/p7-promotion-and-monitoring.ipynb) |
 
-<div dir="rtl">
-
 ## برای نگه‌داری
 
 notebookها از روی اسکریپت‌های `tools/build_*.py` ساخته می‌شوند (با `tools/nbkit.py`) و همه بدون خروجی ذخیره شده‌اند.
@@ -120,6 +117,6 @@ notebookها از روی اسکریپت‌های `tools/build_*.py` ساخته �
 
 ```bash
 uv run --with nbformat python notebooks/tools/build_04-descriptive-stats.py      # rebuild one notebook
-uv run --with nbclient --with ipykernel --with nbformat --with river --with skl2onnx --with onnxruntime     python notebooks/tools/nbkit.py run notebooks/*.ipynb                             # execute all, report failures
+uv run --with nbclient --with ipykernel --with nbformat --with river --with skl2onnx --with onnxruntime python notebooks/tools/nbkit.py run notebooks/*.ipynb  # execute all, report failures
 uv run --with nbformat python notebooks/tools/make_index.py                         # rewrite this index
 ```

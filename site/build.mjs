@@ -22,6 +22,7 @@ const PAGES = [
   { src: '00-introduction.md', group: 'شروع' },
   { src: '00-setup.md', group: 'شروع' },
   { src: '00a-python-for-data.md', group: 'شروع' },
+  { src: '00b-helpers-and-files.md', group: 'شروع' },
   { src: '01-stats-ml-fundamentals.md', group: 'مبانی' },
   { src: '02-text-classification.md', group: 'فصل‌ها' },
   { src: '03-fuzzy-matching.md', group: 'فصل‌ها' },

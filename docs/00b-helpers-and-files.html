@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه · آموزش مدل‌های سبک یادگیری ماشین</title>
+<meta name="description" content="هدف این فصل: قبل از اینکه وسط فصل‌ها به دستورهایی مثل import common، from ch02_common import normalize_fa یا import plib برسی و بپرسی «این فایل از کجا آمد…">
+<link rel="canonical" href="https://yaadestan.github.io/light-ml-tutorial/00b-helpers-and-files.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="یادستان">
+<meta property="og:title" content="فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه">
+<meta property="og:description" content="هدف این فصل: قبل از اینکه وسط فصل‌ها به دستورهایی مثل import common، from ch02_common import normalize_fa یا import plib برسی و بپرسی «این فایل از کجا آمد…">
+<meta property="og:url" content="https://yaadestan.github.io/light-ml-tutorial/00b-helpers-and-files.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه","description":"هدف این فصل: قبل از اینکه وسط فصل‌ها به دستورهایی مثل import common، from ch02_common import normalize_fa یا import plib برسی و بپرسی «این فایل از کجا آمد…","inLanguage":"fa","url":"https://yaadestan.github.io/light-ml-tutorial/00b-helpers-and-files.html","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"یادستان","url":"https://yaadestan.com"},"isPartOf":{"@type":"Course","name":"آموزش عملی مدل‌های سبک یادگیری ماشین","url":"https://yaadestan.github.io/light-ml-tutorial/"}}</script>
+<meta name="theme-color" content="#0f766e">
+<link rel="preload" href="assets/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Applied before paint so the page never flashes the wrong theme.
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+</head>
+<body data-page="00b-helpers-and-files.html" data-root="">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="topbar">
+  <button class="menu" type="button" aria-label="فهرست فصل‌ها" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="9" cy="22" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="23" cy="24" r="3"/><path d="M12 20l8-8M12 22.5l8 1.5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </span>
+    <span>مدل‌های سبک <small>یادگیری ماشین</small></span>
+  </a>
+  <div class="tools">
+    <a class="ghost" href="https://yaadestan.com/courses" target="_blank" rel="noopener">دوره‌ها</a>
+    <a class="ghost" href="https://yaadestan.com/blog/category/ai-basics" target="_blank" rel="noopener">مقاله‌های هوش مصنوعی</a>
+    <a class="ghost yd" href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a>
+    <a class="ghost gh" href="https://github.com/yaadestan/light-ml-tutorial" target="_blank" rel="noopener" aria-label="کد و متن آموزش در GitHub">
+      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button class="theme" type="button" aria-label="تغییر حالت روشن و تیره">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="فصل‌ها">
+    <a class="resume" hidden></a>
+    <p class="nav-group">شروع</p><ul><li><a href="index.html" data-page="index.html">آموزش عملی مدل‌های سبک یادگیری ماشین</a></li><li><a href="00-introduction.html" data-page="00-introduction.html">مقدمه: این دوره چیست و چطور از آن بیشترین استفاده را ببری</a></li><li><a href="00-setup.html" data-page="00-setup.html">فصل 0: راه‌اندازی و ذهنیت «مدل سبک»</a></li><li><a href="00a-python-for-data.html" data-page="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a></li><li><a href="00b-helpers-and-files.html" data-page="00b-helpers-and-files.html" class="active" aria-current="page">فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه</a></li></ul><p class="nav-group">مبانی</p><ul><li><a href="01-stats-ml-fundamentals.html" data-page="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></li></ul><p class="nav-group">فصل‌ها</p><ul><li><a href="02-text-classification.html" data-page="02-text-classification.html">فصل 2: طبقه‌بندی متن فارسی با n-gramهای هش‌شده و یک مدل خطی</a></li><li><a href="03-fuzzy-matching.html" data-page="03-fuzzy-matching.html">فصل 3: تطبیق فازی نام‌ها، entity resolution و خوشه‌بندی</a></li><li><a href="04-anomaly-detection.html" data-page="04-anomaly-detection.html">فصل 4: تشخیص ناهنجاری مقاوم (Robust Anomaly Detection)</a></li><li><a href="05-forecasting.html" data-page="05-forecasting.html">فصل 5: پیش‌بینی سری زمانی (Time-Series Forecasting)</a></li><li><a href="06-recurring-events.html" data-page="06-recurring-events.html">فصل 6: تشخیص رفتار تکرارشونده با تلورانس</a></li><li><a href="07-quantile-suggestions.html" data-page="07-quantile-suggestions.html">فصل 7: پیشنهاد سقف و آستانه با quantile</a></li><li><a href="08-calibration.html" data-page="08-calibration.html">فصل 8: احتمال‌هایی که بشود به آن‌ها اعتماد کرد (Calibration)</a></li><li><a href="09-model-lifecycle.html" data-page="09-model-lifecycle.html">فصل 9: چرخه‌ی عمر مدل در production</a></li><li><a href="10-capstone.html" data-page="10-capstone.html">فصل 10: پروژه‌ی پایانی، مسیریاب نظرات فارسی (Review Router)</a></li><li><a href="11-what-next.html" data-page="11-what-next.html">فصل 11: بعد از این چه؟ کجا مدل سبک کافی نیست</a></li></ul><p class="nav-group">پروژه‌ی واقعی</p><ul><li><a href="project/index.html" data-page="project/index.html">پروژه‌ی واقعی: سرویس triage برای نظرهای مشتریان</a></li><li><a href="project/01-messy-data.html" data-page="project/01-messy-data.html">چالش 1 — داده‌ی خام همیشه کثیف است</a></li><li><a href="project/02-labels-and-leakage.html" data-page="project/02-labels-and-leakage.html">چالش 2 — برچسب از کجا آمده؟ نشت داده، تکراری‌ها و برچسب نویزی</a></li><li><a href="project/03-split-and-baselines.html" data-page="project/03-split-and-baselines.html">چالش 3 — تقسیم زمانی و baseline‌هایی که شکستشان سخت است</a></li><li><a href="project/04-threshold-and-calibration.html" data-page="project/04-threshold-and-calibration.html">چالش 4 — threshold را هزینه تعیین می‌کند، و احتمال‌ها باید راست بگویند</a></li><li><a href="project/05-errors-and-drift.html" data-page="project/05-errors-and-drift.html">چالش 5 — تحلیل خطا و drift: مدل کجا اشتباه می‌کند و آیا زمان آن را خراب می‌کند؟</a></li><li><a href="project/06-package-and-serve.html" data-page="project/06-package-and-serve.html">چالش 6 — مدل را کوچک کنیم و در یک سرویس TypeScript بنشانیم</a></li><li><a href="project/07-promotion-and-monitoring.html" data-page="project/07-promotion-and-monitoring.html">چالش 7 — مدل جدید بیاید یا نه؟ promotion، rollback و مانیتورینگ</a></li></ul><p class="nav-group">مرجع</p><ul><li><a href="12-glossary.html" data-page="12-glossary.html">واژه‌نامه</a></li></ul>
+    <div class="side-card">
+      <p>دوره‌های هوش مصنوعی یادستان</p>
+      <a href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">سرنخ: پایتون برای هوش مصنوعی</a>
+      <a href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener">ژرفا: یادگیری عمیق</a>
+      <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">داربست: مهندسی سامانه‌های AI</a>
+      <a class="side-all" href="https://yaadestan.com/courses" target="_blank" rel="noopener">همه‌ی دوره‌ها ←</a>
+    </div>
+  </nav>
+  <main class="main">
+    <div class="resume-here" hidden></div>
+    <article class="content"><div dir="rtl">
+<h1 id="فصل-0b-راهنمای-کامل-توابع-کمکی-و-فایلهای-مشترک-پروژه">فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه</h1>
+<blockquote>
+<p><strong>هدف این فصل:</strong> قبل از اینکه وسط فصل‌ها به دستورهایی مثل <code>import common</code>، <code>from ch02_common import normalize_fa</code> یا <code>import plib</code> برسی و بپرسی «این فایل از کجا آمد و چطور ساخته شده؟»، اینجا تمام فایل‌های کمکی دوره، نقش هر تابع و روش ساختشان از صفر را کامل می‌بینی.</p>
+</blockquote>
+<p><a href="index.html">فهرست دوره</a> · فصل قبل: <a href="00a-python-for-data.html">پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a> · فصل بعد: <a href="01-stats-ml-fundamentals.html">آمار و مبانی ML از صفر</a></p>
+<hr>
+<p><a id="why-helpers"></a></p>
+<h2 id="1-چرا-توابع-کمکی-را-جدا-کردهایم">1. چرا توابع کمکی را جدا کرده‌ایم؟</h2>
+<p>اگر کد بارگذاری داده، نرمال‌سازی فارسی یا محاسبه‌ی <code>PSI</code> را در همه‌ی اسکریپت‌های دوره (بیش از 80 فایل) کپی می‌کردیم، دو اتفاق بد می‌افتاد:</p>
+<ol>
+<li><strong>اسکریپت‌های آموزشی شلوغ می‌شدند</strong> و منطق اصلی هر فصل زیر 50 خط کد تکراریِ خواندن فایل گم می‌شد.</li>
+<li><strong>تغییر یک جزئیات کوچک</strong> (مثلاً اصلاح یک باگ در نرمال‌سازی نیم‌فاصله) باعث می‌شد نصف اسکریپت‌ها نسخه‌ی قدیم و نصف دیگر نسخه‌ی جدید را اجرا کنند و اعداد با هم نخوانند.</li>
+</ol>
+<p>به همین دلیل در این دوره، دقیقاً مثل یک پروژه‌ی واقعیِ TypeScript یا Python، کدها در <strong>سه لایه</strong> چیده شده‌اند:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>لایه</th>
+<th>فایل‌ها</th>
+<th>وظیفه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>لایه‌ی 1: هسته‌ی مشترک کل دوره</strong></td>
+<td><code>code/common.py</code>، <code>code/datasets_registry.py</code>، <code>code/get_data.py</code>، <code>code/snapp_common.py</code></td>
+<td>مقدار ثابت <code>SEED = 42</code>، مسیر پوشه‌های <code>data/</code> و <code>outputs/</code>، دانلود خودکار و بررسی <code>SHA-256</code> داده‌ها</td>
+</tr>
+<tr>
+<td><strong>لایه‌ی 2: کمکی‌های هر فصل</strong></td>
+<td><code>code/ch01_common.py</code> تا <code>code/ch10_text.py</code></td>
+<td>بارگذاری داده‌ی همان فصل، نرمال‌سازی فارسی، ساخت ویژگی‌های هش‌شده، معیارهای ارزیابی</td>
+</tr>
+<tr>
+<td><strong>لایه‌ی 3: کمکی‌های پروژه‌ی واقعی</strong></td>
+<td><code>code/project/plib.py</code>، <code>code/project/served.py</code></td>
+<td>پایپ‌لاین مشترک متن و ویژگی که سرویس <code>TypeScript</code> هم دقیقاً همان را تکرار می‌کند، و بارگذاری <code>model.json</code></td>
+</tr>
+</tbody>
+</table></div><hr>
+<p><a id="common-py"></a></p>
+<h2 id="2-ساخت-codecommonpy-از-صفر-قلب-همهی-اسکریپتها">2. ساخت <code>code/common.py</code> از صفر (قلب همه‌ی اسکریپت‌ها)</h2>
+<p>تقریباً تمام اسکریپت‌های دوره با <code>import common</code> شروع می‌شوند. این فایل فقط 74 خط است و پنج کار ساده ولی حیاتی انجام می‌دهد:</p>
+<ol>
+<li><strong><code>SEED = 42</code>:</strong> یک بذر تصادفی ثابت برای کل دوره تا هر بار که اسکریپتی را اجرا کنی، تقسیم داده و نتایج دقیقاً همان اعداد متن بشوند.</li>
+<li><strong><code>ROOT</code>، <code>DATA_DIR</code> و <code>OUT_DIR</code>:</strong> مسیرها را نسبت به خود فایل <code>common.py</code> با <code>Path(__file__).resolve().parent.parent</code> حساب می‌کند؛ پس فرقی ندارد دستور را از ریشه‌ی پروژه بزنی یا از پوشه‌ی <code>code/</code>.</li>
+<li><strong><code>out_dir()</code>:</strong> پوشه‌ی <code>outputs/</code> را اگر وجود نداشته باشد می‌سازد و برمی‌گرداند.</li>
+<li><strong><code>dataset_dir(name)</code> و <code>dataset_file(name, filename)</code>:</strong> مسیر پوشه یا یک فایل خاص از یک مجموعه‌داده را برمی‌گرداند. اگر داده روی دیسک نباشد، خودش <code>get_data.py</code> را صدا می‌زند تا دانلود و با <code>SHA-256</code> راستی‌آزمایی شود.</li>
+<li><strong><code>download(url, name)</code> و <code>download_zip(url, folder)</code>:</strong> دانلود تک‌باره با کش در <code>data/</code> برای فایل‌های ساده.</li>
+</ol>
+<p>کد کامل <code>code/common.py</code>:</p>
+</div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Shared helpers: dataset download/cache under ../data and a fixed seed.&quot;&quot;&quot;</span>
+<span class="hljs-keyword">from</span> __future__ <span class="hljs-keyword">import</span> annotations
+
+<span class="hljs-keyword">import</span> io
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> zipfile
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> requests
+
+SEED = <span class="hljs-number">42</span>
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / <span class="hljs-string">&quot;data&quot;</span>
+OUT_DIR = ROOT / <span class="hljs-string">&quot;outputs&quot;</span>  <span class="hljs-comment"># figures / exported artifacts (git-ignored too)</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">_ensure</span>(<span class="hljs-params">p: Path</span>) -&gt; Path:
+    p.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">return</span> p
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">download</span>(<span class="hljs-params">url: <span class="hljs-built_in">str</span>, name: <span class="hljs-built_in">str</span>, timeout: <span class="hljs-built_in">int</span> = <span class="hljs-number">120</span></span>) -&gt; Path:
+    <span class="hljs-string">&quot;&quot;&quot;Download `url` once into data/&lt;name&gt;; later calls reuse the cached file.&quot;&quot;&quot;</span>
+    dest = _ensure(DATA_DIR) / name
+    <span class="hljs-keyword">if</span> dest.exists() <span class="hljs-keyword">and</span> dest.stat().st_size &gt; <span class="hljs-number">0</span>:
+        <span class="hljs-keyword">return</span> dest
+    resp = requests.get(url, timeout=timeout)
+    resp.raise_for_status()
+    dest.write_bytes(resp.content)
+    <span class="hljs-keyword">return</span> dest
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">download_zip</span>(<span class="hljs-params">url: <span class="hljs-built_in">str</span>, folder: <span class="hljs-built_in">str</span>, timeout: <span class="hljs-built_in">int</span> = <span class="hljs-number">300</span></span>) -&gt; Path:
+    <span class="hljs-string">&quot;&quot;&quot;Download a zip and extract it into data/&lt;folder&gt;/ (cached).&quot;&quot;&quot;</span>
+    dest = _ensure(DATA_DIR) / folder
+    <span class="hljs-keyword">if</span> dest.exists() <span class="hljs-keyword">and</span> <span class="hljs-built_in">any</span>(dest.iterdir()):
+        <span class="hljs-keyword">return</span> dest
+    resp = requests.get(url, timeout=timeout)
+    resp.raise_for_status()
+    dest.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">with</span> zipfile.ZipFile(io.BytesIO(resp.content)) <span class="hljs-keyword">as</span> zf:
+        zf.extractall(dest)
+    <span class="hljs-keyword">return</span> dest
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">out_dir</span>() -&gt; Path:
+    <span class="hljs-keyword">return</span> _ensure(OUT_DIR)
+
+
+<span class="hljs-comment"># ---------------------------------------------------------------------------</span>
+<span class="hljs-comment"># Registry-based datasets (see code/datasets_registry.py and code/get_data.py)</span>
+<span class="hljs-comment"># ---------------------------------------------------------------------------</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">dataset_dir</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; Path:
+    <span class="hljs-string">&quot;&quot;&quot;Folder with the verified files of dataset `name` (SHA-256 checked).
+
+    Order: data/&lt;name&gt;/ (complete + hash ok) -&gt; datasets/&lt;name&gt;/ (tracked offline copy, if the
+    licence allows one) -&gt; download into data/&lt;name&gt;/. Set LIGHTML_OFFLINE=1 to forbid the
+    network. Progress messages go to stderr so a script&#x27;s stdout stays clean.
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">import</span> get_data  <span class="hljs-comment"># sibling module in code/</span>
+
+    get_data.LOG = sys.stderr
+    <span class="hljs-keyword">try</span>:
+        <span class="hljs-keyword">return</span> get_data.ensure_dataset(name, prefer_bundled=<span class="hljs-literal">True</span>, quiet=<span class="hljs-literal">True</span>)
+    <span class="hljs-keyword">finally</span>:
+        get_data.LOG = <span class="hljs-literal">None</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">dataset_file</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span>, filename: <span class="hljs-built_in">str</span></span>) -&gt; Path:
+    <span class="hljs-string">&quot;&quot;&quot;Path of one file inside dataset `name` (downloads the dataset first if needed).&quot;&quot;&quot;</span>
+    p = dataset_dir(name) / filename
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> p.is_file():
+        <span class="hljs-keyword">raise</span> FileNotFoundError(<span class="hljs-string">f&quot;<span class="hljs-subst">{filename!r}</span> is not part of dataset <span class="hljs-subst">{name!r}</span>: see code/datasets_registry.py&quot;</span>)
+    <span class="hljs-keyword">return</span> p
+</code></pre>
+<div dir="rtl">
+<p><strong>چرا <code>get_data.LOG = sys.stderr</code>؟</strong> چون وقتی اسکریپت دارد جدول نتایجش را در <code>stdout</code> چاپ می‌کند، پیام‌های دانلود نباید وسط جدول قاطی شوند. فرستادن پیام‌های وضعیت به <code>stderr</code> یک عادت مهندسی خوب است.</p>
+<hr>
+<p><a id="data-engine"></a></p>
+<h2 id="3-موتور-دانلود-و-راستیآزمایی-داده-datasets_registrypy-و-get_datapy">3. موتور دانلود و راستی‌آزمایی داده (<code>datasets_registry.py</code> و <code>get_data.py</code>)</h2>
+<p>وقتی در هر فصلی می‌نویسی <code>common.dataset_file(&quot;sms-spam&quot;, &quot;SMSSpamCollection&quot;)</code>، پشت صحنه این دو فایل کار می‌کنند:</p>
+<ol>
+<li><strong><code>code/datasets_registry.py</code> (فقط داده، بدون منطق):</strong> یک دیکشنری به نام <code>REGISTRY</code> دارد که برای هر مجموعه‌داده مشخص می‌کند:
+<ul>
+<li>آدرس اصلی دانلود (<code>url</code>) و آدرس جایگزین (<code>mirror_url</code>)</li>
+<li>نام فایل‌ها، اندازه‌ی دقیق به بایت (<code>size_bytes</code>) و اثر انگشت <strong><code>sha256</code></strong></li>
+<li>مجوز و توضیح منبع داده</li>
+</ul>
+</li>
+<li><strong><code>code/get_data.py</code> (موتور دانلود امن):</strong>
+<ul>
+<li>اول چک می‌کند آیا فایل‌ها در <code>data/&lt;name&gt;/</code> هست و هش <code>SHA-256</code> درست است یا نه.</li>
+<li>اگر نبود، پوشه‌ی <code>datasets/&lt;name&gt;/</code> (کپی‌های آفلاین کوچک داخل مخزن) را چک می‌کند.</li>
+<li>اگر مجاز به استفاده از شبکه باشد (<code>LIGHTML_OFFLINE=1</code> نباشد)، فایل را در <code>&lt;file&gt;.part</code> دانلود می‌کند (با قابلیت ادامه‌ی دانلود در صورت قطع اینترنت و چند بار تلاش مجدد)، <code>SHA-256</code> آن را بررسی می‌کند و <strong>فقط در صورت تطابق کامل</strong> به نام اصلی تغییر نام می‌دهد (<a href="12-glossary.html#term-atomic-write" class="term">نوشتن اتمی</a>). اگر هش نخواند، فایل را به <code>&lt;file&gt;.bad</code> تغییر نام می‌دهد و با خطای صریح می‌ایستد.</li>
+</ul>
+</li>
+</ol>
+<p>اگر بخواهی یک مجموعه‌داده‌ی جدید برای خودت اضافه کنی، کافی است یک کلید جدید با <code>url</code>، <code>filename</code>، <code>size_bytes</code> و <code>sha256</code> به <code>REGISTRY</code> در <code>code/datasets_registry.py</code> اضافه کنی و بعد با <code>uv run python code/get_data.py my-dataset</code> آن را دانلود و بررسی کنی.</p>
+<hr>
+<p><a id="chapter-helpers"></a></p>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 49 درس · 24 درس رایگان</span><p class="ad-title">سرنخ — خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</p><p class="ad-pitch">از اولین خط پایتون تا یک ابزار هوش مصنوعیِ منتشرشده.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/sarnakh/lessons/t1/s01-first-cell" target="_blank" rel="noopener">درس رایگان: اولین سلول: پایتون در مرورگر</a></div></div></aside><p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/darbast/lessons/t3/s06-model-registry" target="_blank" rel="noopener">مدل به‌عنوان محصول: رجیستری</a><span class="more-course">از دوره‌ی داربست</span></p><h2 id="4-فهرست-کامل-فایلهای-کمکی-فصلها">4. فهرست کامل فایل‌های کمکی فصل‌ها</h2>
+<p>در جدول زیر، هر فایل کمکی که وسط فصل‌ها <code>import</code> می‌شود همراه با توابع اصلی‌اش آمده است. برای دیدن کد کامل هر فایل می‌توانی مستقیم فایلش را در پوشه‌ی <code>code/</code> باز کنی:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>فایل</th>
+<th>فصل‌های مصرف‌کننده</th>
+<th>توابع و کلاس‌های صادرشده</th>
+<th>چه کاری انجام می‌دهد؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code/snapp_common.py</code></td>
+<td>فصل‌های 6 و 8</td>
+<td><code>load_reviews</code></td>
+<td>خواندن سریع و یکدست فایل نظرات اسنپ‌فود و پارس‌کردن تاریخ</td>
+</tr>
+<tr>
+<td><code>code/ch01_common.py</code></td>
+<td>فصل 1</td>
+<td><code>load_dksf_train</code>, <code>load_sms</code>, <code>load_bike_day</code>, <code>load_telco</code></td>
+<td>بارگذاری چهار مجموعه‌داده‌ی فصل 1 به‌شکل <code>DataFrame</code> تمیز</td>
+</tr>
+<tr>
+<td><code>code/ch02_common.py</code></td>
+<td>فصل 2</td>
+<td><code>load_sms</code>, <code>load_dksf</code>, <code>load_news</code>, <code>normalize_fa</code>, <code>to_arabic_keyboard</code>, <code>hashed_features</code>, <code>precision_recall_at</code></td>
+<td>نرمال‌سازی فارسی، شبیه‌سازی کیبورد عربی، ساخت <code>FeatureUnion</code> از n-gramهای حرفی و کلمه‌ای، و محاسبه‌ی precision/recall در یک آستانه</td>
+</tr>
+<tr>
+<td><code>code/ch03_common.py</code></td>
+<td>فصل 3</td>
+<td><code>pair_metrics</code>, <code>load_arman_names</code>, <code>make_variant</code>, <code>Split</code>, <code>build_benchmark</code>, <code>load_abt_buy</code>, <code>normalize_name</code>, <code>model_codes</code>, <code>cluster_pair_metrics</code></td>
+<td>ساخت بنچمارک نام‌های فارسی کثیف (تزریق غلط املایی، جابه‌جایی کلمه و حروف عربی)، بارگذاری <code>Abt-Buy</code> و ارزیابی جفتی خوشه‌ها</td>
+</tr>
+<tr>
+<td><code>code/ch04_pm25.py</code></td>
+<td>فصل‌های 4 و 5</td>
+<td><code>load_pm25_hourly</code>, <code>load_pm25_stations</code></td>
+<td>بارگذاری سری ساعتی PM2.5 تهران همراه با ستون‌های تاریخ شمسی (<code>jy</code>, <code>jm</code>, <code>jd</code>) و داده‌ی تفکیک‌شده‌ی ایستگاه‌ها</td>
+</tr>
+<tr>
+<td><code>code/ch06_cadence.py</code></td>
+<td>فصل 6</td>
+<td><code>Cadence</code>, <code>label_period</code>, <code>cadence_stats</code>, <code>detect_cadence</code></td>
+<td>محاسبه‌ی دوره (میانه)، تلورانس (با MAD و کف/سقف)، <code>share_on_time</code>، <code>confidence</code> و دروازه‌ی پذیرش/رد</td>
+</tr>
+<tr>
+<td><code>code/ch06_walkforward.py</code></td>
+<td>فصل 6</td>
+<td><code>predict_gap</code>, <code>walk_forward</code></td>
+<td>ارزیابی زمانی (walk-forward) پیش‌بینی فاصله‌ی بعدی روی هر جدول رویداد</td>
+</tr>
+<tr>
+<td><code>code/ch07_nice.py</code></td>
+<td>فصل 7</td>
+<td><code>nice_ceiling</code>, <code>checked_quantile</code></td>
+<td>گرد کردن سقف به اعداد رُندِ انسان‌فهم (همیشه به سمت بالا) و محاسبه‌ی امن صدک با رد کردن <code>NaN</code> و اسلایس خالی</td>
+</tr>
+<tr>
+<td><code>code/ch07_pm25.py</code></td>
+<td>فصل 7</td>
+<td><code>load_daily</code></td>
+<td>تجمیع ساعتی به روزانه‌ی PM2.5 تهران فقط برای روزهای معتبر (حداقل 18 ساعت اندازه‌گیری‌شده)</td>
+</tr>
+<tr>
+<td><code>code/ch07_weekly.py</code></td>
+<td>فصل 7</td>
+<td><code>build_weekly</code>, <code>rolling_p</code></td>
+<td>ساخت سری هفتگی مصرف برق خانگی (با شرط پوشش 95٪) و صدک متحرک زمانی</td>
+</tr>
+<tr>
+<td><code>code/ch08_data.py</code></td>
+<td>فصل 8</td>
+<td><code>load_telco</code>, <code>split_three</code>, <code>make_preprocessor</code></td>
+<td>بارگذاری Telco، تقسیم سه‌بخشی <code>train/cal/test</code> و ساخت پیش‌پردازنده‌ی ستون‌های عددی و دسته‌ای</td>
+</tr>
+<tr>
+<td><code>code/ch08_snapp_data.py</code></td>
+<td>فصل 8</td>
+<td><code>normalize</code>, <code>load_labeled</code>, <code>time_split</code></td>
+<td>بارگذاری نظرات برچسب‌خورده‌ی اسنپ‌فود و تقسیم زمانی برای آزمایش calibration</td>
+</tr>
+<tr>
+<td><code>code/ch09_lib.py</code></td>
+<td>فصل 9</td>
+<td><code>load_sms</code>, <code>sha256_file</code>, <code>write_shards</code>, <code>write_manifest</code>, <code>verify_manifest</code>, <code>load_split</code>, <code>psi</code></td>
+<td>ساخت shardهای فقط‌خواندنی (<code>0o444</code>)، نوشتن و بررسی <code>manifest.json</code> با <code>SHA-256</code> و محاسبه‌ی <code>PSI</code></td>
+</tr>
+<tr>
+<td><code>code/ch10_text.py</code></td>
+<td>فصل 10</td>
+<td><code>normalize</code>, <code>analyzer</code>, <code>make_hasher</code>, <code>ece</code>, <code>psi</code>, <code>load_splits</code></td>
+<td>همه‌ی ابزارهای مشترک پروژه‌ی جمع‌بندی فصل 10 (متن فارسی، هش، ECE و PSI)</td>
+</tr>
+</tbody>
+</table></div><hr>
+<p><a id="project-helpers"></a></p>
+<h2 id="5-فایلهای-کمکی-پروژهی-پایانی-plibpy-و-servedpy">5. فایل‌های کمکی پروژه‌ی پایانی (<code>plib.py</code> و <code>served.py</code>)</h2>
+<p>در پوشه‌ی <code>code/project/</code> دو فایل مشترک داریم که ستون فقرات کل پروژه هستند:</p>
+<ol>
+<li><strong><code>code/project/plib.py</code></strong> (توضیح کامل در <a href="project/02-labels-and-leakage.html#plib">چالش 2 پروژه</a>):
+<ul>
+<li><code>normalize(text)</code>، <code>collapse_repeats(text)</code> و <code>prepare(text)</code>: دقیقاً همان مراحلی که در سرویس <code>TypeScript</code> (<code>router.ts</code>) پیاده‌سازی می‌شوند تا هیچ ناهماهنگی‌ای بین آموزش و سرویس نباشد.</li>
+<li><code>analyzer(text)</code> و <code>featurize(texts)</code>: تولید n-gramهای حرفی <code>c:</code> و کلمه‌ای <code>w:</code> و نگاشت موازی آن‌ها به <code>2^18</code> ستون با <code>HashingVectorizer</code>.</li>
+<li><code>prf(y, pred)</code> و <code>psi(ref, cur)</code>: محاسبه‌ی Precision/Recall/F1 و شاخص رانش <code>PSI</code>.</li>
+</ul>
+</li>
+<li><strong><code>code/project/served.py</code></strong> (23 خط):
+<ul>
+<li>کلاس <code>ServedModel</code> فقط فایل نهایی <strong><code>outputs/project/model.json</code></strong> (وزن‌های هرس‌شده و کوانتیزه‌شده به <code>int8</code> + آستانه‌ی تصمیم) را می‌خواند و <code>predict_proba(X)</code> می‌دهد.</li>
+<li>چرا مهم است؟ چون در چالش 7 (<code>p07_promotion.py</code> و <code>p08_monitoring.py</code>) باید قهرمان فعلی را <strong>دقیقاً همان‌طور که در سرویس زنده اجرا می‌شود</strong> بسنجیم، نه نسخه‌ی سنگینِ هرس‌نشده‌ی <code>scikit-learn</code> را.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p><a id="build-your-own"></a></p>
+<aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 50 درس · 14 درس رایگان</span><p class="ad-title">داربست — خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</p><p class="ad-pitch">مدل آموزش دیده؛ حالا باید کار کند — برای مدت‌ها، برای دیگران.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/darbast/lessons/t1/s01-notebook-to-module" target="_blank" rel="noopener">درس رایگان: از نوت‌بوک به ماژول</a></div></div></aside><p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t6/s05-serving" target="_blank" rel="noopener">سرو کردنِ مدل</a><span class="more-course">از دوره‌ی ژرفا</span></p><h2 id="6-الگوی-پیشنهادی-برای-پروژهی-شخصی-خودت">6. الگوی پیشنهادی برای پروژه‌ی شخصی خودت</h2>
+<p>وقتی می‌خواهی برای پروژه‌ی واقعی خودت یک ساختار سبک و تمیز بسازی، همین الگوی 3فایلی کافی است:</p>
+</div>
+<pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">my-ml-service/
+  ml/
+    lib.py          # normalize(), featurize(), metrics, SEED=42 (یک منبع واحد حقیقت)
+    train.py        # بارگذاری داده -&gt; تقسیم زمانی -&gt; آموزش -&gt; هرس -&gt; export model.json + golden.json
+    evaluate.py     # خواندن model.json -&gt; ارزیابی روی test منجمد و گزارش خطاها
+  service/
+    scorer.ts       # خواندن model.json و تکرار دقیق normalize() و featurize()
+    scorer.test.ts  # تست برابری با golden.json (اختلاف &lt; 1e-9)
+</code></pre>
+<div dir="rtl">
+<p><strong>قاعده‌ی طلایی طراحی فایل‌های کمکی:</strong> هر تابعی که هم موقع <strong>آموزش</strong> و هم موقع <strong>سرویس‌دهی</strong> اجرا می‌شود (مثل <code>normalize</code> و <code>analyzer</code>) باید خالص (pure)، بدون وابستگی به کتابخانه‌های سنگین، و همراه با <code>golden.json</code> تست‌شده باشد تا انتقالش به هر زبان دیگری (TypeScript، Go، Rust) بدون دردسر و بی‌خطا انجام شود.</p>
+</div>
+<!-- nav-footer -->
+<hr>
+<div dir="rtl">
+<p>قبلی: <a href="00a-python-for-data.html">فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a> · <a href="index.html">فهرست دوره</a> · بعدی: <a href="01-stats-ml-fundamentals.html">فصل 1: آمار و مبانی ML از صفر</a></p>
+<p><sub><a href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a> — <bdi>https://yaadestan.com</bdi></sub></p>
+</div>
+<!-- /nav-footer -->
+</article>
+    
+    <nav class="pager" aria-label="فصل قبلی و بعدی"><a class="pager-prev" href="00a-python-for-data.html"><span>قبلی</span>فصل 0a: پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a><a class="pager-next" href="01-stats-ml-fundamentals.html"><span>بعدی</span>فصل 1: آمار و مبانی ML از صفر</a></nav>
+    <footer class="foot">
+      <p>این آموزش متعلق به <a href="https://yaadestan.com/" target="_blank" rel="noopener">یادستان</a> است؛ خانه‌ی خودآموزهای متنی فارسی برای هوش مصنوعی، برنامه‌نویسی، ریاضی و رباتیک.</p>
+      <p class="foot-links">
+        <a href="https://yaadestan.com/courses" target="_blank" rel="noopener">همه‌ی دوره‌ها</a>
+        <a href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener">پایتون برای هوش مصنوعی</a>
+        <a href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener">ریاضی تا هوش مصنوعی</a>
+        <a href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener">مهندسی سامانه‌های هوش مصنوعی</a>
+        <a href="https://yaadestan.com/blog" target="_blank" rel="noopener">وبلاگ</a>
+        <a href="https://github.com/yaadestan/light-ml-tutorial/blob/main/00b-helpers-and-files.md" target="_blank" rel="noopener">متن این صفحه در GitHub</a>
+      </p>
+    </footer>
+  </main>
+  <aside class="toc" aria-label="بخش‌های این صفحه"><p class="toc-title">در این صفحه</p><ul><li class="l2"><a href="#1-چرا-توابع-کمکی-را-جدا-کردهایم">1. چرا توابع کمکی را جدا کرده‌ایم؟</a></li><li class="l2"><a href="#2-ساخت-codecommonpy-از-صفر-قلب-همهی-اسکریپتها">2. ساخت code/common.py از صفر (قلب همه‌ی اسکریپت‌ها)</a></li><li class="l2"><a href="#3-موتور-دانلود-و-راستیآزمایی-داده-datasets_registrypy-و-get_datapy">3. موتور دانلود و راستی‌آزمایی داده (datasets_registry.py و get_data.py)</a></li><li class="l2"><a href="#4-فهرست-کامل-فایلهای-کمکی-فصلها">4. فهرست کامل فایل‌های کمکی فصل‌ها</a></li><li class="l2"><a href="#5-فایلهای-کمکی-پروژهی-پایانی-plibpy-و-servedpy">5. فایل‌های کمکی پروژه‌ی پایانی (plib.py و served.py)</a></li><li class="l2"><a href="#6-الگوی-پیشنهادی-برای-پروژهی-شخصی-خودت">6. الگوی پیشنهادی برای پروژه‌ی شخصی خودت</a></li></ul></aside>
+</div>
+<aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
+<div class="scrim" hidden></div>
+<script src="assets/site.js?v=12a77a1420"></script>
+
+</body>
+</html>

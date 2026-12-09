@@ -536,7 +536,7 @@ def ch05_error_metrics() -> None:
     ax.set_xlim(-0.4, 3.9)
     ax.set_ylim(85, 138)
     ax.set_title("errors [4, 4, 3, 6]  ->  MAE = 17/4 = 4.25   WAPE = 17/451 = 0.038   MASE = 4.25 / 3.5 = 1.214", fontsize=9)
-    ax.text(3.85, 87, "3.5 = naive MAE on history (MASE > 1: worse than naive)", ha="right", va="bottom", fontsize=8, color=GREY)
+    ax.text(3.85, 87, "3.5 = seasonal naive MAE on history (MASE > 1: worse than baseline)", ha="right", va="bottom", fontsize=8, color=GREY)
     ax.set_ylabel("value")
     ax.legend(fontsize=8, loc="lower left")
     save(fig, "ch05_error_metrics.png")
@@ -827,27 +827,32 @@ def p04_cost_threshold() -> None:
         import plib  # noqa: E402
         sp = pd.read_parquet(split_path)
         tr = sp[sp.split == "train"]
+        va = sp[(sp.split == "val") & (sp.rating != 6)]
         te = sp[(sp.split == "test") & (sp.rating != 6)]
         lr = LogisticRegression(C=4, max_iter=300).fit(plib.featurize(tr.norm), tr.y)
-        p = lr.predict_proba(plib.featurize(te.norm))[:, 1]
-        y = te.y.to_numpy()
-        subtitle = "(SnappFood test set, clear labels)"
+        pv, yv = lr.predict_proba(plib.featurize(va.norm))[:, 1], va.y.to_numpy()
+        p, y = lr.predict_proba(plib.featurize(te.norm))[:, 1], te.y.to_numpy()
+        val_cost = np.array([(c_fp * ((pv >= t) & (yv == 0)).sum() + c_fn * ((pv < t) & (yv == 1)).sum()) / len(yv) * 1000 for t in grid])
+        val_best = float(grid[val_cost.argmin()])
+        subtitle = "(SnappFood test set, threshold chosen on 2023 val)"
     else:
         rng = np.random.default_rng(9)
         n = 20000
         p = rng.beta(0.5, 2.3, n)
         y = (rng.random(n) < p).astype(int)
+        val_best = 1 / 9
         subtitle = "(invented data)"
     n = len(y)
     cost = np.array([(c_fp * ((p >= t) & (y == 0)).sum() + c_fn * ((p < t) & (y == 1)).sum()) / n * 1000 for t in grid])
-    best = float(grid[cost.argmin()])
+    idx_val = int(np.abs(grid - val_best).argmin())
+    cost_val = float(cost[idx_val])
     cost_50 = float(cost[np.abs(grid - 0.5).argmin()])
     fig, ax = plt.subplots(figsize=(8.2, 3.8))
     ax.plot(grid, cost, color=TEAL, lw=2.4)
     ax.axvline(1 / 9, color=ORANGE, ls="--", lw=1.5)
     ax.axvline(0.5, color=GREY, ls="--", lw=1.4)
-    ax.scatter([best], [cost.min()], color=ORANGE, s=55, zorder=3)
-    ax.text(best + 0.02, cost.max() * 0.84, f"theory 1/9 = 0.11\nlowest cost: {cost.min():.0f} at {best:.2f}", color=ORANGE, fontsize=9)
+    ax.scatter([val_best], [cost_val], color=ORANGE, s=55, zorder=3)
+    ax.text(val_best + 0.02, cost.max() * 0.84, f"theory 1/9 = 0.11\nval-chosen {val_best:.2f} -> test cost {cost_val:.0f}", color=ORANGE, fontsize=9)
     ax.text(0.515, cost.max() * 0.84, f"default 0.50\ncost {cost_50:.0f}", color=GREY, fontsize=9)
     ax.set_xlabel("threshold: send the comment to support when p >= threshold")
     ax.set_ylabel("cost per 1000 comments (agent minutes)")
@@ -1097,7 +1102,14 @@ def ch03_scorers_variants() -> None:
     ax.set_ylabel("score (0 to 100)")
     ax.set_ylim(0, 125)
     ax.legend(fontsize=8, ncol=4, loc="upper center")
-    ax.set_title("no scorer puts every same-company variant above the different company D (orange)", fontsize=10)
+    same = ["A reordered", "B word dropped", "C typo"]
+    above = {n: [v for v in same if val["D DIFFERENT company"][n] > val[v][n]] for n in scorers}
+    assert above["1 - Levenshtein / 18"] == ["A reordered", "B word dropped"] and above["ratio"] == ["A reordered"]
+    assert all(not above[n] for n in ("token_sort", "token_set", "Jaccard 3-gram x100"))
+    margins = [min(val[v][n] for v in same) for n in ("token_sort", "token_set", "Jaccard 3-gram x100")]
+    gaps = [m - val["D DIFFERENT company"][n] for m, n in zip(margins, ("token_sort", "token_set", "Jaccard 3-gram x100"))]
+    assert all(0 < g < 13 for g in gaps), gaps  # D is lowest, but only by about 4 to 12 points
+    ax.set_title(f"Levenshtein and ratio rank D above some same-company variants; the other three keep D lowest by only {min(gaps):.0f} to {max(gaps):.0f} points", fontsize=9)
     save(fig, "ch03_scorers_variants.png")
 
 
@@ -1345,6 +1357,185 @@ def p05_error_groups() -> None:
     save(fig, "p05_error_groups.png")
 
 
+def ch05_nowruz_dip() -> None:
+    """Chapter 5: Tehran PM2.5 ratio around 1 Farvardin (day offset -4..+19) across 9 Jalali years."""
+    import pandas as pd
+    from ch04_pm25 import load_pm25_hourly
+
+    h = load_pm25_hourly()
+    h = h[h.timestamp >= "2013-03-21"]
+    d = h.groupby(h.timestamp.dt.normalize()).agg(pm=("pm25", "mean"), jy=("jy", "first"), jm=("jm", "first"), jd=("jd", "first"))
+    rows = []
+    for t in d.index[(d.jm == 1) & (d.jd == 1)]:
+        off = (d.index - t).days
+        control = d.pm[((off >= -25) & (off <= -12)) | ((off >= 18) & (off <= 30))].mean()
+        for k in range(-4, 20):
+            day = t + pd.Timedelta(days=k)
+            if day in d.index:
+                rows.append({"jy": int(d.jy[t]), "off": k, "ratio": float(d.pm[day] / control)})
+    tab = pd.DataFrame(rows)
+    piv = tab.pivot(index="off", columns="jy", values="ratio")
+    holiday = piv.loc[0:12].mean()  # per-year mean ratio over 1..13 Farvardin
+    n_below = int((holiday < 1).sum())
+    assert piv.shape[1] == 9 and n_below == 8 and holiday.idxmax() == 1397, holiday  # matches the chapter table
+    assert abs(float(holiday.median()) - 0.64) < 0.03 and 0.5 < float(holiday.min()) < 0.6, holiday
+    med, q25, q75 = piv.median(axis=1), piv.quantile(0.25, axis=1), piv.quantile(0.75, axis=1)
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    ax.axvspan(0, 12, color=TEAL, alpha=0.10, label="1..13 Farvardin (Nowruz holidays)")
+    ax.axhline(1.0, color=GREY, ls="--", lw=1.2)
+    ax.fill_between(med.index, q25, q75, color=TEAL, alpha=0.22, label="P25..P75 across years")
+    ax.plot(med.index, med.values, color=TEAL, lw=2.5, marker="o", ms=4, label="median ratio across 9 years")
+    if 1397 in piv.columns:
+        ax.plot(piv.index, piv[1397].values, color=ORANGE, lw=1.6, ls="--", label="1397 exception (dust storm)")
+    ax.set_xlabel("days from 1 Farvardin (0 = 1 Farvardin)")
+    ax.set_ylabel("PM2.5 / control-period mean")
+    ax.set_xticks(range(-4, 20, 2))
+    ax.set_title(f"Tehran PM2.5 during Nowruz: median yearly ratio {holiday.median():.2f}; {n_below} of 9 years below 1", fontsize=10)
+    ax.legend(fontsize=8, loc="upper right")
+    save(fig, "ch05_nowruz_dip.png")
+
+
+def ch06_snapp_vs_retail() -> None:
+    """Chapter 6: SnappFood (signal) vs Online Retail II (no signal) hit-rate across share_on_time buckets."""
+    import re
+
+    # The numbers come from the output blocks printed in the chapter itself (the scripts are not importable),
+    # so the figure cannot drift from the text.
+    text = (Path(__file__).resolve().parent.parent / "06-recurring-events.md").read_text(encoding="utf-8")
+    buckets = ["(0, 0.2]", "(0.2, 0.4]", "(0.4, 0.6]", "(0.6, 0.8]", "(0.8, 1.0]"]
+    head = text.split("TEST: pair-median method, by share of on-time past gaps:")[-1]
+    snapp = [float(v) for v in re.findall(r"^\s+share \([^\]]+\]\s+n=\s*\d+\s+median \|error\| =\s+[\d.]+\s+hit rate = ([\d.]+)", head, re.M)[:5]]
+    tail = text.split("hit rate by share of on-time gaps (the detector's evidence):")[-1]
+    retail = [float(v) for v in re.findall(r"^\([^\]]+\]\s+\d+\s+([\d.]+)$", tail, re.M)[:5]]
+    assert len(snapp) == 5 and len(retail) == 5, (snapp, retail)
+    assert snapp == sorted(snapp) and snapp[-1] == 0.766 and retail[-1] == 0.054 and retail[-1] == min(retail)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.2, 3.8), sharey=True)
+    for ax, vals, title, col, note in (
+        (a, snapp, "SnappFood (real signal: higher share -> higher hit rate)", TEAL, "gate passes on test (0.675)"),
+        (b, retail, "Online Retail II (no signal: top bucket drops to 0.054)", ORANGE, "gate says NO (n=37 in top bin)"),
+    ):
+        bars = ax.bar(buckets, vals, color=col, alpha=0.85, width=0.6)
+        ax.bar_label(bars, fmt="%.3f", fontsize=8, padding=2)
+        ax.set_xlabel("share_on_time bucket")
+        ax.set_title(title, fontsize=9)
+        ax.text(0.5, 0.90, note, transform=ax.transAxes, ha="center", fontsize=8.5, color=col,
+                bbox=dict(fc="white", ec=col, alpha=0.85, lw=0.8))
+    a.set_ylabel("hit rate on future events")
+    a.set_ylim(0, 0.92)
+    save(fig, "ch06_snapp_vs_retail.png")
+
+
+def p04_reliability() -> None:
+    """Project 4: Reliability diagram of raw vs sigmoid vs isotonic on SnappFood test set."""
+    import sys
+    import pandas as pd
+    from sklearn.calibration import CalibratedClassifierCV, calibration_curve
+    from sklearn.frozen import FrozenEstimator
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import brier_score_loss
+
+    split_path = Path(__file__).resolve().parent.parent / "outputs" / "project" / "split_sample.parquet"
+    if not split_path.exists():
+        return
+    proj_dir = Path(__file__).resolve().parent / "project"
+    if str(proj_dir) not in sys.path:
+        sys.path.insert(0, str(proj_dir))
+    import plib  # noqa: E402
+
+    sp = pd.read_parquet(split_path)
+    tr = sp[sp.split == "train"]
+    va = sp[(sp.split == "val") & (sp.rating != 6)]
+    te = sp[(sp.split == "test") & (sp.rating != 6)]
+    Xtr, Xva, Xte = (plib.featurize(d.norm) for d in (tr, va, te))
+    lr = LogisticRegression(C=4, max_iter=300).fit(Xtr, tr.y)
+    sig = CalibratedClassifierCV(FrozenEstimator(lr), method="sigmoid").fit(Xva, va.y.to_numpy())
+    iso = CalibratedClassifierCV(FrozenEstimator(lr), method="isotonic").fit(Xva, va.y.to_numpy())
+    yt = te.y.to_numpy()
+    curves = [
+        ("raw model", lr.predict_proba(Xte)[:, 1], ORANGE, "-", 2.4),
+        ("sigmoid (Platt)", sig.predict_proba(Xte)[:, 1], TEAL, "--", 2.2),
+        ("isotonic", iso.predict_proba(Xte)[:, 1], "#4f46e5", ":", 2.0),
+    ]
+    briers = [round(brier_score_loss(yt, c[1]), 4) for c in curves]
+    assert briers == [0.0398, 0.0394, 0.0394], briers  # table of project chapter 4
+    fig, ax = plt.subplots(figsize=(6.8, 4.6))
+    ax.plot([0, 1], [0, 1], color=GREY, ls="--", lw=1.2, label="perfect calibration")
+    for name, p, col, ls, lw in curves:
+        frac, mp = calibration_curve(yt, p, n_bins=10, strategy="uniform")
+        ax.plot(mp, frac, color=col, ls=ls, lw=lw, marker="o", ms=5, label=f"{name} (Brier {brier_score_loss(yt, p):.4f})")
+    ax.set_xlabel("mean predicted probability")
+    ax.set_ylabel("observed negative share")
+    ax.set_title("Project 4 reliability curve (SnappFood 2024-2025 test, 10 uniform bins)", fontsize=9.5)
+    ax.legend(fontsize=8, loc="upper left")
+    save(fig, "p04_reliability.png")
+
+
+def p07_monitoring_week30() -> None:
+    """Project 7: Weekly monitor from p08_monitoring.py (PSI spike vs flat OOV; F1 drop vs flat recall)."""
+    import sys
+    import pandas as pd
+
+    split_path = Path(__file__).resolve().parent.parent / "outputs" / "project" / "split_sample.parquet"
+    model_json = Path(__file__).resolve().parent.parent / "outputs" / "project" / "model.json"
+    if not (split_path.exists() and model_json.exists()):
+        return
+    proj_dir = Path(__file__).resolve().parent / "project"
+    if str(proj_dir) not in sys.path:
+        sys.path.insert(0, str(proj_dir))
+    import plib  # noqa: E402
+    from served import ServedModel  # noqa: E402
+
+    sp = pd.read_parquet(split_path)
+    tr, va, te = (sp[sp.split == k] for k in ("train", "val", "test"))
+    va, te = va[va.rating != 6], te[te.rating != 6].sort_values("ts").reset_index(drop=True)
+    champion = ServedModel()
+    tau = champion.threshold
+    SHIFT = {"عالی": "aali", "خوب": "khob", "ممنون": "mamnoon", "خوشمزه": "khoshmaze"}
+    shift = lambda s: " ".join(SHIFT.get(w, w) for w in s.split(" "))
+    te["week"] = ((te.ts - te.ts.min()).dt.days // 7).astype(int)
+    te["norm_live"] = [shift(s) if w >= 30 else s for s, w in zip(te.norm, te.week)]
+    ref_p = champion.predict_proba(plib.featurize(va.norm))[:, 1]
+    vocab = {w for s in tr.norm for w in s.split()}
+    te["p"] = champion.predict_proba(plib.featurize(te.norm_live))[:, 1]
+    rows = []
+    for w, g in te.groupby("week"):
+        if len(g) < 200:
+            continue
+        toks = [t for s in g.norm_live for t in s.split()]
+        flag = (g.p >= tau).astype(int)
+        _, rec, f1 = plib.prf(g.y, flag)
+        rows.append({"week": w, "psi": plib.psi(ref_p, g.p.to_numpy()),
+                     "oov": float(np.mean([t not in vocab for t in toks])), "recall": rec, "f1": f1})
+    mon = pd.DataFrame(rows)
+    hot = (mon.psi > 0.1).to_numpy()
+    first_one = int(mon.week[hot].min())
+    first_two = int(mon.week[1:][hot[1:] & hot[:-1]].min())  # alert rule: two bad weeks in a row
+    pre, post = mon[mon.week < 30], mon[mon.week >= 30]
+    assert first_one == 30 and first_two == 31 and not hot[(mon.week < 30).to_numpy()].any()  # chapter: first alert at week 31
+    assert post.oov.max() < 0.013 and abs(post.recall.mean() - 0.98) < 0.01, (post.oov.max(), post.recall.mean())
+    assert abs(pre.f1.mean() - 0.82) < 0.015 and abs(post.f1.mean() - 0.72) < 0.02, (pre.f1.mean(), post.f1.mean())
+    fig, (a, b) = plt.subplots(2, 1, figsize=(9.4, 5.4), sharex=True)
+    a.axvline(30, color=GREY, ls="--", lw=1.3)
+    a.plot(mon.week, mon.psi, color=ORANGE, lw=2.2, label="weekly PSI (alert threshold = 0.1)")
+    a.axhline(0.1, color=ORANGE, ls=":", lw=1.1)
+    a.plot(mon.week, mon.oov * 10, color=TEAL, lw=1.8, ls="--", label="OOV rate x10 (stays flat ~0.01)")
+    a.annotate("shift starts at week 30: PSI is above 0.1 at once;\nthe two-weeks-in-a-row alert fires at week 31", (31, float(mon[mon.week == 31].psi.iloc[0])),
+               xytext=(6, 0.72), fontsize=8.5, color=ORANGE, arrowprops=dict(arrowstyle="->", color=ORANGE))
+    a.set_ylabel("PSI  /  OOV x10")
+    a.set_title("Label-free monitor catches the week-30 spelling shift immediately via PSI", fontsize=9.5)
+    a.legend(fontsize=8, loc="upper left")
+
+    b.axvline(30, color=GREY, ls="--", lw=1.3)
+    b.plot(mon.week, mon.recall, color=GREY, lw=2, ls="--", label="recall (stays ~0.98)")
+    b.plot(mon.week, mon.f1, color=TEAL, lw=2.4, label="F1 (drops from ~0.82 to ~0.72)")
+    b.set_xlabel("week of live stream")
+    b.set_ylabel("metric (when labels arrive)")
+    b.set_ylim(0.62, 1.03)
+    b.set_title("Silent failure: recall stays flat while precision and F1 collapse", fontsize=9.5)
+    b.legend(fontsize=8, loc="lower left")
+    save(fig, "p07_monitoring_week30.png")
+
+
 if __name__ == "__main__":
     ch01_robust()
     ch01_mean_median()
@@ -1386,3 +1577,7 @@ if __name__ == "__main__":
     p01_rating_scale_by_year()
     p03_baselines()
     p05_error_groups()
+    ch05_nowruz_dip()
+    ch06_snapp_vs_retail()
+    p04_reliability()
+    p07_monitoring_week30()

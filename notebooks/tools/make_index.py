@@ -44,14 +44,11 @@ text = f'''<div dir="rtl">
 و فقط نکته‌های هر قدم را یادآوری می‌کنند؛ توضیح کامل در ویدیو و در [متن آموزش](https://yaadestan.github.io/light-ml-tutorial/) است.
 
 - {len([r for r in rows if r.startswith("| ")])} قسمت، در مجموع حدود {total // 60} ساعت و {total % 60} دقیقه.
-- اول سلول **Setup** را اجرا کن: آموزش را از GitHub می‌گیرد، بسته‌های لازم را نصب می‌کند و داده‌ها را دانلود و با SHA-256 بررسی می‌کند.
+- اول سلول **Setup** را اجرا کن: هر notebook **کاملاً مستقل** است (نیازی به `git clone` مخزن ندارد)؛ توابع کمکی مورد نیاز را از داخل خود notebook استخراج می‌کند، بسته‌های لازم را نصب می‌کند و داده‌ها را مستقیم از منبع اصلی دانلود و با SHA-256 بررسی می‌کند.
 - اگر Setup گفت Restart session بزن، از منوی Runtime همین کار را بکن و Setup را دوباره اجرا کن (یعنی نسخه‌ی قدیمی یک کتابخانه به‌روز شد).
 - هر notebook جدا اجرا می‌شود و به قسمت قبلی نیازی ندارد.
 
-</div>
 {chr(10).join(rows)}
-
-<div dir="rtl">
 
 ## برای نگه‌داری
 
@@ -62,8 +59,7 @@ notebookها از روی اسکریپت‌های `tools/build_*.py` ساخته �
 
 ```bash
 uv run --with nbformat python notebooks/tools/build_04-descriptive-stats.py      # rebuild one notebook
-uv run --with nbclient --with ipykernel --with nbformat --with river --with skl2onnx --with onnxruntime \
-    python notebooks/tools/nbkit.py run notebooks/*.ipynb                             # execute all, report failures
+uv run --with nbclient --with ipykernel --with nbformat --with river --with skl2onnx --with onnxruntime python notebooks/tools/nbkit.py run notebooks/*.ipynb  # execute all, report failures
 uv run --with nbformat python notebooks/tools/make_index.py                         # rewrite this index
 ```
 '''
