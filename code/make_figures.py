@@ -118,6 +118,57 @@ def ch01_mean_median() -> None:
     save(fig, "ch01_mean_median.png")
 
 
+def ch01_histogram_steps() -> None:
+    """Twelve comment lengths: dots on a number line, the same values counted in bins of 5,
+    then the same data with bins that are too narrow (1) and too wide (20)."""
+    words = np.array([2, 3, 3, 4, 6, 7, 8, 9, 12, 15, 22, 41])
+    edges = np.arange(0, 50, 5)
+    counts, _ = np.histogram(words, bins=edges)
+    assert counts.tolist() == [4, 4, 1, 1, 1, 0, 0, 0, 1] and words.mean() == 11 and np.median(words) == 7.5
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6.2), gridspec_kw={"height_ratios": [1, 1]})
+    a, b, c, d = axes.ravel()
+
+    # (a) the raw values, with the bin edges as dashed lines and the count of each bin on top
+    ys = np.zeros(len(words))
+    for v in np.unique(words):  # stack equal values so both 3s are visible
+        idx = np.where(words == v)[0]
+        ys[idx] = np.arange(len(idx)) * 0.35
+    a.scatter(words, ys, s=60, color=TEAL, zorder=3)
+    for e in edges:
+        a.axvline(e, color=GREY, ls="--", lw=0.8)
+    for left, n in zip(edges[:-1], counts):
+        a.text(left + 2.5, 1.35, str(n), ha="center", fontsize=10, color=ORANGE, fontweight="bold")
+    a.set_ylim(-0.4, 1.7); a.set_yticks([]); a.set_xlim(-1, 46)
+    a.set_xticks(edges)
+    a.set_xlabel("words in the comment")
+    a.set_title("1) 12 comments on a line; dashed lines = bin edges, orange = how many fall in each bin", fontsize=9)
+
+    # (b) the histogram: one bar per bin, height = the count from (a)
+    b.bar(edges[:-1], counts, width=5, align="edge", color=TEAL, edgecolor="white")
+    for left, n in zip(edges[:-1], counts):
+        if n:
+            b.text(left + 2.5, n + 0.08, str(n), ha="center", fontsize=9)
+    b.axvline(np.median(words), color=TEAL, ls="--", lw=1.6)
+    b.axvline(words.mean(), color=ORANGE, ls="--", lw=1.6)
+    b.text(np.median(words) - 0.6, 4.75, "median 7.5", ha="right", fontsize=8.5, color=TEAL)
+    b.text(words.mean() + 0.6, 4.75, "mean 11", fontsize=8.5, color=ORANGE)
+    b.set_xticks(edges); b.set_xlim(-1, 46); b.set_ylim(0, 5.2)
+    b.set_ylabel("count"); b.set_xlabel("words in the comment (bin width 5)")
+    b.set_title("2) the histogram: tall on the left, a long thin tail to the right", fontsize=9)
+
+    # (c) and (d): the same 12 values with a bad bin width
+    for ax, width, title in ((c, 1, "bins of 1: too narrow, mostly 0s and 1s, the shape is lost"),
+                             (d, 20, "bins of 20: too wide, one tall bar hides that most are under 10")):
+        e2 = np.arange(0, 41 + width + 1, width)
+        n2, _ = np.histogram(words, bins=e2)
+        ax.bar(e2[:-1], n2, width=width, align="edge", color=GREY, edgecolor="white")
+        ax.yaxis.get_major_locator().set_params(integer=True)
+        ax.set_xlim(-1, 46); ax.set_ylabel("count"); ax.set_xlabel(f"words in the comment (bin width {width})")
+        ax.set_title(title, fontsize=9)
+    assert np.histogram(words, bins=np.arange(0, 61, 20))[0].tolist() == [10, 1, 1]
+    save(fig, "ch01_histogram_steps.png")
+
+
 def ch01_std() -> None:
     """Same mean, different spread; then the support-ticket example with its +-1 std band."""
     calm = np.array([14, 15, 16, 15, 14, 16, 15, 15])
@@ -1299,6 +1350,7 @@ if __name__ == "__main__":
     ch01_mean_median()
     ch01_std()
     ch01_percentile()
+    ch01_histogram_steps()
     ch01_distributions()
     ch01_correlation()
     ch01_confusion_matrix()
