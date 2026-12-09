@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="05-forecasting.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -123,9 +123,9 @@ seasonal naive = [33, 31, 34, 42, 37, 27, 24]        |errors| = [2, 2, 1, 2, 2, 
 <p>اینجا سه‌شنبه و چهارشنبه همیشه بالاست و پنجشنبه و جمعه پایین، پس «همان روز هفته‌ی قبل» تقریباً درست حدس می‌زند و «مثل آخرین روز» تقریباً همیشه اشتباه است. ولی در سری PM2.5 تهران الگوی هفتگی ضعیف است (در بخش MSTL می‌بینیم)، پس نتیجه برعکس می‌شود و naive برنده است. به همین دلیل هر دو را امتحان می‌کنیم و از پیش نمی‌دانیم کدام قوی‌تر است. در کار واقعی این دو روش ساده اغلب مدل «اولیه‌ی» مستقرشده‌اند، و هر مدل پیچیده باید اول از این دو بهتر شود.</p>
 <blockquote>
 <p><strong>یادآوری: baseline، seasonality و trend در این فصل</strong></p>
-<p><strong>چیست؟</strong> <strong>baseline</strong> یک روش ساده است که معیار مقایسه می‌شود. <strong>seasonality</strong> الگویی است که با دوره‌ی ثابت تکرار می‌شود، مثل «سه‌شنبه‌ها همیشه بالاست». <strong>trend</strong> حرکت آهسته‌ی بلندمدت سری به سمت بالا یا پایین است. در مثال بالا naive خطای <code>9.57</code> و seasonal naive خطای <code>1.57</code> داشت.</p>
-<p><strong>چرا اینجا؟</strong> عدد <code>MAE = 10</code> به‌تنهایی معنا ندارد. باید بدانیم روش خیلی ساده چقدر خطا می‌داد. دام: مدل پیچیده‌تر خودبه‌خود بهتر نیست. روی سری واقعی این فصل، Naive به WAPE برابر 0.319 می‌رسد و AutoETS به 0.330 و MSTL به 0.335.</p>
-<p><strong>چطور؟</strong> Naive و SeasonalNaive را در <code>statsforecast</code> اجرا می‌کنیم و هر مدل بعدی را با آن‌ها مقایسه می‌کنیم. بعداً می‌بینیم الگوی هفتگی این سری ضعیف است (std برابر 0.094)، الگوی سالانه قوی است (std برابر 0.244) و روند از 37.4 در سال 2013 به 25.9 در سال 2019 می‌رسد.</p>
+<p><strong>چیست؟</strong> <strong>baseline</strong> یک روش ساده است که معیار مقایسه می‌شود. <strong>seasonality</strong> الگویی است که با دوره‌ی ثابت تکرار می‌شود، مثل «سه‌شنبه‌ها همیشه بالاست». <strong>trend</strong> حرکت آهسته‌ی بلندمدت سری به سمت بالا یا پایین است. در مثال بالا naive خطای <code>9.57</code> و seasonal naive خطای <code>1.57</code> داشت (MAE، یعنی میانگین اندازه‌ی خطا؛ کمتر بهتر است).</p>
+<p><strong>چرا اینجا؟</strong> عدد <code>MAE = 10</code> به‌تنهایی معنا ندارد. باید بدانیم روش خیلی ساده چقدر خطا می‌داد. دام: مدل پیچیده‌تر خودبه‌خود بهتر نیست. روی سری واقعی این فصل (جدول بخش «backtest پایه»)، Naive به WAPE برابر 0.319 می‌رسد و AutoETS به 0.330 و MSTL به 0.335. WAPE یعنی کل خطا نسبت به کل مقدار واقعی و کمتر بهتر است؛ کمی پایین‌تر توضیح داده می‌شود.</p>
+<p><strong>چطور؟</strong> Naive و SeasonalNaive را در <code>statsforecast</code> اجرا می‌کنیم و هر مدل بعدی را با آن‌ها مقایسه می‌کنیم. بعداً (در بخش «چه چیزی داخل این سری است؟») می‌بینیم الگوی هفتگی این سری ضعیف است (std برابر 0.094)، الگوی سالانه قوی است (std برابر 0.244) و روند از 37.4 در سال 2013 به 25.9 در سال 2019 می‌رسد.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a> و <a href="01-stats-ml-fundamentals.html#seasonality">seasonality و trend</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> چرا در مثال بالا seasonal naive بهتر از naive بود؟</p>
@@ -169,7 +169,7 @@ alpha = 0.8:   level = 10, 10, 26.0, 13.2, 10.64         nervous: the spike move
 <div dir="rtl">
 <p>پس <code>α</code> بزرگ برای سری‌ای خوب است که واقعاً سطحش عوض می‌شود (مثلاً قیمت بعد از تغییر تعرفه) و <code>α</code> کوچک برای سری‌ای که نوسان‌هایش نویز است (مثل این PM2.5 روزانه). <code>AutoETS</code> این عدد را خودش از داده پیدا می‌کند، ولی بدان که این انتخاب بین «سریع واکنش نشان بده» و «نویز را باور نکن» است. محدودیت این مدل ساده: پیش‌بینی چند روز بعد همیشه یک خط افقی است (همان سطح آخر)، پس برای سری‌ای با روند یا الگوی هفتگی به جزء روند و فصل نیاز داریم.</p>
 <p>اگر علاوه بر سطح، یک روند (trend) و یک الگوی فصلی (seasonal، <a href="01-stats-ml-fundamentals.html#seasonality">توضیح</a>) هم اضافه کنیم، به آن <strong>Holt-Winters</strong> می‌گوییم. هر جزء می‌تواند جمعی (A، یعنی مثلاً در زمستان +10 اضافه شود)، ضربی (M، یعنی مثلاً در زمستان ×1.3 برابر شود) یا غایب (N) باشد؛ پس <code>A,N,A</code> یعنی «خطای جمعی، بدون روند، فصل جمعی».</p>
-<p>کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند. مدل پیچیده‌تر معمولاً روی داده‌ی گذشته دقیق‌تر می‌نشیند، ولی ممکن است فقط نویز را حفظ کرده باشد؛ برای همین <code>AutoETS</code> از نمره‌ای به نام <strong><a href="12-glossary.html#term-aic" class="term">AIC</a></strong> (نسخه‌ی <code>AICc</code> برای نمونه‌ی کم) استفاده می‌کند که هم خطای مدل را حساب می‌کند و هم برای هر پارامتر اضافه جریمه می‌گذارد — پس فقط وقتی پیچیدگی را می‌پذیرد که واقعاً خطا را به‌اندازه‌ی کافی کم کند (هرچه کمتر، بهتر).</p>
+<p>کتابخانه‌ی <code>statsforecast</code> (کتابخانه‌ی سریع پایتون برای مدل‌های آماری پیش‌بینی، که همراه <code>uv sync</code> نصب شده) با <code>AutoETS</code> بهترین ترکیب را خودش انتخاب می‌کند. مدل پیچیده‌تر معمولاً روی داده‌ی گذشته دقیق‌تر می‌نشیند، ولی ممکن است فقط نویز را حفظ کرده باشد؛ برای همین <code>AutoETS</code> از نمره‌ای به نام <strong><a href="12-glossary.html#term-aic" class="term">AIC</a></strong> (نسخه‌ی <code>AICc</code> برای نمونه‌ی کم) استفاده می‌کند که هم خطای مدل را حساب می‌کند و هم برای هر پارامتر اضافه جریمه می‌گذارد و در نتیجه فقط وقتی پیچیدگی را می‌پذیرد که واقعاً خطا را به‌اندازه‌ی کافی کم کند (هرچه کمتر، بهتر).</p>
 </div>
 <div class="lab" data-lab="ets-alpha"></div>
 <p><a id="mstl"></a></p>
@@ -194,6 +194,7 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <div dir="rtl">
 <p>پس از 41 میکروگرم بر مترمکعب، مقدار 33.1 را «روند و فصل‌ها» توضیح می‌دهند و 24٪ اضافی باقی‌مانده است. کاربردش در کار واقعی دو چیز است: اول اینکه ببینی کدام چرخه ارزش مدل‌کردن دارد (چرخه‌ی سالانه با std برابر 0.244 مهم است و هفتگی با 0.094 کم‌اثر)؛ دوم اینکه از باقی‌مانده‌ی بزرگ بفهمی چه چیزی را هیچ مؤلفه‌ای توضیح نمی‌دهد (همان ایده‌ی detector در <a href="04-anomaly-detection.html">فصل 4</a>). محدودیتش: اگر داده فقط دو چرخه‌ی کامل دارد، مؤلفه‌ی فصلی می‌تواند داده را «حفظ» کند (بخش 7 همین فصل).</p>
 </div>
+<p><img src="figures/ch05_mstl_components.png" alt="تجزیه‌ی MSTL غلظت روزانه‌ی PM2.5 تهران: روند، ضریب ماهانه، ضریب روز هفته و باقی‌مانده" loading="lazy"></p>
 <p><a id="backtest"></a></p>
 <div dir="rtl">
 <h3 id="چرا-backtest-و-نه-یک-تقسیم-ساده">چرا backtest و نه یک تقسیم ساده؟</h3>
@@ -202,6 +203,7 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <p>یک <a href="12-glossary.html#term-split" class="term">split</a> ساده (مثلاً «آخرین 30 روز را test بگیر») فقط یک عدد می‌دهد و آن عدد به شانس همان 30 روز بستگی دارد. اگر آن 30 روز تصادفاً آرام بوده باشند، مدل بیش از حد خوب به نظر می‌آید.</p>
 </div>
 <p><img src="figures/ch05_rolling_origin.png" alt="rolling-origin backtest: هر origin با داده‌ی تا همان روز آموزش می‌بیند و 7 روز بعد را پیش‌بینی می‌کند" loading="lazy"></p>
+<p><img src="figures/ch05_rolling_origin_anim.svg" alt="origin اول با داده‌ی تا cutoff آموزش می‌بیند و 7 روز بعد را پیش‌بینی می‌کند؛ origin هر هفته جلو می‌رود تا 120 origin و 840 نقطه‌ی پیش‌بینی" loading="lazy"></p>
 <div dir="rtl">
 <p>روش بهتر <strong>rolling-origin backtest</strong> است. backtest یعنی بازی‌کردن گذشته: مدل را طوری می‌آزماییم که انگار در آن روز بوده‌ایم. قدم‌ها:</p>
 <ol>
@@ -214,7 +216,7 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <blockquote>
 <p><strong>یادآوری: split زمانی، leakage و cross-validation در این فصل</strong></p>
 <p><strong>چیست؟</strong> در سری زمانی، آموزش همیشه روی روزهای قبل از <code>cutoff</code> است و آزمون روی روزهای بعد از آن. <strong>leakage</strong> یعنی اطلاعاتی از آینده به مدل نشت کند. <strong>cross-validation</strong> یعنی چند بار آزمودن، نه یک بار.</p>
-<p><strong>چرا اینجا؟</strong> در production آینده را نمی‌بینیم. اگر روزها را تصادفی قاطی کنیم، روز قبل و بعد از یک روز آزمون در آموزش است و چون روزهای کنار هم شبیه‌اند (خطای naive در روز اول فقط 6.5 است)، مدل بهتر از واقعیت به نظر می‌آید.</p>
+<p><strong>چرا اینجا؟</strong> در production آینده را نمی‌بینیم. اگر روزها را تصادفی قاطی کنیم، روز قبل و بعد از یک روز آزمون در آموزش است و چون روزهای کنار هم شبیه‌اند (در جدول بخش «backtest پایه»، خطای naive برای روز اول افق فقط 6.5 میکروگرم است)، مدل بهتر از واقعیت به نظر می‌آید.</p>
 <p><strong>چطور؟</strong> 120 origin داریم و فاصله‌ی هرکدام یک هفته است. اولین cutoff برابر 2019-12-01 است: مدل فقط تا همان روز را می‌بیند و 7 روز بعد را پیش‌بینی می‌کند. بعد cutoff یک هفته جلو می‌رود. جمعاً <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی داریم.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#temporal-split">فصل 1، split زمانی</a>، <a href="01-stats-ml-fundamentals.html#leakage">data leakage</a> و <a href="01-stats-ml-fundamentals.html#cross-validation">cross-validation</a></p>
 </blockquote>
@@ -235,8 +237,8 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <ul>
 <li><strong>MAE</strong> (میانگین خطای مطلق): <code>(4+4+3+6)/4 = 4.25</code>. واحدش همان واحد داده است.</li>
 <li><strong>WAPE</strong> (جمع خطاهای مطلق تقسیم بر جمع مقدارهای واقعی): <code>17/451 ≈ 0.038</code>. یعنی «خطا چند درصد از کل است». MAPE (میانگینِ «خطای مطلق هر روز تقسیم بر مقدار واقعی همان روز») وقتی مقدار واقعیِ یک روز به صفر نزدیک شود منفجر می‌شود (مثلاً مقدار واقعی 0.5 و خطای 4 یعنی خطای 800 درصد)؛ WAPE به‌خاطر جمع‌کردن اول، چنین مشکلی ندارد.</li>
-<li><strong>sMAPE:</strong> میانگینِ <code>2|y-f| / (|y|+|f|)</code> روی همه‌ی روزها؛ نسخه‌ی متقارن‌شده‌ی درصد خطا. در مثال: چهار روز <code>2·4/212 = 0.0377</code>، <code>2·4/256 = 0.0312</code>، <code>2·3/187 = 0.0321</code> و <code>2·6/230 = 0.0522</code> می‌دهند و میانگین <code>0.0383</code> است، یعنی حدود 3.8 درصد. هرچند s در نامش یعنی «متقارن»، باز هم بی‌نقص نیست: وقتی هر دو کوچک‌اند مخرج کوچک می‌شود و خطا بزرگ به نظر می‌رسد، و پیش‌بینیِ زیادی بالا را کمتر از پیش‌بینیِ زیادی پایین جریمه می‌کند (مثلاً اگر واقعی 100 باشد، پیش‌بینی 120 خطای <code>40/220 = 18%</code> می‌گیرد، اما پیش‌بینی 80 خطای <code>40/180 = 22%</code>!)؛ برای همین بعضی تیم‌ها WAPE یا MASE را ترجیح می‌دهند.</li>
-<li><strong>MASE:</strong> خطای ما را با خطای روش «همان روز هفته‌ی قبل» روی تاریخچه مقایسه می‌کند: MAE پیش‌بینی ما تقسیم بر MAE روش seasonal naive روی داده‌ی گذشته. کمتر از 1 یعنی از seasonal naive بهتر هستیم. فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت <code>MASE = 4.25 / 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
+<li><strong>sMAPE:</strong> میانگینِ <code>2|y-f| / (|y|+|f|)</code> روی همه‌ی روزها؛ نسخه‌ی متقارن‌شده‌ی درصد خطا. در مثال: چهار روز <code>2·4/212 = 0.0377</code>، <code>2·4/256 = 0.0312</code>، <code>2·3/187 = 0.0321</code> و <code>2·6/230 = 0.0522</code> می‌دهند و میانگین <code>0.0383</code> است، یعنی حدود 3.8 درصد. هرچند s در نامش یعنی «متقارن»، باز هم بی‌نقص نیست: وقتی هر دو کوچک‌اند مخرج کوچک می‌شود و خطا بزرگ به نظر می‌رسد، و پیش‌بینیِ زیادی بالا را کمتر از پیش‌بینیِ زیادی پایین جریمه می‌کند (مثلاً اگر واقعی 100 باشد، پیش‌بینی 120 خطای <code>40/220 = 18%</code> می‌گیرد، اما پیش‌بینی 80 خطای <code>40/180 = 22%</code>)؛ برای همین بعضی تیم‌ها WAPE یا MASE را ترجیح می‌دهند.</li>
+<li><strong>MASE:</strong> خطای ما را با خطای روش «همان روز هفته‌ی قبل» روی تاریخچه مقایسه می‌کند: MAE پیش‌بینی ما تقسیم بر MAE روش seasonal naive روی داده‌ی گذشته. کمتر از 1 یعنی از seasonal naive بهتر هستیم. (در <a href="01-stats-ml-fundamentals.html#regression-metrics">فصل 1</a> مقیاس را با naive ساده، یعنی «مقدار قبلی»، دیدی؛ اینجا چون سری هفتگی است، مقیاس را با «همان روز هفته‌ی قبل» می‌گیریم و ایده همان است.) فرض کن در همین مثال MAE روش seasonal naive روی داده‌ی گذشته 3.5 بوده است؛ آن‌وقت <code>MASE = 4.25 / 3.5 = 1.214</code> می‌شود و این پیش‌بینی از seasonal naive بدتر بوده است (محاسبه‌ی کامل در تمرین 1).</li>
 </ul>
 </div>
 <p><img src="figures/ch05_error_metrics.png" alt="مثال چهارروزه‌ی مقدار واقعی و پیش‌بینی با خطای هر روز و MAE و WAPE و MASE" loading="lazy"></p>
@@ -245,7 +247,7 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <p><strong>یادآوری: MAE، WAPE و MASE در این فصل</strong></p>
 <p><strong>چیست؟</strong> MAE میانگین اندازه‌ی خطاست و واحد داده را دارد. WAPE کل خطا را به کل مقدار واقعی نسبت می‌دهد و درصد می‌شود. MASE خطای ما را با خطای seasonal naive روی گذشته مقایسه می‌کند. در مثال چهارروزه <code>MAE = 4.25</code> و <code>WAPE = 17 / 451 = 0.038</code> شد.</p>
 <p><strong>چرا اینجا؟</strong> باید چند مدل را روی یک سری مقایسه کنیم و به یک «عدد واحد» نیاز داریم. دام: MAPE وقتی مقدار واقعی نزدیک صفر باشد منفجر می‌شود، برای همین WAPE را ترجیح می‌دهیم.</p>
-<p><strong>چطور؟</strong> تابع <code>score_table</code> این چهار معیار را روی 840 نقطه حساب می‌کند. برای Naive نتیجه <code>MAE = 9.946</code>، <code>WAPE = 0.319</code> و <code>MASE = 0.890</code> است.</p>
+<p><strong>چطور؟</strong> تابع <code>score_table</code> چهار معیار (MAE، WAPE، sMAPE و MASE) را روی 840 نقطه حساب می‌کند. برای Naive نتیجه <code>MAE = 9.946</code>، <code>WAPE = 0.319</code> و <code>MASE = 0.890</code> است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#regression-metrics">فصل 1، معیارهای رگرسیون</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> <code>MASE = 0.890</code> برای Naive یعنی چه؟</p>
@@ -493,7 +495,7 @@ MODELS = [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-
 <p><strong>یادآوری: انحراف معیار (std) در این فصل</strong></p>
 <p><strong>چیست؟</strong> std می‌گوید مقدارها معمولاً چقدر از میانگین خودشان فاصله دارند. std کوچک یعنی تقریباً ثابت، std بزرگ یعنی پرنوسان.</p>
 <p><strong>چرا اینجا؟</strong> می‌خواهیم بدانیم کدام جزء سری (روند، هفته، سال، باقی‌مانده) سهم بیشتری در نوسان دارد، تا فقط جزء مهم را مدل کنیم. دام: std روی <code>log(y)</code> به شکل «درصد» خوانده می‌شود، نه به شکل میکروگرم.</p>
-<p><strong>چطور؟</strong> کد <code>res.seasonal['seasonal_7'].std()</code> را برای هر جزء حساب می‌کند. برای الگوی هفتگی <code>0.094</code> و برای سالانه <code>0.244</code> درمی‌آید. چون <code>exp(0.094) = 1.099</code>، اثر روز هفته حدود 10 درصد بالا و پایین می‌رود. چون <code>exp(0.244) = 1.276</code>، اثر فصل سال حدود 28 درصد است.</p>
+<p><strong>چطور؟</strong> کد <code>res.seasonal['seasonal_7'].std()</code> را برای هر جزء حساب می‌کند. برای الگوی هفتگی <code>0.094</code> و برای سالانه <code>0.244</code> درمی‌آید. چون <code>exp(0.094) = 1.099</code>، اثر روز هفته حدود 10 درصد بالا و پایین می‌رود (میانگین هر روز هفته فقط بین 0.94 و 1.04 است؛ std بزرگ‌تر شده چون MSTL اجازه می‌دهد الگو در طول سال‌ها کمی تغییر کند). چون <code>exp(0.244) = 1.276</code>، اثر فصل سال حدود 28 درصد است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#variance-std">فصل 1، variance و std</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> کدام چرخه ارزش مدل‌کردن بیشتری دارد، هفتگی یا سالانه؟</p>
@@ -501,7 +503,7 @@ MODELS = [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-
 <details dir="rtl">
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
-<p>چرخه‌ی سالانه، چون std آن (0.244) بیشتر از هفتگی (0.094) است و اثرش روی غلظت بزرگ‌تر است.</p>
+<p>چرخه‌ی سالانه، چون std آن (0.244) بیشتر از هفتگی (0.094) است و اثرش روی غلظت بزرگ‌تر است. یک احتیاط: این فقط «سهم در نوسان» را می‌گوید. برای پیش‌بینی 7 روز بعد، سطح همین چند روز اخیر بخش بزرگی از اثر فصل را از قبل در خودش دارد (به همین دلیل Naive در جدول backtest برنده شد)، پس سود واقعی مدل‌کردن چرخه‌ی سالانه باید در backtest اندازه گرفته شود.</p>
 </div>
 </details>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - what is inside the series? Decomposition with statsmodels MSTL (weekly + yearly seasonality).
@@ -826,7 +828,7 @@ median ratio to control by day offset (0 = 1 Farvardin; day 12 = 13 Farvardin)
 <p><strong>یادآوری: overfitting در این فصل</strong></p>
 <p><strong>چیست؟</strong> مدل overfit می‌شود وقتی نویز روزهای آموزش را حفظ کند. روی آن روزها عالی است و روی روزهای تازه بد. نقطه‌ی مقابل underfit است: مدل آن‌قدر ساده است که الگوی واقعی را هم نمی‌گیرد.</p>
 <p><strong>چرا اینجا؟</strong> PM2.5 روزانه نویز زیادی دارد: باقی‌مانده‌ی MSTL با std برابر 0.260 بزرگ‌ترین جزء سری است. بدون جریمه، وزن‌ها دنبال همین نویز می‌روند.</p>
-<p><strong>چطور؟</strong> <code>Ridge(alpha=1.0)</code> وزن‌های بزرگ را جریمه می‌کند. در مثال کوچک پایین، وزن از <code>2.00</code> (بدون جریمه) به <code>1.87</code> (با <code>alpha = 1</code>) می‌رسد. backtest هم مدل را فقط روی روزهای دیده‌نشده می‌سنجد.</p>
+<p><strong>چطور؟</strong> <code>Ridge(alpha=1.0)</code> وزن‌های بزرگ را جریمه می‌کند. در مثال کوچک پایین، وزن بهینه <code>w = 28 / (14 + alpha)</code> است و از <code>2.00</code> (بدون جریمه) به <code>1.87</code> (با <code>alpha = 1</code>) می‌رسد. backtest هم مدل را فقط روی روزهای دیده‌نشده می‌سنجد.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#overfitting">فصل 1، overfitting و underfitting</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> در مثال کوچک، با <code>alpha = 14</code> وزن چقدر می‌شود و <code>alpha = 100</code> چه خطری دارد؟</p>
@@ -978,7 +980,7 @@ WAPE on Nowruz days (1-13 Farvardin) vs all other days
 <p>در یک محصول واقعی، پیش‌بینیِ بد گاهی از نبودِ پیش‌بینی بدتر است. مثلاً اگر یک اپلیکیشن کیفیت هوا برای هفته‌ی آینده عدد نشان بدهد و مدل مدتی است از «فردا مثل امروز» بدتر عمل می‌کند، کاربر به یک عدد غلط اعتماد می‌کند.</p>
 <p><strong>forecast gate</strong> دروازه‌ای است که پیش‌بینی را فقط وقتی به کاربر نشان می‌دهد که مدل در چند پنجره‌ی اخیر (پنجره‌هایی که نتیجه‌شان کامل معلوم شده) دست‌کم 5 درصد از baseline بهتر بوده باشد.</p>
 <p>نکته‌ی ظریف: وقتی در origin شماره‌ی <code>j</code> تصمیم می‌گیریم، فقط پنجره‌هایی قابل استفاده‌اند که تا آن لحظه <strong>تمام شده‌اند</strong>. با <code>h = 7</code> و گام 7، پنجره‌ی <code>j-1</code> آخرین پنجره‌ی تمام‌شده است. اگر از خود پنجره‌ی <code>j</code> برای تصمیم استفاده کنیم، نتیجه را از آینده قرض گرفته‌ایم (leakage).</p>
-<p>baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. فرض کن هر هفته (<code>STEP=7</code>) برای 14 روز بعد پیش‌بینی می‌کنی (<code>H=14</code>): هفته‌ی بعد، پیش‌بینیِ هفته‌ی پیش هنوز تمام نشده (7 روزش مانده!)، پس برای داوری فقط می‌توانی به پیش‌بینی 2 هفته‌ی پیش به قبل نگاه کنی (<code>LAG = ceil(H / STEP) = 2</code>؛ و برای pm25 با <code>H=7, STEP=7</code> می‌شود <code>1</code>). به <code>K = 8</code> پنجره‌ی تمام‌شده‌ی اخیر نگاه می‌کنیم و اگر کمتر از 4 پنجره تمام شده باشد، پیش‌بینی را نشان نمی‌دهیم (دوره‌ی گرم‌شدن یا warm-up، چون هنوز شواهد کافی نداریم). هر سه عدد (<code>K = 8</code>، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 <code>K</code> و حاشیه را عوض می‌کنیم. اجرا: <code>uv run python code/ch05_gate.py</code>.</p>
+<p>baseline در gate همان Naive است، چون در این سری قوی‌ترین baseline است. فرض کن هر هفته (<code>STEP=7</code>) برای 14 روز بعد پیش‌بینی می‌کنی (<code>H=14</code>): هفته‌ی بعد، پیش‌بینیِ هفته‌ی پیش هنوز تمام نشده (هنوز 7 روزش مانده)، پس برای داوری فقط می‌توانی به پیش‌بینی 2 هفته‌ی پیش به قبل نگاه کنی (<code>LAG = ceil(H / STEP) = 2</code>؛ و برای pm25 با <code>H=7, STEP=7</code> می‌شود <code>1</code>). به <code>K = 8</code> پنجره‌ی تمام‌شده‌ی اخیر نگاه می‌کنیم و اگر کمتر از 4 پنجره تمام شده باشد، پیش‌بینی را نشان نمی‌دهیم (دوره‌ی گرم‌شدن یا warm-up، چون هنوز شواهد کافی نداریم). هر سه عدد (<code>K = 8</code>، حداقل 4 و حاشیه‌ی 5 درصد) انتخاب خود ماست و تنها راهنمایشان اندازه‌گیری است؛ در تمرین 2 <code>K</code> و حاشیه را عوض می‌کنیم. اجرا: <code>uv run python code/ch05_gate.py</code>.</p>
 <p><strong>مثال با عدد.</strong> فرض کن در origin شماره‌ی <code>j</code> شش پنجره‌ی تمام‌شده داریم. برای هر پنجره، جمع خطای مطلق مدل، جمع خطای مطلق Naive و جمع مقدار واقعی را داریم:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">finished window                 1     2     3     4     5     6    total
@@ -994,6 +996,7 @@ WAPE model B = 349 / 1200 = 0.291  &gt;  0.279   -&gt; HIDE  (better than Naive,
 <div dir="rtl">
 <p>مدل B کمی از Naive بهتر است، ولی این برتری (کمتر از 1٪) در این 6 پنجره می‌تواند شانسی باشد، پس gate آن را نشان نمی‌دهد. حاشیه‌ی 5٪ یعنی «برتری باید آن‌قدر بزرگ باشد که به شانس نسبت ندهیم». کاربردش این است که اگر مدل بعد از یک تغییر داده یا یک رویداد (مثلاً بعد از نوروز) بدتر شد، gate بعد از چند پنجره خودش پیش‌بینی را خاموش می‌کند و نیازی نیست کسی متوجه شود. محدودیتش را همین فصل نشان می‌دهد: gate با 8 پنجره‌ی هفتگی گاهی پیش‌بینی خوب را هم پنهان می‌کند و برای مدلی که برتری واقعی ندارد هم کاری از آن برنمی‌آید (AutoETS در نتیجه‌ی همین بخش).</p>
 </div>
+<p><img src="figures/ch05_gate_example.png" alt="نمونه‌ی forecast gate: مدل A نمایش داده می‌شود و مدل B با اینکه از Naive بهتر است پنهان می‌ماند" loading="lazy"></p>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - the forecast gate: show a forecast only if it has recently beaten a naive baseline.
 
 The decision at origin j uses ONLY windows that were fully observed at that time
@@ -1098,9 +1101,9 @@ windows: 120, shown: 71, hidden: 49 (of which warm-up: 4)
 </ol>
 <blockquote>
 <p><strong>یادآوری: percentile (صدک) در بازه‌ی پیش‌بینی</strong></p>
-<p><strong>چیست؟</strong> صدک 80 عددی است که 80 درصد مقدارها از آن کوچک‌ترند. اگر خطاها را از کوچک به بزرگ مرتب کنیم، صدک 80 تقریباً در ردیف <code>0.8</code> از کل است.</p>
+<p><strong>چیست؟</strong> صدک 80 عددی است که 80 درصد مقدارها از آن کوچک‌ترند. اگر خطاها را از کوچک به بزرگ مرتب کنیم، صدک 80 تقریباً در ردیفی است که 80 درصد راه را رفته (مثلاً از 10 خطای مرتب‌شده، ردیف هشتم).</p>
 <p><strong>چرا اینجا؟</strong> بازه‌ی 80 درصدی باید 80 درصد مقدارهای واقعی را بپوشاند. صدک خطاهای گذشته دقیقاً می‌گوید بازه تا کجا باید پهن باشد. بدون آن مجبوریم فرض کنیم خطا نرمال است.</p>
-<p><strong>چطور؟</strong> با 84 خطای مرتب‌شده و سطح 0.8، کد ردیف <code>ceil(85 * 0.8) = 68</code> را برمی‌دارد و آن را <code>q</code> می‌نامد. بازه می‌شود <code>forecast * exp(-q)</code> تا <code>forecast * exp(q)</code>. با <code>q = 0.3</code> و پیش‌بینی 30، بازه <code>[22.2, 40.5]</code> است.</p>
+<p><strong>چطور؟</strong> با 84 خطای مرتب‌شده و سطح 0.8، کد ردیف <code>ceil(85 * 0.8) = 68</code> را برمی‌دارد و آن را <code>q</code> می‌نامد (چرا 85 و نه 84، در پاراگراف بعد توضیح داده می‌شود). بازه می‌شود <code>forecast * exp(-q)</code> تا <code>forecast * exp(q)</code>. با <code>q = 0.3</code> و پیش‌بینی 30، بازه <code>[22.2, 40.5]</code> است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> با <code>q = 0.3</code> و پیش‌بینی 20، بازه چیست؟</p>
@@ -1252,6 +1255,7 @@ conformal_recent coverage in Dec-Feb: 0.750  (n=180),  other months: 0.835  (n=5
 <li>پوشش با <strong>فصل</strong> هم یکنواخت نیست: <code>conformal_recent</code> در دسامبر تا فوریه (تقریباً از دهم آذر تا نهم اسفند) فقط 0.750 پوشش داده و در بقیه‌ی ماه‌ها 0.835. احتمالاً چون زمستان نوسان بیشتری دارد و فرض exchangeability برقرار نیست. «پوشش میانگین 0.81» دو واقعیت متفاوت را در هم ریخته است.</li>
 </ul>
 </div>
+<p><img src="figures/ch05_interval_coverage.png" alt="پوشش واقعی و عرض میانگین چهار روش بازه‌ی 80 درصدی؛ conformal نزدیک 80 درصد است" loading="lazy"></p>
 <p><a id="enbpi"></a></p>
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s07-distributions" target="_blank" rel="noopener">توزیع: شکلِ داده</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="mapie-و-enbpi">MAPIE و EnbPI</h3>
@@ -1702,7 +1706,7 @@ yearly harmonics = 4:  WAPE = 0.266
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

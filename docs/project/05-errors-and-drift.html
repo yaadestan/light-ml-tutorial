@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="project/05-errors-and-drift.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -83,8 +83,8 @@
 <ul>
 <li><strong>تحلیل خطا (<a href="../12-glossary.html#term-error-analysis" class="term">error analysis</a>):</strong> خطاهای مدل را فهرست می‌کنیم، به دسته‌های معنادار تقسیم می‌کنیم و برای هر دسته نرخ خطا را جدا اندازه می‌گیریم. اینجا دو نوع خطا داریم:
 <ul>
-<li><em>missed complaint</em>: شکایتی که مدل نگرفت. همان <a href="../12-glossary.html#term-false-positive" class="term">false negative</a> است.</li>
-<li><em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em>: نظری که مدل منفی اعلام کرد ولی برچسبش مثبت است. همان false positive است.</li>
+<li><em>missed complaint</em>: شکایتی که مدل نگرفت (برچسب واقعی «شکایت» است ولی مدل آن را نفرستاد). همان <a href="../12-glossary.html#term-false-positive" class="term">false negative</a> است.</li>
+<li><em><a href="../12-glossary.html#term-false-alarm" class="term">false alarm</a></em>: نظری که مدل «شکایت» حساب کرد و فرستاد، ولی برچسب واقعی‌اش «مثبت و بی‌خطر» است. همان false positive است. در این فصل «مثبت» یعنی نظر راضی‌کننده و «منفی» یعنی شکایت.</li>
 </ul>
 </li>
 <li><strong>کلمه‌ی نفی (negator):</strong> کلماتی مثل «نبود»، «نمی»، «بدون». «سرد بود» منفی است ولی «سرد نبود» مثبت. مدل‌های مبتنی بر شمارش کلمه با نفی مشکل دارند.</li>
@@ -103,7 +103,7 @@
 <li>فرمول: برای هر سطل، <code>r</code> سهم داده‌ها در دوره‌ی مرجع و <code>c</code> سهم آن در دوره‌ی تازه است. PSI مجموع <code>(c - r) × ln(c / r)</code> روی همه‌ی سطل‌هاست (<code>ln</code> لگاریتم طبیعی است).</li>
 <li>چرا این فرمول؟ دو خاصیت دارد: اول اینکه <code>c - r</code> و <code>ln(c / r)</code> همیشه هم‌علامت‌اند (اگر سهم زیاد شده هر دو مثبت و اگر کم شده هر دو منفی‌اند، چون لگاریتمِ عدد کمتر از 1 منفی است)، پس حاصل‌ضربشان همیشه مثبت است و تغییرات سطل‌ها همدیگر را خنثی نمی‌کنند. دوم اینکه وقتی یک سطل خیلی خالی یا خیلی پر شود، لگاریتم جریمه‌اش را خیلی بیشتر از یک اختلاف ساده بالا می‌برد. اگر هیچ سهمی عوض نشده باشد، PSI صفر است.</li>
 <li>مثال عددی با دو سطل: سهم‌های مرجع <code>0.5</code> و <code>0.5</code> بوده‌اند و حالا <code>0.8</code> و <code>0.2</code> شده‌اند. سطل اول <code>0.3 × ln(1.6) ≈ 0.141</code> اضافه می‌کند و سطل دوم <code>-0.3 × ln(0.4) ≈ 0.275</code>. مجموع حدود 0.416 است، یعنی تغییر بزرگ.</li>
-<li>در کد ما سطل‌ها از دهک‌های دوره‌ی مرجع ساخته می‌شوند: مرزها طوری‌اند که در دوره‌ی مرجع هر سطل دقیقاً 10٪ داده داشته باشد.</li>
+<li>در کد ما سطل‌ها از دهک‌های دوره‌ی مرجع ساخته می‌شوند (دهک یعنی مرزهایی که داده‌ی مرتب‌شده را به 10 بخش هم‌اندازه تقسیم می‌کنند): مرزها طوری‌اند که در دوره‌ی مرجع هر سطل دقیقاً 10٪ داده داشته باشد.</li>
 <li>قاعده‌ی تجربی: زیر 0.1 پایدار، 0.1 تا 0.25 هشدار، بالای 0.25 تغییر بزرگ.</li>
 </ul>
 </li>
@@ -248,14 +248,15 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <ul>
 <li><code>T = 0.43</code> همان threshold بهترین F1 در چالش 3 است، نه threshold هزینه‌ی چالش 4 (0.14). اینجا فقط می‌خواهیم نوع خطاها را ببینیم و با عددهای F1 چالش 3 (0.861) مقایسه کنیم. با 0.14 شکایت‌های از دست‌رفته کمتر و false alarmها بیشتر می‌شدند، پس اعداد جدول زیر با آن threshold فرق می‌کنند.</li>
 <li><code>va.rating != 6</code> نظرهای با امتیاز مبهم 6 را کنار می‌گذارد (<a href="02-labels-and-leakage.html">چالش 2</a>). به همین دلیل در <code>rating</code> فقط 2، 4، 8 و 10 می‌بینیم (2 و 4: منفی؛ 8 و 10: مثبت).</li>
+<li>ستون <code>y</code> برچسب واقعی است (1 یعنی شکایت، 0 یعنی مثبت) و <code>pred</code> تصمیم مدل (1 یعنی فرستاده شد). <code>p</code> احتمالی است که مدل برای شکایت‌بودن داده و <code>pred</code> از مقایسه‌ی <code>p</code> با <code>T</code> می‌آید.</li>
 <li>هر دسته با یک <strong><a href="../12-glossary.html#term-regex" class="term">regex</a></strong> (الگوی جست‌وجو در متن) تعریف شده است.
 <ul>
 <li><code>|</code> یعنی «یا». پس <code>r&quot;<bdi>ولی</bdi>|<bdi>اما</bdi>&quot;</code> نظرهایی را می‌گیرد که «ولی» یا «اما» دارند.</li>
-<li><code>\b</code> مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود. برای «دیر» هم <code>\b<bdi>دیر</bdi>\b</code> گذاشتیم؛ بدون آن «مدیر»، «مدیریت» و «دیروز» هم «درباره‌ی ارسال» حساب می‌شدند (همان درسی که تمرین 1 چالش 3 نشان داد).</li>
+<li><code>\b</code> مرز کلمه است تا مثلاً «نه» در وسط یک کلمه‌ی دیگر پیدا نشود. برای «دیر» هم <code>\b<bdi>دیر</bdi>\b</code> گذاشتیم: <code>\b</code> اول جلوی «مدیر» و «مدیریت» را می‌گیرد (که «دیر» در وسطشان است) و <code>\b</code> آخر جلوی «دیروز» را. بدون آن‌ها این کلمه‌ها هم «درباره‌ی ارسال» حساب می‌شدند (همان درسی که تمرین 1 چالش 3 نشان داد).</li>
 <li>حرف <code>r</code> قبل از رشته یعنی بک‌اسلش‌ها همان‌طور که هستند به regex برسند.</li>
 </ul>
 </li>
-<li><code>lambda d: ...</code> تابع کوتاه بی‌نام است: <code>fn_rate(s)</code> نسبت شکایت‌های واقعی (<code>y == 1</code>) را حساب می‌کند که مدل نفرستاد.</li>
+<li><code>lambda d: ...</code> تابع کوتاه بی‌نام است: <code>fn_rate(s)</code> نسبت شکایت‌های واقعی (<code>y == 1</code>) را حساب می‌کند که مدل نفرستاد (<code>pred == 0</code>)، و <code>fp_rate(s)</code> نسبت نظرهای مثبت (<code>y == 0</code>) را که مدل اشتباهاً فرستاد (<code>pred == 1</code>).</li>
 <li>در <code>{'(0, 10]': 0.845, ...}</code> نماد <code>(0, 10]</code> یعنی «بیشتر از 0 و حداکثر 10 نویسه». این بازه‌ها را <code>pd.cut</code> از روی طول متن می‌سازد و <code>groupby</code> برای هر بازه جدا F1 را حساب می‌کند.</li>
 <li><code>fp.sample(10, random_state=...)</code> ده false alarm تصادفی (ولی تکرارپذیر) برمی‌دارد و <code>itertuples()</code> آن‌ها را ردیف‌به‌ردیف برای چاپ می‌دهد.</li>
 <li><code>plib.psi</code> همان فرمول بالاست: مرزهای سطل‌ها از دهک‌های امتیازهای مرجع می‌آیند، و سهم‌های خیلی کوچک را برای اینکه <code>ln</code> صفر نشود به 0.0001 می‌رسانیم (<code>eps</code> در <code>plib.py</code>).</li>
@@ -326,9 +327,9 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <h3 id="1-کدام-نوع-نظر-سختتر-است">1. کدام نوع نظر سخت‌تر است؟</h3>
 <blockquote>
 <p><strong>یادآوری: confusion matrix و نرخ خطا در این فصل</strong></p>
-<p><strong>چیست؟</strong> هر پیش‌بینی یکی از چهار حالت است: شکایت را گرفتیم (TP)، شکایت را گم کردیم (FN یا missed)، نظر بی‌خطر را اشتباهاً فرستادیم (FP یا false alarm)، نظر بی‌خطر را درست نفرستادیم (TN). این چهار شمارش «ماتریس درهم‌ریختگی» را می‌سازند. نرخ missed یعنی چه سهمی از شکایت‌های واقعی گم شد. نرخ false alarm یعنی چه سهمی از نظرهای واقعاً مثبت اشتباهاً فرستاده شد.</p>
+<p><strong>چیست؟</strong> هر پیش‌بینی یکی از چهار حالت است: شکایت را گرفتیم (TP)، شکایت را گم کردیم (FN یا missed)، نظر بی‌خطر را اشتباهاً فرستادیم (FP یا false alarm)، نظر بی‌خطر را درست نفرستادیم (TN). این چهار شمارش «ماتریس درهم‌ریختگی» را می‌سازند. نرخ missed یعنی چه سهمی از شکایت‌های واقعی گم شد. نرخ false alarm یعنی چه سهمی از نظرهای بی‌خطر (واقعاً مثبت) اشتباهاً فرستاده شد. recall یعنی چه سهمی از شکایت‌های واقعی را گرفتیم، پس missed و recall مکمل‌اند.</p>
 <p><strong>چرا اینجا؟</strong> یک عدد کلی مثل F1 برابر 0.861 نمی‌گوید خطا کجاست. اگر نرخ‌ها را جدا برای هر نوع نظر حساب کنیم، می‌بینیم مدل در کدام دسته ضعیف است و چه چیزی را باید بهتر کنیم.</p>
-<p><strong>چطور؟</strong> در کد برای هر دسته (کلمه‌ی نفی، کلمه‌ی تضاد و ...) همین دو نرخ را جدا حساب می‌کنیم. روی کل test نرخ missed برابر 0.124 است. این همان <code>1 - recall</code> است، چون recall برابر 0.876 بود. نرخ false alarm برابر 0.039 است و همان precision نیست. مثال: در دسته‌ی کلمه‌ی تضاد نرخ missed برابر 0.221 است، یعنی از هر 100 شکایتِ دارای «ولی» یا «اما» حدود 22 تا گم می‌شود، تقریباً 1.8 برابر میانگین. محاسبه: <code>0.221 / 0.124</code> حدود 1.8. دام رایج: نرخ false alarm را با «سهم هشدارهای اشتباه از همه‌ی هشدارها» اشتباه می‌گیرند. مخرج اولی نظرهای واقعاً مثبت است و مخرج دومی نظرهای فرستاده‌شده.</p>
+<p><strong>چطور؟</strong> در کد برای هر دسته (کلمه‌ی نفی، کلمه‌ی تضاد و ...) همین دو نرخ را جدا حساب می‌کنیم. روی کل test نرخ missed برابر 0.124 است. این همان <code>1 - recall</code> است، چون recall برابر 0.876 بود. نرخ false alarm برابر 0.039 است، یعنی از هر 1000 نظر بی‌خطر حدود 39 تا اشتباهاً فرستاده می‌شود. مثال: در دسته‌ی کلمه‌ی تضاد نرخ missed برابر 0.221 است، یعنی از هر 100 شکایتِ دارای «ولی» یا «اما» حدود 22 تا گم می‌شود، تقریباً 1.8 برابر میانگین. محاسبه: <code>0.221 / 0.124</code> حدود 1.8. دام رایج: نرخ false alarm را با «سهم هشدارهای اشتباه از همه‌ی هشدارها» (یعنی <code>1 - precision</code>) اشتباه می‌گیرند. این دو عدد فرق دارند، چون مخرج اولی همه‌ی نظرهای بی‌خطر است و مخرج دومی فقط نظرهای فرستاده‌شده.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#confusion-matrix">فصل 1، ماتریس درهم‌ریختگی</a> و <a href="../01-stats-ml-fundamentals.html#precision-recall">precision و recall</a></p>
 <p><strong>خودآزمایی:</strong> اگر recall برابر 0.90 باشد، نرخ missed چقدر است؟</p>
 <details>
@@ -442,9 +443,9 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <h3 id="4-آیا-زمان-مدل-را-خراب-میکند">4. آیا زمان مدل را خراب می‌کند؟</h3>
 <blockquote>
 <p><strong>یادآوری: توزیع، دهک و OOV در مانیتورینگ این فصل</strong></p>
-<p><strong>چیست؟</strong> توزیع یعنی مقدارها چطور پخش شده‌اند. اگر مقدارها را از کوچک به بزرگ مرتب کنیم و به 10 بخش هم‌اندازه ببریم، مرزها «دهک»‌ها (صدک‌های 10، 20، ...) هستند. هر بخش 10٪ داده دارد. واژگان یعنی کلمه‌هایی که مدل در آموزش دیده است. OOV سهم کلمه‌های تازه‌ای است که در واژگان نبودند.</p>
+<p><strong>چیست؟</strong> توزیع یعنی مقدارها چطور پخش شده‌اند. اگر مقدارها را از کوچک به بزرگ مرتب کنیم و به 10 بخش هم‌اندازه ببریم، مرزها «دهک»‌ها هستند. (صدک 10 مقداری است که 10٪ داده‌ها از آن کوچک‌ترند، صدک 20 مقداری است که 20٪ از آن کوچک‌ترند و همین‌طور تا آخر.) هر بخش 10٪ داده دارد. واژگان یعنی کلمه‌هایی که مدل در آموزش دیده است. OOV سهم کلمه‌های تازه‌ای است که در واژگان نبودند.</p>
 <p><strong>چرا اینجا؟</strong> مدل را یک بار آموزش می‌دهیم ولی نظرها هر ماه تازه می‌آیند. اگر شکل توزیع امتیازها یا کلمه‌ها عوض شود، شاید مدل دیگر مثل روز آموزش کار نکند. برچسب‌ها دیر می‌رسند، ولی امتیاز و کلمه‌ها همان لحظه در دسترس‌اند و می‌توان زود هشدار گرفت.</p>
-<p><strong>چطور؟</strong> مرزهای سطل‌ها را از دهک‌های امتیازهای validation سال 2023 ساختیم. در دوره‌ی مرجع هر سطل 10٪ نظر دارد. هر دوره‌ی تازه را در همین سطل‌ها می‌ریزیم و سهم‌ها را مقایسه می‌کنیم. اگر هیچ چیز عوض نشده باشد، سهم هر سطل باز هم نزدیک 10٪ است و PSI نزدیک صفر. در جدول مانیتورینگ PSI تا 2024H2 حداکثر 0.004 است و OOV نزدیک 0.01 می‌ماند، یعنی از هر 100 کلمه‌ی نظرهای تازه حدود 1 کلمه را مدل قبلاً ندیده. برای 2025H1 هم PSI برابر 0.037 است، کمتر از 0.1. دام: تعداد 1,046 نظر برای قضاوت قطعی کم است.</p>
+<p><strong>چطور؟</strong> مرزهای سطل‌ها را از دهک‌های امتیازهای validation سال 2023 ساختیم. در دوره‌ی مرجع هر سطل 10٪ نظر دارد. هر دوره‌ی تازه را در همین سطل‌ها می‌ریزیم و سهم‌ها را مقایسه می‌کنیم. اگر هیچ چیز عوض نشده باشد، سهم هر سطل باز هم نزدیک 10٪ است و PSI نزدیک صفر. در جدول مانیتورینگ زیر PSI تا 2024H2 حداکثر 0.004 است و OOV نزدیک 0.01 می‌ماند، یعنی از هر 100 کلمه‌ی نظرهای تازه حدود 1 کلمه را مدل قبلاً ندیده. برای 2025H1 هم PSI برابر 0.037 است، کمتر از 0.1. دام: تعداد 1,046 نظر برای قضاوت قطعی کم است.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a> و <a href="../01-stats-ml-fundamentals.html#distributions">توزیع‌ها و histogram</a></p>
 <p><strong>خودآزمایی:</strong> اگر در دوره‌ی تازه 30٪ نظرها در یک سطلی بیفتند که در مرجع 10٪ بود، این نشانه‌ی چیست؟</p>
 <details>
@@ -520,7 +521,7 @@ train_vocab = {w <span class="hljs-keyword">for</span> s <span class="hljs-keywo
 <li>OOV ثابت است (حدود 0.01).</li>
 <li>F1 بین 0.856 و 0.869 می‌ماند.</li>
 </ul>
-<p>تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است. میانگین امتیاز مدل هم دقیقاً آن را دنبال می‌کند.</p>
+<p>تنها نشانه‌ی ملایم، کاهش تدریجی سهم نظرهای منفی از 0.209 به 0.192 است. میانگین امتیاز مدل هم تقریباً همان را دنبال می‌کند (از 0.207 به 0.187).</p>
 <p>آخرین ردیف فقط 1,046 نظر دارد (ژانویه‌ی 2025، چون تا همان‌جا داده داریم). این عدد کم است. PSI برابر 0.037 هنوز زیر 0.1 است، و F1 برابر 0.832 با این تعداد نمونه تغییر معناداری نیست.</p>
 <p><strong>نتیجه‌ی مهم:</strong> <a href="../12-glossary.html#term-retrain" class="term">retrain</a> «چون شش ماه گذشته» لازم نیست. در <a href="07-promotion-and-monitoring.html">چالش 7</a> یک قاعده‌ی روشن برای تصمیم‌گیری می‌نویسیم و نشان می‌دهیم اگر drift واقعی رخ بدهد (مثلاً یک تغییر املای شبیه‌سازی‌شده)، هشدار چطور کار می‌کند.</p>
 <p><a id="sec-4"></a></p>
@@ -599,7 +600,7 @@ fp = te[(te.y == <span class="hljs-number">0</span>) &amp; (te.p &gt;= T)]
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=d88bb6c00c"></script>
+<script src="../assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

@@ -784,6 +784,176 @@ def ch09_shadow_deploy():
     svg("ch09_shadow_deploy.svg", 332, b, "معماری استقرار سایه‌ای (Shadow Deployment) برای آزمون ایمن مدل جدید")
 
 
+def ch00_ladder():
+    """Chapter 0: the decision ladder, five rungs from "no model" to "bigger model" (the table of section 2)."""
+    b = [text(W / 2, 32, "نردبان تصمیم: از پایین شروع کن، فقط با اندازه‌گیری بالا برو", 17.5, INK, "bold")]
+    rungs = [("1. بدون مدل (خط پایه‌ی ثابت)", "همیشه یک جواب ثابت: رایج‌ترین برچسب یا میانه", "فصل 1", "#f3f4f6", GREY),
+             ("2. قاعده‌ی دستی", "چند شرط ساده، مثلاً «افتضاح» یعنی منفی", "فصل صفر و 2", TEAL_BG, TEAL),
+             ("3. آمار مقاوم", "میانه، MAD و صدک‌ها؛ با چند عدد پرت خراب نمی‌شود", "فصل 4 و 7", TEAL_BG, TEAL),
+             ("4. مدل سبک", "مدل کوچک که از داده یاد می‌گیرد: مدل خطی، ETS", "فصل 2 و 5", "#eef2ff", "#4f46e5"),
+             ("5. مدل بزرگ‌تر", "gradient boosting، embedding، ترنسفورمر", "فصل 11", ORANGE_BG, ORANGE)]
+    bw, bh, gap = 420, 60, 14
+    y_top = 58
+    n = len(rungs)
+    for i, (t, sub, chap, fill, stroke) in enumerate(rungs):
+        # rung 1 is the lowest box; each higher rung steps to the left (RTL: forward)
+        y = y_top + (n - 1 - i) * (bh + gap)
+        x = 250 - 22 * i
+        b.append(box(x, y, bw, bh, t, sub, fill, stroke))
+        b.append(text(x - 14, y + bh / 2 + 5, chap, 13, GREY, anchor="end"))
+    # rising-cost arrow on the right
+    ya, yb = y_top + (n - 1) * (bh + gap) + bh, y_top
+    b.append(arrow(738, ya, 738, yb, ORANGE))
+    ym = (ya + yb) / 2
+    b.append(f'<g transform="rotate(-90 720 {ym})">' + text(720, ym, "پیچیدگی، هزینه و نگهداری بیشتر", 13, ORANGE, "bold") + "</g>")
+    y_end = y_top + n * (bh + gap)
+    b.append(text(W / 2, y_end + 8, "هر پله باید روی همان test و با همان معیار از پله‌ی پایینش بهتر باشد؛ وگرنه ساده‌تر برنده است.", 13, GREY))
+    svg("ch00_ladder.svg", y_end + 30, b, "نردبان تصمیم: پنج پله از بدون مدل تا مدل بزرگ‌تر")
+
+
+def ch04_eval_split():
+    """Chapter 4: the time split of the evaluation design (fit 43824 h, calibration 8760 h, test 26304 h) and the injected anomalies."""
+    fit_h, cal_h, test_h = 43824, 8760, 26304
+    assert [round(v / 8766) for v in (fit_h, cal_h, test_h)] == [5, 1, 3]  # 5, 1 and 3 years of hourly rows, as the chapter says
+    total = fit_h + cal_h + test_h
+    b = [text(W / 2, 32, "طراحی ارزیابی ناهنجاری: سه بخش به ترتیب زمان", 17.5, INK, "bold")]
+    x0, bw, y, h = 40, W - 80, 62, 84
+    right = x0 + bw
+    share = {"fit": 0.40, "calibration": 0.28, "test": 0.32}  # widths made roomy for the labels, not to scale
+    parts = [("fit", f"{fit_h} ساعت (5 سال)", "median و MAD هر سطل فقط از اینجا", TEAL_BG, TEAL, fit_h),
+             ("calibration", f"{cal_h} ساعت (1 سال)", "انتخاب آستانه", "#eef2ff", "#4f46e5", cal_h),
+             ("test", f"{test_h} ساعت (3 سال)", "امتیاز نهایی، دست‌نخورده", ORANGE_BG, ORANGE, test_h)]
+    seg = {}
+    for title, hrs, role, fill, stroke, v in parts:
+        w = bw * share[title]
+        seg[title] = (right - w, w)
+        b.append(f'<rect x="{right - w + 2}" y="{y}" width="{w - 4}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
+        b.append(text(right - w / 2, y + 26, title, 15, INK, "bold", ltr=True))
+        b.append(text(right - w / 2, y + 48, hrs, 12.5, INK))
+        b.append(text(right - w / 2, y + 68, role, 11.5, GREY))
+        right -= w
+    # injected anomalies: a few markers inside the test part, at least 72 hours apart (positions are illustrative)
+    tx, tw = seg["test"]
+    for f in (0.12, 0.31, 0.52, 0.7, 0.88):
+        px = tx + tw * f
+        b.append(f'<path d="M{px - 6},{y + h + 22} L{px + 6},{y + h + 22} L{px},{y + h + 6} z" fill="{ORANGE}"/>')
+    b.append(text(x0, y + h + 44, "تزریق: 40 ناهنجاری از هر نوع، دست‌کم 72 ساعت از هم دور", 12.5, ORANGE, "bold", anchor="start"))
+    b.append(text(x0, y + h + 64, "(جای مثلث‌ها و عرض بخش‌ها نمونه است، متناسب با ساعت نیست)", 11.5, GREY, anchor="start"))
+    ya = y + h + 96
+    b.append(f'<line x1="{x0 + bw}" y1="{ya}" x2="{x0 + 6}" y2="{ya}" stroke="{GREY}" stroke-width="1.8" marker-end="url(#ah)"/>')
+    b.append(text(x0 + bw, ya + 22, "گذشته", 13, GREY, anchor="end"))
+    b.append(text(x0, ya + 22, "آینده", 13, GREY, anchor="start"))
+    b.append(text(W / 2, ya + 22, "recall از ناهنجاری‌های تزریق‌شده، false alert از alertهای test دست‌نخورده", 13, GREY))
+    svg("ch04_eval_split.svg", ya + 46, b, "تقسیم زمانی fit و calibration و test و ناهنجاری‌های تزریق‌شده در test")
+
+
+def ch10_data_roles():
+    """Chapter 10: how the capstone data is cleaned and split, and which part fits the model, the calibrator, tau, and the report."""
+    # every count below is a number printed by the chapter's own run
+    tr_raw, tr_empty, tr_dup = 28602, 32, 393
+    te_raw, te_empty, te_leak = 2315, 1, 654
+    te_clean = te_raw - te_empty
+    tr_clean = tr_raw - tr_empty
+    tr_final = tr_clean - tr_dup
+    fit, val = 22576, 5601
+    assert tr_clean == 28570 and tr_final == 28177 and fit + val == tr_final and te_clean - te_leak == 1660 and te_clean == 2314
+    b = [text(W / 2, 32, "هر بخش داده چه نقشی دارد (فصل 10)", 18, INK, "bold")]
+    x, w, h, gap = 400, 330, 52, 22
+    steps = [("train خام", f"{tr_raw} نظر"),
+             ("بعد از حذف نظر خالی", f"{tr_clean} نظر"),
+             ("بعد از حذف تکراری‌ها", f"{tr_final} نظر")]
+    body, y_end = chain(x, 56, w, h, gap, steps)
+    b += body
+    ys = y_end + 36
+    # hash split into fit and val
+    b.append(arrow(x + w * 0.72, y_end, x + w * 0.72 - 10, ys - 2))
+    b.append(arrow(x + w * 0.28, y_end, x + w * 0.28 + 10, ys - 2))
+    b.append(box(x + w * 0.5 + 6, ys, 150, 62, "fit", f"{fit} نظر", TEAL_BG, TEAL))
+    b.append(box(x - 8, ys, 150, 62, "val", f"{val} نظر", "#eef2ff", "#4f46e5"))
+    b.append(text(x + w * 0.5 + 81, ys + 82, "آموزش مدل", 12.5, GREY))
+    b.append(text(x + w * 0.5 + 81, ys + 100, "انتخاب C با log-loss", 12.5, GREY))
+    # val halves
+    yh = ys + 130
+    cx = x + 67  # centre of the val box
+    b.append(arrow(cx, ys + 62, cx + 80, yh - 4))
+    b.append(arrow(cx, ys + 62, cx - 80, yh - 4))
+    b.append(box(cx + 5, yh, 150, 62, "نیمه‌ی A", "calibrator", "#eef2ff", "#4f46e5"))
+    b.append(box(cx - 155, yh, 150, 62, "نیمه‌ی B", "آستانه‌ی tau", ORANGE_BG, ORANGE))
+    b.append(text(cx, yh + 86, "calibrator و tau از یک داده نیستند", 12.5, GREY))
+    # test column on the left
+    lx, lw = 40, 290
+    b.append(box(lx, 56, lw, h, "test خام", f"{te_raw} نظر"))
+    b.append(arrow(lx + lw / 2, 56 + h, lx + lw / 2, 56 + h + gap - 2))
+    b.append(box(lx, 56 + h + gap, lw, h, f"حذف {te_leak} نظر مشترک با train", f"از {te_clean} نظر (پس از حذف {te_empty} نظر خالی)", ORANGE_BG, ORANGE))
+    b.append(arrow(lx + lw / 2, 56 + 2 * h + gap, lx + lw / 2, 56 + 2 * h + 2 * gap - 2))
+    b.append(box(lx, 56 + 2 * (h + gap), lw, h + 6, "benchmark منجمد", f"{te_clean - te_leak} نظر، فقط یک بار در گزارش نهایی", "#fff7e6", "#d97706"))
+    svg("ch10_data_roles.svg", yh + 118, b, "پاک‌سازی و تقسیم داده‌ی فصل 10 و نقش هر بخش: fit، val نیمه‌ی A و B، و test منجمد")
+
+
+def ch00a_groupby_join():
+    """Chapter 00a: groupby (split, summarize, glue) and join left vs inner, on the small tables of the chapter."""
+    import pandas as pd
+
+    orders = pd.DataFrame({"id": [1, 2, 3, 4, 5], "city": ["Tehran", "Tehran", "Shiraz", "Tehran", "Shiraz"], "amount": [100, 300, 50, 200, 150]})
+    g = orders.groupby("city").agg(n=("amount", "size"), median=("amount", "median"), total=("amount", "sum")).reset_index()
+    assert g.values.tolist() == [["Shiraz", 2, 100.0, 200], ["Tehran", 3, 200.0, 600]]  # the chapter's table
+    o2 = pd.DataFrame({"id": [1, 2, 3, 6], "city": ["Tehran", "Shiraz", "Tabriz", "Tehran"]})
+    reg = pd.DataFrame({"city": ["Tehran", "Shiraz"], "region": ["north", "south"]})
+    left, inner = o2.merge(reg, on="city", how="left"), o2.merge(reg, on="city", how="inner")
+    assert len(left) == 4 and left.region.isna().sum() == 1 and len(inner) == 3
+
+    b = [text(W / 2, 30, "groupby و join روی جدول‌های کوچک فصل", 18, INK, "bold")]
+    rh = 26
+
+    def table(xl, y, cols, rows, widths, fills=None, nan_cells=()):
+        """Draw a code-style table (columns left to right like pandas prints it); cell texts are LTR."""
+        out = []
+        for r, row in enumerate([cols] + rows):
+            x = xl
+            for c, val in enumerate(row):
+                wd = widths[c]
+                head = r == 0
+                fill = "#e5e7eb" if head else (fills[r - 1] if fills else "#ffffff")
+                if (r - 1, c) in nan_cells:
+                    fill = ORANGE_BG
+                out.append(f'<rect x="{x}" y="{y + r * rh}" width="{wd}" height="{rh}" fill="{fill}" stroke="{GREY}" stroke-width="1"/>')
+                out.append(text(x + wd / 2, y + r * rh + 18, str(val), 12.5, INK, "bold" if head else "normal", ltr=True))
+                x += wd
+        return out
+
+    # groupby: source on the right, result on the left
+    y1 = 70
+    b.append(text(605, y1 - 12, "جدول سفارش‌ها (orders)", 13.5, TEAL, "bold"))
+    fills = [TEAL_BG if c == "Tehran" else ORANGE_BG for c in orders.city]
+    b += table(490, y1, ["id", "city", "amount"], orders.values.tolist(), [50, 90, 90], fills)
+    b.append(arrow(478, y1 + 3 * rh, 438, y1 + 3 * rh, GREY))
+    b.append(text(458, y1 + 3 * rh - 12, "groupby", 12.5, GREY, "bold", ltr=True))
+    b.append(text(290, y1 - 12, "نتیجه: هر گروه یک ردیف", 13.5, TEAL, "bold"))
+    b += table(150, y1 + rh, ["city", "n", "median", "total"],
+               [[r[0], r[1], int(r[2]), r[3]] for r in g.values.tolist()], [80, 50, 80, 70], [ORANGE_BG, TEAL_BG])
+    b.append(text(290, y1 + 4 * rh + 24, "ردیف‌های 3 و 5 در گروه Shiraz", 12, GREY))
+    b.append(text(290, y1 + 4 * rh + 44, "ردیف‌های 1 و 2 و 4 در گروه Tehran", 12, GREY))
+    b.append(f'<line x1="40" y1="{y1 + 6 * rh + 8}" x2="{W - 40}" y2="{y1 + 6 * rh + 8}" stroke="#e5e7eb" stroke-width="1.4"/>')
+
+    # join: inputs on the right, the two results on the left
+    y2 = y1 + 6 * rh + 52
+    b.append(text(600, y2 - 14, "دو جدول ورودی: orders و regions", 13.5, TEAL, "bold"))
+    b += table(500, y2, ["id", "city"], o2.values.tolist(), [50, 100], [TEAL_BG, ORANGE_BG, "#f3f4f6", TEAL_BG])
+    b += table(500, y2 + 5 * rh + 20, ["city", "region"], reg.values.tolist(), [100, 90], [TEAL_BG, ORANGE_BG])
+    b.append(text(575, y2 + 5 * rh + 20 + 3 * rh + 18, "Tabriz در regions نیست", 12, GREY))
+    b.append(arrow(488, y2 + 2 * rh, 448, y2 + 2 * rh, GREY))
+    b.append(text(468, y2 + 2 * rh - 12, "merge", 12.5, GREY, "bold", ltr=True))
+    lrows = [[int(r.id), r.city, "NaN" if pd.isna(r.region) else r.region] for r in left.itertuples()]
+    b.append(text(290, y2 - 14, "left join: هر 4 سفارش می‌ماند", 13, TEAL, "bold"))
+    b += table(150, y2, ["id", "city", "region"], lrows, [50, 90, 90], [TEAL_BG, ORANGE_BG, "#f3f4f6", TEAL_BG], nan_cells={(2, 2)})
+    irows = [[int(r.id), r.city, r.region] for r in inner.itertuples()]
+    y3 = y2 + 5 * rh + 36
+    b.append(text(290, y3 - 10, "inner join: سفارش 3 بی‌صدا حذف می‌شود", 13, ORANGE, "bold"))
+    b += table(150, y3, ["id", "city", "region"], irows, [50, 90, 90], [TEAL_BG, ORANGE_BG, TEAL_BG])
+    b.append(text(W / 2, y3 + 4 * rh + 30, "تعداد ردیف‌ها بعد از join را بسنج: نتیجه‌ی left چهار ردیف است و نتیجه‌ی inner سه ردیف", 13, GREY))
+    svg("ch00a_groupby_join.svg", y3 + 4 * rh + 50, b, "groupby روی پنج سفارش و join از نوع left و inner روی دو جدول کوچک")
+
+
 if __name__ == "__main__":
     ch01_split()
     ch01_bayes_area()
@@ -805,3 +975,7 @@ if __name__ == "__main__":
     ch03_chaining_vs_average()
     p03_temporal_split()
     p06_export_architecture()
+    ch00_ladder()
+    ch04_eval_split()
+    ch10_data_roles()
+    ch00a_groupby_join()

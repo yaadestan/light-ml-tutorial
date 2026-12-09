@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="project/02-labels-and-leakage.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -101,7 +101,7 @@
 <li>اگر کلاس منفی کمیاب باشد، F1 به‌مراتب صادق‌تر از accuracy است. توضیح: <a href="../01-stats-ml-fundamentals.html#precision-recall">مبانی، precision و recall</a>.</li>
 </ul>
 </li>
-<li><strong>عدم توازن کلاس‌ها (class imbalance):</strong> وقتی یک کلاس خیلی کمیاب‌تر است. اینجا فقط حدود 18٪ نظرها منفی‌اند. مدلی که همیشه بگوید «مثبت» 82٪ accuracy می‌گیرد و هیچ کاری نکرده است.</li>
+<li><strong>عدم توازن کلاس‌ها (class imbalance):</strong> وقتی یک کلاس خیلی کمیاب‌تر است. اینجا فقط حدود 18٪ نظرها منفی‌اند. مدلی که همیشه بگوید «مثبت» (یعنی <code>y = 0</code>) 82٪ accuracy می‌گیرد و هیچ کاری نکرده است.</li>
 <li><strong>تکراری در تقسیم داده:</strong> اگر یک متن هم در <a href="../12-glossary.html#term-train-val-test" class="term">train</a> باشد هم در test، مدل فقط آن را به خاطر آورده و امتحان واقعی نشده.</li>
 <li><strong>تقسیم گروهی (group <a href="../12-glossary.html#term-split" class="term">split</a>):</strong> تقسیمی که ردیف‌های هم‌گروه را همیشه در یک سمت نگه می‌دارد. اینجا گروه همان متن است؛ با <a href="../12-glossary.html#term-hash" class="term">hash</a> متن تصمیم می‌گیریم هر ردیف به train برود یا test، پس متن یکسان هیچ‌وقت در هر دو سمت نمی‌افتد.</li>
 </ul>
@@ -502,7 +502,7 @@ rating
 <p><strong>چیست؟</strong> نشت داده یعنی مدل در آموزش چیزی را می‌بیند که در کار واقعی نخواهد داشت، یا چیزی که خودش پاسخ پنهان است. مثل امتحانی که برگه‌ی پاسخ کنار سؤال چاپ شده: نمره عالی می‌شود ولی چیزی یاد نگرفته‌ای.</p>
 <p><strong>یک مثال کوچک.</strong> فرض کن فقط ستاره را به مدل بدهیم. نظری با ستاره‌ی 2 را «منفی» و نظری با ستاره‌ی 10 را «مثبت» می‌گوید و تقریباً هیچ‌وقت اشتباه نمی‌کند، بدون اینکه کلمه‌ای بخواند.</p>
 <p><strong>چرا اینجا؟</strong> عدد F1 برابر 0.991 برای فهمیدن شکایت از روی متن فارسی باورنکردنی بود. اگر نشت را نشناسیم، همین عدد را به تیم پشتیبانی گزارش می‌دهیم و بعد از راه‌اندازی مدل خیلی بدتر عمل می‌کند.</p>
-<p><strong>چطور؟</strong> ستاره (<code>rating</code>) برچسب را تقریباً کامل می‌سازد: امتیاز 2 و 4 همیشه منفی‌اند و امتیاز 6 و 8 و 10 همیشه مثبت. مدلی که فقط ستاره را می‌بیند F1 برابر 0.991 می‌گیرد و مدل فقط‌متن 0.717. روش تشخیص: هر ویژگی را تنها به مدل بده. اگر یکی به‌تنهایی تقریباً کل نمره را ساخت، مشکوک شو. اشتباه رایج این است که نشت را فقط «تکرار داده» بدانیم؛ ستون ورودیِ مشتق‌شده از برچسب هم نشت است.</p>
+<p><strong>چطور؟</strong> ستاره (<code>rating</code>) برچسب را تقریباً کامل می‌سازد: امتیاز 2 و 4 همیشه منفی‌اند و امتیاز 6 و 8 و 10 همیشه مثبت. مدلی که فقط ستاره را می‌بیند F1 برابر 0.991 می‌گیرد و مدل فقط‌متن 0.717. روش تشخیص: هر ویژگی را تنها به مدل بده و نمره‌اش را ببین. اگر یکی به‌تنهایی تقریباً کل نمره را ساخت، مشکوک شو. اشتباه رایج این است که نشت را فقط «تکرار داده» بدانیم. ستونی که برچسب از روی آن ساخته شده (اینجا ستاره) هم نشت است، چون جواب را لو می‌دهد.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a></p>
 <p><strong>خودآزمایی:</strong> چرا ستاره در سرویس واقعی نمی‌تواند ورودی مدل باشد، حتی اگر در فایل آموزش باشد؟</p>
 <details>
@@ -561,7 +561,7 @@ rating
 <p><strong>چیست؟</strong> داده را دو قسمت می‌کنیم: train برای آموزش و test برای امتحان. امتحان فقط وقتی درست است که سؤال‌هایش را مدل قبلاً ندیده باشد. در تقسیم تصادفی هر ردیف شانسی به یکی از دو قسمت می‌رود. اگر یک متن در داده چند بار باشد، نسخه‌های آن ممکن است در هر دو قسمت بیفتند.</p>
 <p><strong>یک مثال کوچک.</strong> متن «عالی» ده‌ها هزار بار در فایل هست. اگر هزار نسخه‌اش در test بیفتد و هزاران نسخه در train، آن هزار پرسش امتحان بدون زحمت درست جواب داده می‌شوند.</p>
 <p><strong>چرا اینجا؟</strong> 25.8٪ ردیف‌های فایل خام تکراری بودند. اگر تقسیم تصادفی باشد، مدل بخشی از امتحان را «حفظ‌شده» می‌بیند و نمره خوش‌بین می‌شود. بدون این بررسی، نمی‌دانیم عدد test واقعاً توانایی مدل است یا حافظه‌اش.</p>
-<p><strong>چطور؟</strong> در کد، <code>bucket</code> عدد hash متن را بر 5 تقسیم می‌کند. چون hash یک متن همیشه یکی است، همه‌ی نسخه‌های آن متن یک سمت می‌مانند (تقسیم گروهی). در تقسیم تصادفی 28.0٪ از ردیف‌های test متنی داشتند که در train هم بود. accuracy روی آن‌ها 0.973 و روی متن‌های دیده‌نشده 0.874 بود. مثال عددی: از هر 100 ردیف test، حدود 28 ردیف را مدل قبلاً دیده است. تکراری‌ها اغلب نظرهای کوتاه و آسان‌اند، پس همه‌ی این فاصله حافظه نیست؛ F1 دو گروه تقریباً برابر بود (0.694 و 0.718). با تقسیم گروهی F1 از 0.717 به 0.710 رسید.</p>
+<p><strong>چطور؟</strong> در کد، <code>bucket</code> باقی‌مانده‌ی عدد hash متن را بر 5 حساب می‌کند و ردیف‌های با باقی‌مانده‌ی 0 را test می‌کند (حدود یک‌پنجم داده). چون hash یک متن همیشه یکی است، همه‌ی نسخه‌های آن متن یک سمت می‌مانند (تقسیم گروهی). در تقسیم تصادفی 28.0٪ از ردیف‌های test متنی داشتند که در train هم بود. accuracy روی آن‌ها 0.973 و روی متن‌های دیده‌نشده 0.874 بود. مثال عددی: از هر 100 ردیف test، حدود 28 ردیف را مدل قبلاً دیده است. تکراری‌ها احتمالاً نظرهای کوتاه و آسان‌اند (فرضیه، جدا اندازه نگرفتیم)، پس همه‌ی این فاصله حافظه نیست؛ F1 دو گروه تقریباً برابر بود (0.694 و 0.718). با تقسیم گروهی F1 از 0.717 به 0.710 رسید. یعنی اثر تکراری‌ها روی F1 اینجا کوچک بود، ولی اندازه‌گیری‌اش لازم بود.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a> و <a href="../01-stats-ml-fundamentals.html#overfitting">overfitting</a></p>
 <p><strong>خودآزمایی:</strong> اگر متنی 3 بار در داده باشد و تقسیم تصادفی دو نسخه را در train و یکی را در test بگذارد، مدل در test چه می‌بیند؟</p>
 <details>
@@ -580,7 +580,7 @@ rating
 <p><strong>یادآوری: precision، recall و F1 در این فصل</strong></p>
 <p><strong>چیست؟</strong> precision یعنی از نظرهایی که مدل «منفی» اعلام کرد، چند درصد واقعاً منفی بودند. recall یعنی از شکایت‌های واقعی، چند درصد را مدل پیدا کرد. F1 ترکیب این دو است و اگر یکی از آن‌ها خیلی پایین باشد، F1 هم پایین می‌شود. accuracy این تفاوت را نشان نمی‌دهد.</p>
 <p><strong>چرا اینجا؟</strong> فقط 18.4٪ نظرها منفی‌اند. مدلی که همیشه «مثبت» بگوید accuracy برابر 0.816 دارد ولی recall صفر. برای تیم پشتیبانی دو سؤال مهم است: چند شکایت را گم نکردیم (recall) و چند هشدار الکی نفرستادیم (precision). یک عدد accuracy به هیچ‌کدام جواب نمی‌دهد.</p>
-<p><strong>چطور؟</strong> با <code>class_weight=&quot;balanced&quot;</code> به خطا روی کلاس کمیاب وزن بیشتری می‌دهیم. recall از 0.681 به 0.922 می‌رود و precision از 0.741 به 0.579 می‌آید. معنایش: اگر مدل 100 نظر را به پشتیبانی بفرستد، حدود 58 تا واقعاً شکایت‌اند. و از هر 100 شکایت واقعی حدود 92 تا گرفته می‌شود. محاسبه‌ی F1 با عددهای جدید: <code>2 × 0.579 × 0.922 / (0.579 + 0.922)</code> تقریباً 0.711 می‌شود، یعنی تقریباً همان 0.710 قبلی. مدل باهوش‌تر نشده، فقط معامله جابه‌جا شده.</p>
+<p><strong>چطور؟</strong> با <code>class_weight=&quot;balanced&quot;</code> به خطا روی کلاس کمیاب (شکایت‌ها) وزن بیشتری می‌دهیم، یعنی مدل را مجبور می‌کنیم از دست‌دادن یک شکایت را جدی‌تر بگیرد. recall از 0.681 به 0.922 می‌رود و precision از 0.741 به 0.579 می‌آید. معنایش: اگر مدل 100 نظر را به پشتیبانی بفرستد، حدود 58 تا واقعاً شکایت‌اند. و از هر 100 شکایت واقعی حدود 92 تا گرفته می‌شود. محاسبه‌ی F1 با عددهای جدید: <code>2 × 0.579 × 0.922 / (0.579 + 0.922)</code> تقریباً 0.711 می‌شود، یعنی تقریباً همان 0.710 قبلی. مدل باهوش‌تر نشده، فقط معامله جابه‌جا شده.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision، recall و F1</a> و <a href="../01-stats-ml-fundamentals.html#confusion-matrix">confusion matrix</a></p>
 <p><strong>خودآزمایی:</strong> مدلی 10 نظر را «منفی» اعلام کرده و 8 تایش درست بوده و از 20 شکایت واقعی 8 تا را گرفته. precision و recall چقدر است؟</p>
 <details>
@@ -689,7 +689,7 @@ clean = pd.read_parquet(<span class="hljs-string">&quot;outputs/project/clean.pa
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=d88bb6c00c"></script>
+<script src="../assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

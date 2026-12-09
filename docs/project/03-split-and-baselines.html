@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="project/03-split-and-baselines.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -106,9 +106,9 @@
 <p><strong>چیست؟</strong> train بخشی از داده است که مدل از آن یاد می‌گیرد. validation بخشی است که با آن تصمیم‌ها را تنظیم می‌کنیم، مثل انتخاب threshold. test بخشی است که فقط یک بار، برای گزارش نهایی، به آن نگاه می‌کنیم. در تقسیم زمانی، train قدیمی‌ترین بخش و test جدیدترین بخش است.</p>
 <p><strong>یک مثال کوچک.</strong> سه بخش زمانی را مثل سه سال تحصیلی تصور کن. با تمرین‌های سال‌های قبل درس می‌خوانی (train)، با آزمون آزمایشی تنظیم می‌شوی (validation) و در امتحان نهایی سؤال‌های تازه می‌بینی (test).</p>
 <p><strong>چرا اینجا؟</strong> سرویس همیشه نظرهای آینده را می‌بیند، نه گذشته را. اگر ردیف‌ها را تصادفی تقسیم کنیم، مدل ممکن است نظرهای 2024 را در آموزش ببیند و روی 2020 امتحان شود، یعنی از آینده خبر داشته باشد. اگر تصمیم‌ها را روی test بگیریم، test هم دیگر امتحان بی‌طرف نیست، چون برایش بهینه‌سازی کرده‌ایم.</p>
-<p><strong>چطور؟</strong> همین چیدمان را اینجا ساختیم: train از 2020 تا 2022 (150,000 ردیف)، validation از 2023 (50,000 ردیف) و test از 2024 به بعد (60,000 ردیف). سهم نظر منفی در این سه بخش 0.215 و 0.181 و 0.174 است. یعنی نسبت شکایت‌ها با زمان کمی عوض شده است و همین نشان می‌دهد چرا امتحان باید در آینده باشد. در بخش 1 اندازه گرفتیم که در این داده تقسیم زمانی نتیجه را بدتر نکرد (F1 برابر 0.858)، ولی این یک مشاهده است، نه قانون.</p>
+<p><strong>چطور؟</strong> همین چیدمان را اینجا ساختیم: train از 2020 تا 2022 (150,000 ردیف)، validation از 2023 (50,000 ردیف) و test از 2024 به بعد (60,000 ردیف). سهم نظر منفی در این سه بخش 0.215 و 0.181 و 0.174 است. یعنی نسبت شکایت‌ها با زمان کمی عوض شده است. دلیل اصلی تقسیم زمانی این تغییر نیست؛ دلیلش این است که سرویس واقعی همیشه روی آینده کار می‌کند، پس امتحان هم باید همین شرایط را داشته باشد. در بخش «1. آیا نوع تقسیم نتیجه را عوض می‌کند؟» (پایین‌تر) اندازه گرفتیم که در این داده تقسیم زمانی نتیجه را بدتر نکرد (F1 برابر 0.858)، ولی این یک مشاهده است، نه قانون.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a> و <a href="../01-stats-ml-fundamentals.html#temporal-split">split زمانی</a></p>
-<p><strong>خودآزمایی:</strong> چرا threshold را روی validation انتخاب می‌کنیم و نه روی test؟</p>
+<p><strong>خودآزمایی:</strong> چرا threshold را روی validation انتخاب می‌کنیم و نه روی test؟ (راهنما: به «چرا اینجا؟» و به نقش test نگاه کن.)</p>
 <details>
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
@@ -334,7 +334,7 @@ rows with clear labels: val 43953, test 53074
 <p><strong>یادآوری: threshold در این فصل</strong></p>
 <p><strong>چیست؟</strong> مدل برای هر نظر یک احتمال بین 0 و 1 می‌دهد. threshold (آستانه) عددی است که تصمیم می‌گیرد: اگر احتمال از آن بیشتر شد، نظر را «منفی» اعلام می‌کنیم و برای پشتیبانی می‌فرستیم. نظری با احتمال 0.35 با آستانه‌ی 0.5 «مثبت» می‌ماند و با آستانه‌ی 0.3 «منفی» می‌شود.</p>
 <p><strong>چرا اینجا؟</strong> عدد 0.5 فقط یک عادت است و هیچ دلیلی ندارد برای کار ما بهترین باشد. هزینه‌ی از دست‌دادن یک شکایت و هزینه‌ی یک هشدار اشتباه یکی نیست. بدون انتخاب آگاهانه‌ی threshold، مدل خوب هم در نقطه‌ی بدی کار می‌کند. پایین‌تر آوردن آستانه recall را بالا می‌برد و هشدار اشتباه را زیاد می‌کند. بالاتر بردنش برعکس.</p>
-<p><strong>چطور؟</strong> تابع <code>best_threshold</code> روی validation آستانه‌ای را پیدا می‌کند که بیشترین F1 را بدهد. برای Naive Bayes شد 0.39 و برای <code>LogisticRegression</code> شد 0.43. در بخش 3 قاعده‌ای متفاوت هم گذاشتیم: کوچک‌ترین آستانه‌ای که precision را دست‌کم 0.85 نگه دارد، که 0.46 شد. چرا کوچک‌ترین؟ چون آستانه‌ی کمتر نظرهای بیشتری می‌فرستد و recall بالاتر می‌رود. همه‌ی این آستانه‌ها روی validation انتخاب شدند و فقط یک بار روی test امتحان شدند.</p>
+<p><strong>چطور؟</strong> تابع <code>best_threshold</code> روی validation آستانه‌ای را پیدا می‌کند که بیشترین F1 را بدهد. برای Naive Bayes شد 0.39 و برای <code>LogisticRegression</code> شد 0.43. در بخش 3 قاعده‌ای متفاوت هم گذاشتیم: کوچک‌ترین آستانه‌ای که precision را دست‌کم 0.85 نگه دارد، که 0.46 شد. چرا کوچک‌ترین؟ چون از میان آستانه‌هایی که precision را بالای 0.85 نگه می‌دارند، کمترینشان نظر بیشتری می‌فرستد و recall بالاتر می‌رود. همه‌ی این آستانه‌ها روی validation انتخاب شدند و فقط یک بار روی test امتحان شدند.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold و ROC-AUC</a></p>
 <p><strong>خودآزمایی:</strong> اگر آستانه را از 0.43 به 0.30 ببریم، به‌طور معمول recall و precision چه می‌شوند؟</p>
 <details>
@@ -386,7 +386,7 @@ rows with clear labels: val 43953, test 53074
 <p><strong>یادآوری: baseline و Naive Bayes در این فصل</strong></p>
 <p><strong>چیست؟</strong> baseline ساده‌ترین روشی است که بدون یادگیری ماشین یا با کمترین تلاش می‌شود نوشت. مدل ما فقط وقتی ارزش دارد که از baseline بهتر باشد. Naive Bayes برای هر کلمه می‌شمارد در نظرهای منفی چند بار آمده و در نظرهای مثبت چند بار، و این شواهد را کنار هم می‌گذارد. اسم «ساده‌لوح» از این است که فرض می‌کند کلمه‌ها از هم مستقل‌اند.</p>
 <p><strong>چرا اینجا؟</strong> اگر بگوییم «F1 مدل ما 0.861 است»، این عدد تنها معنایی ندارد. شاید یک روش ساده هم 0.83 بگیرد و مدل پیچیده ارزشش را نداشته باشد. اشتباه رایج: مقایسه‌ی مدل با «هیچ» به‌جای مقایسه با baseline.</p>
-<p><strong>چطور؟</strong> چهار ردیف جدول یک نردبان‌اند: «همیشه مثبت» 0.000، قاعده‌ی 16 کلیدواژه 0.575، Naive Bayes 0.826 و LogisticRegression 0.861. محاسبه‌ی فاصله: <code>0.861 - 0.826</code> برابر 0.035 است. یعنی فقط حدود 0.035 بالاتر از یک Naive Bayes بی‌تنظیم هستیم. قاعده‌ی کلیدواژه recall برابر 0.547 دارد، پس حدود نیمی از شکایت‌ها هیچ‌کدام از 16 کلمه را ندارند.</p>
+<p><strong>چطور؟</strong> چهار ردیف جدول یک نردبان‌اند: «همیشه مثبت» 0.000، قاعده‌ی 16 کلیدواژه 0.575، Naive Bayes 0.826 و LogisticRegression 0.861. محاسبه‌ی فاصله: <code>0.861 - 0.826</code> برابر 0.035 است. یعنی فقط حدود 0.035 بالاتر از یک Naive Bayes ساده هستیم. قاعده‌ی کلیدواژه recall برابر 0.547 دارد، پس حدود نیمی از شکایت‌ها هیچ‌کدام از 16 کلمه را ندارند.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a> و <a href="../01-stats-ml-fundamentals.html#bayes">Naive Bayes</a></p>
 <p><strong>خودآزمایی:</strong> چرا مقایسه‌ی «مدل ما در برابر همیشه مثبت» برای تصمیم‌گیری کافی نیست؟</p>
 <details>
@@ -399,7 +399,7 @@ rows with clear labels: val 43953, test 53074
 <p>چند نکته از جدول:</p>
 <ul>
 <li>قاعده‌ی کلیدواژه با 16 کلمه‌ی دست‌ساز فقط به F1 برابر 0.575 می‌رسد. <a href="../12-glossary.html#term-recall" class="term">recall</a> برابر 0.547 یعنی حدود نیمی از شکایت‌ها هیچ‌کدام از این 16 کلمه را ندارند.</li>
-<li>Naive Bayes که هیچ تنظیم خاصی ندارد، به 0.826 می‌رسد.</li>
+<li>Naive Bayes که جز آستانه‌اش (روی validation) هیچ تنظیم خاصی ندارد، به 0.826 می‌رسد.</li>
 <li>بنابراین baseline آماری واقعاً سخت است و <code>LogisticRegression</code> فقط حدود 0.035 بالاتر از آن است.</li>
 </ul>
 <p>یک پرسش طبیعی: در چالش 2 مدل فقط‌متن F1 برابر 0.717 داشت، حالا 0.861؟ مدل عوض نشده، <strong>سؤال</strong> عوض شده. فاصله‌ی 0.717 تا 0.861 از سه جا می‌آید:</p>
@@ -426,7 +426,7 @@ rows with clear labels: val 43953, test 53074
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
 <li><strong>انتخاب threshold روی test.</strong> اگر threshold را روی test تنظیم کنی، test دیگر test نیست.</li>
-<li><strong>مقایسه‌ی مدل با «هیچ»، نه با baseline.</strong> گفتن «مدل ما F1 برابر 0.86 دارد» بدون این‌که بدانیم یک Naive Bayes بی‌تنظیم 0.83 می‌گیرد، خوش‌بینی بی‌پایه است.</li>
+<li><strong>مقایسه‌ی مدل با «هیچ»، نه با baseline.</strong> گفتن «مدل ما F1 برابر 0.86 دارد» بدون این‌که بدانیم یک Naive Bayes ساده 0.83 می‌گیرد، خوش‌بینی بی‌پایه است.</li>
 <li><strong>تعمیم از یک نتیجه‌ی تقسیم.</strong> این‌که در این داده تقسیم زمانی تفاوتی نساخت، دلیل نمی‌شود که در داده‌ی دیگر هم نسازد. دوباره اندازه بگیر.</li>
 </ul>
 <p><a id="sec-6"></a></p>
@@ -532,7 +532,7 @@ best = []
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=d88bb6c00c"></script>
+<script src="../assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

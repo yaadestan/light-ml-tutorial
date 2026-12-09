@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="08-calibration.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -259,6 +259,7 @@ ECE = 0.4 * 0.075 + 0.3 * 0.167 + 0.3 * 0.200 = 0.030 + 0.050 + 0.060 = 0.140
 <p>(وزن هر سطل سهم نظرهای آن است: 4 از 10، 3 از 10 و 3 از 10.) در نمودار reliability این سه نقطه <code>(0.175, 0.25)</code>، <code>(0.5, 0.33)</code> و <code>(0.87, 0.67)</code> هستند. دو نقطه‌ی بالایی زیر خط 45 درجه‌اند: مدل در احتمال‌های متوسط و بالا <strong>بیش‌ازحد مطمئن</strong> است (می‌گوید 0.87 ولی فقط دو سوم واقعاً ناراضی‌اند). ECE برابر 0.14 یعنی احتمال‌های مدل به‌طور متوسط 14 واحد درصد با واقعیت فاصله دارند. اگر تیم محصول به این 0.87 تکیه کند، سود مورد انتظار را بیش از حد خوش‌بینانه حساب می‌کند.</p>
 </div>
 <p><img src="figures/ch08_handmade_reliability.png" alt="نمودار reliability ده نظر دست‌ساز: سه سطل کم و متوسط و زیاد در برابر خط قطری، که دو سطل بالایی زیر خط‌اند و ECE برابر 0.14 است" loading="lazy"></p>
+<p><img src="figures/ch08_calibration_bins_anim.svg" alt="ده نظر در سه سطل می‌افتند و میانگین پیش‌بینی هر سطل با سهم واقعی ناراضی‌ها مقایسه می‌شود؛ دو سطل بالا زیر خط قطری‌اند و ECE برابر 0.14 است" loading="lazy"></p>
 <div dir="rtl">
 <p>محدودیت: با فقط ده نظر هر عدد نویزی است و ECE به تعداد سطل‌ها حساس است (با 10 سطل جواب دیگری درمی‌آید). سطل‌های این مثال <strong>هم‌تعدادند</strong> (4 و 3 و 3 نظر)، چون با ده نظر سطل‌های هم‌عرض یا خالی می‌مانند یا یک نظر دارند. ولی تابع <code>ece()</code> در کد پایین ده سطل <strong>هم‌عرض</strong> می‌سازد (<code class="fa">0 تا 0.1</code>، <code class="fa">0.1 تا 0.2</code>، ...)، و جدول‌ها و نمودارهای reliability با <code>strategy=&quot;quantile&quot;</code> هم‌تعداد کشیده شده‌اند. پس ECE و جدول reliability یک تعریف سطل ندارند و عددهایشان را مستقیم با هم مقایسه نکن. در این فصل با ده‌ها هزار نظر کار می‌کنیم و به ECE به‌تنهایی تکیه نمی‌کنیم، بلکه آن را کنار Brier و جدول reliability می‌خوانیم.</p>
 <p><strong>ROC-AUC و PR-AUC.</strong> ROC-AUC را از شمردن جفت‌ها می‌شود حساب کرد: همه‌ی جفت‌های (ناراضی، راضی) را بساز و ببین در چند جفت نمره‌ی ناراضی بالاتر است (مساوی نیم‌امتیاز). اینجا 4 ناراضی و 6 راضی داریم، یعنی 24 جفت:</p>
@@ -314,16 +315,16 @@ isotonic         0.00  0.00  0.00  0.50  0.50  0.50  0.50  0.67  0.67  0.67   Br
 <p><strong>تقسیم زمانی، به سه بخش:</strong> مدل را روی 2021 و 2022 آموزش می‌دهیم، <a href="12-glossary.html#term-calibrator" class="term">calibrator</a> (نگاشت calibration) را روی 2023 می‌سازیم و فقط روی 2024 تا ژانویه‌ی 2025 گزارش می‌دهیم. چون آینده را باید با گذشته پیش‌بینی کنیم، تقسیم تصادفی غلط است (<a href="01-stats-ml-fundamentals.html#temporal-split">فصل 1</a>). برای سرعت، از هر بخش یک نمونه‌ی تصادفی با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت برمی‌داریم: 150,000 و 50,000 و 100,000 ردیف.</p>
 <blockquote>
 <p><strong>یادآوری: train، calibration، test و split زمانی در این فصل</strong></p>
-<p><strong>چیست؟</strong> داده را به سه بخش جدا می‌کنیم. مدل را روی بخش اول می‌سازیم. نگاشت calibration را روی بخش دوم می‌سازیم. نمره‌ی نهایی را فقط روی بخش سوم می‌گیریم. چون نظرها زمان دارند، بخش‌ها به ترتیب زمان‌اند.</p>
-<p><strong>چرا اینجا؟</strong> مدل روی داده‌ی آموزش معمولاً مطمئن‌تر از واقعیت است. اگر نگاشت را هم روی همان داده یاد بگیریم، به خوش‌بینی مدل عادت می‌کند و گزارش نهایی خوش‌بینانه می‌شود. تله‌ی رایج: تقسیم تصادفی. سهم نظرهای ناراضی در سال‌ها تغییر می‌کند (0.314 در 2019 و 0.162 در 2022)، و تقسیم تصادفی آینده را در آموزش می‌گذارد.</p>
-<p><strong>چطور؟</strong> train از 2021 تا 2022 با 150,000 ردیف (سهم ناراضی 0.181)، cal برای 2023 با 50,000 ردیف (0.183) و test از 2024 تا ژانویه‌ی 2025 با 100,000 ردیف (0.175). تکیه‌ی ما بر test است، چون مدل و نگاشت هیچ‌کدام آن را ندیده‌اند.</p>
+<p><strong>چیست؟</strong> داده را به سه بخش جدا می‌کنیم. مدل را روی بخش اول می‌سازیم. نگاشت calibration (قاعده‌ای که احتمال خام مدل را به احتمالی صادق‌تر تبدیل می‌کند) را روی بخش دوم می‌سازیم. نمره‌ی نهایی را فقط روی بخش سوم می‌گیریم. چون نظرها زمان دارند، بخش‌ها به ترتیب زمان‌اند.</p>
+<p><strong>چرا اینجا؟</strong> مدل روی داده‌ای که با آن آموزش دیده معمولاً مطمئن‌تر از واقعیت است (مثل دانش‌آموزی که سؤال‌های تمرین را حفظ کرده). اگر نگاشت را هم روی همان داده یاد بگیریم، به خوش‌بینی مدل عادت می‌کند و گزارش نهایی خوش‌بینانه می‌شود. تله‌ی رایج: تقسیم تصادفی. سهم نظرهای ناراضی در سال‌ها تغییر می‌کند (0.314 در 2019 و 0.162 در 2022)، و تقسیم تصادفی آینده را در آموزش می‌گذارد.</p>
+<p><strong>چطور؟</strong> همان سه بخش بالا، با شمارشان: train از 2021 تا 2022 با 150,000 ردیف (سهم ناراضی 0.181)، cal برای 2023 با 50,000 ردیف (0.183) و test از 2024 تا ژانویه‌ی 2025 با 100,000 ردیف (0.175). تکیه‌ی ما بر test است، چون مدل و نگاشت هیچ‌کدام آن را ندیده‌اند.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a> و <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a></p>
 <p><strong>خودآزمایی:</strong> چرا calibrator را روی 2023 می‌سازیم و نه روی همان 2021 و 2022 که مدل با آن‌ها آموزش دیده است؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
-<p>چون نگاشت باید روی داده‌ای یاد گرفته شود که مدل ندیده است. روی داده‌ی آموزش، مدل بیش از حد مطمئن است و نگاشت اشتباه یاد می‌گیرد. داده‌ی 2023 هم بعد از آموزش است، پس به ترتیب زمان هم درست است.</p>
+<p>چون نگاشت باید روی داده‌ای یاد گرفته شود که مدل ندیده است. روی داده‌ی آموزش، مدل ممکن است بیش از حد مطمئن باشد و نگاشت اشتباه یاد بگیرد. داده‌ی 2023 هم بعد از آموزش است، پس به ترتیب زمان هم درست است.</p>
 </div>
 </details>
 <p><strong><a href="12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> متن:</strong> <code class="fa">ي</code> و <code class="fa">ك</code> عربی را به <code class="fa">ی</code> و <code class="fa">ک</code> فارسی تبدیل می‌کنیم؛ <a href="12-glossary.html#term-zwnj" class="term">نیم‌فاصله</a> و علامت‌های جهت را به فاصله؛ و رقم‌های فارسی و عربی را به رقم‌های <a href="12-glossary.html#term-ascii" class="term">ASCII</a>. جزئیات و اثر اندازه‌گیری‌شده‌ی آن در <a href="02-text-classification.html">فصل 2</a> آمده است.</p>
@@ -596,9 +597,9 @@ saved figures/ch08_snapp_reliability.png
 <p>نمودار را این‌طور بخوان: هر نقطه یک سطل است؛ هرچه منحنی به خط چین «perfect» نزدیک‌تر باشد، مدل صادق‌تر است، و منحنی <strong>زیر</strong> خط یعنی مدل بیش‌ازحد ادعا می‌کند. در نمودار چپ، <code>logistic</code> و <code>logistic balanced + isotonic</code> روی خط‌اند و <code>logistic balanced raw</code> زیر آن؛ در نمودار راست سه روش calibration برای SVM تقریباً روی هم و نزدیک خط‌اند (یعنی هر سه کار می‌کنند).</p>
 <blockquote>
 <p><strong>یادآوری: baseline و accuracy در این فصل</strong></p>
-<p><strong>چیست؟</strong> baseline مدلی بسیار ساده برای مقایسه است. اینجا مدلی است که همیشه همان نرخ ناراضی‌های train، یعنی 0.181، را به‌عنوان احتمال می‌دهد. <strong>accuracy</strong> سهم پیش‌بینی‌های درست است.</p>
+<p><strong>چیست؟</strong> baseline مدلی بسیار ساده برای مقایسه است. اینجا مدلی است که برای هر نظر همان نرخ ناراضی‌های train، یعنی 0.181، را به‌عنوان احتمال می‌دهد. <strong>accuracy</strong> سهم پیش‌بینی‌های درست است. <strong>Brier</strong> میانگین مربعِ فاصله‌ی احتمال پیش‌بینی‌شده تا جواب واقعی (0 یا 1) است و هرچه کمتر باشد بهتر است.</p>
 <p><strong>چرا اینجا؟</strong> فقط حدود 17.5٪ نظرها ناراضی‌اند. مدلی که همیشه «راضی» بگوید روی test دقت <code>1 - 0.175 = 0.825</code> می‌گیرد و هیچ ناراضی‌ای را پیدا نمی‌کند. پس accuracy این‌جا فریبنده است و به baseline برای احتمال‌ها نیاز داریم. تله‌ی رایج: فکر کنیم 0.825 دقت یعنی مدل خوب است.</p>
-<p><strong>چطور؟</strong> Brier مدل ثابت را حساب می‌کنیم: <code>0.175 × (1 - 0.181)^2 + 0.825 × 0.181^2 ≈ 0.1174 + 0.0270 = 0.144</code>، و خروجی <code>0.1446</code> را چاپ کرده است. logistic معمولی <code>0.0669</code> می‌گیرد، یعنی کمتر از نصف خطای baseline (<code>0.0669 / 0.1446 ≈ 0.46</code>).</p>
+<p><strong>چطور؟</strong> Brier مدل ثابت را حساب می‌کنیم. 17.5٪ نظرها ناراضی‌اند (جواب 1، فاصله‌ی <code>1 - 0.181</code>) و 82.5٪ راضی (جواب 0، فاصله‌ی <code>0.181</code>): <code>0.175 × (1 - 0.181)^2 + 0.825 × 0.181^2 ≈ 0.1174 + 0.0270 = 0.144</code>. اسکریپت <code>0.1446</code> چاپ کرده است؛ تفاوت کوچک از گردکردن 0.175 است. logistic معمولی <code>0.0669</code> می‌گیرد، یعنی کمتر از نصف خطای baseline (<code>0.0669 / 0.1446 ≈ 0.46</code>).</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a> و <a href="01-stats-ml-fundamentals.html#accuracy">accuracy</a></p>
 <p><strong>خودآزمایی:</strong> مدلی که همیشه «راضی» می‌گوید دقت 0.825 دارد. چرا برای این فصل بی‌ارزش است؟</p>
 </blockquote>
@@ -640,6 +641,7 @@ saved figures/ch08_snapp_reliability.png
 </code></pre>
 <div dir="rtl">
 <p>پس آستانه‌ی بهینه‌ی <strong>نظری</strong> 0.125 است.</p>
+<p>هزینه‌ها را عوض کن. با <code>C_FN = 7</code> و <code>C_FP = 1</code> آستانه‌ی بهینه‌ی نمایش‌داده‌شده 0.13 است (همان 0.125 گردشده).</p>
 </div>
 <div class="lab" data-lab="cost-threshold"></div>
 <div dir="rtl">
@@ -987,7 +989,7 @@ raw forest, 5 quantile bins: mean_predicted -&gt; observed
 <p><strong>یادآوری: cross-validation در این فصل</strong></p>
 <p><strong>چیست؟</strong> به‌جای یک تقسیم، داده را به چند قسمت می‌شکنیم. هر بار یک قسمت را کنار می‌گذاریم و روی بقیه کار می‌کنیم، و در آخر نتیجه‌ها را با هم می‌بینیم. با <code>cv=5</code> این کار 5 بار انجام می‌شود.</p>
 <p><strong>چرا اینجا؟</strong> آستانه‌ی بهینه به داده‌ای که با آن می‌گردیم حساسیت دارد. اگر فقط یک تقسیم داشته باشیم، آستانه شاید فقط برای شانس همان تقسیم خوب باشد. تله‌ی رایج: فکر کنیم عدد هر تقسیم قطعی است.</p>
-<p><strong>چطور؟</strong> <code>TunedThresholdClassifierCV</code> با <code>cv=5</code> برای 200 آستانه‌ی کاندید سود را در fold‌ها می‌سنجد. حاصل 0.252 است و آستانه‌ی نظری <code>20 / (20 + 60) = 0.25</code> بود. سود روی test با آستانه‌ی پیدا‌شده 12,060 است و با آستانه‌ی پیش‌فرض 0.5 فقط 10,360.</p>
+<p><strong>چطور؟</strong> (داده‌ی Telco، با هزینه‌های ساختگی بالا.) <code>TunedThresholdClassifierCV</code> با <code>cv=5</code> روی train و cal، 200 آستانه‌ی کاندید را امتحان می‌کند. برای هر کاندید، سود را روی هر قسمتِ کنارگذاشته می‌سنجد و میانگین 5 نوبت را نگه می‌دارد. کاندیدی که بیشترین میانگین سود را داشته باشد برنده است: 0.252، نزدیک آستانه‌ی نظری <code>20 / (20 + 60) = 0.25</code>. سود روی test (به واحد ساختگی) با این آستانه 12,060 است و با آستانه‌ی پیش‌فرض 0.5 فقط 10,360.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1، cross-validation</a></p>
 <p><strong>خودآزمایی:</strong> چرا بعد از cross-validation هم سود نهایی را روی test جدا گزارش می‌کنیم؟</p>
 </blockquote>
@@ -1143,7 +1145,7 @@ trained on 2018-2019 (old)  (real unhappy share on test: 0.175)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

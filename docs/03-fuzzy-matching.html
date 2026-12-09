@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="03-fuzzy-matching.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -233,6 +233,7 @@ D      : شرکت ملی گاز ایران        (a DIFFERENT company)
 <p><strong>edit distance</strong> کمترین تعداد ویرایش‌های تک‌حرفی (حذف، درج یا جایگزینی یک حرف) است که یک رشته را به رشته‌ی دیگر تبدیل می‌کند. مثال کوچک: «تهران» و «طهران» فقط در حرف اول فرق دارند، پس یک جایگزینی («ت» به «ط») کافی است و فاصله 1 است. جدول زیر همین را حرف به حرف نشان می‌دهد.</p>
 </div>
 <p><img src="figures/ch03_edit_distance.svg" alt="جدول فاصله‌ی ویرایش بین «تهران» و «طهران» با نتیجه‌ی 1" loading="lazy"></p>
+<p><img src="figures/ch03_edit_distance_anim.svg" alt="فاصله‌ی ویرایش: جایگزینی یک حرف در «تهران» و «طهران»، سپس حذف یک حرف در «ایران» و «ایرن»؛ فاصله‌ی هر دو 1 است" loading="lazy"></p>
 <div dir="rtl">
 <p>روی مثال این بخش، فاصله‌ی هر نوشته از master این است. برای تبدیل فاصله به شباهت، آن را بر طول رشته‌ی بلندتر (اینجا 18) تقسیم و از 1 کم می‌کنیم:</p>
 </div>
@@ -274,7 +275,9 @@ t_master = common + &quot; ملی&quot;            (what master has extra)
 t_B      = common                     (B has nothing extra)
 
 ratio(common, t_B) = 100             -&gt; token_set(master, B) = 100
-token_set(master, D) = 87.5          (the words &quot;نفت&quot; and &quot;گاز&quot; differ, so no free 100)
+token_set(master, D) = 87.5          (the words &quot;نفت&quot; and &quot;گاز&quot; differ, so no free 100;
+                                      the best of the three comparisons is ratio(common, t_master) = 87.5,
+                                      with common = &quot;ایران شرکت ملی&quot;)
 </code></pre>
 <div dir="rtl">
 <p>دقیق‌تر: <code>token_set_ratio</code> سه مقایسه با <code>ratio</code> می‌کند، یعنی <code>(common, t_master)</code> و <code>(common, t_B)</code> و <code>(t_master, t_B)</code>، و <strong>بیشینه‌ی</strong> آن‌ها را برمی‌گرداند. چون نوشته‌ها اول به مجموعه تبدیل می‌شوند، کلمه‌ی تکراری فقط یک بار می‌ماند («نفت نفت ایران» همان «نفت ایران» است). همین بیشینه باعث می‌شود وقتی <code>common</code> با یکی از دو باقی‌مانده برابر باشد، امتیاز 100 شود.</p>
@@ -300,7 +303,7 @@ master vs D : 13 / 23 = 0.565
 <div dir="rtl">
 <p>دو چیز را ببین. اول، ترتیب کلمه‌ها (A) تقریباً به Jaccard آسیب نمی‌زند، چون تکه‌ها داخل کلمه‌اند. دوم، یک غلط تایپی در نام کوتاه («تهران») عدد را به 0.429 می‌رساند، چون کل تکه‌ها کم است و یک حرف سه تکه را خراب می‌کند. <strong>کاربرد واقعی:</strong> پیدا کردن سریع کاندیدها از میان میلیون‌ها نام (فقط جفت‌هایی که تکه‌ی مشترک دارند)؛ در بخش‌های بعدی به این <strong>blocking</strong> می‌گوییم. <strong>دام:</strong> تکه‌های رایج («شرکت») بخش بزرگی از اشتراک را می‌سازند و D را هم بالا می‌برند، که نقطه‌ی شروع ابزار بعدی است.</p>
 <h4 id="tf-idf-و-cosine-تکههای-کمیاب-مهمترند">TF-IDF و cosine: تکه‌های کمیاب مهم‌ترند</h4>
-<p>در D و master سه کلمه‌ی «شرکت» و «ملی» و «ایران» مشترک است و فقط «نفت» و «گاز» فرق دارد، ولی همه‌ی کلمه‌ها یک‌قدر مهم نیستند. مثل مقایسه‌ی دو نفر است: اگر هر دو اهل «تهران» باشند چیز خاصی نمی‌گوید، ولی اگر هر دو اهل یک روستای 50 نفری باشند نشانه‌ی قوی‌تری است که هم‌خانواده‌اند. اینجا هم «شرکت» در تقریباً هر نامی هست و چیزی نمی‌گوید، اما «نفت» یا «کاوه» هویت شرکت را مشخص می‌کند. <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به کلمه‌های کمیاب‌تر وزن بیشتری می‌دهد (لگاریتم <code>ln</code> فقط جلوی این را می‌گیرد که کلمه‌ی کمیاب وزن بیش‌ازحد نجومی بگیرد). مثال کوچک با چهار نام:</p>
+<p>در D و master سه کلمه‌ی «شرکت» و «ملی» و «ایران» مشترک است و فقط «نفت» و «گاز» فرق دارد، ولی همه‌ی کلمه‌ها یک‌قدر مهم نیستند. مثل مقایسه‌ی دو نفر است: اگر هر دو اهل «تهران» باشند چیز خاصی نمی‌گوید، ولی اگر هر دو اهل یک روستای 50 نفری باشند نشانه‌ی قوی‌تری است که هم‌خانواده‌اند. اینجا هم «شرکت» در تقریباً هر نامی هست و چیزی نمی‌گوید، اما «نفت» یا «کاوه» هویت شرکت را مشخص می‌کند. <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به کلمه‌های کمیاب‌تر وزن بیشتری می‌دهد (<code>ln</code> لگاریتم طبیعی است و فقط جلوی این را می‌گیرد که کلمه‌ی کمیاب وزن بیش‌ازحد بزرگ بگیرد). در فرمول زیر، <code>+1</code> داخل کسر جلوی تقسیم بر صفر را می‌گیرد و <code>+1</code> آخر وزن را همیشه مثبت نگه می‌دارد. مثال کوچک با چهار نام:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">names: 1 &quot;شرکت ملی نفت ایران&quot;   2 &quot;شرکت ملی گاز ایران&quot;
        3 &quot;شرکت بازرگانی کاوه&quot;   4 &quot;شرکت حمل و نقل البرز&quot;
@@ -328,7 +331,7 @@ cosine = dot / (||v1|| * ||v2||) = 5.565 / (3.039 * 3.039)    = 5.565 / 9.237 = 
 <div dir="rtl">
 <p>بدون وزن (هر کلمه 1) همین دو نام cosine برابر 0.75 دارند. وزن‌دهی آن را به 0.60 رساند، چون دو کلمه‌ای که فرق دارند (و کمیاب‌اند) حالا بیشتر دیده می‌شوند. نام 1 و نام 3 هم از 0.289 به 0.114 می‌رسد. <strong>کاربرد واقعی:</strong> تطبیق یک نام با فهرست master بزرگ؛ همین ابزار را در بخش‌های 4 و 6 به کار می‌بریم. <strong>دام:</strong> وزن‌ها به فهرستی که روی آن <code>fit</code> شده بستگی دارند (با فهرست دیگر، «شرکت» ممکن است کمیاب شود)، پس cosine را بین مدل‌هایی که روی فهرست‌های متفاوت fit شده‌اند مقایسه نکن.</p>
 <h4 id="jaro-و-jaro-winkler-مخصوص-نامهای-کوتاه">Jaro و Jaro-Winkler: مخصوص نام‌های کوتاه</h4>
-<p><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a></strong> می‌پرسد: «این دو نام چند حرف مشترکِ نزدیک به هم دارند، و چند بار دو حرف کنار هم جابه‌جا تایپ شده‌اند؟» فرمولش میانگین سه نسبت است: <code>(m/|a| + m/|b| + (m - t)/m) / 3</code> که <code>m</code> تعداد حرف‌های جفت‌شده و <code>t</code> تعداد جابه‌جایی‌هاست. دو حرف فقط وقتی جفت می‌شوند که برابر باشند و فاصله‌ی جایشان زیاد نباشد (کمتر یا مساوی <code>max(|a|, |b|) // 2 - 1</code>؛ مثلاً برای نام 5 حرفی یعنی حداکثر 1 خانه فاصله). اگر دو حرفِ مشترک در دو رشته جایشان برعکس شده باشد (مثلاً «تهران» و «تهارن» که <code class="fa">ر</code> و <code class="fa">ا</code> جابه‌جا شده‌اند)، یعنی 2 حرف از ترتیب افتاده‌اند که برابر <code>1</code> جابه‌جایی (<code>t = 2 / 2 = 1</code>) است. برای «شرکت» و «شرکتی» (که جابه‌جایی ندارد، <code>t = 0</code>):</p>
+<p><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a></strong> می‌پرسد: «این دو نام چند حرف مشترکِ نزدیک به هم دارند، و چند بار دو حرف کنار هم جابه‌جا تایپ شده‌اند؟» فرمولش میانگین سه نسبت است: <code>(m/|a| + m/|b| + (m - t)/m) / 3</code> که <code>m</code> تعداد حرف‌های جفت‌شده و <code>t</code> تعداد جابه‌جایی‌هاست. دو حرف فقط وقتی جفت می‌شوند که برابر باشند و فاصله‌ی جایشان زیاد نباشد (کمتر یا مساوی <code>max(|a|, |b|) // 2 - 1</code>؛ مثلاً برای نام 5 حرفی یعنی حداکثر 1 خانه فاصله). جابه‌جایی را این‌طور می‌شمارند: حرف‌های جفت‌شده را به ترتیب از هر رشته بیرون می‌کشند و می‌شمارند چند جا ترتیب فرق دارد، بعد آن را نصف می‌کنند. مثلاً در «تهران» و «تهارن» فقط <code class="fa">ر</code> و <code class="fa">ا</code> جایشان عوض شده است، پس 2 حرف از ترتیب افتاده‌اند و <code>t = 2 / 2 = 1</code> می‌شود. برای «شرکت» و «شرکتی» (که جابه‌جایی ندارد، <code>t = 0</code>):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">a = &quot;شرکت&quot; (4 letters)   b = &quot;شرکتی&quot; (5 letters)
 m = 4 matching letters, t = 0 swaps
@@ -543,7 +546,7 @@ F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
 <p>آزمایش را این‌طور می‌سازیم:</p>
 <ol>
 <li>از پیکره‌ی Arman همه‌ی نام‌ها (شخص، سازمان، مکان و ...) را بیرون می‌کشیم و تکراری‌ها را بعد از normalization یکی می‌کنیم. اگر دو نام فقط در «ي» و «ی» فرق داشته باشند، هر دو یک <strong><a href="12-glossary.html#term-entity" class="term">entity</a></strong> (یک موجودیت واحد در دنیای واقعی) هستند؛ این کار truth را دقیق نگه می‌دارد.</li>
-<li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا (مثلاً «شرکت کاوه» با یک غلط تایپی در dev و با غلط تایپی دیگر در test) هم در dev و هم در test می‌افتاد—مثل اینکه دو شکل مختلف از یک سؤال هم در تمرین باشد و هم در امتحان، که باعث می‌شود نمره‌ی test الکی بالا برود (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
+<li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا (مثلاً «شرکت کاوه» با یک غلط تایپی در dev و با غلط تایپی دیگر در test) هم در dev و هم در test می‌افتاد. این مثل آن است که دو شکل مختلف از یک سؤال هم در تمرین باشد و هم در امتحان، و باعث می‌شود نمره‌ی test الکی بالا برود (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
 <li>در هر نیمه، 1000 entity فهرست تمیز <strong>master</strong> را می‌سازند و هرکدام دو املای کثیف (<strong>query</strong>) دارند. 200 entity دیگر در فهرست <strong>نیستند</strong> و هرکدام یک query دارند. این‌ها «ناشناخته» هستند و نباید به هیچ اسمی وصل شوند. نیمه‌ی ناشناخته مهم است: سیستمی که هر چیزی را به نزدیک‌ترین اسم وصل کند، در عمل خطرناک است.</li>
 <li>املاهای کثیف را با چند عملگر تصادفی می‌سازیم. هر query حداقل یک عملگر دارد. <a href="12-glossary.html#term-seed" class="term"><code>seed</code></a> ثابت است، یعنی عدد اولیه‌ای که باعث می‌شود هر بار اجرا دقیقاً همان نویز ساخته شود.</li>
 </ol>
@@ -779,7 +782,7 @@ _CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">
 <p><strong>یادآوری: threshold و «ناشناخته» در این فصل</strong></p>
 <p><strong>چیست؟</strong> برای هر query بهترین master را پیدا می‌کنیم. threshold کم‌ترین امتیازی است که برای وصل‌کردن لازم است. زیر آن، query «ناشناخته» می‌ماند.</p>
 <p><strong>چرا اینجا؟</strong> در benchmark، 200 query از 2200 تا اصلاً در فهرست نیستند. بدون threshold، هر کدام به نزدیک‌ترین اسم وصل می‌شود و خطای FP می‌سازد.</p>
-<p><strong>چطور؟</strong> <code>predicted_pairs(sim, threshold)</code> فقط جفت‌هایی را نگه می‌دارد که <code>score &gt;= threshold</code>. برای هر scorer، threshold روی dev با بیشترین F1 انتخاب می‌شود: برای <code>token_sort_ratio</code> روی متن normalize‌شده برابر 71 با dev-F1 برابر 0.962. با همین عدد روی test، 46 از 200 query ناشناخته (23 درصد) اشتباهاً وصل شد. بالا بردن threshold این عدد را کم می‌کند، ولی recall را هم پایین می‌آورد.</p>
+<p><strong>چطور؟</strong> <code>predicted_pairs(sim, threshold)</code> (کدش چند خط پایین‌تر است) فقط جفت‌هایی را نگه می‌دارد که <code>score &gt;= threshold</code>. برای هر scorer، threshold روی dev با بیشترین F1 انتخاب می‌شود: برای <code>token_sort_ratio</code> روی متن normalize‌شده برابر 71 با dev-F1 برابر 0.962. با همین عدد روی test، 46 از 200 query ناشناخته (23 درصد) اشتباهاً وصل شد. بالا بردن threshold این عدد را کم می‌کند، ولی recall را هم پایین می‌آورد.</p>
 <p><strong>دام:</strong> thresholdهای دو scorer را می‌شود با هم مقایسه کرد. نه، 71 برای <code>token_sort_ratio</code> و 17 برای cosine روی TF-IDF هرکدام فقط در مقیاس خودشان معنی دارند.</p>
 <p><strong>خودآزمایی:</strong> با افزایش threshold، precision و recall معمولاً چه می‌شوند؟</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold</a> و <a href="02-text-classification.html#threshold-abstain">فصل 2، threshold و abstain</a></p>
@@ -955,7 +958,7 @@ sim(1, 2) = 82.4      sim(2, 3) = 82.4      sim(1, 3) = 78.6      threshold = 82
 connected components: edges 1-2 and 2-3 pass 82  -&gt;  1, 2, 3 are ONE cluster (3 is wrongly glued to 1)
 
 average linkage:
-  step 1: merge the closest pair (1, 2), similarity 82.4 &gt;= 82
+  step 1: merge the closest pair (1, 2), similarity 82.4 &gt;= 82   (the pair (2, 3) is tied at 82.4; merging it first gives {2, 3} and {1}: a pair and a singleton either way)
   step 2: similarity of {1,2} to 3 = (sim(1,3) + sim(2,3)) / 2 = (78.6 + 82.4) / 2 = 80.5 &lt; 82  -&gt; stop
   result: {1, 2} and {3}
 </code></pre>
@@ -1191,7 +1194,7 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <ul>
 <li>مقایسه‌ی 1.2 میلیون جفت با <code>cdist</code> در چند ثانیه انجام شد. برای این اندازه‌ی داده blocking لازم نیست، ولی برای میلیون‌ها رکورد لازم می‌شود (بخش بعد). زمان‌ها روی ماشین تو فرق می‌کند.</li>
 <li>بهترین روش <strong>cosine روی TF-IDF char n-gram</strong> است: روی test، precision برابر 0.832، recall برابر 0.809 و F1 برابر 0.820. بعد از آن <code>token_set_ratio</code> (0.673)، <code>token_sort_ratio</code> (0.608) و <code>ratio</code> (0.547). یعنی در داده‌ی واقعی، رتبه‌ی روش‌ها با benchmark فارسی ما فرق دارد. یک نکته درباره‌ی نشت: <code>TfidfVectorizer</code> اینجا روی نام همه‌ی رکوردهای Abt و Buy <code>fit</code> می‌شود، یعنی کمیابی تکه‌ها از رکوردهای test هم می‌آید. این نشت برچسب نیست (هیچ جفت درستی دیده نمی‌شود) و در کاربرد واقعی هم کل جدول را داریم؛ فقط threshold را باید روی dev انتخاب کرد، که همین کار را می‌کنیم. در benchmark فارسی (<code>ch03_b</code>) هم vectorizer جدا برای dev و جدا برای test روی queryها و master همان بخش fit می‌شود.</li>
-<li><code>WRatio</code> اینجا بد عمل کرد (F1 برابر 0.278). توضیح احتمالی: بخشی از <code>WRatio</code> شبیه <code>partial_ratio</code> است و به نام‌های کوتاهی که داخل نام بلندتر می‌آیند امتیاز بالا می‌دهد، و محصولات هم‌برند به هم شبیه می‌شوند. این توضیح را آزمایش نکرده‌ایم.</li>
+<li><code>WRatio</code> اینجا بد عمل کرد (F1 برابر 0.278). علتش را اندازه گرفتیم: <strong>تساوی</strong>. وقتی یک نام دست‌کم 1.5 برابر بلندتر از دیگری است، <code>WRatio</code> حالت partial را به کار می‌برد. در این حالت کافی است یک کلمه، معمولاً نام برند، مشترک باشد تا امتیاز دقیقاً <code>100 × 0.95 × 0.9 = 85.5</code> شود. مثلاً «sony turntable pslx350h» با هر نام بلندی که «sony» دارد همین 85.5 را می‌گیرد. در 818 محصول از 1081 محصول Abt بالاترین امتیاز همین 85.5 است و به‌طور میانگین حدود 66 محصول Buy با هم مساوی‌اند. <code>argmax</code> از بین آن‌ها اولی را برمی‌دارد، که تقریباً تصادفی است. نتیجه: انتخاب اول <code>WRatio</code> فقط برای 21٪ محصولات درست است، در حالی که برای <code>token_set_ratio</code> این عدد 69٪ است. درس: اگر یک معیار به خیلی از نامزدها امتیاز یکسان بدهد، نمی‌تواند بهترین را جدا کند.</li>
 <li>recall هم نمی‌تواند دقیقاً 1 شود: 1097 جفت درست برای 1081 ردیف Abt داریم، پس بعضی ردیف‌های Abt با بیش از یک Buy جفت‌اند و روش «بهترین یک کاندید» نمی‌تواند همه را بگیرد.</li>
 </ul>
 </div>
@@ -1207,7 +1210,7 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <div dir="rtl">
 <p><strong>Blocking</strong> یک روش ارزان است که فقط جفت‌های «احتمالی» را نگه می‌دارد. مثلاً فقط جفت‌هایی که حداقل یک کلید مشترک دارند، مثل یک کد مدل یکسان. کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند. دو معیار برای کیفیت blocking داریم:</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم؛ نشان می‌دهد چند درصد از مقایسه‌ها را توانستیم حذف کنیم (مثلاً <code>0.99</code> یعنی 99٪ کار صرفه‌جویی شد).</li>
+<li><strong>reduction ratio</strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم؛ نشان می‌دهد چند درصد از مقایسه‌ها را توانستیم حذف کنیم (مثلاً <code>0.99</code> یعنی 99٪ کار صرفه‌جویی شد).</li>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
 </ul>
 <p>مثال با عدد: دو فهرست 100,000 تایی داریم و 10 میلیارد جفت ممکن. فرض کن blocking 2,000,000 جفت کاندید نگه می‌دارد و از 90,000 جفت درست، 87,300 تایش در کاندیدهاست:</p>
@@ -1676,7 +1679,7 @@ Exercise 3: Persian names
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

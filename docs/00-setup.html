@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="00-setup.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -291,6 +291,9 @@ export LIGHTML_OFFLINE=1   # bash, Git Bash, macOS, Linux
 </tbody>
 </table></div><p>(لازم نیست اسم‌های پله‌ی 3 تا 5 را الان بلد باشی؛ هر کدام در فصل خودش از صفر توضیح داده می‌شود.)</p>
 <p>هر پله باید <strong>از پله‌ی قبلی بهتر باشد، روی یک مجموعه‌ی آزمون مشترک (test set) و با یک معیار مشخص</strong>. اگر نبود، پله‌ی ساده‌تر برنده است؛ چون ساده‌تر یعنی کد کمتر، باگ کمتر و نگهداری ارزان‌تر. test set بخشی از داده است که فقط برای امتحان نهایی کنار می‌گذاریم و مدل هرگز آن را موقع یادگیری نمی‌بیند. در <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1</a> کامل‌تر توضیح داده شده است.</p>
+</div>
+<p><img src="figures/ch00_ladder.svg" alt="نردبان تصمیم: پنج پله از بدون مدل تا مدل بزرگ‌تر" loading="lazy"></p>
+<div dir="rtl">
 <h3 id="هزینهی-واقعی-ml-در-production">هزینه‌ی واقعی ML در production</h3>
 <p>یک مدل فقط یک فایل نیست. با خودش این مسئله‌ها را می‌آورد و برای هر کدام باید از قبل جوابی داشته باشی. مثال: فرض کن مدل نظرهای مشتری را دسته‌بندی می‌کند و سه ماه بعد مشتری‌ها شروع می‌کنند به نوشتن اصطلاح‌های تازه. چه کسی می‌فهمد دقت مدل افتاده است؟</p>
 <ul>
@@ -397,7 +400,7 @@ export LIGHTML_OFFLINE=1   # bash, Git Bash, macOS, Linux
 <li>اگر کلمه‌ای در یک کلاس هرگز نیامده باشد، تقسیم بر صفر پیش می‌آید. برای جلوگیری، به شمارش‌ها 1 اضافه می‌کنیم (smoothing).</li>
 <li>کلمه‌هایی که در کل کمتر از 5 نظر آمده‌اند را کنار می‌گذاریم، چون شمارششان قابل‌اعتماد نیست.</li>
 </ul>
-<p><strong>smoothing با عدد.</strong> فرض کن 100 نظر مثبت و 100 نظر منفی داریم. کلمه‌ی «عالی» در 60 نظر مثبت و 2 نظر منفی آمده، و کلمه‌ی «پیشنهاد» در 5 نظر مثبت و در هیچ نظر منفی نیامده. کد سهم‌ها را با <code class="fa">(شمارش + 1) / (تعداد نظرها + 2)</code> حساب می‌کند (در ریاضی <code>ln(a / b)</code> دقیقاً برابر است با <code>ln(a) - ln(b)</code>؛ در کد به شکل تفریق می‌نویسیم تا خواناتر باشد، و چون اینجا تعداد نظرهای مثبت و منفی هر دو 100 است، مخرج <code>100+2</code> ساده می‌شود):</p>
+<p><strong>smoothing با عدد.</strong> فرض کن 100 نظر مثبت و 100 نظر منفی داریم. کلمه‌ی «عالی» در 60 نظر مثبت و 2 نظر منفی آمده، و کلمه‌ی «پیشنهاد» در 5 نظر مثبت و در هیچ نظر منفی نیامده. کد سهم‌ها را با <code class="fa">(شمارش + 1) / (تعداد نظرها + 2)</code> حساب می‌کند. کد به‌جای <code>ln(a / b)</code> می‌نویسد <code>ln(a) - ln(b)</code>؛ این دو در ریاضی دقیقاً برابرند و فقط شکل تفریق خواناتر است. در این مثال تعداد نظرهای مثبت و منفی هر دو 100 است، پس مخرج هر دو سهم <code>100+2</code> است و در تقسیم ساده می‌شود:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">&quot;عالی&quot;    : ln( (60+1)/(100+2) ) - ln( (2+1)/(100+2) ) = ln(61/3) = 3.01
 &quot;پیشنهاد&quot; : ln( (5+1)/(100+2) )  - ln( (0+1)/(100+2) ) = ln(6/1)  = 1.79   &lt;- without &quot;+1&quot; this would divide by zero
@@ -429,7 +432,13 @@ share without it    : (40 + 1) / (100 + 2) = 41/102
 بد        &#x27; ب&#x27;, بد, &#x27;د &#x27;                            [0, 1, 1, 0, 1, 0, 0, 0]
 </code></pre>
 <div dir="rtl">
-<p>سه نکته: (1) خانه‌ها هیچ برچسبی ندارند؛ فقط یک تابع ثابت تعیین می‌کند هر تکه به کدام خانه برود، پس هر بار همان خانه. (2) دو متن مشابه («عالی» و «عالیه») چند خانه‌ی مشترک دارند و مدل خطی از همین شباهت استفاده می‌کند. (3) با 8 خانه، دو تکه‌ی مختلف ممکن است در یک خانه بیفتند (برخورد یا collision؛ اینجا در عالیه خانه‌ی 6 مقدار 2 گرفته). با 65536 خانه این اتفاق کم می‌افتد و اثرش بسیار کوچک است. کاربرد واقعی: لازم نیست فهرست همه‌ی تکه‌های دیده‌شده را نگه داری و ذخیره کنی؛ اندازه‌ی مدل از اول ثابت است. هزینه: دیگر نمی‌توانی از یک خانه به تکه‌ی اصلی‌اش برگردی، پس تفسیر وزن‌ها سخت‌تر از lexicon است. در کد اصلی <code>norm=&quot;l2&quot;</code> هم هست و شمارش‌های بالا را بر طول بردار تقسیم می‌کند؛ معنایش را پایین‌تر، کنار توضیح کد، با عدد می‌بینی.</p>
+<p>سه نکته از این جدول:</p>
+<ol>
+<li>خانه‌ها (خانه‌ی 0 تا 7) هیچ برچسبی ندارند. فقط یک تابع ثابت تعیین می‌کند هر تکه به کدام خانه برود، پس هر بار همان خانه.</li>
+<li>دو متن مشابه («عالی» و «عالیه») چند خانه‌ی مشترک دارند و مدل خطی از همین شباهت استفاده می‌کند.</li>
+<li>با 8 خانه، دو تکه‌ی مختلف ممکن است در یک خانه بیفتند. به این برخورد یا collision می‌گویند. اینجا در «عالیه» خانه‌ی 6 مقدار 2 گرفته. با 65536 خانه این اتفاق کم می‌افتد و اثرش بسیار کوچک است.</li>
+</ol>
+<p>سود واقعی: لازم نیست فهرست همه‌ی تکه‌های دیده‌شده را نگه داری و ذخیره کنی، و اندازه‌ی مدل از اول ثابت است. هزینه: از روی یک خانه نمی‌شود فهمید کدام تکه در آن افتاده، پس تفسیر وزن‌ها سخت‌تر از lexicon است. در کد اصلی <code>norm=&quot;l2&quot;</code> هم هست که شمارش‌های بالا را بر طول بردار تقسیم می‌کند؛ معنایش را پایین‌تر، کنار توضیح کد، با عدد می‌بینی.</p>
 <p>دو نکته‌ی ارزیابی همین ابتدا رعایت شده است (دلیلشان در <a href="01-stats-ml-fundamentals.html#leakage">فصل 1</a> می‌آید):</p>
 <ol>
 <li>اول فقط نظرهای منفی و مثبت نگه داشته می‌شوند و بعد متن‌های تکراری حذف می‌شوند. ترتیب مهم است: اگر اول تکراری‌ها حذف شوند، متنی که یک بار «خنثی» و یک بار «منفی» ثبت شده ممکن است فقط با نسخه‌ی خنثی بماند و بعد کاملاً از آزمایش گم شود.</li>
@@ -646,7 +655,7 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 </code></pre>
 <div dir="rtl">
 <p>همه‌ی کلمه‌های فهرست را در یک عبارت منظم (regex) می‌گذارد، طولانی‌ترین کلمه اول، و <code>findall</code> تکه‌های پیدا‌شده را بدون هم‌پوشانی برمی‌گرداند؛ <code>len</code> تعدادشان است. اگر ساده‌تر <code>sum(w in text for w in NEG_WORDS)</code> می‌نوشتیم، برای «بدتر» هم <code class="fa">بد</code> و هم <code class="fa">بدتر</code> درست از آب درمی‌آمد و یک کلمه دو بار شمرده می‌شد.</p>
-<p><strong>regex در پایتون و در JavaScript فرق دارد.</strong> <code>r&quot;...&quot;</code> رشته‌ی خام است، یعنی بک‌اسلش جزو الگو می‌ماند. <code>\s</code> فاصله‌ها را می‌گیرد (در پایتون 3 مثلاً NBSP هم، ولی نیم‌فاصله نه). <code>\w</code> در پایتون 3 روی رشته‌ها Unicode است: حرف‌ها و رقم‌های فارسی (<code class="fa">ع</code>، <code class="fa">۳</code>) و <code>_</code> را می‌گیرد، ولی نیم‌فاصله و علامت‌های حرکت مثل فتحه را نه، چون حرف نیستند. در JavaScript همان <code>\w</code> فقط <code>[A-Za-z0-9_]</code> است و حرف فارسی را نمی‌گیرد؛ آنجا باید <code>\p{L}</code> با پرچم <code>u</code> بنویسی. نتیجه: <code>[^\w\s]</code> در پایتون حرف‌های فارسی را نگه می‌دارد و <code>_</code> را هم، ولی نقطه، ویرگول و علامت‌های حرکت را حذف می‌کند (در JavaScript همه‌ی حرف‌های فارسی را حذف می‌کرد).</p>
+<p><strong>regex در پایتون و در JavaScript فرق دارد.</strong> (اگر با regex راحت نیستی، می‌توانی این پاراگراف را رد کنی؛ برای ادامه‌ی فصل لازم نیست.) <code>r&quot;...&quot;</code> رشته‌ی خام است، یعنی بک‌اسلش جزو الگو می‌ماند. <code>\s</code> فاصله‌ها را می‌گیرد (در پایتون 3 مثلاً NBSP هم، ولی نیم‌فاصله نه). <code>\w</code> در پایتون 3 روی رشته‌ها Unicode است: حرف‌ها و رقم‌های فارسی (<code class="fa">ع</code>، <code class="fa">۳</code>) و <code>_</code> را می‌گیرد، ولی نیم‌فاصله و علامت‌های حرکت مثل فتحه را نه، چون حرف نیستند. در JavaScript همان <code>\w</code> فقط <code>[A-Za-z0-9_]</code> است و حرف فارسی را نمی‌گیرد؛ آنجا باید <code>\p{L}</code> با پرچم <code>u</code> بنویسی. نتیجه: <code>[^\w\s]</code> در پایتون حرف‌های فارسی را نگه می‌دارد و <code>_</code> را هم، ولی نقطه، ویرگول و علامت‌های حرکت را حذف می‌کند (در JavaScript همه‌ی حرف‌های فارسی را حذف می‌کرد).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">HashingVectorizer(analyzer=<span class="hljs-string">&quot;char_wb&quot;</span>, ngram_range=(<span class="hljs-number">2</span>, <span class="hljs-number">4</span>), n_features=<span class="hljs-number">2</span>**<span class="hljs-number">16</span>, ...)
 </code></pre>
@@ -725,10 +734,10 @@ after l2: every 1 becomes 1 / 2.236 = 0.447     (new length: sqrt(5 * 0.447^2) =
 <li>یک rule با دوازده کلمه، در 168 بایت، به accuracy برابر 0.735 می‌رسد. برای یک هشدار اولیه شاید کافی باشد.</li>
 <li>آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و <strong>کاملاً خواناست</strong>. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: <code class="fa">پشیمونم</code>، <code class="fa">افتضاح</code> و <code class="fa">متاسفم</code> در طرف منفی، و <code class="fa">سپاسگزارم</code> و <code class="fa">راضیم</code> در طرف مثبت.</li>
 <li>مدل خطی با n-gramهای کاراکتری 0.871 می‌گیرد؛ یعنی حدود پنج امتیاز درصد (0.05) بهتر از lexicon. وزن‌هایش (65536 عدد، بعد از تبدیل به <a href="12-glossary.html#term-float32" class="term">float32</a>) حدود 256 کیلوبایت است و می‌شود آن را در یک فایل کنار سرویس گذاشت.</li>
-<li>این فاصله‌ها چقدر واقعی‌اند و چقدر شانسی؟ مثل پرتاب سکه است: حتی اگر سکه‌ای دقیقاً نصف‌نصف باشد، در 1662 پرتاب ممکن است 51.5٪ یا 48.5٪ شیر بیاید. به همین دلیل، با 1662 نظرِ test، نوسان تصادفیِ حدود <code>±1.7</code> درصد کاملاً طبیعی است (فرمول دقیقش را در <a href="01-stats-ml-fundamentals.html#distributions">فصل 1</a> و <a href="07-quantile-suggestions.html">فصل 7</a> می‌بینیم). پس فاصله‌های 5 تا 9 درصدی بین این سه روش کاملاً واقعی‌اند، نه شانس؛ ولی فاصله‌ی زیر 1 تا 2 درصد را جدی نگیر.</li>
+<li>این فاصله‌ها چقدر واقعی‌اند و چقدر شانسی؟ مثل پرتاب سکه است: حتی اگر سکه‌ای دقیقاً نصف‌نصف باشد، در 1662 پرتاب ممکن است 51.5٪ یا 48.5٪ شیر بیاید. به همین دلیل، با 1662 نظرِ test، نوسان تصادفیِ حدود <code>±1.8</code> درصد کاملاً طبیعی است. این عدد یک برآورد سرانگشتی است: <code>1.96 * sqrt(0.82 * 0.18 / 1662) ≈ 0.018</code> که در آن 0.82 همان accuracy تقریبی روش‌هاست (فرمول را در <a href="01-stats-ml-fundamentals.html#distributions">فصل 1</a> و <a href="07-quantile-suggestions.html">فصل 7</a> بیشتر می‌بینیم). پس فاصله‌های 5 تا 14 درصدی بین این سه روش (0.735 و 0.818 و 0.871) کاملاً واقعی‌اند، نه شانس؛ ولی فاصله‌ی زیر 1 تا 2 درصد را جدی نگیر.</li>
 <li><strong>تأخیر (<a href="12-glossary.html#term-latency" class="term">latency</a>):</strong> پیش‌بینی با rule در حد چند میکروثانیه است (هر میکروثانیه یک میلیونیم ثانیه؛ در خروجی <code>us</code>). پیش‌بینی با مدل حدود نیم تا یک‌ونیم میلی‌ثانیه طول می‌کشد، چون این اسکریپت هر پیام را جداگانه به ویژگی تبدیل می‌کند. در اجراهای ما بین 0.5 و 1.2 میلی‌ثانیه بود و به بار ماشین بستگی دارد. عددهای دقیق از اجرایی به اجرای دیگر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی مهم است.</li>
 </ul>
-<p><strong>macro-F1 با یک مثال ده‌تایی.</strong> فرض کن 10 نظر test داریم: 6 مثبت و 4 منفی. مدل هر 6 مثبت را درست می‌گیرد، ولی از 4 منفی فقط 2 تا را منفی می‌گوید و دو تا را مثبت. برای کلاس مثبت: از 8 باری که مدل گفت مثبت، 6 تا درست بود (<code>precision = 6/8 = 0.75</code>)؛ از 6 نظر مثبت واقعی، هر 6 تا را پیدا کرد (<code>recall = 6/6 = 1.00</code>). برای هر کلاس سه شمارش داریم: <code>TP</code> (درست گرفته)، <code>FP</code> (اشتباه به این کلاس نسبت داده) و <code>FN</code> (از دست داده؛ جزئیات کامل در <a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). F1 ترکیبی از precision و recall است که اگر هرکدامشان ضعیف باشد کل نمره را پایین می‌کشد:</p>
+<p><strong>macro-F1 با یک مثال ده‌تایی.</strong> فرض کن 10 نظر test داریم: 6 مثبت و 4 منفی. مدل هر 6 مثبت را درست می‌گیرد، ولی از 4 منفی فقط 2 تا را منفی می‌گوید و دو تا را مثبت. برای کلاس مثبت: مدل 8 بار گفت «مثبت» (6 مثبت واقعی و 2 منفیِ اشتباه‌گرفته‌شده) و 6 تا از آن‌ها درست بود (<code>precision = 6/8 = 0.75</code>)؛ از 6 نظر مثبت واقعی، هر 6 تا را پیدا کرد (<code>recall = 6/6 = 1.00</code>). برای هر کلاس سه شمارش داریم: <code>TP</code> (درست گرفته)، <code>FP</code> (اشتباه به این کلاس نسبت داده) و <code>FN</code> (از دست داده؛ جزئیات کامل در <a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). F1 ترکیبی از precision و recall است که اگر هرکدامشان ضعیف باشد کل نمره را پایین می‌کشد:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">class positive: TP=6, FP=2, FN=0 -&gt; precision 6/8 = 0.75, recall 6/6 = 1.00, F1 = 2*0.75*1.00/(0.75+1.00) = 0.857
 class negative: TP=2, FP=0, FN=2 -&gt; precision 2/2 = 1.00, recall 2/4 = 0.50, F1 = 2*1.00*0.50/(1.00+0.50) = 0.667
@@ -747,7 +756,7 @@ accuracy = (6 + 2) / 10 = 0.80
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
 <p><strong>خودآزمایی:</strong> روی همان 1662 نظر test، یک روش جدید 0.829 گرفته و lexicon فعلی 0.818. می‌خواهی سرویس را با روش جدید عوض کنی. چه چیزی را اول بررسی می‌کنی؟</p>
-<p><strong>جواب:</strong> فاصله‌ی 0.011 یعنی 1.1 درصد و از نوسان تصادفی حدود <code>±1.7</code> درصد کوچک‌تر است، پس هنوز نمی‌دانیم بهتر است. هزینه‌ی روش جدید (حجم فایل، تأخیر، نگهداری) هم باید در تصمیم بیاید. بدون فاصله‌ی روشن و هزینه‌ی قابل‌قبول، روش ساده‌تر می‌ماند.</p>
+<p><strong>جواب:</strong> فاصله‌ی <code>0.829 - 0.818 = 0.011</code> یعنی 1.1 درصد و از نوسان تصادفی حدود <code>±1.8</code> درصد (همان برآورد بخش «نتیجه را بخوان») کوچک‌تر است، پس هنوز نمی‌دانیم بهتر است. هزینه‌ی روش جدید (حجم فایل، تأخیر، نگهداری) هم باید در تصمیم بیاید. بدون فاصله‌ی روشن و هزینه‌ی قابل‌قبول، روش ساده‌تر می‌ماند.</p>
 </div>
 </details>
 <hr>
@@ -757,7 +766,7 @@ accuracy = (6 + 2) / 10 = 0.80
 <ul>
 <li><strong>شروع از مدل بزرگ بدون baseline.</strong> اگر نمی‌دانی «همیشه اکثریت» یا یک rule ساده چقدر می‌گیرد، نمی‌توانی بفهمی مدلت ارزش دارد یا نه.</li>
 <li><strong>مقایسه روی داده‌ی متفاوت.</strong> همه‌ی روش‌ها باید روی <strong>همان</strong> test set و با همان معیار سنجیده شوند.</li>
-<li><strong>نشت داده (leakage).</strong> در این مجموعه‌داده، 653 نظر از 2315 نظر test (مجموعه‌ی آزمون رسمی) عیناً در train هم هستند. اگر آن‌ها را حذف نکنی، همه‌ی عددها بهتر از واقعیت دیده می‌شوند. در <a href="02-text-classification.html">فصل 2</a> این را دقیق‌تر اندازه می‌گیریم.</li>
+<li><strong>نشت داده (leakage).</strong> در این مجموعه‌داده، 653 نظر از 2315 نظر test (مجموعه‌ی آزمون رسمی) عیناً در train هم هستند. (2315 یعنی همه‌ی ردیف‌های فایل test با هر سه برچسب. عدد 1662 بالا همان فایل است بعد از کنار گذاشتن خنثی‌ها، تکراری‌ها و متن‌های مشترک با train.) اگر آن‌ها را حذف نکنی، همه‌ی عددها بهتر از واقعیت دیده می‌شوند. در <a href="02-text-classification.html">فصل 2</a> این را دقیق‌تر اندازه می‌گیریم.</li>
 <li><strong>تنظیم کردن روی test.</strong> اگر ده بار تنظیمات مدل (<a href="12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>) را عوض کنی و هر بار نتیجه را روی test ببینی، آن test دیگر test نیست. برای این کار بخش سومی به نام validation لازم است که در <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1</a> می‌بینی.</li>
 <li><strong>نادیده گرفتن هزینه‌ی کل.</strong> تأخیر، حافظه، نگهداری، و اینکه وقتی مدل خراب شد چه کسی باید رسیدگی کند، همه جزو مقایسه‌اند.</li>
 </ul>
@@ -774,7 +783,7 @@ accuracy = (6 + 2) / 10 = 0.80
 <details>
 <summary dir="rtl">راه‌حل</summary>
 <div dir="rtl">
-<p>اگر <code>re.sub(r&quot;[^\w\s]&quot;, &quot; &quot;, t)</code> (یعنی «هر نویسه‌ای که حرف، رقم یا فاصله نیست را با فاصله عوض کن») را قبل از <code>fit_lexicon</code> و قبل از پیش‌بینی اجرا کنی، accuracy از 0.818 به <strong>0.819</strong> می‌رسد، یعنی تقریباً تغییری نمی‌کند. توضیح محتمل این است که کلمه‌های پرتکرار هر دو شکل (با نقطه و بدون نقطه) را به تعداد کافی در داده دیده‌اند و lexicon برای هر دو شکل نمره‌ی تقریباً یکسانی ساخته بود؛ پاک‌سازی فقط تعداد مدخل‌های lexicon را کم می‌کند. (این توضیح را آزمایش نکرده‌ایم.) درس: «تمیزکاری» همیشه معجزه نیست؛ <strong>اندازه بگیر</strong>، حدس نزن.</p>
+<p>اگر <code>re.sub(r&quot;[^\w\s]&quot;, &quot; &quot;, t)</code> (یعنی «هر نویسه‌ای که حرف، رقم یا فاصله نیست را با فاصله عوض کن») را قبل از <code>fit_lexicon</code> و قبل از پیش‌بینی اجرا کنی، accuracy از 0.818 به <strong>0.819</strong> می‌رسد، یعنی تقریباً تغییری نمی‌کند. چرا؟ اندازه گرفتیم. نمره‌ی دو شکل یک کلمه یکی نیست (<code class="fa">عالی</code> نمره‌ی <code>2.68</code> دارد و <code class="fa">عالی.</code> نمره‌ی <code>4.38</code>)، ولی <strong>علامتشان یکی است</strong>: هر دو مثبت‌اند، همان‌طور که <code class="fa">بد</code> و <code class="fa">بد.</code> هر دو منفی‌اند. پس پاک‌کردن نقطه جهت جمع نمره‌ها را تقریباً هیچ‌جا عوض نمی‌کند. از 1662 نظر test فقط پیش‌بینی 35 نظر عوض شد: 19 تا درست شدند و 16 تا خراب. خالص آن 3 نظر بهتر است، یعنی همان تغییر کوچک 0.818 به 0.819. تعداد مدخل‌های lexicon هم از 6108 به 5827 کم شد. درس: «تمیزکاری» همیشه معجزه نیست؛ <strong>اندازه بگیر</strong>، حدس نزن.</p>
 </div>
 </details>
 <div dir="rtl">
@@ -946,7 +955,7 @@ accuracy = (6 + 2) / 10 = 0.80
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

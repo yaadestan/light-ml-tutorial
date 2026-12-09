@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="10-capstone.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -202,7 +202,7 @@ node code/ch10_score.ts
 <p><strong>چرا اینجا؟</strong> مدل رشته‌ها را با هم مقایسه می‌کند و نه معنا را. اگر یک کلمه چند املا داشته باشد، مدل آن‌ها را چند ویژگی جدا می‌بیند و داده‌ی هر ویژگی کم‌تر می‌شود. این همان مشکلی است که در متن نظرهای کاربران فارسی زیاد دیده می‌شود.</p>
 <p><strong>چطور؟</strong> تابع <code>normalize</code> در <code>code/ch10_text.py</code> هر نظر را قبل از ساخت ویژگی‌ها پاک می‌کند. روی دو املای بالا، هر دو به «می خوام» تبدیل می‌شوند، یعنی دو شکل به یک شکل می‌رسند. همین‌طور «كيفيت» با ی و ک عربی به «کیفیت» می‌رسد. دام رایج: نرمال‌سازی همیشه دقت را بالا نمی‌برد. در تمرین 3 دقت val بدون normalize برابر 0.740 بود و با normalize برابر 0.738، یعنی تفاوتی که در حد نویز است. دلیل نگه‌داشتن آن پایداری است، نه سود قابل اندازه‌گیری.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#zwnj">فصل 1، فارسی، ZWNJ و نرمال‌سازی</a></p>
-<p><strong>خودت را بسنج:</strong> اگر کاربری «عالي» را با ی عربی بنویسد، بعد از <code>normalize</code> چه می‌شود؟</p>
+<p><strong>خودآزمایی:</strong> اگر کاربری «عالي» را با ی عربی بنویسد، بعد از <code>normalize</code> چه می‌شود؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -228,9 +228,9 @@ node code/ch10_score.ts
 <p><strong>یادآوری: n-gram در این فصل</strong></p>
 <p><strong>چیست؟</strong> n-gram تکه‌ی n نویسه‌ای (یا n کلمه‌ای) پشت‌سرهم از متن است. مثال: کلمه‌ی «بود» با یک فاصله در هر طرف (« بود ») چهار تکه‌ی 2 نویسه‌ای دارد: « ب»، «بو»، «ود» و «د ».</p>
 <p><strong>چرا اینجا؟</strong> مدل خطی عدد می‌خواهد و نظر ما رشته است. تکه‌ها به ما ویژگی‌هایی می‌دهند که هم کلمه‌های کامل را نگه می‌دارند و هم در برابر غلط املایی کمی مقاوم‌اند. اگر فقط کلمه‌ی کامل بگیریم، «عالیه» و «عالی» دو چیز بی‌ربط می‌شوند.</p>
-<p><strong>چطور؟</strong> طول 2 تا 4 نویسه داخل مرز هر کلمه (ویژگی‌های <code>c:</code>) و کلمه‌ی تکی و جفت‌کلمه (ویژگی‌های <code>w:</code>). برای «عالی بود» شمارش این است: «عالی» دارای 5 تکه‌ی 2 نویسه‌ای، 4 تکه‌ی 3 نویسه‌ای و 3 تکه‌ی 4 نویسه‌ای است، یعنی 12 تکه. «بود» می‌شود 4 و 3 و 2، یعنی 9 تکه. کلمه‌ها «عالی»، «بود» و «عالی بود» هم 3 ویژگی <code>w:</code> می‌دهند. جمع: 12 به‌علاوه‌ی 9 به‌علاوه‌ی 3، یعنی 24 ویژگی (همین 24 مورد در خروجی <code>ch10_normalize_demo.py</code> دیده می‌شود). دام رایج: n-gram بیشتر یعنی ویژگی بیشتر و بیشتر ویژگی‌ها کم‌تکرارند؛ برای همین بعد از آن از hashing استفاده می‌کنیم.</p>
+<p><strong>چطور؟</strong> ما دو نوع ویژگی می‌سازیم: تکه‌های 2 تا 4 نویسه‌ای داخل مرز هر کلمه (ویژگی‌های <code>c:</code>) و کلمه‌ی تکی و جفت‌کلمه (ویژگی‌های <code>w:</code>). برای «عالی بود» شمارش این است: «عالی» دارای 5 تکه‌ی 2 نویسه‌ای، 4 تکه‌ی 3 نویسه‌ای و 3 تکه‌ی 4 نویسه‌ای است، یعنی 12 تکه. «بود» می‌شود 4 و 3 و 2، یعنی 9 تکه. کلمه‌ها «عالی»، «بود» و «عالی بود» هم 3 ویژگی <code>w:</code> می‌دهند. جمع: 12 به‌علاوه‌ی 9 به‌علاوه‌ی 3، یعنی 24 ویژگی (همین 24 مورد در خروجی <code>ch10_normalize_demo.py</code> دیده می‌شود). دام رایج: n-gram بیشتر یعنی ویژگی بیشتر و بیشتر ویژگی‌ها کم‌تکرارند؛ برای همین بعد از آن از hashing استفاده می‌کنیم.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#ngram">فصل 1، n-gram</a></p>
-<p><strong>خودت را بسنج:</strong> از « بود » (با دو فاصله) چند تکه‌ی 4 نویسه‌ای می‌سازیم؟</p>
+<p><strong>خودآزمایی:</strong> از « بود » (با دو فاصله) چند تکه‌ی 4 نویسه‌ای می‌سازیم؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -252,7 +252,7 @@ c:بو             7      +1
 w:عالی بود       1      +1     &lt;- same bucket as c:ال
 
 bucket:  0   1   2   3   4   5   6   7
-value : +1   0   0   0   0   0   0  +1      (1 - 1 in bucket 1, -1 + 1 in bucket 2: cancelled)
+value : +1   0   0   0   0   0   0  +1      (bucket 1: -1 + 1 = 0, bucket 2: -1 + 1 = 0, both cancelled)
 </code></pre>
 <div dir="rtl">
 <p>شش ویژگی فقط دو سطل غیرصفر ساختند و دو جفت collision همدیگر را خنثی کردند: یعنی اطلاعات از دست رفت. با 8 سطل این وضع طبیعی است؛ با <code>2**16</code> سطل و چند ده تا چند صد ویژگی در هر نظر، برخورد دو ویژگی یک نظر نادر است و علامت‌ها جلوی سوگیریِ باقی‌مانده را می‌گیرند. قاعده‌ی کاربردی: اگر دقت با بزرگ‌تر کردن <code>N_FEATURES</code> بهتر شد، collision مشکل بوده است (تمرین 2 همین آزمایش را می‌کند).</p>
@@ -381,10 +381,10 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <blockquote>
 <p><strong>یادآوری: نشت داده و split در این فصل</strong></p>
 <p><strong>چیست؟</strong> نشت یعنی جواب امتحان در داده‌ی آموزش باشد. مثال: نظر «عالی بود» هم در train هست و هم در test. مدل فقط آن را به یاد می‌آورد. split یعنی داده را به سه بخش تقسیم کنیم: fit برای آموزش، val برای انتخاب تنظیم‌ها و test برای گزارش نهایی.</p>
-<p><strong>چرا اینجا؟</strong> چون این مجموعه‌داده زمان ندارد، نمی‌شود train را «قدیمی‌ها» و test را «جدیدها» گرفت. پس باید خودمان مطمئن شویم test واقعاً چیز تازه است. بدون این کنترل، دقت test بزرگ‌تر از واقعیت می‌شود و کلاس neutral «عالی» دیده می‌شود.</p>
+<p><strong>چرا اینجا؟</strong> چون این مجموعه‌داده زمان ندارد، نمی‌شود train را «قدیمی‌ها» و test را «جدیدها» گرفت. پس باید خودمان مطمئن شویم test واقعاً چیز تازه است. بدون این کنترل، دقت test بزرگ‌تر از واقعیت می‌شود و recall کلاس neutral هم بی‌دلیل عالی به نظر می‌رسد.</p>
 <p><strong>چطور؟</strong> قدم 1: از 28602 نظر train بعد از حذف نظرهای خالی 28570 ماند و بعد از حذف 393 تکراری 28177. قدم 2: val را با hash متن می‌سازیم (یک پنجم): fit برابر 22576 و val برابر 5601. قدم 3: از 2314 نظر test تعداد 654 نظر عیناً در train بود و حذف شد، پس 1660 نظر می‌ماند. قدم 4: از 175 نظر neutral در test خام فقط 1 ماند. دام رایج: ظاهر یک مجموعه‌داده‌ی بزرگ و آماده کافی نیست؛ نشت را خودت اندازه بگیر.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a> و <a href="01-stats-ml-fundamentals.html#train-val-test">train / validation / test</a></p>
-<p><strong>خودت را بسنج:</strong> اگر 654 نظر تکراری را در test نگه می‌داشتیم، دقت test معمولاً بالاتر می‌رفت یا پایین‌تر؟</p>
+<p><strong>خودآزمایی:</strong> اگر 654 نظر تکراری را در test نگه می‌داشتیم، دقت test معمولاً بالاتر می‌رفت یا پایین‌تر؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -397,6 +397,7 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <div dir="rtl">
 <h2 id="4-مدل-calibration-abstain-rule-و-گزارش-نهایی">4. مدل، calibration، abstain، rule و گزارش نهایی</h2>
 </div>
+<p><img src="figures/ch10_data_roles.svg" alt="پاک‌سازی و تقسیم داده‌ی فصل 10: fit، val با نیمه‌ی A برای calibrator و نیمه‌ی B برای tau، و benchmark منجمد با 1660 نظر" loading="lazy"></p>
 <div dir="rtl">
 <ul>
 <li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون <code>tau</code> و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
@@ -447,15 +448,20 @@ tau    accepted   coverage   accuracy on accepted
 0.55      8         0.80        6/8 = 0.750
 </code></pre>
 <p><img src="figures/ch10_abstain_tau.png" alt="پوشش و دقت روی نظرهای پذیرفته‌شده بر حسب tau برای ده نظر نمونه، با خط هدف 0.85 و tau برابر 0.60 به‌عنوان کمترین آستانه‌ی قابل قبول" loading="lazy"></p>
+<p><img src="figures/ch10_tau_sweep_anim.svg" alt="tau از 0.70 به 0.65 و 0.60 و 0.55 پایین می‌آید؛ در 0.60 دقت پذیرفته‌شده‌ها 0.857 است و این کمترین tau قابل قبول است" loading="lazy"></p>
 <div dir="rtl">
 <p><code>tau = 0.60</code> کمترین آستانه‌ای است که دقت پذیرفته‌شده را به 0.85 می‌رساند. تا اینجا 70٪ نظرها خودکار تصمیم گرفته می‌شوند و 30٪ به انسان می‌روند. دقت بر حسب <code>tau</code> لزوماً یکنوا نیست (در 0.65 پایین و در 0.60 دوباره بالا رفت)، و با ده نمونه این نویز بزرگ است؛ برای همین در پروژه از 2800 نظر val B استفاده شد و <code>tau = 0.61</code> با پوشش 0.70 درآمد. اگر هدف را به 0.95 ببری، <code>tau</code> بالا می‌رود (اینجا 0.70) و بیشتر نظرها (50٪) به انسان می‌رسند: هزینه‌ی انسانی را با دقت معاوضه می‌کنی.</p>
+<p>tau و هدف دقت را عوض کن و coverage را در برابر دقت ببین.</p>
+</div>
+<div class="lab" data-lab="abstain"></div>
+<div dir="rtl">
 <blockquote>
 <p><strong>یادآوری: آستانه، accuracy و coverage در این فصل</strong></p>
-<p><strong>چیست؟</strong> threshold (آستانه) عددی است که با آن تصمیم می‌گیریم. اینجا <code>tau</code> کمترین confidence است که یک جواب خودکار را می‌پذیرد. accuracy یعنی از پیش‌بینی‌ها چند درصد درست بود. coverage یعنی چند درصد نظرها را خودکار جواب دادیم. مثال: از 10 نظر، 7 تا را پذیرفتیم و 6 تا درست بود. coverage برابر 0.70 و accuracy روی پذیرفته‌شده‌ها 6 تقسیم بر 7 است، یعنی 0.857.</p>
-<p><strong>چرا اینجا؟</strong> اگر مدل هر نظر را جواب بدهد، نظرهای مبهم هم جواب می‌گیرند و خطای زیادی می‌سازند. با <code>tau</code> نظرهای مبهم را به انسان می‌دهیم. بدون <code>tau</code> دقت کل فقط 0.805 است.</p>
-<p><strong>چطور؟</strong> روی val B، کمترین confidence را می‌گیریم که accuracy روی پذیرفته‌شده‌ها حداقل 0.85 شود. نتیجه <code>tau = 0.61</code> با coverage برابر 0.70 و accuracy برابر 0.853 بود. روی test منجمد همین <code>tau</code> به coverage برابر 0.773 و accuracy برابر 0.888 رسید. دام رایج: بالا بردن <code>tau</code> accuracy را بهتر می‌کند ولی کار انسان را بیشتر می‌کند. هدف 0.85 یک تصمیم محصولی است.</p>
+<p><strong>چیست؟</strong> threshold (آستانه) عددی است که با آن تصمیم می‌گیریم. اینجا <code>tau</code> کمترین confidence است که یک جواب خودکار را می‌پذیرد. accuracy یعنی از پیش‌بینی‌ها چند درصد درست بود. coverage یعنی چند درصد نظرها را خودکار جواب دادیم. مثال (همان ده نظر جدول بالا با <code>tau</code> برابر 0.60): از 10 نظر، 7 تا را پذیرفتیم و 6 تا درست بود. coverage برابر 0.70 و accuracy روی پذیرفته‌شده‌ها 6 تقسیم بر 7 است، یعنی 0.857.</p>
+<p><strong>چرا اینجا؟</strong> اگر مدل هر نظر را جواب بدهد، نظرهای مبهم هم جواب می‌گیرند و خطای زیادی می‌سازند. با <code>tau</code> نظرهای مبهم را به انسان می‌دهیم. بدون <code>tau</code> دقت کل روی test فقط 0.805 است.</p>
+<p><strong>چطور؟</strong> روی val B، کمترین confidence را می‌گیریم که accuracy روی پذیرفته‌شده‌ها حداقل 0.85 شود. نتیجه <code>tau = 0.61</code> با coverage برابر 0.70 و accuracy برابر 0.853 بود. روی test منجمد همین <code>tau</code> به coverage برابر 0.773 و accuracy برابر 0.888 رسید. دام رایج: بالا بردن <code>tau</code> معمولاً (نه همیشه؛ جدول ده‌نمونه‌ای بالا یک استثنا دارد) accuracy را بهتر می‌کند ولی کار انسان را بیشتر می‌کند. هدف 0.85 یک تصمیم محصولی است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold</a> و <a href="01-stats-ml-fundamentals.html#accuracy">accuracy</a></p>
-<p><strong>خودت را بسنج:</strong> اگر <code>tau</code> را بالاتر ببریم، coverage چه می‌شود؟</p>
+<p><strong>خودآزمایی:</strong> اگر <code>tau</code> را بالاتر ببریم، coverage چه می‌شود؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -465,6 +471,7 @@ tau    accepted   coverage   accuracy on accepted
 </details>
 </div>
 <p><img src="figures/ch10_router.svg" alt="مسیر یک نظر از نرمال‌سازی و مدل و calibration تا abstain و مقصد نهایی" loading="lazy"></p>
+<p><img src="figures/ch10_router_anim.svg" alt="سه نظر نمونه از نرمال‌سازی و مدل و calibration می‌گذرند؛ اگر اطمینان دست‌کم tau باشد خودکار مسیرشان تعیین می‌شود وگرنه به human_review می‌روند" loading="lazy"></p>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 capstone: a review router for Persian text (negative / positive / neutral).
 
 Pipeline: normalize -&gt; hashed char+word n-grams -&gt; multinomial logistic regression
@@ -728,10 +735,10 @@ golden samples: 208
 <blockquote>
 <p><strong>یادآوری: precision و recall در این فصل</strong></p>
 <p><strong>چیست؟</strong> precision یعنی از نظرهایی که یک روش «منفی» خوانده، چند درصد واقعاً منفی بود. recall یعنی از نظرهای واقعاً منفی، چند درصد را گرفتیم. مثال: اگر 100 نظر منفی داشته باشیم و 80 تا را بگیریم، recall برابر 0.80 است.</p>
-<p><strong>چرا اینجا؟</strong> باید بین قانون دست‌نویس و مدل تصمیم بگیریم و هر دو نظرشان با هم فرق دارد. قضاوت با سلیقه خطرناک است. precision نشان می‌دهد وقتی روش حرف می‌زند چقدر می‌شود به آن اعتماد کرد.</p>
+<p><strong>چرا اینجا؟</strong> باید بین قانون دست‌نویس و مدل یکی را انتخاب کنیم، و روی بعضی نظرها این دو جواب متفاوت می‌دهند. انتخاب با سلیقه خطرناک است و باید با عدد انجام شود. precision نشان می‌دهد وقتی روش حرف می‌زند چقدر می‌شود به آن اعتماد کرد.</p>
 <p><strong>چطور؟</strong> روی val در 45 مورد اختلاف، precision قانون 0.378 و precision مدل 0.444 بود. پس مدل می‌ماند. روی test، recall منفی 0.841 است: از 799 نظر منفی حدود 672 تا گرفته شد (672 تقسیم بر 799 می‌شود 0.841). recall مثبت 0.772 است. دام رایج: precision و recall دو سؤال جدا هستند؛ یکی را بدون دیگری گزارش نکن.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision، recall و F1</a></p>
-<p><strong>خودت را بسنج:</strong> قانونی که فقط وقتی کلمه‌ی «افتضاح» دیده شود «منفی» می‌گوید، معمولاً precision بالا و recall پایین دارد یا برعکس؟</p>
+<p><strong>خودآزمایی:</strong> قانونی که فقط وقتی کلمه‌ی «افتضاح» دیده شود «منفی» می‌گوید، معمولاً precision بالا و recall پایین دارد یا برعکس؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -1091,7 +1098,7 @@ fit, val, _, _ = load_splits()
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

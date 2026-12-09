@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="09-model-lifecycle.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -233,9 +233,9 @@ node code/ch09_score.ts
 <p><strong>یادآوری: نشت داده (leakage) در این فصل</strong></p>
 <p><strong>چیست؟</strong> فرض کن یک پیام اسپم دقیقاً یکسان دو بار در فایل آمده است. یک نسخه در train می‌افتد و نسخه‌ی دیگر در test. مدل پیام test را قبلاً دیده است، پس فقط آن را به یاد می‌آورد. نشت داده یعنی اطلاعاتی از test (یا از آینده) به آموزش راه پیدا کند.</p>
 <p><strong>چرا اینجا؟</strong> test باید نشان بدهد مدل با پیام <strong>تازه</strong> چه می‌کند. اگر تکراری‌ها بمانند، عدد test از واقعیت بهتر می‌شود و ما به مدل بیش از حد اعتماد می‌کنیم. این خطا در خروجی هیچ هشداری نمی‌دهد، فقط عدد را قشنگ‌تر نشان می‌دهد.</p>
-<p><strong>چطور؟</strong> قدم 1: فایل خام 5574 ردیف دارد. قدم 2: <code>load_sms</code> با <code>drop_duplicates(subset=&quot;text&quot;, keep=&quot;first&quot;)</code> ردیف‌های با متن یکسان را حذف می‌کند و اولی را نگه می‌دارد. قدم 3: 5171 ردیف می‌ماند، یعنی 403 ردیف تکراری حذف شده است. بعد از این می‌توانیم split کنیم. دام رایج: این کار فقط تکراری‌های <strong>دقیق</strong> را می‌گیرد؛ دو پیام که یک حرفشان فرق دارد هنوز هر دو می‌مانند.</p>
+<p><strong>چطور؟</strong> قدم 1: فایل خام 5574 ردیف دارد. قدم 2: <code>load_sms</code> با <code>drop_duplicates(subset=&quot;text&quot;, keep=&quot;first&quot;)</code> ردیف‌هایی را حذف می‌کند که ستون <code>text</code> آن‌ها با ردیف قبلی یکسان است (<code>keep=&quot;first&quot;</code> یعنی نسخه‌ی اول می‌ماند). قدم 3: 5171 ردیف می‌ماند، یعنی 403 ردیف تکراری حذف شده است. بعد از این می‌توانیم split کنیم. دام رایج: این کار فقط تکراری‌های <strong>دقیق</strong> را می‌گیرد؛ دو پیام که یک حرفشان فرق دارد هنوز هر دو می‌مانند.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a></p>
-<p><strong>خودت را بسنج:</strong> اگر تکراری‌ها را حذف نمی‌کردیم، precision و recall روی test معمولاً بهتر دیده می‌شد یا بدتر؟</p>
+<p><strong>خودآزمایی:</strong> اگر تکراری‌ها را حذف نمی‌کردیم، precision و recall روی test معمولاً بهتر دیده می‌شد یا بدتر؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -448,7 +448,7 @@ v1 still verifies: OK
 <p><strong>چرا اینجا؟</strong> مدل در production پیام‌های <strong>فردا</strong> را می‌بیند. اگر ردیف‌ها را تصادفی قاطی کنیم، پیام‌های «فردا» در train می‌افتند و test بیش از واقعیت آسان می‌شود. اگر هم بارها با test مدل را تنظیم کنیم (peeking)، test تبدیل به val می‌شود و دیگر داوری بی‌طرف نیست.</p>
 <p><strong>چطور؟</strong> داده‌ی ما تاریخ ندارد، پس ترتیب فایل را زمان فرض می‌کنیم (<code>ts</code>). خروجی <code>ch09_01_versioning.py</code>: train دارای 2000 ردیف با <code>ts</code> از 0 تا 1999 و سهم اسپم 0.139؛ val دارای 1000 ردیف (<code>ts</code> از 2000 تا 2999) با سهم اسپم 0.116؛ test دارای 1000 ردیف (<code>ts</code> از 3000 تا 3999) با سهم اسپم 0.126، یعنی 126 پیام اسپم. انتخاب <code>C</code> و threshold فقط روی val انجام می‌شود و test فقط یک بار در آخر خوانده می‌شود.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a>، <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a></p>
-<p><strong>خودت را بسنج:</strong> اگر ده بار با نگاه به test مدل را تغییر بدهی و بهترین را نگه داری، چه چیزی خراب می‌شود؟</p>
+<p><strong>خودآزمایی:</strong> اگر ده بار با نگاه به test مدل را تغییر بدهی و بهترین را نگه داری، چه چیزی خراب می‌شود؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -476,10 +476,10 @@ v1 still verifies: OK
 <blockquote>
 <p><strong>یادآوری: n-gram در این فصل</strong></p>
 <p><strong>چیست؟</strong> فرض کن کلمه‌ی «free» را به مدل می‌دهیم. مدل عدد می‌فهمد، نه حرف. پس کلمه را به تکه‌های پشت‌سرهم از نویسه‌ها می‌شکنیم. هر تکه‌ی n نویسه‌ای یک n-gram است. اگر دو سر کلمه یک فاصله بگذاریم (« free »)، تکه‌های 3 نویسه‌ای این‌ها هستند: « fr»، «fre»، «ree» و «ee ». یعنی 4 تکه.</p>
-<p><strong>چرا اینجا؟</strong> قرار است challenger را با champion مقایسه کنیم. champion فقط کلمه‌های کامل را می‌بیند. اگر یک اسپمر بنویسد «fr33» به‌جای «free»، کلمه‌ی کامل عوض شده و مدل آن را نمی‌شناسد. تکه‌های نویسه‌ای هنوز چیزی از «fr» و «e» نگه می‌دارند، پس مدل کمی در برابر غلط املایی مقاوم‌تر است.</p>
+<p><strong>چرا اینجا؟</strong> قرار است challenger را با champion مقایسه کنیم. champion فقط کلمه‌های کامل را می‌بیند. اگر یک اسپمر بنویسد «fr33» به‌جای «free»، کلمه‌ی کامل عوض شده و مدل آن را نمی‌شناسد. ولی تکه‌ی « fr» (فاصله و fr) هم در «free» هست و هم در «fr33»، پس تکه‌های نویسه‌ای هنوز بخشی از شباهت را نگه می‌دارند و مدل کمی در برابر غلط املایی مقاوم‌تر است.</p>
 <p><strong>چطور؟</strong> challenger از <code>TfidfVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(3, 5))</code> استفاده می‌کند. یعنی برای هر کلمه تکه‌های 3 و 4 و 5 نویسه‌ای می‌سازد. برای «free» با آن دو فاصله، خروجی <code>build_analyzer</code> دقیقاً 9 تکه است: 4 تکه‌ی 3 نویسه‌ای، 3 تکه‌ی 4 نویسه‌ای و 2 تکه‌ی 5 نویسه‌ای. champion با <code>ngram_range=(1, 2)</code> کلمه‌های تکی و جفتی می‌گیرد. دام رایج: n-gram بزرگ‌تر همیشه بهتر نیست، چون تعداد تکه‌ها زیاد می‌شود و هر تکه کمتر تکرار می‌شود.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#ngram">فصل 1، n-gram</a></p>
-<p><strong>خودت را بسنج:</strong> از «ok» با دو فاصله دور آن (« ok ») چند تکه‌ی 3 نویسه‌ای به دست می‌آید؟</p>
+<p><strong>خودآزمایی:</strong> از «ok» با دو فاصله دور آن (« ok ») چند تکه‌ی 3 نویسه‌ای به دست می‌آید؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -491,9 +491,9 @@ v1 still verifies: OK
 <p><strong>یادآوری: sigmoid و احتمال در این فصل</strong></p>
 <p><strong>چیست؟</strong> logistic regression برای هر پیام یک «امتیاز» می‌سازد (جمع وزن‌دار ویژگی‌ها). امتیاز می‌تواند هر عددی باشد، مثلاً منفی 2 یا 5. تابع sigmoid هر امتیاز را به عددی بین 0 و 1 می‌برد که آن را احتمال اسپم‌بودن می‌خوانیم. مثلاً امتیاز 0 می‌شود 0.5، امتیاز 2 می‌شود حدود 0.881 و امتیاز منفی 2 می‌شود حدود 0.119.</p>
 <p><strong>چرا اینجا؟</strong> threshold روی «احتمال» تعریف می‌شود. بدون sigmoid امتیاز خام هیچ سقف و کفی ندارد و نمی‌شود گفت «از 0.5 بیشتر یعنی اسپم».</p>
-<p><strong>چطور؟</strong> <code>predict_proba(...)[:, 1]</code> همان احتمال اسپم است. بعد threshold آن را به تصمیم «اسپم یا نه» تبدیل می‌کند. دام رایج: این احتمال همیشه راست نیست؛ اگر مدل 0.9 می‌دهد، لزوماً 90٪ از پیام‌هایی که چنین عددی گرفته‌اند اسپم نیستند. درستی احتمال‌ها موضوع <a href="08-calibration.html">فصل 8</a> است.</p>
+<p><strong>چطور؟</strong> <code>predict_proba(...)[:, 1]</code> همان احتمال اسپم است. بعد threshold آن را به تصمیم «اسپم یا نه» تبدیل می‌کند. دام رایج: این احتمال همیشه راست نیست. اگر مدل برای ده پیام 0.9 بدهد، این‌طور نیست که حتماً 9 تای آن‌ها اسپم باشند. درستی احتمال‌ها موضوع <a href="08-calibration.html">فصل 8</a> است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1، sigmoid</a></p>
-<p><strong>خودت را بسنج:</strong> امتیازی که sigmoid آن را 0.5 می‌کند چند است؟</p>
+<p><strong>خودآزمایی:</strong> امتیازی که sigmoid آن را 0.5 می‌کند چند است؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -507,12 +507,12 @@ v1 still verifies: OK
 <p><strong>چرا اینجا؟</strong> اسپم‌ها حدود 13٪ داده‌اند، پس accuracy فریبنده است: مدلی که همه‌چیز را «غیر اسپم» بگوید روی test حدود 0.874 درست است ولی recall آن صفر است. هدف ما این است که پیام عادی کاربر در پوشه‌ی اسپم گم نشود (precision بالا) و تا جای ممکن اسپم‌ها هم گرفته شوند (recall بالا). threshold همین تعادل را تنظیم می‌کند.</p>
 <p><strong>چطور؟</strong> روی test منجمد، champion با threshold برابر 0.219 این شمارش‌ها را دارد: 126 پیام اسپم واقعی، 114 تا درست گرفته شد، 7 پیام عادی به‌اشتباه اسپم شد و 12 اسپم از دست رفت. پس precision برابر 114 تقسیم بر 121 است، یعنی 0.942، و recall برابر 114 تقسیم بر 126 است، یعنی 0.905. تابع <code>pick_threshold</code> روی val کمترین threshold را می‌گیرد که precision به 0.98 یا بیشتر برسد. «کمترین» یعنی بیشترین recall زیر همان نرده‌ی محافظ. روی val، 104 از 106 پیام درست بود (precision برابر 0.981)، ولی روی test فقط 0.942 شد.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a> و <a href="01-stats-ml-fundamentals.html#accuracy">accuracy</a></p>
-<p><strong>خودت را بسنج:</strong> اگر threshold را از 0.219 بالاتر ببریم، precision و recall معمولاً چه می‌شوند؟</p>
+<p><strong>خودآزمایی:</strong> اگر threshold را از 0.219 بالاتر ببریم، precision و recall معمولاً چه می‌شوند؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
-<p>مدل سخت‌گیرتر می‌شود و پیام کمتری را اسپم اعلام می‌کند. precision معمولاً بالا می‌رود یا ثابت می‌ماند، و recall پایین می‌آید یا ثابت می‌ماند. این همان چیزی است که challenger با threshold برابر 0.468 نشان داد: precision برابر 1.000 و recall برابر 0.825.</p>
+<p>مدل سخت‌گیرتر می‌شود و پیام کمتری را اسپم اعلام می‌کند. precision معمولاً بالا می‌رود یا ثابت می‌ماند، و recall پایین می‌آید یا ثابت می‌ماند. (این قاعده درباره‌ی یک مدل ثابت است؛ مقایسه‌ی دو مدل مختلف در بخش بعد قاعده‌ی دیگری می‌خواهد.)</p>
 </div>
 </details>
 <p>در کد:</p>
@@ -540,6 +540,11 @@ v1 still verifies: OK
 <li><a href="12-glossary.html#term-mean" class="term">میانگین</a> تفاوت از 0 بزرگ‌تر باشد.</li>
 </ol>
 </li>
+</ul>
+</div>
+<p><img src="figures/ch09_promotion_gate.png" alt="قانون promotion روی نتیجه‌ی واقعی: شرط دقت برقرار است ولی شرط recall برقرار نیست، پس challenger جایگزین نمی‌شود" loading="lazy"></p>
+<div dir="rtl">
+<ul>
 <li><strong><a href="12-glossary.html#term-registry" class="term">registry</a></strong>: یک فایل <a href="12-glossary.html#term-json" class="term">JSON</a> با <code>current</code> و <code>history</code>.
 <ul>
 <li>promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود. یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن». به این الگو <a href="12-glossary.html#term-compare-and-set" class="term">compare-and-set</a> هم می‌گویند.</li>
@@ -733,6 +738,7 @@ after rollback current: champion
 </ul>
 </div>
 <p><img src="figures/ch09_shadow_deploy.svg" alt="معماری استقرار سایه‌ای (Shadow Deployment) برای آزمون ایمن مدل جدید" loading="lazy"></p>
+<p><img src="figures/ch09_shadow_deploy_anim.svg" alt="درخواست به champion و کپی آن به challenger می‌رود؛ کاربر فقط جواب champion را می‌بیند و بعد از رسیدن برچسب‌ها قانون می‌گوید challenger promote نمی‌شود" loading="lazy"></p>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 3: shadow deployment. The champion answers; the challenger only gets logged.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> json
 
@@ -812,7 +818,7 @@ PSI = 0.0223 + 0.0182 = 0.0405
 <p><strong>چرا اینجا؟</strong> PSI باید سهم داده در هر بازه را مقایسه کند. اگر بازه‌ها را هم‌عرض بکشیم و امتیازها در یک گوشه جمع شده باشند، بیشتر بازه‌ها تقریباً خالی می‌مانند و <code>ln(c / r)</code> برای سهم صفر تعریف‌نشده است. بازه‌های quantile این مشکل را ندارند.</p>
 <p><strong>چطور؟</strong> مرز بازه‌ها را از روی <strong>امتیازهای مرجع</strong> (val) می‌سازیم: مرزها همان percentile‌های 10 و 20 تا 90 هستند. پس هر بازه در مرجع دقیقاً 10٪ داده دارد، یعنی <code>r = 0.1</code> برای همه. فقط سهم داده‌ی جدید (<code>c</code>) تغییر می‌کند. اگر فقط دو بازه بودند، مرز همان میانه بود و <code>r = 0.5</code> می‌شد، مثل مثال دو‌بازه‌ای بالا. دام رایج: مرزها را از داده‌ی جدید نمی‌گیریم، وگرنه سهم‌ها همیشه برابر می‌شدند و PSI همیشه نزدیک صفر بود.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a></p>
-<p><strong>خودت را بسنج:</strong> اگر همه‌ی امتیازهای جدید از بالاترین مرز مرجع بیشتر باشند، سهم داده‌ی جدید در آخرین بازه چقدر است؟</p>
+<p><strong>خودآزمایی:</strong> اگر همه‌ی امتیازهای جدید از بالاترین مرز مرجع بیشتر باشند، سهم داده‌ی جدید در آخرین بازه چقدر است؟</p>
 </blockquote>
 <details>
 <summary dir="rtl">جواب</summary>
@@ -821,6 +827,13 @@ PSI = 0.0223 + 0.0182 = 0.0405
 </div>
 </details>
 <p>قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک <em>rule of thumb</em> (قاعده‌ی سرانگشتی) است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).</p>
+</div>
+<p><img src="figures/ch09_psi_drift_anim.svg" alt="ده بازه‌ی هم‌سهم در مرجع؛ با رسیدن داده‌ی تازه سهم بازه‌های بالا زیاد می‌شود و PSI از 0.000 به 0.129 و بعد 0.266 می‌رسد" loading="lazy"></p>
+<div dir="rtl">
+<p>توزیع امتیازهای تازه را جابه‌جا کن و ببین PSI کی از 0.1 و 0.25 رد می‌شود.</p>
+</div>
+<div class="lab" data-lab="psi"></div>
+<div dir="rtl">
 <p><strong>آزمون KS</strong> (<code>scipy.stats.ks_2samp</code>). این آزمون دو نمونه را مقایسه می‌کند. هر دو را مرتب می‌کند و برای هرکدام نمودار «سهم تجمعی» را می‌کشد، یعنی سهم داده‌هایی که از هر مقدار کوچک‌ترند. بیشترین فاصله‌ی این دو نمودار، آماره‌ی KS است. اگر هر دو نمونه از یک توزیع آمده باشند، این فاصله کوچک است. عدد بین 0 و 1 است و 0 یعنی دو نمودار کاملاً یکی‌اند.</p>
 </div>
 <p><img src="figures/ch09_drift.png" alt="توزیع امتیاز مرجع و داده‌ی تازه، سهم هر bin و PSI، و بیشترین فاصله‌ی دو نمودار تجمعی (KS)" loading="lazy"></p>
@@ -958,6 +971,9 @@ river accuracy on frozen test: 0.936
 </code></pre>
 <div dir="rtl">
 <p>اگر به‌جای کاربر، پیام می‌شمردیم، <code>&quot;0912345&quot;</code> با 5 پیام و <code>&quot;win&quot;</code> با 9 پیام از آستانه‌ی 3 رد می‌شدند، در حالی که هر دو را فقط یک یا دو نفر نوشته‌اند. دقت کن k بزرگ‌تر حفاظت بیشتر ولی واژه‌نامه‌ی کوچک‌تر (و معمولاً دقت کمی کمتر) می‌دهد؛ k را با اندازه‌ی کاربران و خطر لو رفتن تنظیم کن.</p>
+</div>
+<p><img src="figures/ch09_kanonymity.png" alt="k-anonymity با k برابر 3: شمردن کاربر متفاوت، نه پیام؛ توکن‌هایی که فقط 2 یا 1 نفر نوشته‌اند حذف می‌شوند" loading="lazy"></p>
+<div dir="rtl">
 <p>یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 5: PII masking and a k-anonymity filter for shipped lexicons.&quot;&quot;&quot;</span>
@@ -1279,7 +1295,7 @@ avg latency per message: 7.5 us
 spam? true
 </code></pre>
 <div dir="rtl">
-<p>روی 305 نمونه، بیشینه‌ی اختلاف TS و پایتون <bdi>3.33e-16</bdi> است (یعنی تا دقت ماشین یکی). سرعت: بسته به ماشین و اجرا، از چند میکروثانیه تا چند ده میکروثانیه برای هر پیام در Node (در دو اجرای ما 7.5 و 16.2 میکروثانیه). (اعداد <a href="12-glossary.html#term-latency" class="term">latency</a> ماشین‌به‌ماشین فرق می‌کنند؛ فقط رتبه‌ی بزرگی مهم است. در اجرای ما sklearn برای یک پیام حدود 0.6 تا 2 میلی‌ثانیه و onnxruntime-python حدود 0.05 تا 0.15 میلی‌ثانیه بود، چون هزینه‌ی sklearn بیشتر سربار فراخوانی پایتون است.)</p>
+<p>روی 305 نمونه، بیشینه‌ی اختلاف TS و پایتون <bdi>3.33e-16</bdi> است (یعنی تا دقت ماشین یکی). سرعت: بسته به ماشین و اجرا، از چند میکروثانیه تا چند ده میکروثانیه برای هر پیام در Node (در سه اجرای ما 7.5 و 15.8 و 16.2 میکروثانیه). (اعداد <a href="12-glossary.html#term-latency" class="term">latency</a> ماشین‌به‌ماشین فرق می‌کنند؛ فقط رتبه‌ی بزرگی مهم است. در اجرای ما sklearn برای یک پیام حدود 0.6 تا 2 میلی‌ثانیه و onnxruntime-python حدود 0.05 تا 0.16 میلی‌ثانیه بود، چون هزینه‌ی sklearn بیشتر سربار فراخوانی پایتون است.)</p>
 <p><a id="onnx"></a></p>
 <h3 id="onnx-در-node">ONNX در Node</h3>
 <p>اسکریپت <code>code/ch09_score_onnx.mjs</code> را با <code>onnxruntime-node</code> اجرا کردیم. نسخه‌ی این بسته (<bdi>1.31.1</bdi>) در <code>code/package.json</code> ثابت شده و <code>code/package-lock.json</code> نسخه‌ی دقیق همه‌ی وابستگی‌هایش را نگه می‌دارد، پس <code>npm install</code> همان نسخه‌ای را نصب می‌کند که خروجی‌های این فصل با آن گرفته شده‌اند. این بسته حدود 300 مگابایت است و فقط همین اسکریپت به آن نیاز دارد؛ بقیه‌ی اسکریپت‌های Node بدون آن کار می‌کنند. نصب (یک بار):</p>
@@ -1449,7 +1465,7 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

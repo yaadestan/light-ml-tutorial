@@ -139,7 +139,7 @@ node code/ch09_score.ts
 >
 > برای جزئیات بیشتر: [فصل 1، data leakage](01-stats-ml-fundamentals.md#leakage)
 >
-> **خودت را بسنج:** اگر تکراری‌ها را حذف نمی‌کردیم، precision و recall روی test معمولاً بهتر دیده می‌شد یا بدتر؟
+> **خودآزمایی:** اگر تکراری‌ها را حذف نمی‌کردیم، precision و recall روی test معمولاً بهتر دیده می‌شد یا بدتر؟
 
 <details>
 <summary dir="rtl">جواب</summary>
@@ -386,7 +386,7 @@ v1 still verifies: OK
 >
 > برای جزئیات بیشتر: [فصل 1، train / validation / test](01-stats-ml-fundamentals.md#train-val-test)، [split زمانی](01-stats-ml-fundamentals.md#temporal-split) و [overfitting](01-stats-ml-fundamentals.md#overfitting)
 >
-> **خودت را بسنج:** اگر ده بار با نگاه به test مدل را تغییر بدهی و بهترین را نگه داری، چه چیزی خراب می‌شود؟
+> **خودآزمایی:** اگر ده بار با نگاه به test مدل را تغییر بدهی و بهترین را نگه داری، چه چیزی خراب می‌شود؟
 
 <details>
 <summary dir="rtl">جواب</summary>
@@ -437,7 +437,7 @@ test را یک بار می‌سازی، hash آن را در manifest ثبت می
 >
 > برای جزئیات بیشتر: [فصل 1، n-gram](01-stats-ml-fundamentals.md#ngram)
 >
-> **خودت را بسنج:** از «ok» با دو فاصله دور آن (« ok ») چند تکه‌ی 3 نویسه‌ای به دست می‌آید؟
+> **خودآزمایی:** از «ok» با دو فاصله دور آن (« ok ») چند تکه‌ی 3 نویسه‌ای به دست می‌آید؟
 
 <details>
 <summary dir="rtl">جواب</summary>
@@ -461,7 +461,7 @@ test را یک بار می‌سازی، hash آن را در manifest ثبت می
 >
 > برای جزئیات بیشتر: [فصل 1، sigmoid](01-stats-ml-fundamentals.md#sigmoid)
 >
-> **خودت را بسنج:** امتیازی که sigmoid آن را 0.5 می‌کند چند است؟
+> **خودآزمایی:** امتیازی که sigmoid آن را 0.5 می‌کند چند است؟
 
 <details>
 <summary dir="rtl">جواب</summary>
@@ -485,14 +485,14 @@ test را یک بار می‌سازی، hash آن را در manifest ثبت می
 >
 > برای جزئیات بیشتر: [فصل 1، precision و recall](01-stats-ml-fundamentals.md#precision-recall) و [accuracy](01-stats-ml-fundamentals.md#accuracy)
 >
-> **خودت را بسنج:** اگر threshold را از 0.219 بالاتر ببریم، precision و recall معمولاً چه می‌شوند؟
+> **خودآزمایی:** اگر threshold را از 0.219 بالاتر ببریم، precision و recall معمولاً چه می‌شوند؟
 
 <details>
 <summary dir="rtl">جواب</summary>
 
 <div dir="rtl">
 
-مدل سخت‌گیرتر می‌شود و پیام کمتری را اسپم اعلام می‌کند. precision معمولاً بالا می‌رود یا ثابت می‌ماند، و recall پایین می‌آید یا ثابت می‌ماند. نمونه‌اش challenger است که در خروجی همین بخش (کمی پایین‌تر) با threshold برابر 0.468 می‌بینی: precision برابر 1.000 و recall برابر 0.825.
+مدل سخت‌گیرتر می‌شود و پیام کمتری را اسپم اعلام می‌کند. precision معمولاً بالا می‌رود یا ثابت می‌ماند، و recall پایین می‌آید یا ثابت می‌ماند. (این قاعده درباره‌ی یک مدل ثابت است؛ مقایسه‌ی دو مدل مختلف در بخش بعد قاعده‌ی دیگری می‌خواهد.)
 
 </div>
 
@@ -514,6 +514,13 @@ test را یک بار می‌سازی، hash آن را در manifest ثبت می
   1. precision آن روی test <bdi>≥ 0.97</bdi> باشد.
   2. حد پایین بازه‌ی تفاوت recall از <bdi>-0.01</bdi> بزرگ‌تر باشد، یعنی بدتر نشده باشد.
   3. [میانگین](12-glossary.md#term-mean) تفاوت از 0 بزرگ‌تر باشد.
+
+</div>
+
+![قانون promotion روی نتیجه‌ی واقعی: شرط دقت برقرار است ولی شرط recall برقرار نیست، پس challenger جایگزین نمی‌شود](figures/ch09_promotion_gate.png)
+
+<div dir="rtl">
+
 - **[registry](12-glossary.md#term-registry)**: یک فایل [JSON](12-glossary.md#term-json) با `current` و `history`.
   - promote با بررسی خوش‌بینانه (optimistic check) انجام می‌شود. یعنی هر تغییر می‌گوید: «من فکر می‌کنم current برابر X است؛ اگر نیست، رد کن». به این الگو [compare-and-set](12-glossary.md#term-compare-and-set) هم می‌گویند.
   - اگر دو نفر هم‌زمان promote کنند، دومی خطا می‌گیرد و مدل اشتباهی جایگزین نمی‌شود.
@@ -734,6 +741,8 @@ after rollback current: champion
 
 ![معماری استقرار سایه‌ای (Shadow Deployment) برای آزمون ایمن مدل جدید](figures/ch09_shadow_deploy.svg)
 
+![درخواست به champion و کپی آن به challenger می‌رود؛ کاربر فقط جواب champion را می‌بیند و بعد از رسیدن برچسب‌ها قانون می‌گوید challenger promote نمی‌شود](figures/ch09_shadow_deploy_anim.svg)
+
 ```python
 """Chapter 09 / part 3: shadow deployment. The champion answers; the challenger only gets logged."""
 import json
@@ -844,7 +853,7 @@ PSI برابر 0.0405 یعنی تغییر ناچیز. اگر یک کمپین ا�
 >
 > برای جزئیات بیشتر: [فصل 1، percentile و quantile](01-stats-ml-fundamentals.md#quantile)
 >
-> **خودت را بسنج:** اگر همه‌ی امتیازهای جدید از بالاترین مرز مرجع بیشتر باشند، سهم داده‌ی جدید در آخرین بازه چقدر است؟
+> **خودآزمایی:** اگر همه‌ی امتیازهای جدید از بالاترین مرز مرجع بیشتر باشند، سهم داده‌ی جدید در آخرین بازه چقدر است؟
 
 <details>
 <summary dir="rtl">جواب</summary>
@@ -858,6 +867,20 @@ PSI برابر 0.0405 یعنی تغییر ناچیز. اگر یک کمپین ا�
 </details>
 
 قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک *rule of thumb* (قاعده‌ی سرانگشتی) است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).
+
+</div>
+
+![ده بازه‌ی هم‌سهم در مرجع؛ با رسیدن داده‌ی تازه سهم بازه‌های بالا زیاد می‌شود و PSI از 0.000 به 0.129 و بعد 0.266 می‌رسد](figures/ch09_psi_drift_anim.svg)
+
+<div dir="rtl">
+
+توزیع امتیازهای تازه را جابه‌جا کن و ببین PSI کی از 0.1 و 0.25 رد می‌شود.
+
+</div>
+
+<div class="lab" data-lab="psi"></div>
+
+<div dir="rtl">
 
 **آزمون KS** (`scipy.stats.ks_2samp`). این آزمون دو نمونه را مقایسه می‌کند. هر دو را مرتب می‌کند و برای هرکدام نمودار «سهم تجمعی» را می‌کشد، یعنی سهم داده‌هایی که از هر مقدار کوچک‌ترند. بیشترین فاصله‌ی این دو نمودار، آماره‌ی KS است. اگر هر دو نمونه از یک توزیع آمده باشند، این فاصله کوچک است. عدد بین 0 و 1 است و 0 یعنی دو نمودار کاملاً یکی‌اند.
 
@@ -1026,6 +1049,12 @@ token        messages   distinct users   decision (k = 3)
 <div dir="rtl">
 
 اگر به‌جای کاربر، پیام می‌شمردیم، `"0912345"` با 5 پیام و `"win"` با 9 پیام از آستانه‌ی 3 رد می‌شدند، در حالی که هر دو را فقط یک یا دو نفر نوشته‌اند. دقت کن k بزرگ‌تر حفاظت بیشتر ولی واژه‌نامه‌ی کوچک‌تر (و معمولاً دقت کمی کمتر) می‌دهد؛ k را با اندازه‌ی کاربران و خطر لو رفتن تنظیم کن.
+
+</div>
+
+![k-anonymity با k برابر 3: شمردن کاربر متفاوت، نه پیام؛ توکن‌هایی که فقط 2 یا 1 نفر نوشته‌اند حذف می‌شوند](figures/ch09_kanonymity.png)
+
+<div dir="rtl">
 
 یادآوری مهم: k-anonymity جایگزین differential privacy (روشی ریاضی و قوی‌تر برای حفظ حریم خصوصی) نیست و در برابر مهاجمی که اطلاعات جانبی دارد تضمین کامل نمی‌دهد؛ فقط یک حداقل منطقی است.
 

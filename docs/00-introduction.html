@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="00-introduction.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -98,7 +98,7 @@
 <p><strong>مدل</strong> (model) برنامه‌ای است که به‌جای قاعده‌های دستی، رفتارش را از روی نمونه‌های داده یاد می‌گیرد. <strong>مدل سبک</strong> (light model) مدلی است که به‌اندازه‌ی کافی کوچک و ساده است تا بتوانی آن را بفهمی، بسنجی و در همان سرویس خودت اجرا کنی. چند نمونه از چیزهایی که در این دوره می‌سازی:</p>
 <ul>
 <li>یک <strong><a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a></strong> که به هر <a href="12-glossary.html#term-feature" class="term">ویژگی</a> ورودی یک وزن می‌دهد و نمره‌ی نهایی را با جمع وزن‌دار می‌سازد؛ مثلاً برای دسته‌بندی عنوان خبر. (توضیح کامل در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>.)</li>
-<li>یک <strong>آمار مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> statistic) مثل <a href="12-glossary.html#term-median" class="term">میانه</a> (median) و <a href="12-glossary.html#term-mad" class="term">MAD</a> برای تشخیص رفتار غیرعادی. «مقاوم» یعنی یک <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> آن را خراب نمی‌کند. median عدد وسطِ داده‌های مرتب‌شده است و MAD میانه‌ی فاصله‌ی داده‌ها از median است. مثال: اگر فروش روزانه‌ی یک فروشگاه معمولاً حدود 100 تا 120 باشد و یک روز 5000 ثبت شود، median تقریباً تکان نمی‌خورد. این روش‌ها «آموزش» به معنای رایج ندارند.</li>
+<li>یک <strong>آمار مقاوم</strong> (<a href="12-glossary.html#term-robust" class="term">robust</a> statistic) مثل <a href="12-glossary.html#term-median" class="term">میانه</a> (median) و <a href="12-glossary.html#term-mad" class="term">MAD</a> برای تشخیص رفتار غیرعادی. «مقاوم» یعنی یک <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> آن را خراب نمی‌کند. median عدد وسطِ داده‌های مرتب‌شده است و MAD میانه‌ی فاصله‌ی داده‌ها از median است. برای مقایسه، mean (میانگین) جمع عددها تقسیم بر تعدادشان است. مثال: اگر فروش روزانه‌ی یک فروشگاه معمولاً حدود 100 تا 120 باشد و یک روز 5000 ثبت شود، median تقریباً تکان نمی‌خورد. این روش‌ها «آموزش» به معنای رایج ندارند.</li>
 </ul>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">daily sales = [100, 105, 110, 115, 120, 5000]
@@ -107,14 +107,14 @@ median = (110 + 115) / 2 = 112.5
 MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) = 7.5
 </code></pre>
 <div dir="rtl">
-<p>با median و MAD می‌توانی بگویی «روز عادی حدود 112 است و معمولاً 7 واحد بالا و پایین می‌رود»؛ پس 5000 با فاصله‌ی بسیار زیاد غیرعادی است. با mean (میانگین) و std (انحراف معیار) چنین جمله‌ای بی‌معنا می‌شد. (جزئیات و محاسبه‌ی گام‌به‌گام در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a>.)</p>
+<p>با median و MAD می‌توانی بگویی «روز عادی حدود 112 است و معمولاً حدود 7 واحد بالا و پایین می‌رود»؛ پس 5000 با فاصله‌ی بسیار زیاد غیرعادی است. با mean و std (انحراف معیار، یعنی معیاری از پراکندگی داده‌ها دور mean) چنین جمله‌ای بی‌معنا می‌شد، چون هر دو را همان یک روز 5000 خراب می‌کند. (جزئیات و محاسبه‌ی گام‌به‌گام در <a href="01-stats-ml-fundamentals.html#robust-statistics">فصل 1</a>.)</p>
 <ul>
 <li>یک <strong>پیش‌بینی ساده‌ی <a href="12-glossary.html#term-time-series" class="term">سری زمانی</a></strong> که با یک <a href="12-glossary.html#term-baseline" class="term">baseline</a> (ساده‌ترین روش ممکن) مقایسه می‌شود و فقط وقتی نمایش داده می‌شود که واقعاً از آن بهتر باشد.</li>
 </ul>
 <p>چرا این‌ها در محصول واقعی مهم‌اند؟</p>
 <ol>
 <li><strong>ارزان‌اند.</strong> آموزش روی لپ‌تاپ و در چند ثانیه تا چند دقیقه انجام می‌شود؛ سرویس‌دهی هم بدون GPU.</li>
-<li><strong>داخل پروسه اجرا می‌شوند (in-process).</strong> یعنی وزن‌ها یک فایل کوچک (مثلاً <a href="12-glossary.html#term-json" class="term">JSON</a>) هستند و سرویس Node خودت (Node.js: اجرای جاوااسکریپت و TypeScript روی سرور) آن را بارگذاری می‌کند. نه سرویس جدا لازم است، نه شبکه، نه پایتون در تولید. در <a href="09-model-lifecycle.html">فصل 9</a> دقیقاً همین را می‌سازیم. اختلاف امتیاز مدل در TypeScript و پایتون فقط <code>3.33e-16</code> بود. این نماد علمی است و یعنی 3.33 ضرب‌در ده به توان منفی 16، عددی بسیار نزدیک به صفر. پس عملاً تفاوتی وجود نداشت.</li>
+<li><strong>داخل پروسه اجرا می‌شوند (in-process).</strong> یعنی وزن‌ها یک فایل کوچک (مثلاً <a href="12-glossary.html#term-json" class="term">JSON</a>) هستند و سرویس Node خودت (Node.js: اجرای جاوااسکریپت و TypeScript روی سرور) آن را بارگذاری می‌کند. نه سرویس جدا لازم است، نه شبکه، نه پایتون در تولید. در <a href="09-model-lifecycle.html">فصل 9</a> دقیقاً همین را می‌سازیم. در آزمایش فصل 9 همان مدل را روی 305 نمونه هم در پایتون و هم در TypeScript اجرا کردیم و امتیازها را مقایسه کردیم. بیشترین اختلاف فقط <code>3.33e-16</code> بود. این نماد علمی است و یعنی 3.33 ضرب‌در ده به توان منفی 16، عددی بسیار نزدیک به صفر. پس عملاً تفاوتی وجود نداشت.</li>
 <li><strong>قابل‌توضیح‌اند (explainable).</strong> برای مدل خطی می‌توانی بگویی کدام تکه‌ی متن نمره را بالا برد؛ برای آمار، فرمولش را می‌توانی روی کاغذ بنویسی.</li>
 <li><strong>آزمون‌پذیرند.</strong> رفتارشان قطعی است؛ می‌شود برایشان test نوشت، نسخه داد و در صورت مشکل به نسخه‌ی قبل برگشت (<a href="12-glossary.html#term-promotion" class="term">rollback</a>).</li>
 <li><strong>حریم خصوصی را راحت‌تر نگه می‌دارند.</strong> چون مدل داخل سرویس خودت اجرا می‌شود، متن کاربر برای تحلیل به سرویس بیرونی فرستاده نمی‌شود.</li>
@@ -160,7 +160,7 @@ MAD    = median of |sales - 112.5| = median([12.5, 7.5, 2.5, 2.5, 7.5, 4887.5]) 
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
 <p><strong>خودآزمایی:</strong> مدلی با اطمینان 55٪ می‌گوید یک نظر منفی است. دو انتخاب داری: همین جواب را بدهی یا abstain کنی. کدام را وقتی انتخاب می‌کنی که اشتباه کردن گران باشد؟</p>
-<p><strong>جواب:</strong> abstain. در 45٪ مواقع این جواب غلط است. اگر هزینه‌ی خطا بالاست، سپردن نظر به یک انسان ارزان‌تر از حدس غلط است. این‌که «چقدر مطمئن» باید باشد را آستانه تعیین می‌کند و در فصل 8 با هزینه‌ی واقعی انتخابش می‌کنی.</p>
+<p><strong>جواب:</strong> abstain. اگر اطمینان مدل درست باشد، در 45٪ مواقع (100 منهای 55) این جواب غلط است. اگر هزینه‌ی خطا بالاست، سپردن نظر به یک انسان ارزان‌تر از حدس غلط است. این‌که «چقدر مطمئن» باید باشد را آستانه تعیین می‌کند و در فصل 8 با هزینه‌ی واقعی انتخابش می‌کنی.</p>
 </div>
 </details>
 <div dir="rtl">
@@ -585,7 +585,7 @@ uv run python code/get_data.py --verify            <span class="hljs-comment"># 
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 <script src="assets/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:false,theme:document.documentElement.dataset.theme==='dark'?'dark':'default'});mermaid.run({querySelector:'pre.mermaid'}).finally(function(){document.dispatchEvent(new Event('lmt:diagrams'))});</script>
 </body>
 </html>

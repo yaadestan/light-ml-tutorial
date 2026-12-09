@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="01-stats-ml-fundamentals.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -501,7 +501,11 @@ bin (words)   comments that fall in it     count
 <li><strong>کدام خلاصه:</strong> اینجا median برابر 7.5 است و mean برابر 11. همان دُم راست mean را بالا کشیده است، پس «نظر معمولی» را median بهتر توصیف می‌کند.</li>
 <li><strong>کدام تبدیل:</strong> داده‌ای با دُم بلند را معمولاً قبل از مدل‌سازی با <code>log1p</code> فشرده می‌کنیم (پایین‌تر می‌بینیم).</li>
 </ul>
-<p><strong>پهنای سطل مهم است</strong> (دو نمودار پایین تصویر). سطل خیلی باریک (پهنای 1) تقریباً هر عدد را تنها می‌گذارد و شکلی دیده نمی‌شود. سطل خیلی پهن (پهنای 20) همه‌چیز را در یک میله می‌ریزد و پنهان می‌کند که بیشتر نظرها زیر 10 کلمه‌اند. در عمل چند پهنا را امتحان کن. در پایتون، <code>plt.hist(x, bins=30)</code> یا <code>np.histogram(x, bins=...)</code> همین سه قدم را انجام می‌دهند.</p>
+<p><strong>پهنای سطل مهم است</strong> (دو نمودار پایین تصویر). سطل خیلی باریک (پهنای 1) تقریباً هر عدد را تنها می‌گذارد و شکلی دیده نمی‌شود. سطل خیلی پهن (پهنای 20) از 12 نظر 10 تا را در یک میله می‌ریزد و پنهان می‌کند که بیشتر نظرها زیر 10 کلمه‌اند. در عمل چند پهنا را امتحان کن. در پایتون، <code>plt.hist(x, bins=30)</code> یا <code>np.histogram(x, bins=...)</code> همین سه قدم را انجام می‌دهند.</p>
+<p>پهنای سطل را روی همان 12 نظر عوض کن و ببین شکل توزیع چطور پیدا یا گم می‌شود.</p>
+</div>
+<div class="lab" data-lab="hist-bins"></div>
+<div dir="rtl">
 <p>سه شکل رایج توزیع را باید بشناسی؛ هرکدام را با یک مثال کوچک می‌بینیم.</p>
 <h4 id="توزیع-نرمال">توزیع نرمال</h4>
 <p>فرض کن قدِ 1000 نفر بزرگسال را اندازه می‌گیریم و هیستوگرامش را می‌کشیم. چه شکلی می‌شود؟ بیشتر آدم‌ها نزدیکِ وسط‌اند (حوالی 170 سانتی‌متر). هرچه به سمت چپ (کوتاه‌تر) یا به سمت راست (بلندتر) دور می‌شویم، تعداد آدم‌ها کم و کمتر می‌شود و دو طرف تقریباً قرینه‌ی هم‌اند. شکل کلی میله‌ها شبیه یک <strong>تپه‌ی متقارن یا زنگوله</strong> (bell curve) است. به این شکل <strong>توزیع نرمال</strong> (normal distribution) می‌گویند.</p>
@@ -775,6 +779,10 @@ P(spam | free) = 0.2664 * 0.134 / 0.0475 = 0.75 (approximately)
 </code></pre>
 <div dir="rtl">
 <p>نکته‌ی مهم این فرمول <strong><a href="12-glossary.html#term-prior" class="term">prior</a></strong> است، یعنی همان <code>P(spam)</code> پیش از دیدن کلمه. ارزش فرمول Bayes وقتی معلوم می‌شود که <code>P(free | spam)</code> را داری ولی prior عوض شده است: اگر نصف ترافیک سازمانی spam باشد، 199 و 265 عوض می‌شوند ولی <code>P(free | spam)</code> و <code>P(free | ham)</code> که خاصیت خود کلمه در هر کلاس‌اند ثابت می‌مانند، و Bayes جواب تازه را می‌دهد (در اجرای پایین: 0.95). کاربرد واقعی: هر جا برچسب‌ها کمیاب‌اند، مثل spam، تقلب یا بیماری، prior کوچک است و حتی نشانه‌ی قوی هم احتمال را فقط تا جایی بالا می‌برد.</p>
+<p>prior را کم و زیاد کن و ببین چرا کلمه‌ای قوی مثل free وقتی spam کمیاب است فقط posterior کوچکی می‌دهد.</p>
+</div>
+<div class="lab" data-lab="bayes"></div>
+<div dir="rtl">
 <h4 id="naive-bayes-چند-کلمه-با-هم">Naive Bayes: چند کلمه با هم</h4>
 <p>یک پیامک چند کلمه دارد، نه یک کلمه. برای ترکیب کردن چند کلمه، بهتر است احتمال را به شکل <strong>«شانس» (odds)</strong> بنویسیم: اگر احتمال رخ‌دادن چیزی 75٪ باشد، یعنی از هر 4 بار، 3 بار رخ می‌دهد و 1 بار نه؛ به نسبت 3 به 1 (<code>0.75 / 0.25 = 3</code>) می‌گویند <strong>odds</strong>. برای برگشتن از odds به احتمال هم کافی است بنویسی <code>p = odds / (1 + odds)</code> (اینجا <code>3 / 4 = 0.75</code>). با این زبان، Bayes یک ضرب ساده می‌شود: شانس نهایی برابر است با شانس اولیه (<code>prior odds</code>) ضرب‌در نسبتِ «این کلمه در spam چقدر محتمل‌تر از ham است»:</p>
 </div>
@@ -1104,6 +1112,10 @@ char_wb  features=11 shared by both docs=6
 </div>
 <p><img src="figures/ch01_bias_variance.png" alt="bias variance" loading="lazy"></p>
 <div dir="rtl">
+<p>درجه‌ی مدل را بالا ببر و خطای train و validation را کنار هم ببین.</p>
+</div>
+<div class="lab" data-lab="overfit"></div>
+<div dir="rtl">
 <p><a id="cross-validation"></a></p>
 <h3 id="cross-validation">Cross-validation</h3>
 <p>اگر فقط یک بار داده را تقسیم کنیم، عددی که به دست می‌آید به شانسِ همان تقسیم بستگی دارد. در <strong>k-fold cross-validation</strong> این‌طور عمل می‌کنیم:</p>
@@ -1327,6 +1339,10 @@ threshold 0.5 -&gt; flagged: 0.90, 0.60 (spam) and 0.70 (ham)   TP=2 FN=1 FP=1  
 threshold 0.8 -&gt; flagged: 0.90 only                          TP=1 FN=2 FP=0   precision 1.00  recall 0.33
 threshold 0.2 -&gt; flagged: all but 0.10                       TP=3 FN=0 FP=2   precision 0.60  recall 1.00
 </code></pre>
+<div dir="rtl">
+<p>آستانه را جابه‌جا کن و ببین هر پیام در کدام خانه‌ی ماتریس می‌افتد و precision و recall چطور عوض می‌شوند.</p>
+</div>
+<div class="lab" data-lab="confusion"></div>
 <div dir="rtl">
 <p><strong><a href="12-glossary.html#term-pr-auc" class="term">ROC-AUC</a></strong> کیفیت رتبه‌بندی نمونه‌ها را مستقل از threshold می‌سنجد. معنایش این است: اگر یک نمونه‌ی مثبت و یک نمونه‌ی منفی را تصادفی برداریم، با چه احتمالی مدل به نمونه‌ی مثبت نمره‌ی بالاتری می‌دهد؟ مقدار 0.5 یعنی شانسی و 1 یعنی کامل. با همان شش پیامک بالا، 9 جفت (spam، ham) داریم و می‌شماریم در چند جفت نمره‌ی spam بزرگ‌تر است:</p>
 </div>
@@ -1750,7 +1766,7 @@ mean of last 7 days  MAE=  961.6 MASE=1.327
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

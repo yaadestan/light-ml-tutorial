@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="07-quantile-suggestions.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -350,6 +350,11 @@ nice_ceiling examples:
 </ul>
 </div>
 <p><img src="figures/ch07_mean_sd_vs_quantile.png" alt="ده هفته مصرف با یک هفته‌ی تعطیل؛ سقف P80 برابر 53.2 در برابر میانگین + 2 انحراف معیار برابر 76.5" loading="lazy"></p>
+<p><img src="figures/ch07_quantile_p80_anim.svg" alt="ده هفته مصرف مرتب می‌شوند؛ خط P80 در 53.2 دو هفته را بالای خود می‌گذارد و میانگین به‌علاوه‌ی دو انحراف معیار 76.47 است که هیچ هفته‌ای به آن نمی‌رسد" loading="lazy"></p>
+<div dir="rtl">
+<p>q را بالا و پایین ببر و نرخ عبور را روی هفته‌های بعدی ببین.</p>
+</div>
+<div class="lab" data-lab="quantile"></div>
 <div dir="rtl">
 <p><a id="sec-4"></a></p>
 <h2 id="دادهی-فارسی-آلودگی-هوای-تهران-pm25">داده‌ی فارسی: آلودگی هوای تهران (PM2.5)</h2>
@@ -358,9 +363,9 @@ nice_ceiling examples:
 <p><strong>سؤال:</strong> سطحی پیشنهاد کن که میانگین روزانه‌ی PM2.5 در حدود 10٪ روزها از آن بالاتر برود. <strong>تقسیم زمانی:</strong> تاریخچه 2011 تا 2017، تست 2018 تا 2021. در کد، هم نرخ عبور کلی را می‌بینیم و هم <strong>بدترین ماه تقویمی</strong> را، چون نرخ کلی می‌تواند یک الگوی فصلی شدید را پنهان کند.</p>
 <blockquote>
 <p><strong>یادآوری: split زمانی و نشت در این فصل</strong></p>
-<p><strong>چیست؟</strong> تاریخچه را برای ساختن سطح هشدار به کار می‌بریم و دوره‌ی بعدی را فقط برای سنجیدن نگه می‌داریم. چون داده زمان دارد، دوره‌ی سنجش باید بعد از تاریخچه باشد. <strong>نشت</strong> یعنی اطلاعاتی از دوره‌ی سنجش وارد ساختن سطح شود.</p>
+<p><strong>چیست؟</strong> تاریخچه (<code>train</code>) را برای ساختن سطح هشدار به کار می‌بریم و دوره‌ی بعدی (<code>test</code>) را فقط برای سنجیدن نگه می‌داریم. <strong>نرخ عبور</strong> (exceed rate) سهم روزهایی است که مقدار آن‌ها از سطح بالاتر رفته است؛ برای سطح <code>P90</code> انتظار داریم حدود 0.10 باشد. چون داده زمان دارد، دوره‌ی سنجش باید بعد از تاریخچه باشد. <strong>نشت</strong> یعنی اطلاعاتی از دوره‌ی سنجش وارد ساختن سطح شود.</p>
 <p><strong>چرا اینجا؟</strong> سطح <code>P90</code> را از همان داده‌ای که می‌سازیم، تقریباً همیشه حدود 10٪ روزها رد می‌کنند. این نتیجه ثابت نمی‌کند سطح برای فردا هم درست است. تله‌ی رایج: روزها را تصادفی بین ساختن و سنجش پخش کنیم. آن‌وقت سطح روزهای آینده را «دیده» است و نرخ عبور بیش از حد خوب درمی‌آید.</p>
-<p><strong>چطور؟</strong> <code>train = pm[:&quot;2017-12-31&quot;]</code> دارای 2,413 روز معتبر است و <code>test</code> از 2018 تا 2021 دارای 1,434 روز. سطح از train ساخته می‌شود و نرخ عبور فقط روی test شمرده می‌شود. نتیجه با هدف 0.10 فرق دارد: برای <code>mean + 1.28 sd</code> نرخ عبور روی test برابر 0.062 است. دلیلش تغییر سطح است: <code>P90</code> سالانه از 48.6 در 2017 به 42.1 در 2018 افتاد.</p>
+<p><strong>چطور؟</strong> <code>train = pm[:&quot;2017-12-31&quot;]</code> دارای 2,413 روز معتبر است و <code>test</code> از 2018 تا 2021 دارای 1,434 روز. سطح از train ساخته می‌شود و نرخ عبور فقط روی test شمرده می‌شود. نتیجه با هدف 0.10 فرق دارد: برای روش <code>mean + 1.28 sd</code> (میانگین train به‌اضافه‌ی 1.28 برابر انحراف معیار؛ 1.28 همان ضریب <code>P90</code> در توزیع نرمال است) نرخ عبور روی test برابر 0.062 است، یعنی کمتر از هدف. دلیلش تغییر سطح است: هوا در 2018 تا 2020 تمیزتر شد و <code>P90</code> سالانه از 48.6 در 2017 به 42.1 در 2018 افتاد (در 2021 دوباره بالا رفت)، پس سطح ساخته‌شده از train برای test بالا بود.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#temporal-split">فصل 1، split زمانی</a> و <a href="01-stats-ml-fundamentals.html#leakage">data leakage</a></p>
 <p><strong>خودآزمایی:</strong> اگر نرخ عبور را روی همان train حساب کنیم، چرا تقریباً 0.10 درمی‌آید و چرا این عدد چیزی ثابت نمی‌کند؟</p>
 </blockquote>
@@ -374,7 +379,7 @@ nice_ceiling examples:
 <p><strong>یادآوری: seasonality (الگوی فصلی) در این فصل</strong></p>
 <p><strong>چیست؟</strong> seasonality الگویی است که با ریتم ثابت تکرار می‌شود. مثلاً هر زمستان هوا آلوده‌تر می‌شود. برای دیدنش داده را بر اساس ماه گروه می‌کنیم و برای هر ماه یک عدد می‌گیریم.</p>
 <p><strong>چرا اینجا؟</strong> یک سطح هشدار ثابت برای کل سال به همه‌ی ماه‌ها یک‌جور نگاه می‌کند. اگر ماه‌ها خیلی فرق داشته باشند، نرخ عبور کلی خوب به نظر می‌آید ولی زمستان پر از هشدار و بهار بدون هشدار می‌شود. تله‌ی رایج: به نرخ کلی اکتفا کنیم.</p>
-<p><strong>چطور؟</strong> <code>P90</code> هر ماه در سال‌های train: دسامبر 71.7 و آوریل 45.9. اختلافشان 25.8 میکروگرم بر مترمکعب است. برای <code>P90 all days</code> نرخ عبور کلی 0.060 است، ولی در دسامبر 0.26 و در آوریل صفر. برای همین کد بدترین ماه را هم گزارش می‌کند، و <code>same_season</code> فقط ماه‌های همسایه‌ی ماه روز موردنظر (با فاصله‌ی حداکثر یک ماه) را برای <code>P90</code> به کار می‌برد.</p>
+<p><strong>چطور؟</strong> <code>P90</code> هر ماه در سال‌های train: دسامبر 71.7 و آوریل 45.9. اختلافشان 25.8 میکروگرم بر مترمکعب است. برای روش <code>P90 all days</code> (یک <code>P90</code> از همه‌ی روزهای train، بدون توجه به ماه) نرخ عبور کلی روی test برابر 0.060 است، ولی در دسامبر 0.26 و در آوریل صفر (جدول کامل را کمی پایین‌تر می‌بینی). برای همین کد بدترین ماه را هم گزارش می‌کند، و روش <code>same_season</code> برای هر روز فقط روزهای train را به کار می‌برد که ماهشان همان ماه یا یک ماه قبل یا بعد است (برای یک روز دسامبر: نوامبر، دسامبر و ژانویه).</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#seasonality">فصل 1، seasonality و trend</a></p>
 <p><strong>خودآزمایی:</strong> اگر نرخ عبور کلی 0.060 است، چرا هنوز نمی‌شود گفت سطح هشدار در همه‌ی ماه‌ها یک‌جور کار می‌کند؟</p>
 </blockquote>
@@ -787,7 +792,7 @@ First 5 test weeks, water_heater_ac:
 <li><strong>گرد کردن</strong> فقط نرخ عبور را کم می‌کند (مثلاً <code>other</code> از 0.119 به 0.071) و بودجه‌ی میانگین را کمی بالا می‌برد.</li>
 </ol>
 <p>در خروجی آخر (5 هفته‌ی اول تست) هفته‌ی منتهی به 17 ژانویه 2010 نیست، چون کمتر از 95٪ دقیقه‌هایش اندازه‌گیری شده بود و کنار گذاشته شد (فقط 69٪ دقیقه‌هایش مقدار داشت). به همین ترتیب از 48 هفته‌ی 2010 (داده در پایان نوامبر 2010 تمام می‌شود) 6 هفته‌ی ناقص حذف شد و 42 هفته ماند. دقت کن که در همین 5 هفته، از هفته‌ی دوم به بعد مصرف واقعی هر هفته از بودجه‌ی 85 بالاتر است (92.9 و 104.9 و 114.0 و 122.4)؛ نمونه‌ای از تغییر سطح در عمل.</p>
-<p><strong>جمع‌بندی عملی:</strong> (الف) سطح یا بودجه را از یک پنجره‌ی اخیر بساز، نه از کل تاریخچه. (ب) نرخ عبور را همیشه روی داده‌ی بعدی پایش کن، چون اولین نشانه‌ی <a href="12-glossary.html#term-drift" class="term">drift</a> همین است. (ج) گشادی را هم گزارش کن، وگرنه «سقف بی‌نهایت» هم نرخ عبور صفر دارد! (د) اگر فصل‌ها قوی‌اند (مثل PM2.5)، «همان فصل در چند سال اخیر» را امتحان کن.</p>
+<p><strong>جمع‌بندی عملی:</strong> (الف) سطح یا بودجه را از یک پنجره‌ی اخیر بساز، نه از کل تاریخچه. (ب) نرخ عبور را همیشه روی داده‌ی بعدی پایش کن، چون اولین نشانه‌ی <a href="12-glossary.html#term-drift" class="term">drift</a> همین است. (ج) گشادی را هم گزارش کن، وگرنه «سقف بی‌نهایت» هم نرخ عبور صفر دارد. (د) اگر فصل‌ها قوی‌اند (مثل PM2.5)، «همان فصل در چند سال اخیر» را امتحان کن.</p>
 <blockquote>
 <p><strong>محدودیت:</strong> این فقط یک خانوار است و 42 هفته تست. «rolling بهتر است» یک شاهد است، نه قانون. در پروژه‌ی واقعی چند سری را با هم ارزیابی کن.</p>
 </blockquote>
@@ -911,7 +916,7 @@ last 5 year(s): exceed rate=0.063  worst month=0.13  best month=0.02  average le
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

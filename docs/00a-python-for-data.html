@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="00a-python-for-data.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -460,9 +460,16 @@ ddof=1:  sqrt(8 / 2) = 2.0
 <p>تله این است که پیش‌فرض‌ها فرق دارند: <code>np.std</code> و <code>a.std()</code> در numpy با <code>ddof=0</code> کار می‌کنند، ولی <code>Series.std()</code> در pandas و <code>.std()</code> در polars با <code>ddof=1</code>. برای داده‌ی کم (چند ده تا) فرق محسوس است؛ برای هزاران نمونه ناچیز. هر وقت دو کتابخانه را مقایسه می‌کنی، <code>ddof</code> را صریح بنویس.</p>
 <ul>
 <li><strong>sklearn ماتریس دوبعدی می‌خواهد.</strong> ورودی <code>X</code> باید شکل <code class="fa">(تعداد نمونه، تعداد ویژگی)</code> داشته باشد. اگر فقط یک ویژگی داری و آرایه‌ات <code>(3,)</code> است، <code>v[:, None]</code> یک محور تازه اضافه می‌کند و آن را <code>(3, 1)</code> می‌کند (معادل <code>v.reshape(-1, 1)</code> که <code>-1</code> یعنی «این بُعد را خودت حساب کن»، و در TypeScript مثل <code>v.map(x =&gt; [x])</code>). <code>:</code> یعنی «همه‌ی عنصرها» و <code>None</code> یعنی «یک محور جدید با اندازه‌ی 1». برای یک نمونه‌ی تنها هم <code>x.reshape(1, -1)</code> بنویس.</li>
-<li><strong><code>predict_proba(X)[:, 1]</code>.</strong> این متد در sklearn برای هر ردیف یک ردیف احتمال برمی‌گرداند، یک ستون برای هر کلاس به ترتیب <code>clf.classes_</code>؛ پس شکلش <code>(n, 2)</code> است و <code>[:, 1]</code> یعنی «همه‌ی ردیف‌ها، فقط ستون دوم»، یعنی احتمال کلاس 1 (مثلاً «مثبت»). مثال کوچک (در فصل 2 با داده‌ی واقعی می‌بینی):</li>
+<li><strong><code>predict_proba(X)[:, 1]</code>.</strong> این متد در sklearn برای هر ردیف یک ردیف احتمال برمی‌گرداند، یک ستون برای هر کلاس به ترتیب <code>clf.classes_</code>؛ پس شکلش <code>(n, 2)</code> است و <code>[:, 1]</code> یعنی «همه‌ی ردیف‌ها، فقط ستون دوم»، یعنی احتمال کلاس 1 (مثلاً «مثبت»). مثال کوچک با 4 ردیف و یک ویژگی: <code>X</code> برابر 1، 2، 3 و 4 است و برچسب دو ردیف اول 0 و دو ردیف آخر 1 است. خروجی زیر خروجی واقعی همین کد است:</li>
 </ul>
 </div>
+<pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+
+X = np.array([[<span class="hljs-number">1.0</span>], [<span class="hljs-number">2.0</span>], [<span class="hljs-number">3.0</span>], [<span class="hljs-number">4.0</span>]])
+y = np.array([<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>])
+clf = LogisticRegression().fit(X, y)
+</code></pre>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">clf.classes_                 = [0 1]
 clf.predict_proba(X).shape   = (4, 2)
 clf.predict_proba(X)[:, 1]   = [0.192 0.382 0.618 0.808]      &lt;- P(class 1) for each of the 4 rows
@@ -471,7 +478,7 @@ clf.predict_proba(X)[:, 1]   = [0.192 0.382 0.618 0.808]      &lt;- P(class 1) f
 <ul>
 <li><strong><code>np.arange</code> با اعشاری.</strong> <code>np.arange(<bdi>شروع</bdi>, <bdi>پایان</bdi>, <bdi>گام</bdi>)</code> عدد پایان را شامل نمی‌شود. پس <code>np.arange(0.30, 0.80, 0.05)</code> در 0.75 تمام می‌شود (10 مقدار) و به 0.80 نمی‌رسد. برای اینکه 0.80 هم داخل باشد، پایان را کمی بعد از آن می‌گذاریم (<code>0.801</code>؛ هر عددی بعد از 0.80 و حداکثر تا 0.85 کار می‌کند). نوشتن خودِ <code>0.80</code> جواب نمی‌داد، چون پایان شامل نمی‌شود. از طرف دیگر خطای اعشاری باعث می‌شود آخرین مقدار دقیقاً <code>0.8</code> نباشد (در خروجی <code>0.7999999999999998</code>)، پس آن را با <code>==</code> مقایسه نکن و از <code>np.isclose</code> یا <code>round</code> استفاده کن. دلیل کلی‌اش همان <code>0.1 + 0.2</code> بخش 2 است.</li>
 <li><strong>برش آرایه کپی نیست، نمایی از همان داده است (view).</strong> اگر <code>x = np.array([1, 2, 3, 4])</code> و <code>s = x[:2]</code> و بعد <code>s[0] = 99</code> بزنی، خودِ <code>x</code> هم عوض می‌شود و <code>[99 2 3 4]</code> می‌ماند. دلیلش این است که numpy برای سرعت داده را کپی نمی‌کند. وقتی نسخه‌ی مستقل می‌خواهی <code>x[:2].copy()</code> بنویس. (برش لیست پایتون برعکس، کپی می‌سازد.)</li>
-<li><strong>dtype را آرایه تعیین می‌کند، نه مقداری که می‌گذاری.</strong> در آرایه‌ی <code>int64</code>، دستور <code>z[0] = 2.9</code> بی‌صدا <code>2</code> ذخیره می‌کند و بخش اعشاری را دور می‌اندازد. اگر ممکن است اعشاری بیاید، آرایه را از اول با <code>dtype=float</code> بساز.</li>
+<li><strong>dtype را آرایه تعیین می‌کند، نه مقداری که می‌گذاری.</strong> در آرایه‌ی <code>int64</code> مثل <code>z = np.array([1, 2, 3])</code>، دستور <code>z[0] = 2.9</code> بی‌صدا <code>2</code> ذخیره می‌کند و بخش اعشاری را دور می‌اندازد. اگر ممکن است اعشاری بیاید، آرایه را از اول با <code>dtype=float</code> بساز.</li>
 </ul>
 <h4 id="broadcasting-گامبهگام">broadcasting گام‌به‌گام</h4>
 <p>قاعده‌ی broadcasting را با یک مثال کوچک ببین: می‌خواهیم میانگین هر ستون را از ستون کم کنیم (همان کار بخش 5 اسکریپت، ولی با 2 ردیف و 3 ستون):</p>
@@ -497,7 +504,7 @@ m - m.mean(axis=0) = [[-1.5, -1.5, -1.5],
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
 <p><strong>خودآزمایی:</strong> شکل <code>np.ones((4, 1)) + np.ones(3)</code> چیست؟ خطا می‌دهد؟</p>
-<p><strong>جواب:</strong> <code>(4, 3)</code> و خطا نمی‌دهد. شکل‌ها از آخر مقایسه می‌شوند: <code>1</code> با <code>3</code> سازگار است و <code>4</code> با «بُعد غایب» (که مثل 1 حساب می‌شود) هم سازگار است. هر دو کش می‌آیند و جدول 4 در 3 ساخته می‌شود.</p>
+<p><strong>جواب:</strong> <code>(4, 3)</code> و خطا نمی‌دهد. شکل‌ها از آخر مقایسه می‌شوند، یعنی <code>(4, 1)</code> و <code>(3,)</code> که مثل <code>(1, 3)</code> حساب می‌شود. در بُعد آخر <code>1</code> با <code>3</code> سازگار است و <code>1</code> به 3 کش می‌آید. در بُعد اول <code>4</code> با <code>1</code> سازگار است و آرایه‌ی <code>(3,)</code> 4 بار تکرار می‌شود. نتیجه جدولی با 4 ردیف و 3 ستون است.</p>
 </div>
 </details>
 <hr>
@@ -815,6 +822,9 @@ how=&quot;inner&quot; : only orders with a match. id 3 is dropped, 3 rows remain
 </code></pre>
 <div dir="rtl">
 <p>با <code>left</code> هیچ ردیفی از جدول اصلی گم نمی‌شود و جای خالی <code>NaN</code> می‌ماند؛ با <code>inner</code> ردیف‌های بدون جفت بی‌صدا حذف می‌شوند. این حذف بی‌صدا یک منبع واقعی باگ است: بعد از هر join تعداد ردیف‌ها را با <code>len(df)</code> بررسی کن. خطر وارونه هم هست: اگر کلید در جدول سمت راست تکراری باشد، هر ردیف چپ به تعداد همه‌ی جفت‌هایش کپی می‌شود و جدول بی‌صدا بزرگ‌تر می‌شود. با <code>validate=&quot;many_to_one&quot;</code> در <code>merge</code> این حالت به‌جای رشد بی‌صدا خطا می‌دهد.</p>
+</div>
+<p><img src="figures/ch00a_groupby_join.svg" alt="groupby روی پنج سفارش و join از نوع left و inner روی دو جدول کوچک" loading="lazy"></p>
+<div dir="rtl">
 <p><strong>rolling و resample: پنجره‌ی متحرک و تجمیع زمانی.</strong> <code>rolling(3).mean()</code> میانگین هر عنصر و دو عنصر قبلش را می‌دهد. <code>resample(&quot;MS&quot;).sum()</code> ردیف‌های یک ماه را جمع می‌کند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">x = [10, 20, 30, 40, 50]
@@ -830,8 +840,8 @@ resample(&quot;MS&quot;).sum():  Jan = 5 + 7 = 12,  Feb = 3 + 4 = 7
 <details>
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
-<p><strong>خودآزمایی:</strong> جدول <code>orders</code> دو ردیف دارد (Tehran و Shiraz). جدول <code>regions</code> سه ردیف دارد و Tehran در آن دو بار آمده. بعد از <code>orders.merge(regions, on=&quot;city&quot;, how=&quot;left&quot;)</code> چند ردیف داری؟</p>
-<p><strong>جواب:</strong> سه ردیف. سفارش Tehran با هر دو ردیف Tehran جفت می‌شود. اجرای واقعی همین مثال کوچک <code>2</code> ردیف را به <code>3</code> رساند. برای گرفتن خطا به‌جای رشد بی‌صدا از <code>validate=&quot;many_to_one&quot;</code> استفاده کن.</p>
+<p><strong>خودآزمایی:</strong> جدول <code>orders</code> دو ردیف دارد (یک سفارش Tehran و یک سفارش Shiraz). جدول <code>regions</code> سه ردیف دارد: Tehran دو بار (با دو منطقه‌ی مختلف) و Shiraz یک بار. بعد از <code>orders.merge(regions, on=&quot;city&quot;, how=&quot;left&quot;)</code> چند ردیف داری؟</p>
+<p><strong>جواب:</strong> سه ردیف. سفارش Tehran با هر دو ردیف Tehran جفت می‌شود (2 ردیف) و سفارش Shiraz با یک ردیف (1 ردیف)، پس <code>2 + 1 = 3</code>. اجرای واقعی همین مثال کوچک <code>2</code> ردیف را به <code>3</code> رساند. برای گرفتن خطا به‌جای رشد بی‌صدا از <code>validate=&quot;many_to_one&quot;</code> استفاده کن.</p>
 </div>
 </details>
 <hr>
@@ -991,7 +1001,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

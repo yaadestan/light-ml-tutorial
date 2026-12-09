@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="06-recurring-events.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -192,9 +192,12 @@ gaps       = [7, 7, 7, 8, 6, 7, 20]     median = 7
 deviations = [0, 0, 0, 1, 1, 0, 13]     MAD    = median of deviations = 0
 </code></pre>
 <div dir="rtl">
-<p>MAD برابر صفر شد و عدد 20 آن را خراب نکرد. اگر MAD را در <code>1.4826</code> ضرب کنیم، برآوردی از <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> به دست می‌آید که با <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> خراب نمی‌شود (در <code>scipy</code> با <code>scale=&quot;normal&quot;</code>؛ عدد 1.4826 ضریبی است که روی داده‌ی نرمال MAD را با انحراف معیار هم‌اندازه می‌کند). ما این برآورد را <code>sigma</code> می‌نامیم.</p>
+<p>MAD برابر صفر شد و عدد 20 آن را خراب نکرد. اگر MAD را در <code>1.4826</code> ضرب کنیم، برآوردی از <a href="12-glossary.html#term-standard-deviation" class="term">انحراف معیار</a> به دست می‌آید که با <a href="12-glossary.html#term-outlier" class="term">داده‌ی پرت</a> خراب نمی‌شود (در <code>scipy</code> با <code>scale=&quot;normal&quot;</code>؛ عدد 1.4826 ضریبی است که روی داده‌ی نرمال MAD را با انحراف معیار هم‌اندازه می‌کند). ما این برآورد را <code>sigma</code> می‌نامیم. (انیمیشن زیر همین مثال کوچک <code>[7, 7, 7, 8, 6, 7, 20]</code> را نشان می‌دهد: median برابر 7، تلورانس 2 روز و تاریخ بعدی آخرین خرید به‌اضافه‌ی 7.)</p>
+</div>
+<p><img src="figures/ch06_gaps_next_date_anim.svg" alt="خریدها روی محور روز؛ فاصله‌ها مرتب می‌شوند، median برابر 7 است، تلورانس 2 روز است و تاریخ بعدی روز 69 پیش‌بینی می‌شود" loading="lazy"></p>
+<div dir="rtl">
 <h4 id="تلورانس-tolerance">تلورانس (tolerance)</h4>
-<p><strong><a href="12-glossary.html#term-tolerance" class="term">تلورانس</a></strong> می‌گوید یک فاصله چند روز می‌تواند از دوره دور باشد و هنوز «سر وقت» حساب شود. تلورانس ما <code>2 × sigma</code> است (در داده‌ی نرمال حدود 95٪ مقدارها در دو sigma از مرکز می‌افتند) با دو قید ساده: <strong>کف 2 روز</strong> (چون همیشه چند روز لرزش هست) و <strong>سقف 25 درصد دوره</strong> (تا یک سری ماهانه همه‌چیز را قبول نکند). قدم‌ها روی مشتری ما:</p>
+<p><strong><a href="12-glossary.html#term-tolerance" class="term">تلورانس</a></strong> می‌گوید یک فاصله چند روز می‌تواند از دوره دور باشد و هنوز «سر وقت» حساب شود. تلورانس ما <code>2 × sigma</code> است (در داده‌ی نرمال حدود 95٪ مقدارها در دو sigma از مرکز می‌افتند) با دو قید ساده: <strong>کف 2 روز</strong> (چون همیشه چند روز لرزش هست) و <strong>سقف 25 درصد دوره</strong> (تا یک سری ماهانه همه‌چیز را قبول نکند). قدم‌ها روی مشتری اصلی فصل با 8 فاصله‌ی <code>[7, 8, 6, 7, 7, 9, 7, 21]</code> (نه مثال کوچک MAD بالا؛ برای همین MAD اینجا 0.5 است و آنجا 0):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">deviations from the period 7 = [0, 1, 1, 0, 0, 2, 0, 14]
 MAD   = median of deviations  = (0 + 1) / 2 = 0.5    (sorted: 0 0 0 0 1 1 2 14)
@@ -254,6 +257,10 @@ our customer                           [7, 8, 6, 7, 7, 9, 7, 21]     share 0.875
 <p><strong>قاعده‌ی سرانگشتی:</strong> اول شمار رویدادها و دوره را بسنج (کم یا خیلی کوتاه: «نه»)؛ بعد تلورانس را از خود داده با کف و سقف بساز؛ سهم سر وقت را حساب کن و با دروازه رد یا قبول کن؛ و در آخر، برای مرتب‌کردن و اولویت‌بندی میان مشتری‌های پذیرفته‌شده، از confidence استفاده کن نه از سهم خام (دروازه‌ی پذیرش/رد در کد با <code>share</code> و حداقل <code>MIN_EVENTS = 5</code> تصمیم می‌گیرد و <code>confidence</code> ترتیب نمایش را مشخص می‌کند).</p>
 </div>
 <p><img src="figures/ch06_gaps_tolerance.png" alt="فاصله‌ی بین خریدها با دوره‌ی 7 روز و نوار تلورانس، و ضریب اطمینان بر حسب تعداد فاصله‌ها" loading="lazy"></p>
+<div dir="rtl">
+<p>چند مشتری نمونه را امتحان کن و ببین دروازه چه وقت می‌گوید «نه».</p>
+</div>
+<div class="lab" data-lab="cadence"></div>
 <div dir="rtl">
 <p><a id="sec-2"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h2 id="کد-1-خودِ-آشکارساز-و-چهار-مثال-دستساز">کد 1: خودِ آشکارساز (و چهار مثال دست‌ساز)</h2>
@@ -395,9 +402,9 @@ noise      gaps=[89, 28, 19, 2, 72, 5, 10, 11, 21]
 <p>(<a href="01-stats-ml-fundamentals.html#precision-recall">توضیح recall و precision</a>.)</p>
 <blockquote>
 <p><strong>یادآوری: recall، false positive و precision در این فصل</strong></p>
-<p><strong>چیست؟</strong> فرض کن 1000 سری منظم ساخته‌ایم و آشکارساز 994 تای آن‌ها را پذیرفته است. <strong>recall</strong> یعنی سهم موردهای واقعی که پیدا شدند: <code>994 / 1000 = 0.994</code>. حالا 1000 سری تصادفی (بی‌الگو) داریم و آشکارساز 58 تای آن‌ها را هم «منظم» نامیده است. هر کدام از این 58 مورد یک <strong>false positive</strong> است. ما در این فصل به آن <strong>false accept</strong> می‌گوییم: <code>58 / 1000 = 0.058</code>. <strong>precision</strong> هم می‌پرسد از آنچه پذیرفتیم چند درصد واقعاً منظم بود: <code>994 / (994 + 58) = 0.945</code> (چون تعداد سری‌های منظم و تصادفی برابر است).</p>
+<p><strong>چیست؟</strong> (عددهای این مثال همان خط اول خروجی پایین‌اند، یعنی آسان‌ترین تنظیم.) فرض کن 1000 سری منظم ساخته‌ایم و آشکارساز 994 تای آن‌ها را پذیرفته است. <strong>recall</strong> یعنی سهم موردهای واقعی که پیدا شدند: <code>994 / 1000 = 0.994</code>. حالا 1000 سری تصادفی (بی‌الگو) داریم و آشکارساز 58 تای آن‌ها را هم «منظم» نامیده است. هر کدام از این 58 مورد اشتباه است: آشکارساز «بله، منظم است» گفته ولی سری تصادفی بوده. به چنین اشتباهی <strong>false positive</strong> می‌گویند. ما در این فصل به آن <strong>false accept</strong> می‌گوییم: <code>58 / 1000 = 0.058</code>. <strong>precision</strong> هم می‌پرسد از آنچه پذیرفتیم چند درصد واقعاً منظم بود: <code>994 / (994 + 58) = 0.945</code> (این فرمول را همین‌جا برای مثال نوشتیم و در کد نیست؛ چون تعداد سری‌های منظم و تصادفی برابر است، جمع پذیرفته‌شده‌ها 994 به‌اضافه‌ی 58 می‌شود).</p>
 <p><strong>چرا اینجا؟</strong> آشکارساز می‌تواند با «همه را بپذیر» recall برابر 1 بگیرد و با «هیچ را نپذیر» false accept برابر صفر. هر کدام از این دو عدد تنها فریبنده است. بدون دیدن هر دو نمی‌فهمیم آشکارساز واقعاً الگو را می‌بیند یا فقط زیاد قبول می‌کند. تله‌ی رایج: فکر کنیم recall بالا یعنی آشکارساز خوب است.</p>
-<p><strong>چطور؟</strong> در کد <code>acc_reg / n_reg</code> همان recall است و <code>acc_rnd / N_SERIES</code> همان false accept. عدد سوم، <code>hit</code>، فقط برای پذیرفته‌شده‌ها می‌پرسد تاریخ بعدی درست بود یا نه. در سخت‌ترین تنظیم (لرزش 4 روز و 20٪ رویداد جاافتاده) recall برابر 0.481 و false accept برابر 0.050 است.</p>
+<p><strong>چطور؟</strong> در کد <code>acc_reg</code> شمار سری‌های منظمِ پذیرفته‌شده و <code>n_reg</code> شمار همه‌ی سری‌های منظم است، پس <code>acc_reg / n_reg</code> همان recall است. <code>acc_rnd</code> شمار سری‌های تصادفیِ پذیرفته‌شده است و <code>acc_rnd / N_SERIES</code> همان false accept. عدد سوم، <code>hit</code>، فقط برای پذیرفته‌شده‌ها می‌پرسد تاریخ بعدی درست بود یا نه. «لرزش» یعنی هر تاریخ چند روز از جای دقیقش جابه‌جا شود و «رویداد جاافتاده» یعنی بعضی نوبت‌ها اصلاً اتفاق نیفتند. در سخت‌ترین تنظیم (لرزش 4 روز و 20٪ رویداد جاافتاده، خط سوم خروجی) recall برابر 0.481 و false accept برابر 0.050 است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a></p>
 <p><strong>خودآزمایی:</strong> در سخت‌ترین تنظیم، آشکارساز بیشتر چه کاری را خراب می‌کند: سری منظم را از دست می‌دهد یا سری تصادفی را می‌پذیرد؟</p>
 </blockquote>
@@ -526,9 +533,9 @@ jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date 
 </ul>
 <blockquote>
 <p><strong>یادآوری: train، dev، test، split زمانی و نشت در این فصل</strong></p>
-<p><strong>چیست؟</strong> برای سنجیدن درست یک روش، داده را به بخش‌هایی تقسیم می‌کنیم که نقش‌های جدا دارند. بخش اول برای ساختن یا آماده‌کردن روش است (اینجا <code>history</code>). بخش دوم، <code>dev</code>، برای انتخاب تنظیم‌ها مثل آستانه است. بخش سوم، <code>test</code>، فقط برای نمره‌ی نهایی است. چون رویدادها زمان دارند، تقسیم بر اساس زمان انجام می‌شود: بخش‌های بعدی همیشه بعد از بخش‌های قبلی‌اند. <strong>نشت</strong> (leakage) یعنی اطلاعات آینده یا اطلاعات test به‌طور پنهانی وارد ساختن روش شود و نتیجه را بیش از حد خوب نشان بدهد.</p>
+<p><strong>چیست؟</strong> برای سنجیدن درست یک روش، داده را به بخش‌هایی تقسیم می‌کنیم که نقش‌های جدا دارند. بخش اول برای ساختن یا آماده‌کردن روش است (اینجا <code>history</code>، که فقط برای حساب‌کردن baseline به کار می‌رود). بخش دوم، <code>dev</code>، برای انتخاب تنظیم‌ها مثل آستانه است. بخش سوم، <code>test</code>، فقط برای نمره‌ی نهایی است. چون رویدادها زمان دارند، تقسیم بر اساس زمان انجام می‌شود: بخش‌های بعدی همیشه بعد از بخش‌های قبلی‌اند. <strong>نشت</strong> (leakage) یعنی اطلاعات آینده یا اطلاعات test به‌طور پنهانی وارد ساختن روش شود و نتیجه را بیش از حد خوب نشان بدهد.</p>
 <p><strong>چرا اینجا؟</strong> ما یک فاصله را پیش‌بینی می‌کنیم. اگر در پیش‌بینی‌اش فاصله‌های بعد از آن هم دیده شوند، مثل این است که جواب امتحان را دیده باشیم. اگر آستانه را هم با نگاه کردن به test انتخاب کنیم، عدد test دیگر آزمون نیست و به نویز همان test عادت داده شده است. تله‌ی رایج: تقسیم تصادفی منصفانه به نظر می‌رسد، ولی گذشته و آینده را قاطی می‌کند.</p>
-<p><strong>چطور؟</strong> walk-forward هر فاصله را فقط از فاصله‌های قبل از خودش پیش‌بینی می‌کند، و بعد پیش‌بینی‌ها بر اساس زمان هدف تقسیم می‌شوند: <code>history = 32,782</code>، <code>dev = 24,768</code> و <code>test = 30,763</code> پیش‌بینی. آستانه‌ی gate را فقط روی dev می‌گردیم: اولین آستانه‌ای که hit rate برابر 0.5 بدهد 0.7 است (hit rate روی dev: 0.619). بعد یک بار روی test می‌سنجیم و 0.675 می‌شود.</p>
+<p><strong>چطور؟</strong> walk-forward هر فاصله را فقط از فاصله‌های قبل از خودش پیش‌بینی می‌کند، و بعد پیش‌بینی‌ها بر اساس زمان هدف تقسیم می‌شوند: <code>history = 32,782</code>، <code>dev = 24,768</code> و <code>test = 30,763</code> پیش‌بینی. آستانه‌ی gate را فقط روی dev می‌گردیم: آستانه یعنی کمترین <code>share</code> (سهم فاصله‌های سر وقت) که برای پذیرفتن لازم است. اولین آستانه‌ای که روی dev به hit rate برابر 0.5 برسد (با دست‌کم 200 پیش‌بینی) 0.7 است، و hit rate روی dev برابر 0.619 می‌شود. بعد یک بار روی test می‌سنجیم: gate هشت درصد پیش‌بینی‌ها را می‌پذیرد و hit rate همان پذیرفته‌شده‌ها 0.675 می‌شود.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a>، <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="01-stats-ml-fundamentals.html#leakage">data leakage</a></p>
 <p><strong>خودآزمایی:</strong> اگر آستانه‌ی 0.7 را با نگاه کردن به test پیدا کرده بودیم، چرا عدد 0.675 قابل اعتماد نبود؟</p>
 </blockquote>
@@ -542,8 +549,8 @@ jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date 
 <blockquote>
 <p><strong>یادآوری: baseline در این فصل</strong></p>
 <p><strong>چیست؟</strong> baseline یک روش بسیار ساده است که فقط برای مقایسه می‌گذاریم. مثلاً «همیشه بگو فاصله‌ی بعدی 19 روز است»، چون 19 median فاصله‌ها در گذشته‌ی همه‌ی زوج‌هاست.</p>
-<p><strong>چرا اینجا؟</strong> بدون baseline نمی‌دانیم hit rate برابر 0.313 خوب است یا بد. این عدد کوچک به نظر می‌رسد، ولی وقتی عدد ثابت 19 روز فقط 0.190 می‌گیرد، معنایش عوض می‌شود. تله‌ی رایج: گزارش یک عدد بدون عددی برای مقایسه.</p>
-<p><strong>چطور؟</strong> دو baseline داریم. <code>global_gap</code> همان عدد ثابت 19 روز است و روی test hit rate برابر 0.190 دارد. <code>previous gap</code> فاصله‌ی قبلی همان زوج را تکرار می‌کند و 0.296 می‌گیرد. median فاصله‌های خود زوج 0.313 می‌گیرد، یعنی <code>0.313 / 0.190 ≈ 1.6</code> برابر baseline ثابت، ولی فقط کمی بهتر از <code>previous gap</code>.</p>
+<p><strong>چرا اینجا؟</strong> بدون baseline نمی‌دانیم hit rate برابر 0.313 خوب است یا بد. hit rate یعنی سهم پیش‌بینی‌هایی که حداکثر 7 روز با واقعیت فاصله دارند. 0.313 کوچک به نظر می‌رسد، ولی وقتی عدد ثابت 19 روز فقط 0.190 می‌گیرد، معنایش عوض می‌شود. تله‌ی رایج: گزارش یک عدد بدون عددی برای مقایسه.</p>
+<p><strong>چطور؟</strong> دو baseline داریم. <code>global_gap</code> (در کد، متغیری که median فاصله‌های <code>history</code> را نگه می‌دارد) همان عدد ثابت 19 روز است و روی test hit rate برابر 0.190 دارد. <code>previous gap</code> فاصله‌ی قبلی همان زوج را تکرار می‌کند و 0.296 می‌گیرد. روش ما، یعنی median فاصله‌های گذشته‌ی خود همان زوج، 0.313 می‌گیرد. این <code>0.313 / 0.190 ≈ 1.65</code> برابر baseline ثابت است، ولی فقط کمی بهتر از <code>previous gap</code>.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a></p>
 <p><strong>خودآزمایی:</strong> اگر فقط می‌گفتیم «hit rate برابر 0.313» و baseline را نشان نمی‌دادیم، چه چیزی از دست می‌رفت؟</p>
 </blockquote>
@@ -775,7 +782,7 @@ threshold chosen on dev (first share with hit rate &gt;= 0.5 and n &gt;= 200): 0
 <li><strong>داده تمیز نیست، ولی خرابی‌ها کوچک‌اند.</strong> دو ردیف زمان نامعتبر و دو ردیف بدون مشتری حذف شدند. 3,978 نظرِ تکراریِ همان روز برای همان زوج به یک «روز رویداد» تبدیل شد؛ بدون این کار فاصله‌ی صفر پیدا می‌شود و median را خراب می‌کند. اکثر زوج‌ها (775,528 زوج) فقط یک نظر دارند و برای ما بی‌فایده‌اند. فقط 20,920 زوج دست‌کم 5 روز نظر دارند.</li>
 <li><strong>baseline سراسری و فاصله‌ی قبلی:</strong> عدد ثابتِ 19 روز فقط 19٪ پیش‌بینی‌ها را در <code>±7</code> روز درست می‌گوید. «فاصله‌ی قبلی» 29.6٪ و median فاصله‌های خودِ زوج 31.3٪ را درست می‌گوید.</li>
 <li><strong>یک تناقض ظاهری و درس آن:</strong> median خطای مطلق «عدد ثابت» (16 روز) از «median خود زوج» (18 روز) کمتر است، ولی hit rate برعکس است. دلیلش این است که این دو معیار چیز متفاوتی می‌سنجند: مثلاً اگر خطاهای روش اول <code>[1, 2, 20, 25, 30]</code> باشد (میانه=20، ولی 2 تا از 5 تا زیر 7 روز) و خطاهای روش دوم <code>[14, 15, 16, 17, 18]</code> (میانه=16، ولی هیچ‌کدام زیر 7 روز نیست)، روش اول در hit rate برنده است و روش دوم در میانه. برای زوج‌های نامنظم، عدد سراسری کم‌خطرتر است؛ ولی برای زوج‌های منظم، median خود زوج دقیق‌تر است. هیچ‌کدام از دو معیار به‌تنهایی کافی نیست؛ به همین دلیل به gate نیاز داریم.</li>
-<li><strong>امتیاز منظم‌بودن واقعاً سیگنال دارد.</strong> هرچه <code>share</code> بالاتر باشد، hit rate هم بالاتر است: از 0.22 (سهم تا 0.2) تا 0.77 (سهم بالای 0.8). برای همان بالاترین سطل، baseline سراسری فقط 0.09 بود. یعنی روی داده‌ی واقعی، آشکارساز چیزی می‌داند که baseline نمی‌داند. (<a href="12-glossary.html#term-bucket" class="term">سطل</a> آخر — یعنی آخرین بازه‌ی <code>share</code> — 1,070 پیش‌بینی دارد؛ به‌اندازه‌ی کافی بزرگ است. نماد <code>(0.8, 1.0]</code> یعنی «بیشتر از 0.8 و حداکثر 1».)</li>
+<li><strong>امتیاز منظم‌بودن واقعاً سیگنال دارد.</strong> هرچه <code>share</code> بالاتر باشد، hit rate هم بالاتر است: از 0.22 (سهم تا 0.2) تا 0.77 (سهم بالای 0.8). برای همان بالاترین سطل، baseline سراسری فقط 0.09 بود. یعنی روی داده‌ی واقعی، آشکارساز چیزی می‌داند که baseline نمی‌داند. (<a href="12-glossary.html#term-bucket" class="term">سطل</a> آخر، یعنی آخرین بازه‌ی <code>share</code>، 1,070 پیش‌بینی دارد؛ به‌اندازه‌ی کافی بزرگ است. نماد <code>(0.8, 1.0]</code> یعنی «بیشتر از 0.8 و حداکثر 1».)</li>
 <li><strong>آستانه را روی <a href="12-glossary.html#term-dev" class="term">dev</a> انتخاب کردیم، نه روی test.</strong> اولین آستانه‌ای که روی dev به hit rate ‏0.5 می‌رسد (با دست‌کم 200 پیش‌بینی، تا سطل کوچک نویز نباشد)، 0.7 بود. خودِ 0.5 و 200 انتخاب ماست؛ در محصول، هدف کسب‌وکار (چقدر دقت لازم است) آن‌ها را تعیین می‌کند. روی dev، 7.2٪ پیش‌بینی‌ها پذیرفته شدند، با hit rate ‏0.62. روی test، 8.0٪ پذیرفته شدند و hit rate ‏0.675 شد، با median خطای 3 روز. پیش‌بینی‌های ردشده فقط hit rate ‏0.28 داشتند. یعنی gate کار کرد و روی داده‌ی نادیده هم تعمیم پیدا کرد.</li>
 </ol>
 <blockquote>
@@ -1024,7 +1031,7 @@ quantity (n=2839 pairs that bought): within 25% of actual -&gt; median-of-histor
 <li>یکی نکردن رویدادهای هم‌روز (دو نظر در یک روز یعنی فاصله‌ی صفر که median را خراب می‌کند). ما هم‌روزها را یکی می‌کنیم.</li>
 <li>استفاده از دوره‌ی ثابت <code>30</code> برای «ماهانه» (فاصله‌ی واقعی 28 تا 31 روز است؛ برای ماهانه‌ی تقویمی باید «همان روز ماه» مدل شود).</li>
 <li>نگرفتن تلورانس از خودِ داده.</li>
-<li>پذیرفتن سری با 3 رویداد («هر دو فاصله یکسان بودند!» شانس است).</li>
+<li>پذیرفتن سری با 3 رویداد («هر دو فاصله یکسان بودند» شانس است).</li>
 <li>ادعای «دقت 90٪» بدون اینکه بدانی baseline چند بود.</li>
 <li>فراموش کردن اینکه رویداد بعدی ممکن است اصلاً رخ ندهد (مثلاً مشتری رفته است). کنار تاریخ باید «احتمال رخ‌دادن» هم داشته باشیم.</li>
 <li>چاپ یا ذخیره‌ی شناسه‌ی واقعی مشتری. اول هش کن، بعد کار کن.</li>
@@ -1134,7 +1141,7 @@ min past gaps=5: test predictions= 19919  hit rate=0.363  gate (share &gt;= 0.7)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

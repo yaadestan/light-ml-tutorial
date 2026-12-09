@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="../assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="project/06-package-and-serve.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -93,7 +93,7 @@
 <li>یک عدد ثابت اضافه می‌کنیم (<a href="../12-glossary.html#term-weight" class="term">intercept</a>، یعنی همان bias).</li>
 <li>یعنی <code class="fa">امتیاز = مجموع وزن‌ها + intercept</code>.</li>
 <li>بعد با تابع <a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a> امتیاز را به احتمال تبدیل می‌کنیم. sigmoid هر عدد را به بازه‌ی 0 تا 1 می‌برد. جزئیات: <a href="../01-stats-ml-fundamentals.html#sigmoid">مبانی، sigmoid</a>.</li>
-<li>مثال با عددهای فرضی: اگر «سرد» وزن <code>+2</code> داشته باشد و «عالی» وزن <code>-3</code>، نظری که فقط «سرد» دارد امتیاز مثبت می‌گیرد و به سمت «منفی» می‌رود.</li>
+<li>مثال با عددهای فرضی: اگر «سرد» وزن <code>+2</code> داشته باشد و «عالی» وزن <code>-3</code>، نظری که فقط «سرد» دارد امتیاز <code>+2</code> می‌گیرد. امتیاز بالا یعنی «شکایت‌بودن محتمل‌تر»، پس این نظر به سمت «منفی» (شکایت) می‌رود.</li>
 <li>نتیجه: مدل در عمل فقط <strong>یک فهرست از اعداد</strong> است و اجرای آن چند خط کد است.</li>
 </ul>
 </li>
@@ -186,7 +186,7 @@
 <p><strong>چیست؟</strong> مدل خطی ابتدا یک «امتیاز» می‌سازد: جمع وزن‌های ویژگی‌های حاضر به‌علاوه‌ی intercept. امتیاز هر عددی می‌تواند باشد. sigmoid آن را به احتمالی بین 0 و 1 می‌برد: <code>1 / (1 + exp(-z))</code>. امتیاز 0 می‌شود 0.5. امتیاز مثبت بزرگ نزدیک 1 می‌شود و امتیاز منفی بزرگ نزدیک 0.</p>
 <p><strong>یک مثال کوچک.</strong> نظری امتیاز 0 می‌گیرد. sigmoid می‌دهد 0.5. نظر دیگری امتیاز منفی 4 می‌گیرد و sigmoid حدود 0.02 می‌دهد.</p>
 <p><strong>چرا اینجا؟</strong> سرویس TypeScript باید دقیقاً همین تبدیل را انجام دهد، وگرنه احتمال‌ها با Python فرق می‌کنند و تست parity رد می‌شود. همچنین هرس و کوانتیزه کردن وزن‌ها امتیاز را کمی عوض می‌کند و باید بدانیم این تغییر چطور به احتمال می‌رسد.</p>
-<p><strong>چطور؟</strong> در کد <code>Xm @ W + bias</code> امتیاز را می‌سازد و <code>1 / (1 + np.exp(-z))</code> همان sigmoid است. threshold ما 0.14 است. با معکوس sigmoid، این معادل امتیازی حدود منفی 1.8 است (<code>ln(0.14 / 0.86)</code>). یعنی هر نظری که امتیازش از حدود منفی 1.8 بالاتر باشد، به پشتیبانی می‌رود. چون sigmoid صعودی است، مقایسه‌ی امتیاز با منفی 1.8 و مقایسه‌ی احتمال با 0.14 نتیجه‌ی یکسان می‌دهند. بعد از هرس و int8، بیشترین فاصله‌ی احتمال یک نظر با مدل کامل 0.114 شد. دام: خروجی را «احتمال کاملاً درست» ندان. در همین فصل گفتیم <code>p</code> یک امتیاز مرتب‌شده است.</p>
+<p><strong>چطور؟</strong> در کد <code>Xm @ W + bias</code> امتیاز را می‌سازد و <code>1 / (1 + np.exp(-z))</code> همان sigmoid است. threshold ما 0.14 است (آستانه‌ی هزینه‌ی چالش 4). با معکوس sigmoid، این معادل امتیازی حدود منفی 1.8 است (<code>ln(0.14 / 0.86)</code> که 0.86 همان <code>1 - 0.14</code> است). یعنی هر نظری که امتیازش از حدود منفی 1.8 بالاتر باشد، به پشتیبانی می‌رود. چون sigmoid صعودی است، مقایسه‌ی امتیاز با منفی 1.8 و مقایسه‌ی احتمال با 0.14 نتیجه‌ی یکسان می‌دهند. بعد از هرس و int8، بیشترین فاصله‌ی احتمال یک نظر با مدل کامل 0.114 شد (در خروجی پایین‌تر می‌بینی). دام: خروجی را «احتمال کاملاً درست» ندان؛ در بخش «خواندن خروجی» همین فصل می‌بینی که <code>p</code> فقط یک امتیاز مرتب‌شده است.</p>
 <p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#sigmoid">فصل 1، sigmoid و log-odds</a></p>
 <p><strong>خودآزمایی:</strong> اگر امتیاز یک نظر 0 باشد، با threshold برابر 0.14 نظر به پشتیبانی می‌رود یا نه؟</p>
 <details>
@@ -196,7 +196,7 @@
 </div>
 </details>
 </blockquote>
-<p><strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم.</strong> بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
+<p><strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم.</strong> «هزینه» همان معیار <a href="04-threshold-and-calibration.html">چالش 4</a> است: هر هشدار اشتباه 1 واحد و هر شکایت از دست‌رفته 8 واحد (عددهای ساختگی خودمان). بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 6: make the model small and export it for the TypeScript service.
 
@@ -973,7 +973,7 @@ score one comment: 0.111 ms (315 different texts x 20 rounds)
 memory: rss 84 MB
 </code></pre>
 <div dir="rtl">
-<p>بارگذاری مدل چند میلی‌ثانیه است. امتیازدهی هر نظر کسری از میلی‌ثانیه است (حدود 0.1 میلی‌ثانیه در اجرای ما). حافظه‌ی کل فرایند (<code>rss</code>، یعنی حافظه‌ی اشغال‌شده در RAM) حدود 84 مگابایت است که بیشتر مال خود Node است.</p>
+<p>بارگذاری مدل چند میلی‌ثانیه است. امتیازدهی هر نظر کسری از میلی‌ثانیه است (حدود 0.1 میلی‌ثانیه در اجرای ما). حافظه‌ی کل فرایند (<code>rss</code>، یعنی حافظه‌ی اشغال‌شده در RAM) حدود 75 تا 85 مگابایت است (در دو اجرای ما 84 و 75) که بیشتر مال خود Node است.</p>
 <p>اعداد زمان بین اجراها تغییر می‌کنند. آنچه ثابت است مرتبه‌ی بزرگی آن‌هاست: کمتر از یک میلی‌ثانیه، بدون سرویس جدا و بدون شبکه‌ی داخلی.</p>
 <p><a id="sec-5"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/zharfa/lessons/t6/s05-serving" target="_blank" rel="noopener">سرو کردنِ مدل</a><span class="more-course">از دوره‌ی ژرفا</span></p><h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
@@ -1059,7 +1059,7 @@ memory: rss 84 MB
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=d88bb6c00c"></script>
+<script src="../assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

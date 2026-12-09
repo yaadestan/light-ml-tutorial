@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
+<link rel="stylesheet" href="assets/style.css?v=ca1880b48b">
 </head>
 <body data-page="04-anomaly-detection.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -125,10 +125,11 @@
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">z = (60 - 30) / 10 = 3
 </code></pre>
 <div dir="rtl">
-<p>یعنی 60 سه std بالاتر از معمول است و احتمالاً عجیب است. &gt; <strong>یادآوری: میانگین، std، median و MAD در این فصل</strong></p>
+<p>یعنی 60 سه std بالاتر از معمول است و احتمالاً عجیب است.</p>
 <blockquote>
-<p><strong>چیست؟</strong> فرض کن هفت ساعت پشت‌سرهم PM2.5 این بوده: <code>10, 11, 9, 10, 12, 10, 11</code>. <strong>میانگین</strong> جمع تقسیم بر تعداد است و می‌شود <code>10.4</code>. <strong>std</strong> (انحراف معیار) می‌گوید عددها معمولاً چقدر از میانگین فاصله دارند و اینجا <code>0.98</code> است. <strong>median</strong> عدد وسط بعد از مرتب‌کردن است. <strong>MAD</strong> میانه‌ی فاصله‌ی هر عدد از median است.</p>
-<p><strong>چرا اینجا؟</strong> detector باید بداند «معمول» کجاست و «پراکندگی معمول» چقدر است، وگرنه نمی‌تواند بگوید یک عدد چقدر دور است. دام: میانگین و std با یک نقطه‌ی پرت خراب می‌شوند. وقتی 95 را به همان هفت عدد اضافه می‌کنیم، میانگین از <code>10.4</code> به <code>21.0</code> و std از <code>0.98</code> به <code>29.9</code> می‌رسد. median و MAD تقریباً تکان نمی‌خورند.</p>
+<p><strong>یادآوری: میانگین، std، median و MAD در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن هفت ساعت پشت‌سرهم PM2.5 این بوده: <code>10, 11, 9, 10, 12, 10, 11</code>. <strong>میانگین</strong> جمع تقسیم بر تعداد است و می‌شود <code>10.4</code>. <strong>std</strong> (انحراف معیار) می‌گوید عددها معمولاً چقدر از میانگین فاصله دارند و اینجا <code>0.98</code> است (با تقسیم بر <code>n-1</code>، پیش‌فرض pandas). <strong>median</strong> عدد وسط بعد از مرتب‌کردن است: <code>9, 10, 10, 10, 11, 11, 12</code> را می‌چینیم و عدد چهارم، یعنی <code>10</code>، median است. <strong>MAD</strong> میانه‌ی فاصله‌ی هر عدد از median است: فاصله‌ها <code>0, 1, 1, 0, 2, 0, 1</code> هستند، مرتب‌شده <code>0, 0, 0, 1, 1, 1, 2</code>، و عدد وسط آن‌ها، یعنی <code>1</code>، همان MAD است.</p>
+<p><strong>چرا اینجا؟</strong> detector باید بداند «معمول» کجاست و «پراکندگی معمول» چقدر است، وگرنه نمی‌تواند بگوید یک عدد چقدر دور است. دام: میانگین و std با یک نقطه‌ی پرت خراب می‌شوند. وقتی 95 را به همان هفت عدد اضافه می‌کنیم، میانگین از <code>10.4</code> به <code>21.0</code> و std از <code>0.98</code> به <code>29.9</code> می‌رسد. median از <code>10</code> به <code>10.5</code> و MAD از <code>1</code> به <code>0.5</code> می‌رسد، یعنی تقریباً تکان نمی‌خورند.</p>
 <p><strong>چطور؟</strong> در این فصل اول <code>(x - mean) / std</code> را می‌سازیم و نشان می‌دهیم چرا شکست می‌خورد. بعد median و MAD را (همراه ضریب <code>1.4826</code>) جایگزین می‌کنیم و در کد اصلی برای هر «سطل» جدا حساب می‌کنیم (<code>scipy.stats.median_abs_deviation</code>).</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#variance-std">فصل 1، میانگین، variance و std</a> و <a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust</a></p>
 </blockquote>
@@ -137,7 +138,7 @@
 <details dir="rtl">
 <summary dir="rtl">جواب</summary>
 <div dir="rtl">
-<p>median برابر <code>10.5</code> است (بعد از مرتب‌کردن، دو عدد وسط 10 و 11 هستند). با 950 هم همان <code>10.5</code> می‌ماند، چون median فقط به عددهای وسط نگاه می‌کند و اندازه‌ی نقطه‌ی پرت برایش مهم نیست.</p>
+<p>median برابر <code>10.5</code> است. بعد از مرتب‌کردن (<code>9, 10, 10, 10, 11, 11, 12, 95</code>) تعداد عددها زوج است و دو عدد وسط 10 و 11 هستند؛ در این حالت میانگین دو عدد وسط را می‌گیریم. با 950 هم همان <code>10.5</code> می‌ماند، چون median فقط به عددهای وسط نگاه می‌کند و اندازه‌ی نقطه‌ی پرت برایش مهم نیست.</p>
 </div>
 </details>
 <div dir="rtl">
@@ -147,7 +148,7 @@
 classic z of 95 = 2.47                   # the maximum possible for any 8 numbers: (8-1)/sqrt(8) = 2.47
 </code></pre>
 <div dir="rtl">
-<p>با هشت نمونه، z-score کلاسیکِ هیچ نقطه‌ای بالاتر نمی‌رود، هر قدر هم که پرت باشد! دلیلش این است که نقطه‌ی پرت خودش میانگین و std را به سمت خودش می‌کشد: بدون 95، میانگین <code>10.4</code> و std برابر <code>0.98</code> است؛ اما با آمدن 95، میانگین به <code>21.0</code> و std به <code>29.9</code> می‌پرد و در نتیجه <code>(95 - 21) / 29.9 = 2.47</code> می‌شود (در واقع برای هر 8 عدد دلخواه، z کلاسیک هیچ‌وقت از <code>(8-1)/sqrt(8) = 2.47</code> بالاتر نمی‌رود؛ std اینجا با تقسیم بر <code>n-1</code> حساب شده که پیش‌فرض pandas است).</p>
+<p>با هشت نمونه، z-score کلاسیکِ هیچ نقطه‌ای بالاتر نمی‌رود، هر قدر هم که پرت باشد. دلیلش این است که نقطه‌ی پرت خودش میانگین و std را به سمت خودش می‌کشد: بدون 95، میانگین <code>10.4</code> و std برابر <code>0.98</code> است؛ اما با آمدن 95، میانگین به <code>21.0</code> و std به <code>29.9</code> می‌پرد و در نتیجه <code>(95 - 21) / 29.9 = 2.47</code> می‌شود (در واقع برای هر 8 عدد دلخواه، z کلاسیک هیچ‌وقت از <code>(8-1)/sqrt(8) = 2.47</code> بالاتر نمی‌رود؛ std اینجا با تقسیم بر <code>n-1</code> حساب شده که پیش‌فرض pandas است).</p>
 <p>راه‌حل، آمار <strong><a href="12-glossary.html#term-robust" class="term">robust</a></strong> است، یعنی آماری که با چند نقطه‌ی پرت خراب نمی‌شود (توضیح کامل‌تر: <a href="01-stats-ml-fundamentals.html#robust-statistics">آمار robust</a>):</p>
 <ul>
 <li>به‌جای میانگین، <strong><a href="12-glossary.html#term-median" class="term">median</a></strong> (عدد وسط وقتی مرتب می‌کنیم) را می‌گیریم. برای مثال بالا median برابر <code>10.5</code> است.</li>
@@ -157,9 +158,12 @@ classic z of 95 = 2.47                   # the maximum possible for any 8 number
 <p>برای مثال بالا robust z نقطه‌ی 95 برابر 114.0 است. یعنی detector «خیلی بیشتر از همه» را واقعاً می‌بیند. (کد این مثال در بخش تمرین‌ها هست.)</p>
 </div>
 <p><img src="figures/ch04_robust_z.png" alt="z کلاسیک و robust z برای هشت عدد مثال؛ نقطه‌ی 95 نارنجی است" loading="lazy"></p>
+<p><img src="figures/ch04_robust_z_anim.svg" alt="با آمدن عدد 95 میانگین و std به سمت آن کشیده می‌شوند و z کلاسیک فقط 2.47 می‌شود، ولی robust z برابر 114.0 است" loading="lazy"></p>
 <div dir="rtl">
 <p>در نمودار چپ، 95 با z برابر 2.47 حتی به خط <code>|z| = 3</code> هم نمی‌رسد، چون خودش میانگین و std را بالا کشیده است. در نمودار راست، median و MAD از 95 تکان نخورده‌اند، پس 95 با robust z برابر 114.0 کاملاً جدا می‌شود و بقیه‌ی نقطه‌ها نزدیک صفر می‌مانند.</p>
+<p>مقدار هشتم را عوض کن و ببین z کلاسیک کجا کور می‌شود و robust z هنوز می‌بیند.</p>
 </div>
+<div class="lab" data-lab="zscore-mad"></div>
 <p><a id="seasonal-baseline"></a></p>
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s06-center-spread" target="_blank" rel="noopener">میانگین، میانه، پراکندگی</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="baseline-فصلی-یک-مقدار-معمول-برای-هر-سطل">baseline فصلی: یک مقدار معمول برای هر «سطل»</h3>
@@ -488,9 +492,12 @@ spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6,
 <div dir="rtl">
 <p>برچسب نداریم. پس به‌جای «ناهنجاری واقعی»، دو منبع حقیقت می‌سازیم:</p>
 <ol>
-<li><strong>تزریق</strong> (injection): به بخش test چند ناهنجاری مصنوعی اضافه می‌کنیم. زمان، اندازه و شکل را خودمان می‌دانیم (مثلاً «یک ساعت، <bdi>+80</bdi> میکروگرم» یا «شش ساعت پشت‌سرهم، <bdi>+40</bdi>»). 40 تای هر نوع، در جاهای تصادفی ولی دست‌کم 72 ساعت (سه شبانه‌روز) از هم دور، تا اثر دو تزریق قاطی نشود. از آن recall را حساب می‌کنیم.</li>
+<li><strong>تزریق</strong> (injection): به بخش test چند ناهنجاری مصنوعی اضافه می‌کنیم. زمان، اندازه و شکل را خودمان می‌دانیم (مثلاً «یک ساعت، <bdi>+80</bdi> میکروگرم» یا «شش ساعت پشت‌سرهم، <bdi>+40</bdi>»). از هر نوع تزریق (هر ترکیب طول و اندازه در جدول اصلی کد) 40 تا، در جاهای تصادفی ولی دست‌کم 72 ساعت (سه شبانه‌روز) از هم دور، تا اثر دو تزریق قاطی نشود. از آن recall را حساب می‌کنیم.</li>
 <li><strong>false alert روی داده‌ی واقعی:</strong> alertهایی که روی test دست‌نخورده می‌دهیم. تا وقتی ندانیم علتشان چیست، آن‌ها را «false» می‌شماریم. این‌ها در واقع سقف false alert هستند، چون بعضی ممکن است رویداد واقعی باشند.</li>
 </ol>
+</div>
+<p><img src="figures/ch04_eval_split.svg" alt="تقسیم زمانی fit و calibration و test و ناهنجاری‌های تزریق‌شده در test" loading="lazy"></p>
+<div dir="rtl">
 <blockquote>
 <p><strong>یادآوری: train، calibration، test و تقسیم زمانی در این فصل</strong></p>
 <p><strong>چیست؟</strong> داده را به سه بخش جدا تقسیم می‌کنیم. بخش اول برای ساختن baseline است (fit). بخش دوم برای انتخاب آستانه است (calibration، همان نقش validation). بخش سوم فقط برای امتیاز نهایی است (test). چون داده سری زمانی است، بخش‌ها به ترتیب زمان می‌آیند: اول گذشته، بعد آینده.</p>
@@ -534,16 +541,16 @@ spread of the three patterns (max - min of the medians): hour 10.9, weekday 3.6,
 </tbody>
 </table></div><p>مقایسه‌ی عادلانه‌ی detectorها: scoreهای آن‌ها هم‌مقیاس نیستند (عدد 4 در z با عدد 4 در score جنگل معنای متفاوتی دارد)، پس یک آستانه‌ی ثابت برای همه عادلانه نیست. دو راه داریم و هر دو را نشان می‌دهیم:</p>
 <ul>
-<li><strong>بودجه‌ی یکسان:</strong> آستانه‌ی هر detector را طوری می‌گیریم که روی test واقعی دقیقاً 16 alert بدهد (0.1 در هفته). پیدا کردن آستانه با جست‌وجوی دودویی (bisection) انجام می‌شود: هر بار بازه‌ی ممکن را نصف می‌کنیم. اگر alert زیاد شد آستانه را بالاتر می‌بریم و اگر کم شد پایین‌تر، تا تعداد به 16 برسد. فقط یک ظرافت: پایین آوردن آستانه معمولاً alert اضافه می‌کند، ولی می‌تواند دو alert نزدیک را به یکی هم <strong>ادغام</strong> کند (فاصله‌ی کمتر از 3 ساعت)؛ مثلاً اگر ساعت 10 و 14 alert باشند (2 alert)، پایین آوردن آستانه ممکن است ساعت 12 را هم flag کند و هر سه در یک alert ادغام شوند و تعداد از 2 به 1 کم شود! بنابراین تعداد alert همیشه فقط با پایین آمدن آستانه زیاد نمی‌شود و bisection ممکن است آستانه‌ای بدهد که «نزدیک به کوچک‌ترین آستانه‌ی مجاز» است، نه لزوماً خود آن. کد همیشه آستانه‌ای برمی‌گرداند که تعداد alertش از 16 بیشتر نیست، و برای مقایسه همین کافی است. حالا recallها قابل‌مقایسه‌اند. این برای ارزیابی خوب است، ولی در <a href="12-glossary.html#term-production" class="term">production</a> نمی‌شود انجامش داد، چون آنجا test را از قبل نمی‌بینیم.</li>
+<li><strong>بودجه‌ی یکسان:</strong> آستانه‌ی هر detector را طوری می‌گیریم که روی test واقعی حداکثر 16 alert بدهد (حدود 0.1 در هفته). پیدا کردن آستانه با جست‌وجوی دودویی (bisection) انجام می‌شود: هر بار بازه‌ی ممکن را نصف می‌کنیم. اگر alert زیاد شد آستانه را بالاتر می‌بریم و اگر کم شد پایین‌تر، تا تعداد به 16 برسد. فقط یک ظرافت: پایین آوردن آستانه معمولاً alert اضافه می‌کند، ولی می‌تواند دو alert نزدیک را به یکی هم <strong>ادغام</strong> کند (فاصله‌ی حداکثر 3 ساعت)؛ مثلاً اگر ساعت 10 و 14 alert باشند (2 alert)، پایین آوردن آستانه ممکن است ساعت 12 را هم flag کند و هر سه در یک alert ادغام شوند و تعداد از 2 به 1 کم شود. بنابراین تعداد alert همیشه فقط با پایین آمدن آستانه زیاد نمی‌شود و bisection ممکن است آستانه‌ای بدهد که «نزدیک به کوچک‌ترین آستانه‌ی مجاز» است، نه لزوماً خود آن. کد همیشه آستانه‌ای برمی‌گرداند که تعداد alertش از 16 بیشتر نیست، و برای مقایسه همین کافی است. حالا recallها قابل‌مقایسه‌اند. این برای ارزیابی خوب است، ولی در <a href="12-glossary.html#term-production" class="term">production</a> نمی‌شود انجامش داد، چون آنجا test را از قبل نمی‌بینیم.</li>
 <li><strong>قاعده‌ی قابل‌استقرار</strong> (در production هم می‌شود به‌کارش برد): آستانه برابر است با <a href="12-glossary.html#term-percentile" class="term">صدک</a> 99.9 (<a href="01-stats-ml-fundamentals.html#quantile">percentile</a>) از scoreهای سال calibration؛ یعنی عددی که 99.9 درصد scoreها از آن کوچک‌ترند. در سال calibration (8760 ساعت) فقط حدود 9 ساعت بالاتر از آن بود. هیچ داده‌ی test استفاده نمی‌شود، پس می‌بینیم false alert واقعاً چقدر درمی‌آید.</li>
 </ul>
 </div>
 <div dir="rtl">
 <blockquote>
 <p><strong>یادآوری: percentile (صدک) در این فصل</strong></p>
-<p><strong>چیست؟</strong> صدک 90 یعنی عددی که 90 درصد داده از آن کوچک‌ترند. مثلاً اگر 10 score را مرتب کنیم، صدک 90 تقریباً همان نهمین عدد است و فقط یکی بالاتر از آن می‌ماند. صدک 99.9 هم یعنی از هر هزار score فقط یکی بالاتر است.</p>
+<p><strong>چیست؟</strong> صدک 90 یعنی عددی که 90 درصد داده از آن کوچک‌ترند. مثلاً اگر 10 score را از کوچک به بزرگ مرتب کنیم، صدک 90 تقریباً همان نهمین عدد است و فقط یکی (دهمی) بالاتر از آن می‌ماند. صدک 99.9 هم یعنی از هر هزار score فقط یکی بالاتر است.</p>
 <p><strong>چرا اینجا؟</strong> برای هر detector یک آستانه‌ی قابل‌استقرار لازم داریم که برچسب نخواهد و با مقیاس score آن detector هماهنگ باشد. صدک بالای scoreهای calibration دقیقاً همین را می‌دهد. دام: صدک «تعداد هشدار» را کنترل می‌کند، نه «درستی هشدار» را.</p>
-<p><strong>چطور؟</strong> سال calibration 8760 ساعت دارد. <code>8760 * 0.001 = 8.76</code>، پس حدود 9 ساعت بالاتر از آستانه می‌مانند. در کد: <code>np.nanquantile(fn(calib), BUDGET)</code> با <code>BUDGET = 0.999</code>.</p>
+<p><strong>چطور؟</strong> سال calibration 8760 ساعت دارد. <code>8760 * 0.001 = 8.76</code>، پس حدود 9 ساعت بالاتر از آستانه می‌مانند. در کد: <code>np.nanquantile(scores, BUDGET)</code> با <code>BUDGET = 0.999</code>، که <code>scores</code> همان scoreهای سال calibration است.</p>
 <p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a></p>
 </blockquote>
 <p><strong>خودآزمایی:</strong> اگر به‌جای صدک 99.9 صدک 99 می‌گرفتیم، در سال calibration تقریباً چند ساعت بالاتر از آستانه می‌ماند؟</p>
@@ -773,7 +780,7 @@ E IsolationForest (raw)          0.62               0.34
 <ul>
 <li><strong>سطل مناسب مهم‌ترین تصمیم است.</strong> با بودجه‌ی یکسان، D (ماه × ساعت) روی ناهنجاری‌های متوسط از بقیه خیلی بهتر است: recall برای «یک ساعت <bdi>+40</bdi>» برابر 0.40 است، در حالی که A و B و C فقط 0.05 می‌گیرند. «شش ساعت <bdi>+40</bdi>» هم از 0.10 تا 0.15 به 0.47 می‌رسد. دلیلش این است که baseline D فصل را می‌شناسد و پراکندگی کوچک‌تر دارد، پس همان <bdi>+40</bdi> نسبت به آن بزرگ‌تر دیده می‌شود.</li>
 <li><strong>ناهنجاری خیلی بزرگ را همه می‌گیرند</strong> (<bdi>+160</bdi> برای همه‌ی روش‌های z یعنی 1.00) و <strong>ناهنجاری خیلی کوچک را هیچ‌کس</strong> («شش ساعت <bdi>+20</bdi>»، تقریباً 0). هیچ روشی جادو نیست؛ اندازه‌ی ناهنجاری نسبت به نوسان طبیعی تعیین می‌کند که قابل‌دیدن هست یا نه.</li>
-<li><strong>A و B و C نتیجه‌ی تقریباً یکسانی دارند.</strong> شاید تعجب کنی که چرا A (کلاسیک) و B (مقاوم) دقیقاً یک نتیجه دادند! اینجا داده‌ی fit بزرگ و تمیز است، و با بودجه‌ی یکسان به هر دو گفتیم «دقیقاً 16 نقطه‌ی عجیب‌تر از همه را انتخاب کن». وقتی فقط 16 تای اول را برمی‌داری، مهم نیست مقیاس نمره‌ها فرق کند — بزرگ‌ترین آلودگی‌ها هنوز همان 16 نقطه هستند! C هم که سطل «روز هفته × ساعت» دارد چیز تازه‌ای اضافه نمی‌کند، چون روز هفته الگوی ضعیفی است. برتری median/MAD وقتی دیده می‌شود که داده‌ی fit خراب باشد یا آستانه‌ی ثابت (مثلاً <code>z &gt; 4</code>) بگذاری (تمرین 2).</li>
+<li><strong>A و B و C نتیجه‌ی تقریباً یکسانی دارند.</strong> شاید تعجب کنی که چرا A (کلاسیک) و B (مقاوم) دقیقاً یک نتیجه دادند. اینجا داده‌ی fit بزرگ و تمیز است، و با بودجه‌ی یکسان به هر دو گفتیم «حدود 16 alert برای عجیب‌ترین نقطه‌ها بده». وقتی فقط 16 تای اول را برمی‌داری، مهم نیست مقیاس نمره‌ها فرق کند، چون بزرگ‌ترین آلودگی‌ها هنوز همان 16 نقطه هستند. C هم که سطل «روز هفته × ساعت» دارد چیز تازه‌ای اضافه نمی‌کند، چون روز هفته الگوی ضعیفی است. برتری median/MAD وقتی دیده می‌شود که داده‌ی fit خراب باشد یا آستانه‌ی ثابت (مثلاً <code>z &gt; 4</code>) بگذاری (تمرین 2).</li>
 <li><strong><code>IsolationForest</code> روی featureهای خام</strong> (E) ضعیف‌تر است: «بالا بودن نسبت به این ساعت و این ماه» را باید خودش کشف کند. در بخش NAB می‌بینیم که وقتی به‌جای مقدار خام «<a href="12-glossary.html#term-residual" class="term">residual</a> فصلی» (فاصله از baseline) را به آن بدهیم بهتر می‌شود؛ یعنی کار اصلی را baseline می‌کند، نه مدل.</li>
 <li><strong>قاعده‌ی قابل‌استقرار</strong> (جدول دوم): D با آستانه‌ی 4.88 روی 156 هفته‌ی test حدود 0.06 false alert در هفته می‌دهد (9 alert)، ولی A و B و E حدود 0.34 تا 0.40 در هفته، یعنی 6 برابر بیشتر. باز هم دلیل، baseline فصلی است: بدون آن هر زمستان پر از «ناهنجاری» می‌شود که فقط زمستان است.</li>
 </ul>
@@ -889,7 +896,7 @@ Evening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1
 <ul>
 <li>9 alert در 3 سال و <strong>همه به سمت بالا</strong> (آلوده‌تر از معمول). هیچ alert «پایین‌تر از معمول» نداریم.</li>
 <li><strong>5 تا از 9 alert در ماه مارس</strong> (اسفند) افتاده‌اند. چهار تا از آن‌ها را در جدول هشت alert قوی‌تر می‌بینی و همه در فاصله‌ی 13 تا 26 اسفند هستند.</li>
-<li>این الگو ما را به یک <strong>فرضیه</strong> می‌رساند: شبِ سه‌شنبه‌ی پیش از آخرین چهارشنبه‌ی سال، چهارشنبه‌سوری است (آتش و مواد محترقه). برای امتحان فرضیه، آن شب را در همه‌ی سال‌ها نگاه کردیم (جدول آخر). در 8 سال از 9 سال z از 4 بالاتر بوده. فقط یک سال استثنا است: 1398 (1.7).</li>
+<li>این الگو ما را به یک <strong>فرضیه</strong> می‌رساند: شبِ سه‌شنبه‌ی پیش از آخرین چهارشنبه‌ی سال، چهارشنبه‌سوری است (آتش و مواد محترقه). برای امتحان فرضیه، آن شب را در همه‌ی سال‌ها نگاه کردیم (جدول آخر). در 8 سال از 9 سال z از 4 بالاتر بوده (آستانه‌ی alert دادن 4.88 بود، ولی 4 هم برای «خیلی بالا» بودن کافی است). فقط یک سال استثنا است: 1398 (1.7).</li>
 </ul>
 <p>این شواهد با فرضیه <strong>سازگار است</strong> ولی اثباتش نمی‌کند. داده‌ی ما علت را نمی‌گوید و فقط تاریخ‌ها با هم می‌خوانند. برای 1398 توضیحی نداریم و حدس هم نمی‌زنیم (اسفند 1398 با آغاز شیوع کرونا هم‌زمان بود، ولی ربطی نمی‌توانیم نشان بدهیم).</p>
 <p>یک نکته‌ی دیگر: برای 1392 تا 1396 baseline از همین سال‌ها ساخته شده است. یعنی داده‌ای که اندازه‌گیری می‌کنیم همان داده‌ای است که baseline را ساخته (به این وضعیت in-sample می‌گویند). پس عدد این پنج سال کمی خوش‌بینانه است.</p>
@@ -906,7 +913,7 @@ Evening (18:00-23:00) of Chaharshanbe Suri eve, every year (in-sample for 1392-1
 <li><strong>shared:</strong> یک baseline مشترک، از ادغام داده‌ی همه‌ی ایستگاه‌ها.</li>
 <li><strong>own:</strong> یک baseline جدا برای هر ایستگاه.</li>
 </ul>
-<p>اجرا: <code>uv run python code/ch04_d_stations.py</code>. در جدول، <code>false/week</code> تعداد false alert در هفته و <code>recall</code> سهم تزریق‌هایی است که گرفته شد.</p>
+<p>اجرا: <code>uv run python code/ch04_d_stations.py</code>. در جدول، <code>false/week</code> تعداد false alert در هفته و <code>recall</code> سهم تزریق‌هایی است که گرفته شد. ستون <code>median</code> (دو بار تکرار شده، چون برای هر دو روش یکی است) median خود ایستگاه است و فقط برای مرتب‌کردن جدول از تمیزترین ایستگاه به آلوده‌ترین آمده.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 04 - one baseline per entity: Tehran monitoring stations.
 
@@ -1528,7 +1535,7 @@ bucket=hm  median/MAD on log  thr= 4.24  false alerts/week=0.09  recall of +80 s
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=d88bb6c00c"></script>
+<script src="assets/site.js?v=ca1880b48b"></script>
 
 </body>
 </html>

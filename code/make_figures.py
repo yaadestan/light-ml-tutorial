@@ -1536,6 +1536,219 @@ def p07_monitoring_week30() -> None:
     save(fig, "p07_monitoring_week30.png")
 
 
+def ch05_mstl_components() -> None:
+    """Chapter 5: MSTL of log(daily PM2.5 of Tehran): trend, yearly and weekly multipliers, remainder (ch05_decompose.py)."""
+    import pandas as pd
+    from statsmodels.tsa.seasonal import MSTL
+
+    from ch05_backtest import load
+
+    df = load("pm25")
+    ser = df.set_index("ds").y.asfreq("D")
+    y = np.log(ser)
+    res = MSTL(y, periods=(7, 365)).fit()
+    wk_sd, yr_sd, rem_sd = res.seasonal["seasonal_7"].std(), res.seasonal["seasonal_365"].std(), res.resid.std()
+    assert (round(wk_sd, 3), round(yr_sd, 3), round(rem_sd, 3)) == (0.094, 0.244, 0.260)  # printed by ch05_decompose.py
+    wk = np.exp(res.seasonal["seasonal_7"].groupby(y.index.day_of_week).mean())
+    yr = np.exp(res.seasonal["seasonal_365"].groupby(y.index.month).mean())
+    assert round(wk.iloc[1], 2) == 1.04 and round(wk.iloc[4], 2) == 0.94 and round(yr[1], 2) == 1.23 and round(yr[12], 2) == 1.37
+    fig = plt.figure(figsize=(10, 7.4))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1.25, 1, 0.9])
+    a = fig.add_subplot(gs[0, :])
+    a.plot(ser.index, ser.values, color=GREY, lw=0.6, alpha=0.8, label="daily PM2.5 (value)")
+    a.plot(ser.index, np.exp(res.trend), color=ORANGE, lw=2.4, label="trend (exp of the trend part)")
+    a.set_ylabel("ug/m3")
+    a.legend(fontsize=8, loc="upper right")
+    a.set_title("value = trend x yearly x weekly x remainder (a sum on the log scale)", fontsize=9.5)
+    b = fig.add_subplot(gs[1, 0])
+    colors = [ORANGE if v > 1 else TEAL for v in yr.values]
+    # bars start at the neutral multiplier 1.0, so their length is the deviation (a bar from 0.6 would exaggerate it)
+    bars = b.bar(range(1, 13), yr.values - 1, bottom=1, color=colors)
+    b.bar_label(bars, labels=[f"{v:.2f}" for v in yr.values], fontsize=7, padding=2)
+    b.set_ylabel("multiplier (bars start at 1.0)", fontsize=8)
+    b.axhline(1, color=GREY, ls="--", lw=1)
+    b.set_xticks(range(1, 13))
+    b.set_xlabel("calendar month")
+    b.set_ylim(0.6, 1.5)
+    b.set_title(f"yearly part: multiplier by month (std of the part = {yr_sd:.3f})", fontsize=9)
+    c = fig.add_subplot(gs[1, 1])
+    names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    colors = [ORANGE if v > 1 else TEAL for v in wk.values]
+    bars = c.bar(names, wk.values - 1, bottom=1, color=colors)
+    c.bar_label(bars, labels=[f"{v:.2f}" for v in wk.values], fontsize=7, padding=2)
+    c.set_ylabel("multiplier (bars start at 1.0)", fontsize=8)
+    c.axhline(1, color=GREY, ls="--", lw=1)
+    c.set_ylim(0.85, 1.1)
+    c.set_title(f"weekly part: multiplier by weekday (std of the part = {wk_sd:.3f})", fontsize=9)
+    d = fig.add_subplot(gs[2, :])
+    d.plot(res.resid.index, res.resid.values, color=TEAL, lw=0.6)
+    d.axhline(0, color=GREY, ls="--", lw=1)
+    d.set_ylabel("log scale")
+    d.set_title(f"remainder: what trend and both seasons do not explain (std = {rem_sd:.3f})", fontsize=9)
+    save(fig, "ch05_mstl_components.png")
+
+
+def ch05_gate_example() -> None:
+    """Chapter 5: the forecast gate on the six finished windows of the chapter's worked example."""
+    actual = np.array([200, 220, 180, 210, 190, 200])
+    naive = np.array([62, 66, 60, 64, 50, 50])
+    a = np.array([50, 60, 40, 55, 45, 60])
+    b = np.array([60, 66, 55, 62, 48, 58])
+    assert (actual.sum(), naive.sum(), a.sum(), b.sum()) == (1200, 352, 310, 349)  # the totals row of the chapter
+    wape = {"Naive": naive.sum() / actual.sum(), "model A": a.sum() / actual.sum(), "model B": b.sum() / actual.sum()}
+    need = 0.95 * wape["Naive"]
+    assert [round(v, 3) for v in wape.values()] == [0.293, 0.258, 0.291] and round(need, 3) == 0.279
+    assert wape["model A"] <= need < wape["model B"] < wape["Naive"]  # A is shown, B is hidden although better than Naive
+    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    colors = [GREY, TEAL, ORANGE]
+    bars = ax.bar(list(wape), list(wape.values()), color=colors, width=0.55)
+    ax.bar_label(bars, labels=[f"{v:.3f}" for v in wape.values()], fontsize=9, padding=3)
+    ax.axhline(need, color="black", ls="--", lw=1.3)
+    ax.text(1, need + 0.007, f"needed to show: 0.95 x Naive = {need:.3f}", ha="center", fontsize=8.5)
+    ax.text(1, wape["model A"] / 2, "SHOW", ha="center", color="white", fontsize=11, fontweight="bold")
+    ax.text(2, wape["model B"] / 2, "HIDE", ha="center", color="white", fontsize=11, fontweight="bold")
+    ax.set_ylim(0, 0.34)
+    ax.set_ylabel("WAPE over the 6 finished windows")
+    ax.set_title("forecast gate: B beats Naive, but not by 5%, so it stays hidden; A is shown", fontsize=10)
+    save(fig, "ch05_gate_example.png")
+
+
+def ch05_interval_coverage() -> None:
+    """Chapter 5: coverage and width of four 80% interval methods, read from the output of ch05_intervals.py."""
+    import re
+
+    txt = (Path(__file__).resolve().parent.parent / "outputs" / "ch05_intervals.txt").read_text(encoding="utf-8")
+    rows = re.findall(r"^(conformal_recent|conformal|parametric \(AutoETS\)|residual)\s+([\d.]+)\s+([\d.]+)\s*$", txt, re.M)[:4]
+    names = [r[0] for r in rows]
+    cov = [float(r[1]) for r in rows]
+    width = [float(r[2]) for r in rows]
+    assert dict(zip(names, cov)) == {"conformal": 0.809, "conformal_recent": 0.814, "parametric (AutoETS)": 0.772, "residual": 0.828}
+    assert dict(zip(names, width))["conformal"] == 26.160 and "evaluated points per method = 749" in txt  # numbers in the chapter
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    colors = [TEAL if abs(c - 0.8) <= 0.015 else ORANGE for c in cov]
+    # bars start at the claimed 0.80 (a bar from 0.70 would exaggerate the gaps): up = too much coverage, down = too little
+    bars = axes[0].bar(range(4), [c - 0.8 for c in cov], bottom=0.8, color=colors, width=0.6)
+    axes[0].bar_label(bars, labels=[f"{c:.3f}" for c in cov], fontsize=8, padding=2)
+    axes[0].set_ylabel("coverage (bars start at the claimed 0.80)", fontsize=8)
+    axes[0].axhline(0.8, color="black", ls="--", lw=1.2)
+    axes[0].text(2, 0.803, "claimed 80%", ha="center", va="bottom", fontsize=8.5)
+    axes[0].set_ylim(0.7, 0.86)
+    axes[0].set_title("real coverage of each method (749 test points)", fontsize=9.5)
+    bars = axes[1].bar(range(4), width, color=GREY, width=0.6)
+    axes[1].bar_label(bars, fmt="%.1f", fontsize=8, padding=2)
+    axes[1].set_ylim(0, 36)
+    axes[1].set_title("mean interval width (ug/m3): narrower is better at equal coverage", fontsize=9.5)
+    for ax in axes:
+        ax.set_xticks(range(4), [n.replace(" (", "\n(") for n in names], fontsize=8)
+    save(fig, "ch05_interval_coverage.png")
+
+
+def ch09_kanonymity() -> None:
+    """Chapter 9: the k = 3 token example: counting messages would keep tokens that only 1 or 2 people wrote."""
+    tokens = ["free", "prize", "win", "0912345"]
+    messages = np.array([40, 6, 9, 5])
+    users = np.array([25, 3, 2, 1])
+    k = 3
+    keep = users >= k
+    assert keep.tolist() == [True, True, False, False]  # the decision column of the chapter
+    assert ((messages >= k) & ~keep).sum() == 2  # counting messages would wrongly keep "win" and "0912345"
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    x = np.arange(len(tokens))
+    ax.bar(x - 0.2, messages, 0.38, color="#d1d5db", label="messages")
+    bars = ax.bar(x + 0.2, users, 0.38, color=[TEAL if kk else ORANGE for kk in keep], label="distinct users")
+    for xi, (m, u, kk) in enumerate(zip(messages, users, keep)):
+        ax.text(xi - 0.2, m + 0.8, str(m), ha="center", fontsize=8, color=GREY)
+        ax.text(xi + 0.2, max(u, k) + 1.4, f"{u}  {'keep' if kk else 'drop'}", ha="center", fontsize=8.5, color=TEAL if kk else ORANGE, fontweight="bold")
+    ax.axhline(k, color="black", ls="--", lw=1.2)
+    ax.text(-0.45, k + 1.0, f"k = {k}", ha="left", fontsize=9)
+    ax.set_xticks(x, [f'"{t}"' for t in tokens])
+    ax.set_ylim(0, 46)
+    ax.set_ylabel("count")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.set_title("k-anonymity counts distinct users, not messages: 9 messages from 2 users is still dropped", fontsize=9.5)
+    save(fig, "ch09_kanonymity.png")
+
+
+def ch09_promotion_gate() -> None:
+    """Chapter 9: the champion/challenger promotion rule applied to the numbers printed by ch09_02_promotion.py."""
+    import re
+
+    txt = (Path(__file__).resolve().parent.parent / "outputs" / "ch09_02_promotion.txt").read_text(encoding="utf-8")
+    prec = [float(v) for v in re.findall(r"TEST precision=([\d.]+)", txt)]
+    m = re.search(r"mean=(-?[\d.]+)\s+95% CI=\[(-?[\d.]+), (-?[\d.]+)\]", txt)
+    mean, lo, hi = (float(m.group(i)) for i in (1, 2, 3))
+    assert prec == [0.942, 1.0] and (mean, lo, hi) == (-0.079, -0.129, -0.034) and "promote challenger? False" in txt
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), gridspec_kw={"width_ratios": [1, 1.5]})
+    ax = axes[0]
+    bars = ax.bar(["champion", "challenger"], prec, color=[GREY, TEAL], width=0.5)
+    ax.bar_label(bars, fmt="%.3f", fontsize=9, padding=2)
+    ax.axhline(0.97, color="black", ls="--", lw=1.2)
+    ax.text(0, 0.975, "rule 1: >= 0.97", ha="center", fontsize=8.5)
+    ax.set_ylim(0, 1.1)  # bars start at 0: a cut axis would make 0.942 vs 1.000 look huge
+    ax.set_title("rule 1 passes: test precision", fontsize=9.5)
+    ax = axes[1]
+    ax.errorbar([mean], [0], xerr=[[mean - lo], [hi - mean]], fmt="o", color=ORANGE, capsize=6, lw=2.2, ms=8)
+    ax.axvline(-0.01, color="black", ls="--", lw=1.2)
+    ax.axvline(0, color=GREY, ls=":", lw=1.2)
+    ax.text(-0.0105, 0.28, "rule 2: lower end\nmust be above -0.01", ha="right", fontsize=8.5)
+    ax.text(mean, -0.22, f"mean {mean:+.3f}\n95% CI [{lo:+.3f}, {hi:+.3f}]", ha="center", va="top", fontsize=8.5, color=ORANGE)
+    ax.set_xlim(-0.15, 0.03)
+    ax.set_ylim(-0.6, 0.5)
+    ax.set_yticks([])
+    ax.set_xlabel("recall difference, challenger minus champion (paired bootstrap)")
+    ax.set_title("rules 2 and 3 fail: the challenger lost recall, so it is not promoted", fontsize=9.5)
+    save(fig, "ch09_promotion_gate.png")
+
+
+def ch11_light_vs_heavy() -> None:
+    """Chapter 11: light linear model A against two heavier pipelines B and C, read from the output of ch11_when_light_is_enough.py."""
+    import re
+
+    txt = (Path(__file__).resolve().parent.parent / "outputs" / "ch11_main.txt").read_text(encoding="utf-8")
+    rows = re.findall(r"^([ABC]) .*?\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*$", txt, re.M)
+    assert [r[0] for r in rows] == ["A", "B", "C"]
+    acc, f1, fit, pred, mb = (np.array([float(r[i]) for r in rows]) for i in range(1, 6))
+    base = float(re.search(r"baseline accuracy on test: ([\d.]+)", txt).group(1))
+    assert acc.tolist() == [0.700, 0.567, 0.589] and base == 0.195 and fit.tolist() == [25.3, 56.1, 109.1] and mb.tolist() == [41.9, 242.2, 249.7]
+    labels = ["A: hashed\n+ linear", "B: tfidf+SVD\n+ logreg", "C: tfidf+SVD\n+ HistGB"]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+    for ax, vals, fmt, title in ((axes[0], acc, "%.3f", "accuracy on test (higher is better)"),
+                                 (axes[1], fit, "%.0f s", "training time (one run; lower is better)"),
+                                 (axes[2], mb, "%.0f MB", "pickle size (lower is better)")):
+        bars = ax.bar(range(3), vals, color=[TEAL, GREY, GREY], width=0.6)
+        ax.bar_label(bars, fmt=fmt, fontsize=8.5, padding=2)
+        ax.set_xticks(range(3), labels, fontsize=8)
+        ax.set_ylim(0, vals.max() * 1.18)
+        ax.set_title(title, fontsize=9.5)
+    axes[0].axhline(base, color=ORANGE, ls="--", lw=1.2)
+    axes[0].text(1, base + 0.02, f"majority baseline {base:.3f}", ha="center", fontsize=8, color=ORANGE, bbox=dict(fc="white", ec="none", alpha=0.9))
+    fig.suptitle("the light model won on accuracy while being cheaper to train and smaller", fontsize=10)
+    save(fig, "ch11_light_vs_heavy.png")
+
+
+def p01_row_waterfall() -> None:
+    """Project 1: rows removed by each cleaning step, read from the [waterfall] block of the chapter output."""
+    import re
+
+    md = (Path(__file__).resolve().parent.parent / "project" / "01-messy-data.md").read_text(encoding="utf-8")
+    block = md.split("\n[waterfall]\n")[1].split("[clean]")[0]
+    raw = int(re.search(r"raw\s+(\d+)", block).group(1))
+    steps = re.findall(r"^\s+(drop|keep)\s+(.+?)\s+(\d+)\s+\(-(\d+)\)\s*$", block, re.M)
+    drops = [int(r[3]) for r in steps]
+    final = int(steps[-1][2])
+    assert raw == 1290549 and len(steps) == 5 and raw - sum(drops) == final == 1162150  # the chapter text: 1,290,549 to 1,162,150
+    names = ["broken rows\n(type errors)", "missing text", "not HAPPY / SAD", "before 2020\n(rating scale)", "empty after\nnormalization"]
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    bars = ax.bar(range(5), drops, color=[GREY, ORANGE, GREY, ORANGE, GREY], width=0.6)
+    ax.bar_label(bars, labels=[f"-{d:,}" for d in drops], fontsize=9, padding=2)
+    ax.set_yscale("log")
+    ax.set_ylim(1, 4e5)
+    ax.set_xticks(range(5), names, fontsize=8)
+    ax.set_ylabel("rows removed (log scale)")
+    ax.set_title(f"cleaning waterfall: {raw:,} raw rows become {final:,} clean rows; two steps remove most", fontsize=9.5)
+    save(fig, "p01_row_waterfall.png")
+
+
 if __name__ == "__main__":
     ch01_robust()
     ch01_mean_median()
@@ -1581,3 +1794,10 @@ if __name__ == "__main__":
     ch06_snapp_vs_retail()
     p04_reliability()
     p07_monitoring_week30()
+    ch05_mstl_components()
+    ch05_gate_example()
+    ch05_interval_coverage()
+    ch09_kanonymity()
+    ch09_promotion_gate()
+    ch11_light_vs_heavy()
+    p01_row_waterfall()
