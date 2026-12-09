@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="project/04-threshold-and-calibration.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -88,11 +88,11 @@
 <li><strong>هزینه‌های این فصل ساختگی‌اند:</strong> 1 واحد برای false alarm و 8 واحد برای شکایت از دست‌رفته. در شرکت واقعی، این دو عدد را تیم کسب‌وکار باید بدهد.</li>
 </ul>
 </li>
-<li><strong>هزینه‌ی مورد انتظار و threshold نظری.</strong> در این پروژه «منفی» یعنی نظر شکایت‌دار (برچسب 1). مدل برای هر نظر عددی به نام <code>p</code> می‌دهد: احتمال اینکه آن نظر منفی باشد. برای هر نظر دو تصمیم داریم:
+<li><strong>هزینه‌ی مورد انتظار و threshold نظری.</strong> در این پروژه «منفی» یعنی نظر شکایت‌دار (برچسب 1). مدل برای هر نظر عددی به نام <code>p</code> می‌دهد: احتمال اینکه آن نظر منفی باشد. تصور کن 100 نظرِ مشابه داریم که مدل برای هرکدام <code>p = 0.2</code> (20٪) داده؛ یعنی حدود 20 تایشان شکایت واقعی‌اند و 80 تایشان بی‌خطر:
 <ul>
-<li>اگر آن را بفرستیم، با احتمال <code>1-p</code> false alarm است. هزینه‌ی مورد انتظار می‌شود <code>(1-p) × 1</code>.</li>
-<li>اگر نفرستیم، با احتمال <code>p</code> شکایتی را از دست می‌دهیم. هزینه‌ی مورد انتظار می‌شود <code>p × 8</code>.</li>
-<li>مثال: اگر <code>p = 0.2</code> باشد، فرستادن 0.8 هزینه دارد و نفرستادن 1.6. پس بفرست.</li>
+<li>اگر هر 100 تا را بفرستیم، 80 هشدار اشتباه داریم با هزینه‌ی <code>80 × 1 = 80</code> (میانگین <code>0.8</code> برای هر نظر، یعنی <code>(1-p) × 1</code>).</li>
+<li>اگر هیچ‌کدام را نفرستیم، 20 شکایت را از دست می‌دهیم با هزینه‌ی <code>20 × 8 = 160</code> (میانگین <code>1.6</code> برای هر نظر، یعنی <code>p × 8</code>).</li>
+<li>پس در <code>p = 0.2</code> فرستادن (<code>0.8</code>) نصفِ نفرستادن (<code>1.6</code>) هزینه دارد و باید بفرستیم. به این میانگینِ بلندمدت «هزینه‌ی مورد انتظار» می‌گویند.</li>
 <li>در کل، فرستادن وقتی ارزان‌تر است که <code>(1-p) × 1 &lt; p × 8</code> باشد. این یعنی <code>1 &lt; 9p</code>، یعنی <code>p &gt; 1/9</code>، که تقریباً 0.111 است.</li>
 <li>فرمول کلی: <code>p &gt; c_fp / (c_fp + c_fn)</code>. اینجا <code>c_fp</code> هزینه‌ی false alarm و <code>c_fn</code> هزینه‌ی شکایت از دست‌رفته است.</li>
 <li>این فرمول فقط وقتی درست است که احتمال‌ها راست بگویند.</li>
@@ -106,7 +106,7 @@
 <li>برای داشتن یک مقیاس: اگر مدل برای همه‌ی نظرها فقط همان نسبت کلی شکایت‌ها (حدود 0.2) را بگوید، Brier حدود 0.16 می‌شود. پس 0.04 مدل ما خیلی بهتر است.</li>
 </ul>
 </li>
-<li><strong><a href="../12-glossary.html#term-log-loss" class="term">log-loss</a>:</strong> معیار دیگری برای کیفیت احتمال که خطاهای مطمئن را بسیار سخت‌تر جریمه می‌کند.
+<li><strong><a href="../12-glossary.html#term-log-loss" class="term">log-loss</a>:</strong> معیار دیگری برای کیفیت احتمال که خطاهای مطمئن را بسیار سخت‌تر جریمه می‌کند. تابع <code>-ln(p)</code> یک رفتار ساده دارد: اگر جواب واقعی منفی است و مدل <code>p = 1</code> بگوید (کاملاً درست)، جریمه صفر است؛ اما هرچه <code>p</code> به صفر نزدیک‌تر شود (یعنی با اطمینان اشتباه بگوید)، جریمه به‌سرعت سر به فلک می‌کشد.
 <ul>
 <li>مثال: برای نظری که واقعاً منفی است، احتمال 0.01 داده‌ایم. جریمه‌ی log-loss برابر <code>-ln(0.01) ≈ 4.6</code> است. (<code>ln</code> لگاریتم طبیعی است و در Python با <code>math.log</code> حساب می‌شود.)</li>
 <li>برای احتمال 0.4 جریمه <code>-ln(0.4) ≈ 0.92</code> است. این حدود 5 برابر کمتر است.</li>
@@ -119,13 +119,13 @@
 <li>محدودیت: ECE به تعداد و مرز سطل‌ها حساس است و سطل‌های کم‌نمونه نویزی‌اند؛ آن را کنار Brier و جدول reliability بخوان، نه تنها.</li>
 </ul>
 </li>
-<li><strong>روش‌های calibration:</strong> دو روش را امتحان می‌کنیم.
+<li><strong>روش‌های calibration:</strong> هر دو روش یک تابع تبدیل ساده هستند که بعد از مدل می‌نشینند، امتیاز خام را می‌گیرند و یک احتمال «راستگوتر» پس می‌دهند:
 <ul>
-<li><a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a>: یک منحنی S دو پارامتری که روی احتمال‌ها برازش می‌شود.</li>
-<li><a href="../12-glossary.html#term-isotonic" class="term">isotonic</a>: یک تابع پله‌ای صعودی که از داده یاد گرفته می‌شود.</li>
+<li><a href="../12-glossary.html#term-sigmoid" class="term">sigmoid</a>: یک منحنی نرم Sشکل را روی داده‌ها تنظیم می‌کند (فقط 2 پارامتر دارد).</li>
+<li><a href="../12-glossary.html#term-isotonic" class="term">isotonic</a>: یک تابع پله‌ای صعودی می‌سازد که از داده یاد گرفته می‌شود.</li>
 <li>کِی کدام: sigmoid پارامتر کم دارد و با داده‌ی کم هم پایدار است؛ ولی فقط شکل S را می‌تواند بسازد. isotonic انعطاف‌پذیرتر است و هر انحنای صعودی را یاد می‌گیرد، اما با چند صد نمونه به‌راحتی نویز را حفظ می‌کند (overfit). قاعده‌ی تجربی: با داده‌ی calibration کم، sigmoid؛ با هزاران نمونه، هر دو را امتحان کن و روی داده‌ی جدا مقایسه کن.</li>
-<li>خطای رایج: calibrator را روی همان داده‌ای برازش نده که مدل با آن آموزش دیده؛ احتمال‌ها روی آن بیش‌ازحد مطمئن‌اند.</li>
-<li>هر دو را با <code>CalibratedClassifierCV</code> روی <strong><a href="../12-glossary.html#term-train-val-test" class="term">validation</a></strong> برازش می‌کنیم. این کلاسی از <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که یک مدل را calibrate می‌کند.</li>
+<li>خطای رایج: calibrator را روی همان داده‌ای تنظیم نکن که مدل با آن آموزش دیده؛ احتمال‌ها روی آن بیش‌ازحد مطمئن‌اند.</li>
+<li>هر دو را با <code>CalibratedClassifierCV</code> روی <strong><a href="../12-glossary.html#term-train-val-test" class="term">validation</a></strong> می‌آموزیم. این کلاسی از <a href="../12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> است که یک مدل را calibrate می‌کند.</li>
 <li>مدل اصلی را با <code>FrozenEstimator</code> ثابت نگه می‌داریم تا دوباره آموزش نبیند.</li>
 </ul>
 </li>
@@ -353,7 +353,7 @@ t_iso = <span class="hljs-number">1</span> / <span class="hljs-number">9</span>
 </ul>
 <p>علت‌های احتمالی (فرضیه، چون جداگانه آزمایش نکرده‌ایم):</p>
 <ul>
-<li>در سطل‌های میانی و بالا، منظم‌سازی (<a href="../12-glossary.html#term-regularization" class="term">regularization</a>) مدل خطی امتیازها را به سمت میانه می‌کشد و احتمال‌ها را کمی «کم‌اعتمادتر» از واقعیت می‌کند.</li>
+<li>در سطل‌های میانی و بالا، منظم‌سازی (<a href="../12-glossary.html#term-regularization" class="term">regularization</a>) وزن‌های مدل را کوچک‌تر نگه می‌دارد؛ در نتیجه مجموع وزن‌ها کوچک‌تر می‌شود و خروجی sigmoid کمتر به 0 و 1 نزدیک می‌شود و کمی به سمت 0.5 (میانه) می‌ماند.</li>
 <li>در سطل‌های بسیار پایین، سهم نظرهای منفی در داده‌ی آموزش حدود 21.5٪ بود ولی در test حدود 19.7٪ است. این فاصله‌ی سهم کلاس‌ها احتمال‌ها را کمی به سمت منفی جابه‌جا می‌کند.</li>
 </ul>
 <div class="table-wrap"><table><thead>
@@ -466,7 +466,7 @@ c_fn=3: best threshold 0.25 (theory 0.250), test flagged share 0.243
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=12a77a1420"></script>
+<script src="../assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

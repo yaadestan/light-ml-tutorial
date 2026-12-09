@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="03-fuzzy-matching.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -300,7 +300,7 @@ master vs D : 13 / 23 = 0.565
 <div dir="rtl">
 <p>دو چیز را ببین. اول، ترتیب کلمه‌ها (A) تقریباً به Jaccard آسیب نمی‌زند، چون تکه‌ها داخل کلمه‌اند. دوم، یک غلط تایپی در نام کوتاه («تهران») عدد را به 0.429 می‌رساند، چون کل تکه‌ها کم است و یک حرف سه تکه را خراب می‌کند. <strong>کاربرد واقعی:</strong> پیدا کردن سریع کاندیدها از میان میلیون‌ها نام (فقط جفت‌هایی که تکه‌ی مشترک دارند)؛ در بخش‌های بعدی به این <strong>blocking</strong> می‌گوییم. <strong>دام:</strong> تکه‌های رایج («شرکت») بخش بزرگی از اشتراک را می‌سازند و D را هم بالا می‌برند، که نقطه‌ی شروع ابزار بعدی است.</p>
 <h4 id="tf-idf-و-cosine-تکههای-کمیاب-مهمترند">TF-IDF و cosine: تکه‌های کمیاب مهم‌ترند</h4>
-<p>در D و master سه کلمه‌ی «شرکت» و «ملی» و «ایران» مشترک است و فقط «نفت» و «گاز» فرق دارد، ولی همه‌ی کلمه‌ها یک‌قدر مهم نیستند. «شرکت» در تقریباً هر نامی هست و چیزی نمی‌گوید، اما «نفت» یا «کاوه» هویت شرکت را مشخص می‌کند. <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به هر تکه وزنی می‌دهد که هرچه در کل فهرست کمیاب‌تر باشد بزرگ‌تر است. مثال کوچک با چهار نام و کلمه‌ها به‌جای n-gram (در کد از char n-gram استفاده می‌شود و اصل همان است):</p>
+<p>در D و master سه کلمه‌ی «شرکت» و «ملی» و «ایران» مشترک است و فقط «نفت» و «گاز» فرق دارد، ولی همه‌ی کلمه‌ها یک‌قدر مهم نیستند. مثل مقایسه‌ی دو نفر است: اگر هر دو اهل «تهران» باشند چیز خاصی نمی‌گوید، ولی اگر هر دو اهل یک روستای 50 نفری باشند نشانه‌ی قوی‌تری است که هم‌خانواده‌اند. اینجا هم «شرکت» در تقریباً هر نامی هست و چیزی نمی‌گوید، اما «نفت» یا «کاوه» هویت شرکت را مشخص می‌کند. <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به کلمه‌های کمیاب‌تر وزن بیشتری می‌دهد (لگاریتم <code>ln</code> فقط جلوی این را می‌گیرد که کلمه‌ی کمیاب وزن بیش‌ازحد نجومی بگیرد). مثال کوچک با چهار نام:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">names: 1 &quot;شرکت ملی نفت ایران&quot;   2 &quot;شرکت ملی گاز ایران&quot;
        3 &quot;شرکت بازرگانی کاوه&quot;   4 &quot;شرکت حمل و نقل البرز&quot;
@@ -315,8 +315,8 @@ word      df    weight
 گاز        1    1.916
 </code></pre>
 <div dir="rtl">
-<p>این جدول فقط جزء <strong>IDF</strong> است (کمیابی در کل فهرست). وزن کامل هر کلمه در هر نام <code>tf × idf</code> است، که <code>tf</code> تعداد دفعات آن کلمه در همان نام است (اینجا همه‌جا 1). در کد پایین <code>TfidfVectorizer(..., sublinear_tf=True)</code> را می‌بینی: یعنی <code>tf</code> با <code>1 + ln(tf)</code> عوض می‌شود، تا تکه‌ای که ده بار تکرار شده ده برابر وزن نگیرد. آخر کار هم هر بردار بر طول خودش تقسیم می‌شود.</p>
-<p>حالا هر نام یک <strong>بردار</strong> است (یک عدد برای هر کلمه). <strong>cosine similarity</strong> زاویه‌ی دو بردار را می‌سنجد: 1 یعنی هم‌جهت (همان تکه‌ها با همان نسبت) و 0 یعنی هیچ تکه‌ی مشترکی نیست. محاسبه برای نام 1 و نام 2 (ضرب داخلی دو بردار تقسیم بر حاصل‌ضرب طول آن‌ها؛ <code>||v||</code> یعنی طول بردار):</p>
+<p>این جدول فقط جزء <strong>IDF</strong> است (کمیابی در کل فهرست). وزن کامل هر کلمه در هر نام <code>tf × idf</code> است که <code>tf</code> تعداد تکرار آن کلمه در همان نام است (اینجا همه‌جا 1). در کد پایین <code>TfidfVectorizer(..., sublinear_tf=True)</code> را می‌بینی: یعنی اگر کلمه‌ای 10 بار تکرار شد، به‌جای 10 برابر وزن گرفتن، با <code>1 + ln(tf)</code> اثرش را نرم می‌کنیم.</p>
+<p>حالا هر نام را مثل یک فهرست عددی (بردار) ببین که جلوی هر کلمه وزن اهمیتش نوشته شده است. برای مقایسه‌ی دو نام، وزن کلمه‌های مشترکشان را در هم ضرب و جمع می‌کنیم (به این می‌گویند ضرب داخلی یا dot product)، سپس بر اندازه‌ی کل هر دو نام (<code>||v||</code>، یعنی جذر مجموع مربع وزن‌ها) تقسیم می‌کنیم تا نام طولانی فقط به‌خاطر بلند بودنش امتیاز ناعادلانه نگیرد. در هندسه به این نسبت <strong>cosine similarity</strong> (کسینوس زاویه‌ی دو بردار) می‌گویند: <code>1</code> یعنی دقیقاً هم‌جهت و <code>0</code> یعنی هیچ تکه‌ی مشترکی نیست. محاسبه برای نام 1 و نام 2:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">vector 1 = [شرکت 1.000, ملی 1.511, ایران 1.511, نفت 1.916]
 vector 2 = [شرکت 1.000, ملی 1.511, ایران 1.511, گاز 1.916]
@@ -328,7 +328,7 @@ cosine = dot / (||v1|| * ||v2||) = 5.565 / (3.039 * 3.039)    = 5.565 / 9.237 = 
 <div dir="rtl">
 <p>بدون وزن (هر کلمه 1) همین دو نام cosine برابر 0.75 دارند. وزن‌دهی آن را به 0.60 رساند، چون دو کلمه‌ای که فرق دارند (و کمیاب‌اند) حالا بیشتر دیده می‌شوند. نام 1 و نام 3 هم از 0.289 به 0.114 می‌رسد. <strong>کاربرد واقعی:</strong> تطبیق یک نام با فهرست master بزرگ؛ همین ابزار را در بخش‌های 4 و 6 به کار می‌بریم. <strong>دام:</strong> وزن‌ها به فهرستی که روی آن <code>fit</code> شده بستگی دارند (با فهرست دیگر، «شرکت» ممکن است کمیاب شود)، پس cosine را بین مدل‌هایی که روی فهرست‌های متفاوت fit شده‌اند مقایسه نکن.</p>
 <h4 id="jaro-و-jaro-winkler-مخصوص-نامهای-کوتاه">Jaro و Jaro-Winkler: مخصوص نام‌های کوتاه</h4>
-<p><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a></strong> فقط به حرف‌های مشترکِ نزدیک به هم و ترتیبشان نگاه می‌کند. فرمول: <code>(m/|a| + m/|b| + (m - t)/m) / 3</code> که در آن <code>m</code> تعداد حرف‌های جفت‌شده و <code>t</code> تعداد جابه‌جایی‌های ترتیب است. دو حرف فقط وقتی جفت می‌شوند که برابر باشند و فاصله‌ی جایشان از <strong>پنجره‌ی جفت‌شدن</strong> بیشتر نشود: <code>max(|a|, |b|) // 2 - 1</code> (برای رشته‌های 4 و 5 حرفی: <code>5 // 2 - 1 = 1</code>؛ در پایتون <code>//</code> تقسیم صحیح است، نه کامنت). <code>t</code> هم نصف تعداد حرف‌های جفت‌شده است که ترتیبشان در دو رشته فرق دارد. برای «شرکت» و «شرکتی»:</p>
+<p><strong><a href="12-glossary.html#term-jaro" class="term">Jaro</a></strong> می‌پرسد: «این دو نام چند حرف مشترکِ نزدیک به هم دارند، و چند بار دو حرف کنار هم جابه‌جا تایپ شده‌اند؟» فرمولش میانگین سه نسبت است: <code>(m/|a| + m/|b| + (m - t)/m) / 3</code> که <code>m</code> تعداد حرف‌های جفت‌شده و <code>t</code> تعداد جابه‌جایی‌هاست. دو حرف فقط وقتی جفت می‌شوند که برابر باشند و فاصله‌ی جایشان زیاد نباشد (کمتر یا مساوی <code>max(|a|, |b|) // 2 - 1</code>؛ مثلاً برای نام 5 حرفی یعنی حداکثر 1 خانه فاصله). اگر دو حرفِ مشترک در دو رشته جایشان برعکس شده باشد (مثلاً «تهران» و «تهارن» که <code class="fa">ر</code> و <code class="fa">ا</code> جابه‌جا شده‌اند)، یعنی 2 حرف از ترتیب افتاده‌اند که برابر <code>1</code> جابه‌جایی (<code>t = 2 / 2 = 1</code>) است. برای «شرکت» و «شرکتی» (که جابه‌جایی ندارد، <code>t = 0</code>):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">a = &quot;شرکت&quot; (4 letters)   b = &quot;شرکتی&quot; (5 letters)
 m = 4 matching letters, t = 0 swaps
@@ -514,7 +514,7 @@ score_cutoff=99 -&gt; None
 <ul>
 <li><strong>precision:</strong> از جفت‌هایی که سیستم گفت، چند درصد درست بود.</li>
 <li><strong>recall:</strong> از جفت‌های درست، چند درصد را پیدا کردیم.</li>
-<li><strong>F1:</strong> میانگین هارمونیک این دو. وقتی یکی از دو عدد کوچک باشد، F1 هم کوچک می‌شود.</li>
+<li><strong>F1:</strong> میانگین هماهنگ این دو. چرا میانگین معمولی نمی‌گیریم؟ چون اگر <code>precision = 1</code> و <code>recall = 0.01</code> باشد، میانگین معمولی <code>0.505</code> می‌شود که زیادی خوش‌بینانه است؛ اما F1 حدود <code>0.02</code> می‌شود. یعنی F1 اجازه نمی‌دهد یکی را فدای دیگری کنی و هنوز نمره‌ی خوب بگیری.</li>
 </ul>
 <p>مثال: فرض کن سیستم 100 جفت پیشنهاد داد و 90 تا درست بودند. در کل 120 جفت درست وجود داشت:</p>
 </div>
@@ -527,7 +527,7 @@ F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
 <p>آزمایش را این‌طور می‌سازیم:</p>
 <ol>
 <li>از پیکره‌ی Arman همه‌ی نام‌ها (شخص، سازمان، مکان و ...) را بیرون می‌کشیم و تکراری‌ها را بعد از normalization یکی می‌کنیم. اگر دو نام فقط در «ي» و «ی» فرق داشته باشند، هر دو یک <strong><a href="12-glossary.html#term-entity" class="term">entity</a></strong> (یک موجودیت واحد در دنیای واقعی) هستند؛ این کار truth را دقیق نگه می‌دارد.</li>
-<li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا هم در dev و هم در test می‌افتاد و نمره‌ی test خوش‌بینانه می‌شد (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
+<li>entityها را بر اساس <strong>خود entity</strong> به دو نیمه تقسیم می‌کنیم: <a href="12-glossary.html#term-dev" class="term">dev</a> و test. یعنی هیچ entityای در هر دو نیمه نیست. اگر بر اساس جفت تقسیم می‌کردیم، یک entity با دو املا (مثلاً «شرکت کاوه» با یک غلط تایپی در dev و با غلط تایپی دیگر در test) هم در dev و هم در test می‌افتاد—مثل اینکه دو شکل مختلف از یک سؤال هم در تمرین باشد و هم در امتحان، که باعث می‌شود نمره‌ی test الکی بالا برود (به <a href="12-glossary.html#term-leakage" class="term">leakage</a> و <a href="01-stats-ml-fundamentals.html#leakage">توضیحش در فصل 1</a> نگاه کن).</li>
 <li>در هر نیمه، 1000 entity فهرست تمیز <strong>master</strong> را می‌سازند و هرکدام دو املای کثیف (<strong>query</strong>) دارند. 200 entity دیگر در فهرست <strong>نیستند</strong> و هرکدام یک query دارند. این‌ها «ناشناخته» هستند و نباید به هیچ اسمی وصل شوند. نیمه‌ی ناشناخته مهم است: سیستمی که هر چیزی را به نزدیک‌ترین اسم وصل کند، در عمل خطرناک است.</li>
 <li>املاهای کثیف را با چند عملگر تصادفی می‌سازیم. هر query حداقل یک عملگر دارد. <a href="12-glossary.html#term-seed" class="term"><code>seed</code></a> ثابت است، یعنی عدد اولیه‌ای که باعث می‌شود هر بار اجرا دقیقاً همان نویز ساخته شود.</li>
 </ol>
@@ -742,7 +742,7 @@ _CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">
 <ul>
 <li><code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) می‌سازد با یک سطر برای هر query و یک ستون برای هر اسم master. هر خانه امتیاز آن جفت است. <code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن.</li>
 <li><code>argmax(axis=1)</code> در هر سطر شماره‌ی بزرگ‌ترین امتیاز، یعنی بهترین master، را می‌دهد.</li>
-<li><code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی <code>A @ B.T</code> حساب می‌شود (چون ماتریس‌ها صفر و یک هستند، ضرب هر سطر در سطر دیگر دقیقاً تعداد 3-gramهای مشترک آن دو رشته را می‌شمارد).</li>
+<li><code>jaccard_char3</code> همان Jaccard بخش 2 است که برای سرعت با ضرب ماتریسی <code>A @ B.T</code> حساب می‌شود: اگر برای سه تکه رشته‌ی اول <code>[1, 1, 1]</code> و دومی <code>[0, 1, 1]</code> باشد، ضرب خانه‌به‌خانه و جمعشان می‌شود <code>1×0 + 1×1 + 1×1 = 2</code> (تعداد 3-gramهای مشترک)؛ <code>A @ B.T</code> همین کار را یک‌جا برای همه‌ی جفت‌ها انجام می‌دهد.</li>
 <li><code>sublinear_tf=True</code> فقط تکرارهای زیاد یک n-gram را کم‌اثرتر می‌کند.</li>
 <li>دلیل اینکه هر scorer ابتدا روی dev threshold می‌گیرد، در <a href="02-text-classification.html#threshold-abstain">فصل 2</a> آمده است.</li>
 </ul>
@@ -889,8 +889,8 @@ wrong links: 37; three of them:
 <div dir="rtl">
 <p>حالا فرض کن فهرست master نداریم و فقط یک ستون با 2200 اسم کثیف داریم. می‌خواهیم اسم‌هایی که یک entity هستند در یک <strong><a href="12-glossary.html#term-clustering" class="term">cluster</a></strong> (خوشه) قرار بگیرند. دو الگوریتم ساده:</p>
 <ol>
-<li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر مؤلفه‌ی همبند یک خوشه است. سریع و ساده است، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: A شبیه B است و B شبیه C، پس A و C هم یک خوشه می‌شوند، حتی اگر شبیه هم نباشند. مثلاً «شرکت نفت ایران» شبیه «شرکت نفت و گاز ایران» است و آن هم شبیه «شرکت گاز ایران». پس هر سه می‌توانند یک خوشه شوند، در حالی که نفت و گاز دو شرکت متفاوت‌اند.</li>
-<li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): خوشه‌ها را از پایین به بالا ادغام می‌کند. فاصله‌ی دو خوشه را <strong>میانگین</strong> فاصله‌ی همه‌ی جفت‌ها می‌گیرد. پس برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند، نه فقط دو عضو. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
+<li><strong><a href="12-glossary.html#term-connected-components" class="term">connected components</a>:</strong> هر دو رکوردی که شباهتشان از آستانه بیشتر است به هم وصل می‌شوند و هر گروه به‌هم‌پیوسته (مثل زنجیره‌ی دوستی: اگر A شبیه B و B شبیه C باشد، هر سه با هم) یک خوشه می‌شود. سریع و ساده است، ولی خطر <strong>chaining</strong> (چسبیدن زنجیره‌ای) دارد: حتی اگر A و C اصلاً شبیه هم نباشند، از طریق B به هم می‌چسبند. مثلاً «شرکت نفت ایران» شبیه «شرکت نفت و گاز ایران» است و آن هم شبیه «شرکت گاز ایران». پس هر سه می‌توانند یک خوشه شوند، در حالی که نفت و گاز دو شرکت متفاوت‌اند.</li>
+<li><strong>average linkage</strong> (<code>AgglomerativeClustering</code>): ابتدا هر رکورد یک خوشه‌ی تک‌نفره است؛ سپس در هر مرحله دو خوشه‌ای را که میانگین فاصله‌ی همه‌ی اعضایشان از همه کمتر است یکی می‌کند، تا وقتی دیگر هیچ دو خوشه‌ای به‌اندازه‌ی کافی نزدیک نباشند. پس برای ادغام لازم است همه‌ی اعضا به‌طور متوسط به هم شبیه باشند، نه فقط دو عضو. در <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> فعلی پارامتر <code>metric=&quot;precomputed&quot;</code> است (اسم قدیمی <code>affinity</code> در نسخه‌های جدید وجود ندارد).</li>
 </ol>
 <p><strong>همان مثال زنجیره، با عدد.</strong> سه نام و شباهت <code>ratio</code> (با RapidFuzz حساب شده) بین هر جفت:</p>
 </div>
@@ -1153,7 +1153,7 @@ tfidf_char_cosine          32   0.855  |           0.832  0.809  0.820
 <div dir="rtl">
 <p><strong>Blocking</strong> یک روش ارزان است که فقط جفت‌های «احتمالی» را نگه می‌دارد. مثلاً فقط جفت‌هایی که حداقل یک کلید مشترک دارند، مثل یک کد مدل یکسان. کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند. دو معیار برای کیفیت blocking داریم:</p>
 <ul>
-<li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم. نشان می‌دهد چقدر کار کم شد (کاندید یعنی جفتی که بعد از blocking برای مقایسه‌ی دقیق می‌ماند).</li>
+<li><strong><a href="12-glossary.html#term-pair-completeness" class="term">reduction ratio</a></strong> برابر است با <bdi><code>1 - (candidates / all_pairs)</code></bdi>: نسبت جفت‌های کاندید به همه‌ی جفت‌های ممکن را از 1 کم می‌کنیم؛ نشان می‌دهد چند درصد از مقایسه‌ها را توانستیم حذف کنیم (مثلاً <code>0.99</code> یعنی 99٪ کار صرفه‌جویی شد).</li>
 <li><strong><a href="12-glossary.html#term-pair-completeness" class="term">pair completeness</a></strong>: چه کسری از جفت‌های درست هنوز در کاندیدها هست. این عدد سقف recall است: جفتی که blocking حذف کرده، هیچ مدلی دیگر پیدایش نمی‌کند.</li>
 </ul>
 <p>مثال با عدد: دو فهرست 100,000 تایی داریم و 10 میلیارد جفت ممکن. فرض کن blocking 2,000,000 جفت کاندید نگه می‌دارد و از 90,000 جفت درست، 87,300 تایش در کاندیدهاست:</p>
@@ -1290,7 +1290,7 @@ blocking + cosine + code boost: threshold(dev)=32  test precision=0.904 recall=0
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/bonyad/lessons/t1/s07-big-o" target="_blank" rel="noopener">Big-O: یک پیش‌بینی، نه یک برچسب</a><span class="more-course">از دوره‌ی بنیاد</span><span class="more-free">رایگان</span></p><h3 id="63-خوشهبندی-و-اسم-canonical">6.3. خوشه‌بندی و اسم canonical</h3>
 </div>
 <div dir="rtl">
-<p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. ground truth مؤلفه‌های همبند گراف جفت‌های درست است (1076 entity).</p>
+<p>همه‌ی 2173 رکورد (Abt و Buy با هم) را به entity خوشه‌بندی می‌کنیم. چون گاهی یک محصول در Abt با دو ردیف در Buy یکی است (یا برعکس)، هر گروه از رکوردهایی که از طریق جفت‌های درست به هم وصل‌اند یک محصول واقعی (entity) حساب می‌شوند (در کل 1076 محصول).</p>
 <p>علاوه بر دو الگوریتم بخش 5، یک <strong>قانون veto</strong> هم داریم. veto یعنی حق وتو: یک شرط قطعی که شباهت را صفر می‌کند. قانون: اگر دو رکورد هر دو کد مدل دارند ولی هیچ کد مشترکی ندارند (مثلاً <code>LN46A850</code> و <code>LN46A860</code>)، محصول متفاوت‌اند، هر قدر هم بقیه‌ی اسمشان شبیه باشد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part F: cluster all records into entities and pick a canonical name per cluster.&quot;&quot;&quot;</span>
@@ -1622,7 +1622,7 @@ Exercise 3: Persian names
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/bonyad" target="_blank" rel="noopener"><span class="promo-kicker">15 درس رایگان · 49 درس</span><strong>بنیاد</strong><span class="promo-line">الگوریتم، ساختار داده و پیچیدگی، با معیار</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

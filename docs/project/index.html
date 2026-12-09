@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="project/index.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -86,7 +86,7 @@
 <li><strong><a href="../12-glossary.html#term-threshold" class="term">آستانه</a> (threshold) که هزینه را نمی‌بیند (چالش 4):</strong> مثلاً شکایتی که نادیده می‌ماند گران‌تر است از هشدار اشتباهی.</li>
 <li><strong>خطاهایی که فقط با چشم پیدا می‌شوند و پایش اولیه‌ی <a href="../12-glossary.html#term-drift" class="term">drift</a> (چالش 5):</strong> خواندن نمونه‌های غلط و بررسی ثبات مدل در طول زمان.</li>
 <li><strong>سرویسی که باید کنار کدهای دیگر بنشیند (چالش 6):</strong> مدل Python باید داخل بک‌اند TypeScript کار کند.</li>
-<li><strong>ترفیع ایمن، برگشت و مانیتورینگ زنده (چالش 7):</strong> مقایسه با champion/challenger، rollback و هشدار <a href="../12-glossary.html#term-data-drift" class="term">رانش داده</a> وقتی دنیای واقعی عوض می‌شود.</li>
+<li><strong>جایگزینی ایمن مدل (<a href="../12-glossary.html#term-promotion" class="term">promotion</a>)، برگشت و مانیتورینگ زنده (چالش 7):</strong> مقایسه با champion/challenger (مدل فعلی در برابر نامزد جدید)، rollback (برگشت به نسخه‌ی قبلی) و هشدار <a href="../12-glossary.html#term-data-drift" class="term">رانش داده</a> وقتی دنیای واقعی عوض می‌شود.</li>
 </ul>
 <p>ترتیب چالش‌ها مهم است.</p>
 <p><a id="sec-2"></a></p>
@@ -108,15 +108,15 @@
 </tr>
 <tr>
 <td><a href="02-labels-and-leakage.html">2. برچسب و نشت داده</a></td>
-<td><a href="../12-glossary.html#term-f1" class="term">F1</a> برابر 0.991 «بی‌دلیل»</td>
-<td><a href="../12-glossary.html#term-leakage" class="term">leakage</a>، تکراری، <a href="../12-glossary.html#term-class-imbalance" class="term">imbalance</a>، <a href="../12-glossary.html#term-label" class="term">برچسب</a> مبهم</td>
+<td><a href="../12-glossary.html#term-f1" class="term">F1</a> (ترکیب دقت و پوشش) برابر 0.991 «بی‌دلیل»</td>
+<td><a href="../12-glossary.html#term-leakage" class="term">leakage</a> (نشت جواب)، تکراری، <a href="../12-glossary.html#term-class-imbalance" class="term">imbalance</a> (کمیاب بودن شکایت‌ها)، <a href="../12-glossary.html#term-label" class="term">برچسب</a> مبهم</td>
 <td>فقط متن: F1 برابر 0.717؛ با ستاره: 0.991</td>
 </tr>
 <tr>
 <td><a href="03-split-and-baselines.html">3. تقسیم و baseline</a></td>
 <td>کدام روش تقسیم؟ آیا مدل ارزش دارد؟</td>
-<td>تقسیم زمانی، <a href="../12-glossary.html#term-baseline" class="term">baseline</a>، آستانه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a></td>
-<td>Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a> 0.826 در برابر مدل 0.861</td>
+<td>تقسیم زمانی، <a href="../12-glossary.html#term-baseline" class="term">baseline</a> (ساده‌ترین راه‌حل برای مقایسه)، آستانه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> (بخش تنظیم)</td>
+<td>Naive <a href="../12-glossary.html#term-bayes" class="term">Bayes</a> (مدل آماری ساده) 0.826 در برابر مدل 0.861</td>
 </tr>
 <tr>
 <td><a href="04-threshold-and-calibration.html">4. threshold و calibration</a></td>
@@ -303,7 +303,7 @@ code/project/
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=12a77a1420"></script>
+<script src="../assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

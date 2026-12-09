@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="project/07-promotion-and-monitoring.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -83,21 +83,19 @@
 <ul>
 <li><strong><a href="../12-glossary.html#term-champion-challenger" class="term">champion</a> و challenger:</strong> champion مدلی است که الان در <a href="../12-glossary.html#term-production" class="term">production</a> کار می‌کند. challenger مدل نامزدی است که می‌خواهد جای آن را بگیرد. مثل قهرمان فعلی یک مسابقه و حریفی که می‌خواهد او را کنار بزند.</li>
 <li><strong><a href="../12-glossary.html#term-shadow-mode" class="term">shadow deployment</a>:</strong> challenger هم روی همان ترافیک واقعی امتیاز می‌دهد، ولی تصمیمش به مشتری نمی‌رسد. فقط ثبت می‌شود تا با champion مقایسه شود. اینجا آن را با بازپخش test شبیه‌سازی می‌کنیم.</li>
-<li><strong>paired <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>:</strong> روشی برای فهمیدن اینکه تفاوت دو مدل نویز است یا واقعی. مراحلش:
+<li><strong>paired <a href="../12-glossary.html#term-bootstrap" class="term">bootstrap</a>:</strong> در دنیای واقعی فقط یک مجموعه‌ی test داریم و نمی‌توانیم هزار ماهِ آینده را تکرار کنیم. bootstrap با قرعه‌کشی مجدد از همان ردیف‌های test، هزار «نسخه‌ی ممکن» از یک دوره‌ی test دیگر شبیه‌سازی می‌کند:
 <ul>
-<li>از همین ردیف‌های test یک نمونه‌ی هم‌اندازه با جایگزینی می‌گیریم. یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید.</li>
+<li>از همین ردیف‌های test یک نمونه‌ی هم‌اندازه با جایگزینی می‌گیریم (یعنی یک ردیف می‌تواند چند بار بیاید و ردیفی ممکن است اصلاً نیاید).</li>
 <li>هر بار برای هر دو مدل <strong>همان</strong> ردیف‌ها را به‌کار می‌بریم. به همین دلیل اسمش «paired» است.</li>
-<li>تفاوت هزینه‌ی دو مدل را روی آن نمونه حساب می‌کنیم.</li>
+<li>تفاوت هزینه‌ی دو مدل (<code>challenger - champion</code>) را روی آن نمونه حساب می‌کنیم. چون هزینه‌ی کمتر بهتر است، عدد منفی به نفع challenger است و مثبت به ضرر آن.</li>
 <li>این کار را هزار بار تکرار می‌کنیم و از هزار تفاوت، بازه‌ی 95٪ میانی را می‌سازیم.</li>
-<li>مثال: اگر بازه‌ی تفاوت هزینه <code>[-4.54, +0.34]</code> باشد، صفر داخل آن است. پس نمی‌توانیم بگوییم تفاوت واقعی است.</li>
+<li>مثال: اگر بازه‌ی تفاوت هزینه <code>[-4.54, +0.34]</code> باشد، یعنی هم حالت «بهتر» (منفی) و هم حالت «بدتر» (مثبت) ممکن است و «صفر» (هیچ تفاوتی نیست) وسط بازه قرار دارد؛ پس برتری واقعی ثابت نشده است.</li>
 </ul>
 </li>
 <li><strong>قاعده‌ی <a href="../12-glossary.html#term-promotion" class="term">promotion</a>:</strong> شرط‌هایی که <strong>قبل از دیدن نتیجه</strong> نوشته می‌شوند. مثلاً: «فقط وقتی جایگزین کن که تمام بازه‌ی تفاوت هزینه زیر صفر باشد و <a href="../12-glossary.html#term-recall" class="term">recall</a> بیش از 0.01 افت نکرده باشد».</li>
 <li><strong><a href="../12-glossary.html#term-registry" class="term">registry</a> و <a href="../12-glossary.html#term-compare-and-set" class="term">compare-and-set</a>:</strong> registry فایلی است که می‌گوید کدام نسخه زنده است.
 <ul>
-<li>هر تغییر باید بگوید «من نسخه‌ی n را دیده‌ام».</li>
-<li>اگر در این فاصله کس دیگری آن را تغییر داده باشد، تغییر رد می‌شود.</li>
-<li>این جلوی <em>lost update</em> را می‌گیرد: دو نفر همزمان با دیدِ قدیمی یک نسخه را عوض نکنند.</li>
+<li>مثل دو برنامه‌نویس که همزمان یک فایل را باز می‌کنند: اگر نفر دوم بدون دیدن تغییر نفر اول ذخیره کند، کار نفر اول بی‌صدا پاک می‌شود (<em>lost update</em>). با compare-and-set موقع تغییر می‌گوییم «من نسخه‌ی <code>n</code> را دیده‌ام؛ فقط اگر هنوز همان نسخه است، آن را به <code>n+1</code> عوض کن»، وگرنه رد می‌شود.</li>
 </ul>
 </li>
 <li><strong>rollback:</strong> برگشت به نسخه‌ی قبلی، که آن هم یک تغییر ثبت‌شده با همان قاعده‌ی compare-and-set است.</li>
@@ -343,7 +341,7 @@ reg.rollback(reg.read()[<span class="hljs-string">&quot;revision&quot;</span>])
 <ul>
 <li><strong>shadow:</strong> روی 53074 نظر، دو مدل فقط در 527 مورد (0.99٪) تصمیم متفاوت دارند. در همین موارد challenger 77.6٪ درست می‌گوید و champion 22.4٪. این نشانه‌ی خوبی است.</li>
 <li><strong>هزینه:</strong> champion برابر 118.1 و challenger برابر 115.9 به ازای هر 1000 نظر. تفاوت <code>-2.19</code> است، ولی بازه‌ی 95٪ آن یعنی <code>[-4.54, +0.34]</code> صفر را شامل می‌شود. پس نمی‌توان گفت این تفاوت واقعی است.</li>
-<li><strong>recall:</strong> تفاوت <code>-0.0024</code> است و بازه‌اش <code>[-0.0039, -0.0009]</code>. این بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد. ولی این افت از مرز قاعده‌ی ما (0.01) خیلی کوچک‌تر است و مانع نمی‌شود. جهتش هم خبر خوبی نیست.</li>
+<li><strong>recall:</strong> تفاوت <code>-0.0024</code> است و بازه‌اش <code>[-0.0039, -0.0009]</code>. این بازه صفر را شامل نمی‌شود، پس challenger واقعاً کمی recall کمتری دارد. هرچند این افت به‌تنهایی جلوی جایگزینی را نمی‌گیرد (از مرز قاعده‌ی ما یعنی <code>0.01</code> خیلی کوچک‌تر است)، اما همین که جهتش منفی است (شکایت‌های کمتری می‌گیرد) نشانه‌ی خوبی نیست.</li>
 <li><strong>تصمیم طبق قاعده‌ی از پیش‌نوشته:</strong> <code>KEEP the champion</code>. F1 بالاتر (0.822 در برابر 0.813) در همان ابتدا وسوسه‌انگیز بود. ولی F1 در <a href="../12-glossary.html#term-threshold" class="term">threshold</a> 0.14 همه‌ی ماجرا نیست. هزینه، که معیار اصلی ماست، بهبود روشنی نشان نمی‌دهد.</li>
 </ul>
 <p>این نتیجه‌ی «بی‌حادثه» دقیقاً همان چیزی است که می‌خواستیم. بدون قاعده، یک همکار مشتاق با F1 بالاتر مدل را عوض می‌کرد و یک ریسک انتشار بی‌دلیل ایجاد می‌شد.</p>
@@ -499,7 +497,7 @@ early = te[te.week &lt; <span class="hljs-number">30</span>]
 <li><strong>قبل از هفته‌ی 30</strong> همه‌چیز آرام است: PSI حدود 0.004 تا 0.014، OOV حدود 0.01 (برابر مرجع validation)، و هیچ هشدار الکی‌ای نداریم.
 <ul>
 <li>F1 هفتگی حتی بدون drift نوسان دارد. هفته‌ی 20 فقط 0.774 است.</li>
-<li>دلیلش این است که سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> به سهم کلاس‌ها حساس است.</li>
+<li>دلیلش این است که سهم شکایت‌ها در آن هفته کمتر بود (0.179 در برابر 0.236 در هفته‌ی 10)، و <a href="../12-glossary.html#term-precision" class="term">precision</a> به سهم کلاس‌ها حساس است. چرا؟ فرض کن مدل همیشه همه‌ی شکایت‌ها را می‌گیرد و 5٪ نظرهای مثبت را اشتباه می‌فرستد. در هفته‌ای با 200 شکایت و 800 مثبت، 40 هشدار اشتباه کنار 200 شکایت درست داریم (<code>precision = 83<bdi>٪</bdi></code>)؛ اما در هفته‌ای با 50 شکایت و 950 مثبت، حدود 48 هشدار اشتباه کنار فقط 50 شکایت درست داریم (<code>precision = 51<bdi>٪</bdi></code>)، بدون اینکه مدل ذره‌ای بدتر شده باشد.</li>
 <li>برای همین هشدار را روی PSI و OOV گذاشتیم، نه روی یک F1 تک‌هفته‌ای.</li>
 </ul>
 </li>
@@ -623,7 +621,7 @@ fals = <span class="hljs-number">0</span>
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=12a77a1420"></script>
+<script src="../assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

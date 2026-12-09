@@ -627,6 +627,87 @@
         render();
       },
 
+      'normal-dist': function (el) {
+        el.innerHTML =
+          '<div class="lab-head"><h4 class="lab-title">آزمایشگاه تعاملی: توزیع نرمال و بازه‌های std</h4><span class="lab-badge">آزمایش زنده</span></div>' +
+          '<p class="lab-desc">میانگین (وسط تپه)، <code>std</code> (اندازه‌ی هر قدم) و تعداد قدم‌ها را تغییر بده تا ببینی بازه‌ی رنگی روی منحنی زنگوله‌ای دقیقاً چه اعدادی را پوشش می‌دهد.</p>' +
+          '<div class="lab-chips">' +
+            '<button type="button" class="lab-chip" dir="ltr" data-k="1" aria-pressed="true">±1 std (68%)</button>' +
+            '<button type="button" class="lab-chip" dir="ltr" data-k="2" aria-pressed="false">±2 std (95%)</button>' +
+            '<button type="button" class="lab-chip" dir="ltr" data-k="3" aria-pressed="false">±3 std (99.7%)</button>' +
+          '</div>' +
+          '<div class="lab-controls">' +
+            '<div class="lab-row"><label for="lab-n-mu">میانگین (mean):</label><input id="lab-n-mu" data-in="mu" type="range" min="140" max="200" step="1" value="170"><span class="lab-val" data-out="mu">170</span></div>' +
+            '<div class="lab-row"><label for="lab-n-sd">انحراف معیار (std):</label><input id="lab-n-sd" data-in="sd" type="range" min="2" max="25" step="1" value="10"><span class="lab-val" data-out="sd">10</span></div>' +
+          '</div>' +
+          '<div class="lab-metrics">' +
+            '<div class="lab-metric brand"><small>بازه‌ی پوششی</small><strong data-out="rng" dir="ltr">[160, 180]</strong></div>' +
+            '<div class="lab-metric accent"><small>سهم داده‌های داخل بازه</small><strong data-out="pct">68.3%</strong></div>' +
+            '<div class="lab-metric"><small>بیرونِ بازه (کمیاب)</small><strong data-out="out">31.7%</strong></div>' +
+          '</div>' +
+          '<svg class="lab-svg" viewBox="0 0 600 190" role="img" aria-label="منحنی زنگوله‌ای توزیع نرمال"></svg>';
+
+        var inMu = el.querySelector('[data-in="mu"]');
+        var inSd = el.querySelector('[data-in="sd"]');
+        var svg = el.querySelector('svg');
+        var k = 1;
+        var pctMap = { 1: ['68.3%', '31.7%'], 2: ['95.4%', '4.6%'], 3: ['99.7%', '0.3%'] };
+        var setOut = function (name, v) { el.querySelector('[data-out="' + name + '"]').textContent = v; };
+
+        var render = function () {
+          var mu = Number(inMu.value), sd = Number(inSd.value);
+          var lo = mu - k * sd, hi = mu + k * sd;
+          setOut('mu', mu);
+          setOut('sd', sd);
+          setOut('rng', '[' + lo + ', ' + hi + ']');
+          setOut('pct', pctMap[k][0]);
+          setOut('out', pctMap[k][1]);
+
+          // Plot z in [-4, 4] mapped cleanly to x in [36, 564]
+          var px = function (z) { return 300 + (z / 4) * 264; };
+          var py = function (z) { return 152 - Math.exp(-0.5 * z * z) * 122; };
+          var curve = [], area = [];
+          for (var i = -80; i <= 80; i++) {
+            var z = i / 20;
+            curve.push((i === -80 ? 'M' : 'L') + fmt(px(z), 1) + ' ' + fmt(py(z), 1));
+          }
+          area.push('M' + fmt(px(-k), 1) + ' 152');
+          for (var j = -k * 20; j <= k * 20; j++) {
+            var zj = j / 20;
+            area.push('L' + fmt(px(zj), 1) + ' ' + fmt(py(zj), 1));
+          }
+          area.push('L' + fmt(px(k), 1) + ' 152 Z');
+
+          var ticks = [-3, -2, -1, 0, 1, 2, 3].map(function (t) {
+            var tx = fmt(px(t), 1);
+            var val = mu + t * sd;
+            var bold = (t === 0 || t === -k || t === k) ? ' font-weight="700" fill="var(--ink)"' : ' fill="var(--muted)"';
+            return '<line x1="' + tx + '" y1="152" x2="' + tx + '" y2="158" stroke="var(--line)" stroke-width="1.5"/>' +
+              '<text x="' + tx + '" y="172" text-anchor="middle" font-size="11"' + bold + '>' + val + '</text>' +
+              '<text x="' + tx + '" y="185" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="10" fill="var(--muted)">' + (t === 0 ? 'mean' : (t > 0 ? '+' + t + 'σ' : t + 'σ')) + '</text>';
+          }).join('');
+
+          svg.innerHTML =
+            '<path d="' + area.join(' ') + '" fill="var(--brand)" opacity="0.22"/>' +
+            '<line x1="36" y1="152" x2="564" y2="152" stroke="var(--line)" stroke-width="1.5"/>' +
+            '<line x1="300" y1="24" x2="300" y2="152" stroke="var(--brand)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+            '<path d="' + curve.join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="3"/>' +
+            '<text x="300" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="var(--brand-ink)">' + pctMap[k][0] + '</text>' +
+            ticks;
+        };
+
+        inMu.addEventListener('input', render);
+        inSd.addEventListener('input', render);
+        el.querySelectorAll('.lab-chip').forEach(function (b) {
+          b.addEventListener('click', function () {
+            k = Number(b.dataset.k);
+            el.querySelectorAll('.lab-chip').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            render();
+          });
+        });
+        render();
+      },
+
       sigmoid: function (el) {
         el.innerHTML =
           '<div class="lab-head"><h4 class="lab-title">آزمایشگاه تعاملی: تبدیل Logit به احتمال با Sigmoid</h4><span class="lab-badge">آزمایش زنده</span></div>' +

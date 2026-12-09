@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="07-quantile-suggestions.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -182,9 +182,9 @@ P80 with the default method (&quot;linear&quot;):
 <p><strong>روش درون‌یابی</strong> (interpolation method): در مثال بالا <code>position</code> برابر 7.2 شد، یعنی بین دو عدد افتاد. باید از بین آن دو یک مقدار را انتخاب کنیم، و روش‌های مختلف این کار را متفاوت انجام می‌دهند. روی داده‌ی کم این تفاوت دیده می‌شود و روی داده‌ی زیاد تقریباً دیده نمی‌شود.</p>
 <ul>
 <li>در <strong><a href="12-glossary.html#term-pandas" class="term">pandas</a></strong>: <code>Series.quantile(q, interpolation=...)</code> با پنج گزینه‌ی <code>linear</code> (پیش‌فرض)، <code>lower</code>، <code>higher</code>، <code>midpoint</code> و <code>nearest</code>.</li>
-<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> با 13 گزینه. فهرست کامل در <a href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html" target="_blank" rel="noopener">مستندات numpy</a> (نسخه‌ی 2.5.5) است: 9 روش Hyndman و Fan، به‌اضافه‌ی <code>lower</code> و <code>higher</code> و <code>midpoint</code> و <code>nearest</code>. پیش‌فرض <code>linear</code> است. ما در کد پایین فقط چند روش را امتحان می‌کنیم:</li>
+<li>در <strong><a href="12-glossary.html#term-numpy" class="term">numpy</a></strong>: <code>np.quantile(a, q, method=...)</code> گزینه‌های بیشتری دارد (پیش‌فرض همان <code>linear</code> است). ما در کد پایین چند روش معروف‌تر را امتحان می‌کنیم:</li>
 </ul>
-<p>با همان ده عدد بالا (<code>position = 7.2</code>، همسایه‌ها <code>sorted[7] = 53</code> و <code>sorted[8] = 54</code>) هر روش این‌طور به یک عدد می‌رسد:</p>
+<p>با همان ده عدد بالا (<code>position = 7.2</code>، همسایه‌ها <code>sorted[7] = 53</code> و <code>sorted[8] = 54</code>) هر روش این‌طور به یک عدد می‌رسد (روش <code>inverted_cdf</code> کوچک‌ترین عددی را برمی‌دارد که دست‌کم 80٪ داده‌ها کمتر یا مساوی آن باشند، و روش <code>weibull</code> فرض می‌کند در آینده ممکن است از کل نمونه‌ی فعلی هم عدد بزرگ‌تر یا کوچک‌تری ببینیم، پس بازه را با <code>n + 1</code> کمی بازتر می‌گیرد):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">method        how it picks                                          P80
 linear        53 + 0.2 * (54 - 53)  (slide 20% of the way up)       53.2
@@ -221,7 +221,7 @@ IQR                 : P25 = 48.25, P75 = 52.75 -&gt; IQR = 4.5
 <div dir="rtl">
 <ul>
 <li><strong>median</strong>، <strong><a href="12-glossary.html#term-winsorizing" class="term">trimmed mean</a></strong> (<code>scipy.stats.trim_mean</code>) و <strong><a href="12-glossary.html#term-winsorized" class="term">winsorized mean</a></strong> (<code>scipy.stats.mstats.winsorize</code>) هر سه روی 50.5 ماندند و فقط mean به 46.3 افتاد. (در جدول بالا <code>ddof=1</code> یعنی انحراف معیار نمونه با مخرج <code>n - 1</code>، نه <code>n</code>.) فرق دو آخر: trimmed mean دو سر را دور می‌ریزد (8 داده می‌ماند) و winsorized آن‌ها را به نزدیک‌ترین مقدار سالم می‌چسباند (10 داده می‌ماند).</li>
-<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> پراکندگی را می‌سنجند: <code>3.71</code> (ضریب <code>1.4826</code> برای هم‌مقیاس‌کردن MAD با انحراف معیار در توزیع نرمال است) و <code>4.5</code> در برابر std برابر <code>15.09</code>. بنابراین «سقف نرمال مقاوم» <code>median + 0.84 × 3.71 = 53.62</code> می‌شود (<code>0.84</code> فاصله‌ی صدک 80 از میانگین در توزیع نرمال است)، نه 76.47 که فرمول <code>mean + 2 std</code> می‌دهد.</li>
+<li><strong><a href="12-glossary.html#term-mad" class="term">MAD</a></strong> و <strong><a href="12-glossary.html#term-iqr" class="term">IQR</a></strong> پراکندگی را می‌سنجند: <code>3.71</code> (<code>MAD</code> ضرب‌شده در <code>1.4826</code> تا هم‌مقیاس <code>std</code> شود) و <code>4.5</code> در برابر <code>std</code> برابر <code>15.09</code>. در توزیع نرمال (زنگوله‌ای)، اگر از وسط به اندازه‌ی <code>0.84</code> انحراف معیار جلو بروی، 80٪ داده‌ها پشت سرت می‌مانند (<code>stats.norm.ppf(0.8) = 0.84</code>؛ نیازی به حفظ کردنش نیست). پس «سقف نرمال مقاوم برای P80» برابر <code>median + 0.84 × 3.71 = 53.62</code> می‌شود (و اگر همین فرمول را با میانگین و std خراب بزنی می‌شود <code>46.3 + 0.84 × 15.09 = 58.98</code>؛ و فرمول معروف‌تر <code>mean + 2 × std</code> که برای ~98٪ است عدد پرتِ <code>76.47</code> را می‌دهد).</li>
 <li><strong>کی کدام؟</strong> برای وسط داده median یا trimmed mean؛ برای پراکندگی MAD (وقتی می‌خواهی با std مقایسه کنی) یا IQR (وقتی می‌خواهی بازه‌ی میانی را نشان بدهی). trimmed و winsorized وقتی لازم‌اند که واقعاً «میانگین» بخواهی. هیچ‌کدام جای quantile را نمی‌گیرند: سقف را همان <code>P80</code> یا <code>P90</code> تعیین می‌کند و این خلاصه‌ها فقط کمک می‌کنند ببینی داده‌ات تمیز است یا نه.</li>
 </ul>
 <p><strong>نرخ عبور</strong> (<a href="12-glossary.html#term-exceed-rate" class="term">exceed rate</a>): فرض کن سطح هشدار آلودگی را برابر <code>P90</code> تاریخچه گذاشته‌ای. انتظار داری در آینده حدود 10٪ روزها از آن بالاتر بروند. سهم واقعی روزهایی که از سطح بالاتر رفته‌اند را «exceed rate» می‌نامیم. (<code>1 - exceed rate</code> همان <a href="12-glossary.html#term-coverage" class="term">coverage</a> یا پوشش است که در <a href="05-forecasting.html">فصل 5</a> دیدی.)</p>
@@ -749,7 +749,7 @@ First 5 test weeks, water_heater_ac:
 </code></pre>
 <div dir="rtl">
 <h3 id="تحلیل-صادقانهی-نتیجه">تحلیل صادقانه‌ی نتیجه</h3>
-<p>ستون‌ها: <code>exceed_rate</code> نرخ عبور در 42 هفته‌ی تست، <code>avg_budget</code> میانگین بودجه‌ی پیشنهادی، و <code>slack_pct</code> اینکه بودجه چند درصد بالاتر از مصرف واقعی بوده است (گشادی بودجه). هدف 20٪ است و خطای استاندارد آن با 42 هفته حدود 0.06 است. پس نرخ‌هایی تقریباً بین 0.08 و 0.32 (در فاصله‌ی دو خطای استاندارد از هدف) همه «سازگار با هدف» هستند و بیش از این نمی‌شود ادعا کرد.</p>
+<p>ستون‌ها: <code>exceed_rate</code> نرخ عبور در 42 هفته‌ی تست، <code>avg_budget</code> میانگین بودجه‌ی پیشنهادی، و <code>slack_pct</code> اینکه بودجه چند درصد بالاتر از مصرف واقعی بوده است (گشادی بودجه). فرض کن سکه‌ای داری که دقیقاً 20٪ مواقع شیر می‌آید؛ اگر فقط 42 بار بیندازی، خیلی بعید است دقیقاً <code>8.4</code> بار شیر بیاید؛ ممکن است از شانس 5 بار (نرخ 12٪) یا 12 بار (نرخ 29٪) شیر بیاید. خطای استاندارد (<code>sqrt(p * (1 - p) / n) ≈ 0.06</code>) اندازه‌ی همین «لرزش تصادفی» را می‌گوید؛ پس نرخ‌هایی بین <code>0.08</code> و <code>0.32</code> (در فاصله‌ی دو برابر این لرزش از هدف 0.20) همه با هدف سازگارند و بیش از این نمی‌شود ادعا کرد.</p>
 <p><strong>درباره‌ی نام <code>slack_pct</code>:</strong> این عدد «گشادی» است، نه «اتلاف». سقفی که با هدف 80٪ ساخته می‌شود روی داده‌ی چوله‌به‌راست (دنباله‌ی بلند سمت بالا) به‌طور طبیعی از میانگین مصرف بالاتر است؛ حتی یک پیش‌بینی کاملِ P80 هم <code>slack_pct</code> مثبت دارد، چون سقف باید 80٪ هفته‌ها را بپوشاند و میانگین را نه. پس عدد را با روش‌های دیگر مقایسه کن، نه با صفر.</p>
 <ol>
 <li><strong>میانگین به‌عنوان بودجه شکست می‌خورد:</strong> برای <code>water_heater_ac</code> در 71.4٪ هفته‌ها از آن عبور می‌شود (بسیار بیشتر از 20٪)؛ برای <code>kitchen</code> 31٪ است که مرزی است.</li>
@@ -781,7 +781,7 @@ First 5 test weeks, water_heater_ac:
 loss = (1 - q) * (p - y)  if y &lt; p    (over-predicted)
 </code></pre>
 <div dir="rtl">
-<p>مثال با <code>q = 0.8</code> و <code>p = 50</code>: اگر <code>y = 60</code> باشد زیان <code>0.8 * 10 = 8</code> است، و اگر <code>y = 40</code> باشد <code>0.2 * 10 = 2</code>. کم‌پیش‌بینی چهار برابر گران‌تر است؛ برای همین نقطه‌ی تعادل دقیقاً جایی می‌افتد که 20٪ نقاط بالا با وزن <code>0.8</code> به سمت بالا می‌کشند و 80٪ نقاط پایین با وزن <code>0.2</code> به سمت پایین (<code>0.2 × 0.8 = 0.8 × 0.2</code>)، یعنی دقیقاً روی P80 (شکل بالا).</p>
+<p>مثال با <code>q = 0.8</code> و <code>p = 50</code>: اگر <code>y = 60</code> باشد زیان <code>0.8 * 10 = 8</code> است، و اگر <code>y = 40</code> باشد <code>0.2 * 10 = 2</code>. تصور کن برای برق ماهانه بودجه می‌بندی و کم آوردن بودجه 4 برابر دردسرسازتر از اضافه آوردنش است: اگر سقف را خیلی پایین بگذاری زیاد کم می‌آوری و جریمه‌ی سنگین (<code>0.8</code>) می‌دهی؛ اگر خیلی بالا بگذاری هر ماه جریمه‌ی کوچکِ «گشادی» (<code>0.2</code>) می‌دهی. نقطه‌ی تعادلی که مجموع جریمه را کمینه می‌کند دقیقاً همان P80 است (شکل بالا).</p>
 <p><a id="sec-7"></a></p>
 <h2 id="اشتباهات-رایج">اشتباهات رایج</h2>
 <ul>
@@ -883,7 +883,7 @@ last 5 year(s): exceed rate=0.063  worst month=0.13  best month=0.02  average le
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

@@ -24,7 +24,7 @@
 - **[آستانه](../12-glossary.md#term-threshold) (threshold) که هزینه را نمی‌بیند (چالش 4):** مثلاً شکایتی که نادیده می‌ماند گران‌تر است از هشدار اشتباهی.
 - **خطاهایی که فقط با چشم پیدا می‌شوند و پایش اولیه‌ی [drift](../12-glossary.md#term-drift) (چالش 5):** خواندن نمونه‌های غلط و بررسی ثبات مدل در طول زمان.
 - **سرویسی که باید کنار کدهای دیگر بنشیند (چالش 6):** مدل Python باید داخل بک‌اند TypeScript کار کند.
-- **ترفیع ایمن، برگشت و مانیتورینگ زنده (چالش 7):** مقایسه با champion/challenger، rollback و هشدار [رانش داده](../12-glossary.md#term-data-drift) وقتی دنیای واقعی عوض می‌شود.
+- **جایگزینی ایمن مدل ([promotion](../12-glossary.md#term-promotion))، برگشت و مانیتورینگ زنده (چالش 7):** مقایسه با champion/challenger (مدل فعلی در برابر نامزد جدید)، rollback (برگشت به نسخه‌ی قبلی) و هشدار [رانش داده](../12-glossary.md#term-data-drift) وقتی دنیای واقعی عوض می‌شود.
 
 ترتیب چالش‌ها مهم است.
 
@@ -35,8 +35,8 @@
 | چالش | مشکلی که می‌بینیم | چیزی که یاد می‌گیریم | یک عدد کلیدی |
 |---|---|---|---|
 | [1. داده‌ی کثیف](01-messy-data.md) | ID متنی، نظر خالی، متن تکراری، املای ناهمگون، تغییر مقیاس امتیاز | بازرسی داده (audit: شمردن و دیدن مشکل‌ها قبل از هر کار دیگر)، نرمال‌سازی (یکسان‌کردن شکل متن)، آبشار ردیف‌ها (جدولی که نشان می‌دهد هر مرحله چند ردیف را حذف کرد) | 1,290,549 ردیف خام به 1,162,150 ردیف تمیز |
-| [2. برچسب و نشت داده](02-labels-and-leakage.md) | [F1](../12-glossary.md#term-f1) برابر 0.991 «بی‌دلیل» | [leakage](../12-glossary.md#term-leakage)، تکراری، [imbalance](../12-glossary.md#term-class-imbalance)، [برچسب](../12-glossary.md#term-label) مبهم | فقط متن: F1 برابر 0.717؛ با ستاره: 0.991 |
-| [3. تقسیم و baseline](03-split-and-baselines.md) | کدام روش تقسیم؟ آیا مدل ارزش دارد؟ | تقسیم زمانی، [baseline](../12-glossary.md#term-baseline)، آستانه روی [validation](../12-glossary.md#term-train-val-test) | Naive [Bayes](../12-glossary.md#term-bayes) 0.826 در برابر مدل 0.861 |
+| [2. برچسب و نشت داده](02-labels-and-leakage.md) | [F1](../12-glossary.md#term-f1) (ترکیب دقت و پوشش) برابر 0.991 «بی‌دلیل» | [leakage](../12-glossary.md#term-leakage) (نشت جواب)، تکراری، [imbalance](../12-glossary.md#term-class-imbalance) (کمیاب بودن شکایت‌ها)، [برچسب](../12-glossary.md#term-label) مبهم | فقط متن: F1 برابر 0.717؛ با ستاره: 0.991 |
+| [3. تقسیم و baseline](03-split-and-baselines.md) | کدام روش تقسیم؟ آیا مدل ارزش دارد؟ | تقسیم زمانی، [baseline](../12-glossary.md#term-baseline) (ساده‌ترین راه‌حل برای مقایسه)، آستانه روی [validation](../12-glossary.md#term-train-val-test) (بخش تنظیم) | Naive [Bayes](../12-glossary.md#term-bayes) (مدل آماری ساده) 0.826 در برابر مدل 0.861 |
 | [4. threshold و calibration](04-threshold-and-calibration.md) | «از چه احتمالی به بالا بفرستیم؟» | [cost matrix](../12-glossary.md#term-cost-matrix) (جدول هزینه‌ی هر نوع اشتباه)، reliability (آیا «70٪ مطمئنم» واقعاً 70٪ درست است؟)، [Brier](../12-glossary.md#term-brier-score)، [ECE](../12-glossary.md#term-ece) | هزینه‌ی 282 با 0.5 در برابر 117 با 0.14 |
 | [5. تحلیل خطا و drift](05-errors-and-drift.md) | شکایت‌هایی که گرفته نمی‌شوند؛ «[false alarm](../12-glossary.md#term-false-alarm)»‌هایی که در واقع شکایت‌اند | [error analysis](../12-glossary.md#term-error-analysis) (خواندن دستی خطاها)، [PSI](../12-glossary.md#term-psi) (عددی که میزان تغییر یک توزیع را می‌سنجد)، [OOV](../12-glossary.md#term-oov) (کلمه‌هایی که مدل در آموزش ندیده) | 22٪ شکایت‌های دارای «ولی» از دست می‌روند |
 | [6. بسته‌بندی و سرویس](06-package-and-serve.md) | مدل 2 مگابایتی، فقط در Python | [pruning](../12-glossary.md#term-pruning) (حذف وزن‌های کم‌اثر)، int8 (ذخیره‌ی هر وزن در یک بایت)، [parity test](../12-glossary.md#term-parity-test) (تستی که ثابت می‌کند Node و Python جواب یکسان می‌دهند)، سرویس Node | 81 کیلوبایت [JSON](../12-glossary.md#term-json)، اختلاف صفر با Python |

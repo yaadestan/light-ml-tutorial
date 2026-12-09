@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="00-setup.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -380,14 +380,14 @@ export LIGHTML_OFFLINE=1   # bash, Git Bash, macOS, Linux
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">score(&quot;عالی&quot;) = ln(30) ≈ 3.4
 </code></pre>
 <div dir="rtl">
-<p>چرا لگاریتم؟ چون نسبت‌ها را قرینه می‌کند. کلمه‌ی بی‌طرف (نسبت 1) نمره‌ی 0 می‌گیرد. «عالی» نمره‌ی مثبتِ حدود 3.4 می‌گیرد و کلمه‌ی منفی‌گرا مثل «افتضاح» نمره‌ی منفیِ هم‌اندازه. در نتیجه جمع نمره‌ها در یک نظر درست کار می‌کند: کلمه‌های مثبت و منفی همدیگر را خنثی می‌کنند.</p>
-<p>این کمیت خویشاوند <a href="12-glossary.html#term-log-odds" class="term">log-odds</a> است (در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> می‌خوانی). نام دقیق‌ترش لگاریتم نسبت درست‌نمایی است، ولی در این دوره همان «نمره‌ی log-odds» را می‌گوییم.</p>
+<p>چرا لگاریتم؟ فرض کن «عالی» 30 برابر بیشتر در نظرهای مثبت می‌آید (نسبت <code>30</code>) و «افتضاح» 30 برابر بیشتر در نظرهای منفی (نسبت <code>1/30 ≈ 0.03</code>). اگر این دو کلمه در یک نظر کنار هم بیایند و خودِ نسبت‌ها را جمع کنیم (<code>30 + 0.03 = 30.03</code>)، «عالی» به‌کل «افتضاح» را می‌بلعد! اما وقتی لگاریتم طبیعی (<code>ln</code>) می‌گیریم، کلمه‌ی بی‌طرف (نسبت <code>1</code>) نمره‌ی <code>0</code> می‌گیرد، <code>ln(30) ≈ +3.4</code> و <code>ln(1/30) ≈ -3.4</code> می‌شود. حالا دو کلمه‌ی هم‌زور نمره‌ی قرینه دارند و در جمع همدیگر را دقیقاً خنثی می‌کنند (<code>+3.4 - 3.4 = 0</code>).</p>
+<p>این کمیت خویشاوند <a href="12-glossary.html#term-log-odds" class="term">log-odds</a> است (در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> کامل می‌خوانی)؛ در این دوره به آن «نمره‌ی log-odds» می‌گوییم.</p>
 <p>دو احتیاط هم داریم:</p>
 <ul>
 <li>اگر کلمه‌ای در یک کلاس هرگز نیامده باشد، تقسیم بر صفر پیش می‌آید. برای جلوگیری، به شمارش‌ها 1 اضافه می‌کنیم (smoothing).</li>
 <li>کلمه‌هایی که در کل کمتر از 5 نظر آمده‌اند را کنار می‌گذاریم، چون شمارششان قابل‌اعتماد نیست.</li>
 </ul>
-<p><strong>smoothing با عدد.</strong> فرض کن 100 نظر مثبت و 100 نظر منفی داریم. کلمه‌ی «عالی» در 60 نظر مثبت و 2 نظر منفی آمده، و کلمه‌ی «پیشنهاد» در 5 نظر مثبت و در هیچ نظر منفی نیامده. کد سهم‌ها را با <code class="fa">(شمارش + 1) / (تعداد نظرها + 2)</code> حساب می‌کند (عددها ساختگی‌اند):</p>
+<p><strong>smoothing با عدد.</strong> فرض کن 100 نظر مثبت و 100 نظر منفی داریم. کلمه‌ی «عالی» در 60 نظر مثبت و 2 نظر منفی آمده، و کلمه‌ی «پیشنهاد» در 5 نظر مثبت و در هیچ نظر منفی نیامده. کد سهم‌ها را با <code class="fa">(شمارش + 1) / (تعداد نظرها + 2)</code> حساب می‌کند (در ریاضی <code>ln(a / b)</code> دقیقاً برابر است با <code>ln(a) - ln(b)</code>؛ در کد به شکل تفریق می‌نویسیم تا خواناتر باشد، و چون اینجا تعداد نظرهای مثبت و منفی هر دو 100 است، مخرج <code>100+2</code> ساده می‌شود):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">&quot;عالی&quot;    : ln( (60+1)/(100+2) ) - ln( (2+1)/(100+2) ) = ln(61/3) = 3.01
 &quot;پیشنهاد&quot; : ln( (5+1)/(100+2) )  - ln( (0+1)/(100+2) ) = ln(6/1)  = 1.79   &lt;- without &quot;+1&quot; this would divide by zero
@@ -646,7 +646,7 @@ most positive words: [&#x27;سپاسگزارم&#x27;, &#x27;راضیم&#x27;, &#
 <li>n-gramهای 2 تا 4 حرفی را فقط داخل مرز هر کلمه می‌سازد (<code>char_wb</code>).</li>
 <li>آن‌ها را در <code>2**16</code> (یعنی 65536) خانه هش می‌کند.</li>
 <li><code>alternate_sign=False</code> یعنی شمارش‌ها همیشه صفر یا مثبت بمانند.</li>
-<li><code>norm=&quot;l2&quot;</code> طول بردار هر نظر را 1 می‌کند تا نظر بلند فقط به‌خاطر بلندی نمره‌ی بزرگ‌تری نگیرد. «طول L2» یعنی جذر مجموع مربع درایه‌ها. برای ردیف «عالی» در مثال هش بالا (پنج درایه‌ی 1):</li>
+<li><code>norm=&quot;l2&quot;</code> عددهای هر آرایه را طوری کوچک می‌کند که اندازه‌ی کل آرایه دقیقاً <code>1</code> شود؛ دلیلش این است که یک نظر 50 کلمه‌ای تعداد خیلی بیشتری خانه‌ی غیرصفر دارد و نباید صرفاً به‌خاطر طولانی‌بودن نمره‌ی خیلی بزرگ‌تری از یک نظر 3 کلمه‌ای بگیرد. «اندازه‌ی L2» همان فرمول فیثاغورس برای اندازه‌ی بردار است: مربعِ همه‌ی خانه‌های آرایه را جمع می‌زنیم، جذر می‌گیریم و هر خانه را بر آن تقسیم می‌کنیم. برای ردیف «عالی» در مثال هش بالا (پنج خانه‌ی 1):</li>
 </ul>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">length = sqrt(1*1 + 1*1 + 1*1 + 1*1 + 1*1) = sqrt(5) = 2.236
@@ -715,10 +715,10 @@ after l2: every 1 becomes 1 / 2.236 = 0.447     (new length: sqrt(5 * 0.447^2) =
 <li>یک rule با دوازده کلمه، در 168 بایت، به accuracy برابر 0.735 می‌رسد. برای یک هشدار اولیه شاید کافی باشد.</li>
 <li>آمار ساده‌ی lexicon بدون هیچ مدل پیچیده‌ای 0.818 می‌گیرد و <strong>کاملاً خواناست</strong>. پرنمره‌ترین کلمه‌ها در خروجی آمده‌اند: <code class="fa">پشیمونم</code>، <code class="fa">افتضاح</code> و <code class="fa">متاسفم</code> در طرف منفی، و <code class="fa">سپاسگزارم</code> و <code class="fa">راضیم</code> در طرف مثبت.</li>
 <li>مدل خطی با n-gramهای کاراکتری 0.871 می‌گیرد؛ یعنی حدود پنج امتیاز درصد (0.05) بهتر از lexicon. وزن‌هایش (65536 عدد، بعد از تبدیل به <a href="12-glossary.html#term-float32" class="term">float32</a>) حدود 256 کیلوبایت است و می‌شود آن را در یک فایل کنار سرویس گذاشت.</li>
-<li>این فاصله‌ها چقدر معنادارند؟ با حدود 1662 نمونه‌ی test، نوسان تصادفی accuracy در حد <code>±1.7</code> امتیاز است. (حساب: خطای استاندارد یک نسبت (مثل دقت) برابر <code>sqrt(p * (1 - p) / n)</code> است و حدود دو برابرش حاشیه‌ی 95٪ می‌شود. با <code>p = 0.85</code> و <code>n = 1662</code> می‌شود <code>1.96 * sqrt(0.85 * 0.15 / 1662) = 0.017</code>.) عدد 1.96 از توزیع نرمال می‌آید: در یک توزیع زنگوله‌ای حدود 95٪ مقدارها تا 1.96 انحراف معیار از مرکز فاصله دارند. توزیع نرمال را در <a href="01-stats-ml-fundamentals.html#distributions">فصل 1</a> می‌خوانی؛ فعلاً فقط فرمول را بپذیر. پس فاصله‌های 5 تا 9 امتیازی بین این سه روش واقعی‌اند، نه شانس. فاصله‌ی زیر 1 تا 2 امتیاز را جدی نگیر.</li>
+<li>این فاصله‌ها چقدر واقعی‌اند و چقدر شانسی؟ مثل پرتاب سکه است: حتی اگر سکه‌ای دقیقاً نصف‌نصف باشد، در 1662 پرتاب ممکن است 51.5٪ یا 48.5٪ شیر بیاید. به همین دلیل، با 1662 نظرِ test، نوسان تصادفیِ حدود <code>±1.7</code> درصد کاملاً طبیعی است (فرمول دقیقش را در <a href="01-stats-ml-fundamentals.html#distributions">فصل 1</a> و <a href="07-quantile-suggestions.html">فصل 7</a> می‌بینیم). پس فاصله‌های 5 تا 9 درصدی بین این سه روش کاملاً واقعی‌اند، نه شانس؛ ولی فاصله‌ی زیر 1 تا 2 درصد را جدی نگیر.</li>
 <li><strong>تأخیر (<a href="12-glossary.html#term-latency" class="term">latency</a>):</strong> پیش‌بینی با rule در حد چند میکروثانیه است (هر میکروثانیه یک میلیونیم ثانیه؛ در خروجی <code>us</code>). پیش‌بینی با مدل حدود نیم تا یک‌ونیم میلی‌ثانیه طول می‌کشد، چون این اسکریپت هر پیام را جداگانه به ویژگی تبدیل می‌کند. در اجراهای ما بین 0.5 و 1.2 میلی‌ثانیه بود و به بار ماشین بستگی دارد. عددهای دقیق از اجرایی به اجرای دیگر فرق می‌کنند؛ فقط مرتبه‌ی بزرگی مهم است.</li>
 </ul>
-<p><strong>macro-F1 با یک مثال ده‌تایی.</strong> فرض کن 10 نظر test داریم: 6 مثبت و 4 منفی. مدل هر 6 مثبت را درست می‌گیرد، ولی از 4 منفی فقط 2 تا را منفی می‌گوید و دو تا را مثبت. برای هر کلاس سه شمارش داریم: <code>TP</code> (تعداد موارد آن کلاس که مدل درست گرفته)، <code>FP</code> (مواردی که مدل اشتباهاً به این کلاس نسبت داده) و <code>FN</code> (موارد واقعی این کلاس که مدل از دست داده؛ جزئیات کامل در <a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). F1 برای هر کلاس جدا حساب می‌شود:</p>
+<p><strong>macro-F1 با یک مثال ده‌تایی.</strong> فرض کن 10 نظر test داریم: 6 مثبت و 4 منفی. مدل هر 6 مثبت را درست می‌گیرد، ولی از 4 منفی فقط 2 تا را منفی می‌گوید و دو تا را مثبت. برای کلاس مثبت: از 8 باری که مدل گفت مثبت، 6 تا درست بود (<code>precision = 6/8 = 0.75</code>)؛ از 6 نظر مثبت واقعی، هر 6 تا را پیدا کرد (<code>recall = 6/6 = 1.00</code>). برای هر کلاس سه شمارش داریم: <code>TP</code> (درست گرفته)، <code>FP</code> (اشتباه به این کلاس نسبت داده) و <code>FN</code> (از دست داده؛ جزئیات کامل در <a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>). F1 ترکیبی از precision و recall است که اگر هرکدامشان ضعیف باشد کل نمره را پایین می‌کشد:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">class positive: TP=6, FP=2, FN=0 -&gt; precision 6/8 = 0.75, recall 6/6 = 1.00, F1 = 2*0.75*1.00/(0.75+1.00) = 0.857
 class negative: TP=2, FP=0, FN=2 -&gt; precision 2/2 = 1.00, recall 2/4 = 0.50, F1 = 2*1.00*0.50/(1.00+0.50) = 0.667
@@ -929,7 +929,7 @@ accuracy = (6 + 2) / 10 = 0.80
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

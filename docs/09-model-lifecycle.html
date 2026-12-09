@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="09-model-lifecycle.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -458,11 +458,11 @@ v1 still verifies: OK
 </li>
 <li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5، یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای. مثلاً کلمه‌ی «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود. این تکه‌ها در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
 <li>هر مدل threshold خودش را روی <strong>val</strong> می‌گیرد: کمترین threshold که <a href="12-glossary.html#term-precision" class="term">precision</a> را <bdi>≥ 0.98</bdi> کند. precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود. precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. <a href="12-glossary.html#term-recall" class="term">recall</a> یعنی از اسپم‌های واقعی چند درصد را گرفتیم (<a href="01-stats-ml-fundamentals.html#precision-recall">مبانی</a>).</li>
-<li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong>:
+<li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong> (چون فقط یک مجموعه‌ی test داریم و نمی‌توانیم 2000 بار از دنیای واقعی 1000 پیام تازه جمع کنیم، از همین test با جایگزینی نمونه‌برداری می‌کنیم تا شبیه‌سازی کنیم «اگر 1000 پیام کمی متفاوت می‌رسید، اختلاف دو مدل چقدر تکان می‌خورد؟»):
 <ol>
 <li>2000 بار از ردیف‌های test نمونه‌ای هم‌اندازه با جایگزینی می‌گیریم (ممکن است یک ردیف چند بار بیاید). برای هر دو مدل از <em>همان</em> نمونه استفاده می‌کنیم.</li>
 <li>هر بار تفاوت recall را حساب می‌کنیم.</li>
-<li>95٪ میانی این 2000 عدد «بازه‌ی 95٪» تفاوت است و نشان می‌دهد تفاوت چقدر قابل‌اعتماد است.</li>
+<li>95٪ میانی این 2000 عدد «بازه‌ی 95٪» تفاوت است؛ اگر در کل این بازه یک مدل بهتر بود، یعنی برتری‌اش شانسی نیست.</li>
 </ol>
 </li>
 <li>قانون: challenger فقط وقتی promote می‌شود که هر سه شرط برقرار باشد:
@@ -646,7 +646,7 @@ after rollback current: champion
 <h3 id="چطور-این-خروجی-را-بخوانیم">چطور این خروجی را بخوانیم</h3>
 <ul>
 <li>برای champion، آستانه را (threshold) روی val طوری گرفتیم که precision به <bdi>≥ 0.98</bdi> برسد، ولی روی test <strong>0.942</strong> شد. این همان نویز val است: val فقط حدود 116 اسپم دارد. درس: threshold‌ای که روی یک val کوچک انتخاب شده تضمین نیست و بعد از deploy هم باید precision را مانیتور کنی.</li>
-<li>challenger روی test دقیقاً precision = 1.000 ولی recall کمتر (0.825 در برابر 0.905) دارد. دو مدل روی <em>نقطه‌های کاری متفاوت</em> هستند، پس مقایسه‌ی recall به‌تنهایی کاملاً منصفانه نیست. ولی طبق قانونی که از قبل نوشتیم، بازه‌ی 95٪ تفاوت recall برابر <bdi>[-0.129, -0.034]</bdi> است؛ کل بازه منفی است و حد پایین آن از <bdi>-0.01</bdi> هم پایین‌تر است، پس کاهش recall واقعی است. <strong>تصمیم: promote نمی‌شود.</strong> این هم یک نتیجه‌ی کاملاً معتبر است: challenger ضعیف‌تر بود و champion می‌ماند.</li>
+<li>challenger روی test دقیقاً precision = 1.000 ولی recall کمتر (0.825 در برابر 0.905) دارد. یعنی یکی از مدل‌ها سخت‌گیرتر عمل کرده (precision بالاتر، recall پایین‌تر) و دیگری آسان‌گیرتر؛ بنابراین مقایسه‌ی recall به‌تنهایی بدون در نظر گرفتن precision کاملاً منصفانه نیست. ولی طبق قانونی که از قبل نوشتیم، بازه‌ی 95٪ تفاوت recall برابر <bdi>[-0.129, -0.034]</bdi> است؛ کل بازه منفی است و حد پایین آن از <bdi>-0.01</bdi> هم پایین‌تر است، پس کاهش recall واقعی است. <strong>تصمیم: promote نمی‌شود.</strong> این هم یک نتیجه‌ی کاملاً معتبر است: challenger ضعیف‌تر بود و champion می‌ماند.</li>
 <li>«promote با <code>expected_current</code> اشتباه» رد شد (conflict) و rollback کار کرد.</li>
 </ul>
 </div>
@@ -730,7 +730,7 @@ on disagreements -&gt; champion correct: 4 | challenger correct: 1 | of 5
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">PSI = sum over bins of (c - r) * ln(c / r)
 </code></pre>
 <div dir="rtl">
-<p>مثال دستی: فرض کن فقط دو bin داریم. سهم آن‌ها در مرجع 0.5 و 0.5 بوده و در داده‌ی جدید 0.4 و 0.6 شده است:</p>
+<p>اگر سهم جدید <code>c</code> با مرجع <code>r</code> برابر باشد، <code>c - r = 0</code> و <code>ln(1) = 0</code> پس PSI صفر است (هیچ تغییری نیست). اگر <code>c &gt; r</code> باشد هر دو عامل مثبت‌اند و اگر <code>c &lt; r</code> باشد هر دو منفی‌اند، پس حاصل‌ضرب همیشه مثبت است و هرچه سهم سطل‌ها بیشتر جابه‌جا شود PSI بزرگ‌تر می‌شود. مثال دستی: فرض کن فقط دو bin داریم. سهم آن‌ها در مرجع 0.5 و 0.5 بوده و در داده‌ی جدید 0.4 و 0.6 شده است:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">bin 1: (0.4 - 0.5) * ln(0.4 / 0.5) = 0.0223
 bin 2: (0.6 - 0.5) * ln(0.6 / 0.5) = 0.0182
@@ -743,7 +743,7 @@ PSI = 0.0223 + 0.0182 = 0.0405
 </div>
 <p><img src="figures/ch09_drift.png" alt="توزیع امتیاز مرجع و داده‌ی تازه، سهم هر bin و PSI، و بیشترین فاصله‌ی دو نمودار تجمعی (KS)" loading="lazy"></p>
 <div dir="rtl">
-<p>آزمون یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم می‌دهد: احتمال دیدن چنین فاصله‌ای، اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند. پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره) نگاه کن.</p>
+<p>آزمون یک <a href="12-glossary.html#term-p-value" class="term">p-value</a> هم می‌دهد: احتمال دیدن چنین فاصله‌ای، اگر دو نمونه در واقع از یک توزیع بودند. مراقب باش: با نمونه‌ی بزرگ، حتی تفاوت‌های بی‌اهمیت هم p کوچک می‌دهند؛ مثل این است که قد مردم دو شهر را اندازه بگیری: با 10 نفر، اختلاف 1 میلی‌متر اصلاً معلوم نمی‌شود؛ ولی با 1 میلیون نفر، آزمون با قطعیت (<code>p</code> خیلی کوچک) می‌گوید «بله، 1 میلی‌متر فرق دارند» (از نظر آماری واقعی است اما در عمل بی‌اهمیت). پس هم‌زمان به اندازه‌ی اثر (خود مقدار آماره‌ی KS و PSI) نگاه کن.</p>
 <p>مثال کوچک برای KS: امتیازهای مرجع و داده‌ی تازه، هر کدام 5 عدد:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">reference = [0.1, 0.2, 0.3, 0.4, 0.5]
@@ -985,7 +985,7 @@ sklearn  P(spam) = 0.2319   (ham)
 ONNX     P(spam) = 0.6014   (spam)
 </code></pre>
 <p>علت: هر دو مدل ابتدا متن را lowercase می‌کنند، ولی با قاعده‌ی متفاوت. پایتون (و جاوااسکریپت) قاعده‌ی کامل یونیکد را اجرا می‌کنند: <code>İ</code> (I بزرگ با نقطه) به <code>i</code> به‌اضافه‌ی علامت <code>U+0307</code> تبدیل می‌شود، پس توکن <code>i</code> ساخته می‌شود و <code>i</code> در vocabulary هست. گراف ONNX از <code>StringNormalizer</code> استفاده می‌کند که <code>İ</code> را به <code>i</code> نمی‌رساند. توکن <code>i</code> گم می‌شود و احتمال عوض می‌شود. در ONNX <code>win cash</code> تنها همان 0.6014 را می‌دهد (آزمایش ما). TS این مشکل را نداشت چون <code>toLowerCase()</code> در JS هم همان قاعده‌ی پایتون را دارد.</p>
-<p>راه‌حل: نرمال‌سازی مشترک <strong>قبل از هر سه مسیر</strong> (آموزش، TS، ONNX): <code>NFKD</code> حرف و علامت را جدا می‌کند (<code>é</code> می‌شود <code>e</code> به‌اضافه‌ی <code>U+0301</code>، <code>İ</code> می‌شود <code>I</code> به‌اضافه‌ی <code>U+0307</code>) و علامت‌ها (دسته‌ی <code>M</code> در یونیکد) را حذف می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (<code>prep</code>) و در TS (<code>text.normalize(&quot;NFKD&quot;).replace(/\p{M}/gu, &quot;&quot;)</code>) هست و golden test <strong>همه‌ی 305 نمونه</strong> را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از <code>1e-5</code> بیشتر شود، اسکریپت پایتون با <code>assert</code> و اسکریپت Node با <code>process.exit(1)</code> بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: <code>café</code> حالا <code>cafe</code> شده و vocabulary از 4405 به 4421 رسیده است. <strong>هشدار برای فارسی:</strong> این <code>prep</code> مخصوص متن لاتین (<code>[a-z0-9]+</code>) است؛ آن را کورکورانه به پایپ‌لاین فارسی کپی نکن، چون <code>NFKD</code> حرف «آ» را به «ا» + مد می‌شکند و با حذف دسته‌ی <code>M</code> کلمه‌هایی مثل «آمار» به «امار» و «مسئله» به «مسيله» خراب می‌شوند (برای فارسی از همان <code>normalize_fa</code> فصل‌های قبل استفاده کن).</p>
+<p>راه‌حل: نرمال‌سازی مشترک <strong>قبل از هر سه مسیر</strong> (آموزش، TS، ONNX). در یونیکد می‌شود حروف دارای علامت (مثل <code>é</code>) را به دو تکه شکست: حرف پایه (<code>e</code>) و علامت ترکیبی روی آن (که در یونیکد دسته‌ی <code>M</code> یا Mark نام دارد). <code>NFKD</code> این شکستن را انجام می‌دهد (<code>é</code> می‌شود <code>e</code> به‌اضافه‌ی <code>U+0301</code>، <code>İ</code> می‌شود <code>I</code> به‌اضافه‌ی <code>U+0307</code>) و بعد ما دسته‌ی <code>M</code> را پاک می‌کنیم. بعد از آن lowercase روی حرف ساده در هر سه یکی است. همین تابع در پایتون (<code>prep</code>) و در TS (<code>text.normalize(&quot;NFKD&quot;).replace(/\p{M}/gu, &quot;&quot;)</code>) هست و golden test <strong>همه‌ی 305 نمونه</strong> را با هر دو مسیر مقایسه می‌کند؛ اگر اختلاف از <code>1e-5</code> بیشتر شود، اسکریپت پایتون با <code>assert</code> و اسکریپت Node با <code>process.exit(1)</code> بلند خطا می‌دهند، نه اینکه نمونه‌ای را بی‌صدا رد کنند. یک اثر جانبی: <code>café</code> حالا <code>cafe</code> شده و vocabulary از 4405 به 4421 رسیده است. <strong>هشدار برای فارسی:</strong> این <code>prep</code> مخصوص متن لاتین (<code>[a-z0-9]+</code>) است؛ آن را کورکورانه به پایپ‌لاین فارسی کپی نکن، چون <code>NFKD</code> حرف «آ» را به «ا» + مد می‌شکند و با حذف دسته‌ی <code>M</code> کلمه‌هایی مثل «آمار» به «امار» و «مسئله» به «مسيله» خراب می‌شوند (برای فارسی از همان <code>normalize_fa</code> فصل‌های قبل استفاده کن).</p>
 <p>درس: نمونه‌های لبه‌ای را هرگز از تست حذف نکن؛ دقیقاً همان‌ها جایی‌اند که دو پیاده‌سازی از هم جدا می‌شوند.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 09 / part 6: export a tiny model for a TypeScript service (JSON weights and ONNX).&quot;&quot;&quot;</span>
@@ -1367,7 +1367,7 @@ E3 delta=1e-05 : first detection at message 2271
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

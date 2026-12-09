@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="../assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="../assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="project/06-package-and-serve.html" data-root="../">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -103,16 +103,16 @@
 <li>خطر: آستانه‌ی خیلی بزرگ وزن‌های مفید را هم می‌برد. پس بعد از هرس، دقت را دوباره روی validation می‌سنجیم و بزرگ‌ترین آستانه‌ای را نگه می‌داریم که افت قابل‌چشم‌پوشی دارد.</li>
 </ul>
 </li>
-<li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، فقط یک عدد صحیح بین منفی 127 و مثبت 127 نگه می‌داریم. این در حد یک بایت است و int8 نام دارد. برای همه‌ی وزن‌ها یک ضریب مقیاس مشترک هم ذخیره می‌کنیم.
+<li><strong><a href="../12-glossary.html#term-quantization" class="term">quantization</a> (کوانتیزه‌کردن):</strong> به‌جای یک عدد اعشاری 8 بایتی برای هر وزن، فقط یک عدد صحیح بین منفی 127 و مثبت 127 نگه می‌داریم. در حافظه‌ی باینری هر عدد بین <code>-127</code> تا <code>+127</code> فقط 1 بایت است (<code>int8</code>) و در فایل متنی JSON هم عددهای کوتاه 1 تا 3 رقمی خیلی کمتر از اعشاری‌های 16 رقمی جا می‌گیرند. برای همه‌ی وزن‌ها یک ضریب مقیاس مشترک هم ذخیره می‌کنیم.
 <ul>
 <li>ضریب مقیاس: <code>scale = <bdi>بزرگ‌ترین</bdi> |<bdi>وزن</bdi>| ÷ 127</code>.</li>
-<li>هر وزن را بر <code>scale</code> تقسیم و گرد می‌کنیم.</li>
-<li>مثال: وزن <code>0.3070</code> با مقیاس <code>0.1535</code> می‌شود <code>2</code>. برعکس، <code>2 × 0.1535 = 0.307</code>.</li>
+<li>هر وزن را بر <code>scale</code> تقسیم و به نزدیک‌ترین عدد صحیح گرد می‌کنیم.</li>
+<li>مثال: وزن <code>0.35</code> با مقیاس <code>0.1535</code> می‌شود <code>2.28</code> که به <code>2</code> گرد می‌شود؛ در بازگشت <code>2 × 0.1535 = 0.307</code> می‌گیریم؛ یک خطای کوچک گردکردن در ازای کوچک شدن شدید فایل.</li>
 </ul>
 </li>
 <li><strong><a href="../12-glossary.html#term-hashing-trick" class="term">hashing trick</a>:</strong> هر <a href="../12-glossary.html#term-ngram" class="term">n-gram</a> با یک تابع <a href="../12-glossary.html#term-hash" class="term">hash</a> به یکی از 262144 خانه نگاشت می‌شود. پس لازم نیست فهرست کلمه‌ها را در مدل نگه داریم.
 <ul>
-<li>هزینه‌اش «برخورد» (collision) است: دو n-gram متفاوت ممکن است به یک خانه بیفتند و وزن مشترک بگیرند. اگر 100,000 n-gram متفاوت را در 262144 خانه بریزیم، حدود 32٪ آن‌ها خانه‌شان را با n-gram دیگری شریک‌اند. معمولاً چون بیشترشان نادر و کم‌اثرند، دقت کم تغییر می‌کند؛ ولی با خانه‌های کمتر این اثر بزرگ‌تر می‌شود. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
+<li>هزینه‌اش «برخورد» (collision) است: دو n-gram متفاوت ممکن است به یک خانه بیفتند و وزن مشترک بگیرند. اگر 100,000 n-gram متفاوت را در 262144 خانه بریزیم (مثل پرتاب تصادفی 100 هزار توپ در 262 هزار سطل)، حدود 32٪ آن‌ها خانه‌شان را با n-gram دیگری شریک‌اند. معمولاً چون بیشترشان نادر و کم‌اثرند، دقت کم تغییر می‌کند؛ ولی با خانه‌های کمتر این اثر بزرگ‌تر می‌شود. جزئیات: <a href="../02-text-classification.html">فصل 2</a>. برای اینکه TypeScript همان خانه را بسازد، باید همان تابع hash (<a href="../12-glossary.html#term-murmurhash" class="term">MurmurHash3</a>) را دقیقاً با همان جزئیات پیاده کنیم.</li>
 </ul>
 </li>
 <li><strong><a href="../12-glossary.html#term-parity-test" class="term">parity test</a>:</strong> تستی که ثابت می‌کند دو پیاده‌سازی (Python و TypeScript) روی همان ورودی همان خروجی را می‌دهند. ما یک فایل <strong><a href="../12-glossary.html#term-golden-samples" class="term">golden</a></strong> (طلایی) می‌سازیم: چند صد متن، به‌علاوه‌ی احتمالی که Python برایشان حساب کرده. TypeScript باید دقیقاً همان احتمال‌ها را بدهد.</li>
@@ -561,7 +561,7 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <div dir="rtl">
 <p>چند نکته‌ی ریز که اگر درست نباشند، سرویس بی‌صدا جواب متفاوت می‌دهد:</p>
 <ul>
-<li>در Python رشته‌ها بر اساس <strong>code point</strong> (شماره‌ی یکتای هر نویسه در <a href="../12-glossary.html#term-unicode" class="term">Unicode</a>) اندیس‌گذاری می‌شوند. در JavaScript <code>string.length</code> بر اساس واحدهای UTF-16 است. به همین دلیل با <code>Array.from</code> به code point‌ها تبدیل می‌کنیم. (بعد از <a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> همه‌ی نویسه‌ها در BMP — یعنی نویسه‌های تک‌واحدی UTF-16، برخلاف ایموجی‌ها — هستند، ولی این کد برای ورودی خام هم باید درست باشد.)</li>
+<li>در JavaScript طول یک ایموجی (<code>&quot;😡&quot;.length</code>) برابر <code>2</code> است (چون JS بر اساس واحدهای UTF-16 می‌شمارد)، ولی در Python برابر <code>1</code> است. اگر نظر ایموجی داشته باشد، برش متن و ساخت n-gram بین دو زبان از هم جدا می‌شود. با <code>Array.from(text)</code> ایموجی‌ها هم مثل Python یک نویسه (code point) شمرده می‌شوند. (بعد از <a href="../12-glossary.html#term-normalization" class="term">نرمال‌سازی</a> ایموجی‌ها حذف می‌شوند، ولی این کد برای ورودی خام هم باید درست باشد.)</li>
 <li>MurmurHash3 بیت‌به‌بیت پیاده شده و خروجی آن <strong>عدد علامت‌دار 32 بیتی</strong> است؛ scikit-learn از قدر مطلق این عدد برای انتخاب خانه و از علامتش برای علامت مقدار استفاده می‌کند (<code>alternate_sign</code>).</li>
 <li>یک نظر خالی بردار صفر می‌دهد. طول بردار صفر است و تقسیم بر صفر خطا می‌دهد، پس <code>|| 1</code> گذاشته‌ایم.</li>
 </ul>
@@ -1029,7 +1029,7 @@ memory: rss 84 MB
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">13 درس رایگان · 51 درس</span><strong>آوند</strong><span class="promo-line">داده: SQL، مدل‌سازی و تحلیل برای تصمیم</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="../assets/site.js?v=12a77a1420"></script>
+<script src="../assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="08-calibration.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -178,7 +178,7 @@ z = +2  -&gt;  p = 0.881
 </code></pre>
 <div dir="rtl">
 <p>پس <code>z</code> برابر صفر یعنی «پنجاه‌پنجاه»، <code>z</code> بزرگ و مثبت یعنی «تقریباً حتماً» و <code>z</code> بزرگ و منفی یعنی «تقریباً هرگز».</p>
-<p>این مدل را با تابع زیان (loss function) به نام <code>log loss</code> آموزش می‌دهند. این تابع مستقیم به احتمال‌ها نگاه می‌کند، برای همین خروجی‌اش معمولاً از قبل تقریباً calibrated است؛ مستندات <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> هم همین را می‌گوید. مدل‌های دیگر معمولاً این‌طور نیستند. حتی خود logistic regression هم با تنظیماتی مثل <code>class_weight</code> از calibrated بودن می‌افتد. <code>class_weight</code> یعنی وزن بیشتر دادن به نمونه‌های یک کلاس؛ پایین‌تر در کد می‌بینیم.</p>
+<p>این مدل را با تابع زیان (loss function) به نام <code>log loss</code> آموزش می‌دهند. چون <code>log loss</code> هر بار مدل احتمالِ بیش‌ازحد مطمئن و غلط بدهد جریمه‌ی سنگینی می‌گیرد، بهترین راه برای کم کردن جریمه این است که مدل واقعاً احتمال صادقانه بگوید؛ برای همین خروجی‌اش معمولاً از قبل تقریباً calibrated است (مستندات <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> هم همین را می‌گوید). در مقابل، مدل‌هایی مثل SVM فقط می‌خواهند دو دسته را از هم جدا کنند و دنبال ساختن احتمال نیستند. حتی خود logistic regression هم با تنظیماتی مثل <code>class_weight</code> از calibrated بودن می‌افتد. <code>class_weight</code> یعنی وزن بیشتر دادن به نمونه‌های یک کلاس؛ پایین‌تر در کد می‌بینیم.</p>
 <p><a id="pr-at-threshold"></a></p>
 <h3 id="precision-و-recall-در-یک-threshold">Precision و recall در یک threshold</h3>
 <p>مدل یک احتمال می‌دهد. برای تصمیم باید یک <strong>آستانه</strong> (threshold) انتخاب کنیم: «اگر <code>p &gt;= threshold</code> بود، نظر را به پشتیبانی بفرست». آن‌وقت چهار حالت داریم:</p>
@@ -245,7 +245,7 @@ p (model)  0.1  0.1  0.2  0.3  0.4  0.5  0.6  0.8  0.9  0.9
 y (truth)  0    0    0    1    0    1    0    1    1    0
 </code></pre>
 <div dir="rtl">
-<p>Brier این ده نظر <code>0.218</code> است. پایه‌ی مقایسه، مدلی است که همیشه نرخ ناراضی‌ها (0.4) را می‌گوید: <code>0.4 × 0.6² + 0.6 × 0.4² = 0.24</code>. پس مدل از این baseline کمی بهتر است.</p>
+<p>Brier این ده نظر <code>0.218</code> است. پایه‌ی مقایسه مدلی است که همیشه نرخ کل ناراضی‌ها (<code>0.4</code>) را بگوید: برای 4 نظر ناراضی (<code>y=1</code>) خطا <code>0.6</code> و برای 6 نظر راضی (<code>y=0</code>) خطا <code>0.4</code> است، پس میانگین مربع خطا می‌شود <code>(4 × 0.6² + 6 × 0.4²) / 10 = 0.24</code>. مدل ما از این baseline کمی بهتر است.</p>
 <p><strong>Reliability و ECE.</strong> نظرها را بر حسب احتمال در سه سطل می‌گذاریم (4 و 3 و 3 نظر)، و در هر سطل میانگین پیش‌بینی را با سهم واقعی ناراضی‌ها مقایسه می‌کنیم:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">bin   reviews      mean predicted   actual unhappy share   gap
@@ -274,11 +274,11 @@ ROC-AUC = (3 + 4 + 5 + 5.5) / 24 = 17.5 / 24 = 0.729
 <p><strong>PR-AUC</strong> (در این مثال <code>average_precision_score = 0.585</code>) همان ایده را روی منحنی precision-recall می‌سنجد. تفاوتش در baseline است: مدل شانسی ROC-AUC برابر 0.5 دارد، ولی PR-AUC مدل شانسی برابر <strong>سهم کلاس مثبت</strong> است (اینجا 0.4). وقتی ناراضی‌ها کمیاب‌اند، مثلاً 2٪، مدل شانسی PR-AUC حدود 0.02 دارد و هر مقدار بالاتر واقعاً معنادار است؛ در همان حالت ROC-AUC ممکن است 0.9 نشان بدهد در حالی که تقریباً همه‌ی هشدارهایی که مدل می‌دهد اشتباه‌اند. پس هر وقت کلاس هدف کمیاب است، PR-AUC را کنار ROC-AUC بخوان.</p>
 <p><a id="calibration-methods"></a></p>
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/risheh/lessons/t6/s02-probability" target="_blank" rel="noopener">احتمال یعنی چه</a><span class="more-course">از دوره‌ی ریشه</span></p><h3 id="سه-روش-calibration">سه روش calibration</h3>
-<p>هر سه یک <strong>نگاشت</strong> از نمره‌ی مدل به احتمال را روی داده‌ای یاد می‌گیرند که مدل با آن آموزش ندیده است:</p>
+<p>هر سه یک <strong>تابع تبدیل</strong> ساده هستند که بعد از مدل می‌نشینند و نمره‌ی خام مدل را به یک احتمال «راست‌گوتر» تبدیل می‌کنند (مثل دماسنجی که 5 درجه خراب است و قبل از نشان‌دادن عدد، آن را تنظیم می‌کنیم). این تابع روی داده‌ای یاد گرفته می‌شود که مدل با آن آموزش ندیده است:</p>
 <ul>
-<li><code>sigmoid</code> (<a href="12-glossary.html#term-platt" class="term">Platt scaling</a>): یک sigmoid دوپارامتری (یک شیب و یک جابه‌جایی). برای داده‌ی کم مناسب است و رتبه‌بندی را عوض نمی‌کند.</li>
-<li><code>isotonic</code> (<a href="12-glossary.html#term-isotonic" class="term">isotonic regression</a>): یک تابع پله‌ای غیرنزولی. انعطاف‌پذیرتر است، ولی مستعد <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> است. مستندات می‌گویند وقتی نمونه‌ها بیشتر از حدود 1000 باشند، عملکردش مثل <code>sigmoid</code> یا بهتر است. روی داده‌ی کوچک‌تر خطر overfitting دارد.</li>
-<li><code>temperature</code> (<a href="12-glossary.html#term-temperature-scaling" class="term">temperature scaling</a>): فقط <strong>یک</strong> عدد <code>T</code> دارد و نمره‌ها را بر <code>T</code> تقسیم می‌کند. در scikit-learn نسخه‌ی 1.8 اضافه شد. ساده و کم‌ریسک است. ولی چون جابه‌جایی ندارد، نمی‌تواند یک سوگیری ثابت را اصلاح کند، مثلاً بالا رفتن همه‌ی احتمال‌ها. این نکته در نتیجه‌های پایین دیده می‌شود.</li>
+<li><code>sigmoid</code> (<a href="12-glossary.html#term-platt" class="term">Platt scaling</a>): یک منحنی نرم Sشکل با <strong>دو</strong> عدد (یک شیب برای کم‌وزیاد کردن ولومِ اعتماد، و یک جابه‌جایی برای بالا یا پایین بردن همه‌ی احتمال‌ها). با داده‌ی کم هم خوب کار می‌کند و رتبه‌بندی را عوض نمی‌کند.</li>
+<li><code>isotonic</code> (<a href="12-glossary.html#term-isotonic" class="term">isotonic regression</a>): به‌جای منحنی نرم، یک تابع <strong>پله‌ای</strong> صعودی می‌سازد که دقیقاً به داده‌ها بخورد. انعطاف‌پذیرتر است، ولی اگر داده کم باشد (زیر حدود 1000 نمونه طبق مستندات)، نویز و تصادف‌ها را حفظ (<a href="12-glossary.html#term-overfitting" class="term">overfit</a>) می‌کند.</li>
+<li><code>temperature</code> (<a href="12-glossary.html#term-temperature-scaling" class="term">temperature scaling</a>): فقط <strong>یک</strong> عدد <code>T</code> دارد و نمره‌ها را بر <code>T</code> تقسیم می‌کند (مثل کم‌وزیاد کردن ولومِ اعتماد؛ <code>0.9</code> را به <code>0.78</code> می‌آورد ولی <code>0.5</code> سر جایش می‌ماند). بسیار ساده و کم‌ریسک است، اما چون جابه‌جایی ندارد، اگر دماسنج همه‌ی احتمال‌ها را به‌طور ثابت بالا برده باشد (مثلاً با <code>class_weight=&quot;balanced&quot;</code>) نمی‌تواند اصلاحش کند. این نکته در نتیجه‌های پایین دیده می‌شود.</li>
 </ul>
 <p>برای اینکه فرق این سه روش دیده شود، همان ده نظر دست‌ساز بالا را با هر سه calibrate می‌کنیم. (فقط برای نمایش: در کار واقعی نگاشت را روی یک بخش جدا از داده‌ی calibration یاد می‌گیریم، نه روی همان ده نظری که با آن ارزیابی می‌کنیم.) نمره‌ی مدل را <code>z = ln(p / (1 - p))</code> (معکوس sigmoid، همان log-odds) می‌گیریم:</p>
 </div>
@@ -301,7 +301,7 @@ isotonic         0.00  0.00  0.00  0.50  0.50  0.50  0.50  0.67  0.67  0.67   Br
 <p>دو نکته‌ی <code>CalibratedClassifierCV</code> که باید بدانی:</p>
 <ul>
 <li><strong>از کدام خروجی مدل یاد می‌گیرد؟</strong> اگر مدل <code>decision_function</code> داشته باشد از همان استفاده می‌کند، وگرنه از <code>predict_proba</code>. پس برای <code>LogisticRegression</code> و <code>LinearSVC</code> نمره‌ی خام (<code>z</code>، قبل از sigmoid) را می‌گیرد و برای <code>RandomForestClassifier</code> که <code>decision_function</code> ندارد، احتمال را. برای <code>temperature</code> احتمال‌ها اول به نمره (<code>ln(p / (1 - p))</code>) برمی‌گردند و بعد بر <code>T</code> تقسیم می‌شوند.</li>
-<li><strong><code>cv</code> با <code>FrozenEstimator</code> چه می‌کند؟</strong> تأیید شد (scikit-learn 1.9.1): برای مدل یخ‌زده فقط <strong>یک</strong> calibrator روی کل داده‌ی calibration فیت می‌شود، چه <code>cv=None</code> باشد چه <code>cv=3</code>. داخلش <code>cross_val_predict</code> اجرا می‌شود، ولی چون <code>fit</code> مدل یخ‌زده کاری نمی‌کند، پیش‌بینی هر fold همان پیش‌بینی خود مدل است و <code>cv</code> اثری روی نتیجه ندارد. (بدون <code>FrozenEstimator</code>، <code>cv=None</code> پنج fold می‌سازد و پنج مدل و پنج calibrator را میانگین می‌گیرد؛ تمرین 3 همین حالت است.)</li>
+<li><strong><code>cv</code> با <code>FrozenEstimator</code> چه می‌کند؟</strong> با <code>FrozenEstimator</code> مدل دیگر دوباره آموزش نمی‌بیند و <code>CalibratedClassifierCV</code> فقط یک نگاشت calibration روی کل داده‌ی <code>cal</code> یاد می‌گیرد (بدون <code>FrozenEstimator</code>، <code>cv=None</code> پنج fold می‌سازد و پنج مدل و پنج calibrator را میانگین می‌گیرد؛ تمرین 3 همین حالت است).</li>
 </ul>
 <p><a id="sec-3"></a></p>
 <h2 id="دادهی-فارسی-نظرهای-اسنپفود">داده‌ی فارسی: نظرهای اسنپ‌فود</h2>
@@ -588,7 +588,7 @@ saved figures/ch08_snapp_reliability.png
 <li><strong><code>class_weight=&quot;balanced&quot;</code> احتمال‌ها را خراب می‌کند و calibration درستشان می‌کند.</strong> رتبه‌بندی همان است (<code>roc_auc = 0.9514</code>)، ولی <code>brier</code> از 0.0669 به 0.0912 و <code>ece</code> از 0.0068 به 0.1019 رفت و میانگین احتمال 0.277 شد، یعنی حدود 1.6 برابرِ نرخ واقعی. جدول reliability همین را نشان می‌دهد: وقتی مدل «0.743» می‌گوید، فقط 0.436 ناراضی‌اند. بعد از <code>sigmoid</code> یا <code>isotonic</code>، <code>brier</code> به 0.0673 و 0.0672 برمی‌گردد و میانگین احتمال به 0.173.</li>
 <li><strong><code>temperature</code> اینجا کمکی نمی‌کند</strong> (<code>brier = 0.0895</code>، <code>ece = 0.1054</code>). دلیلش در توضیح روش‌ها بود: <code>class_weight</code> یک جابه‌جایی ثابت در نمره می‌اندازد و <code>temperature</code> فقط می‌تواند نمره را مقیاس کند، نه جابه‌جا. <code>sigmoid</code> هر دو را دارد.</li>
 <li><strong>مدل SVM بعد از calibration بهترین <code>brier</code> را دارد</strong> (<code>0.0661</code> با isotonic و <code>0.0664</code> با sigmoid) و بهترین <code>pr_auc</code> (0.8034) را. نکته: برای مدلی که احتمال ندارد، calibration تنها راه گرفتن احتمال است.</li>
-<li><strong><code>isotonic</code> در این جدول همیشه <code>ece</code> را بهتر کرده، ولی <code>pr_auc</code> را کمی پایین آورده</strong> (مثلاً از 0.7988 به 0.7921 برای logistic). دلیل محتمل: تابع پله‌ای به چند نمونه‌ی مختلف دقیقاً یک احتمال می‌دهد («تساوی» می‌سازد) و رتبه‌بندی ریز بینشان را از بین می‌برد. <code>sigmoid</code> و <code>temperature</code> اکیداً صعودی‌اند و رتبه‌بندی را حفظ می‌کنند.</li>
+<li><strong><code>isotonic</code> در این جدول همیشه <code>ece</code> را بهتر کرده، ولی <code>pr_auc</code> را کمی پایین آورده</strong> (مثلاً از 0.7988 به 0.7921 برای logistic). دلیل محتمل: تابع پله‌ای به چند نمونه‌ی مختلف دقیقاً یک احتمال می‌دهد («تساوی» می‌سازد) و رتبه‌بندی ریز بینشان را از بین می‌برد. اما در <code>sigmoid</code> و <code>temperature</code> اگر نمره‌ی نظر الف از ب بیشتر باشد، احتمال جدید الف هم حتماً از ب بیشتر می‌ماند؛ پس ترتیب (رتبه‌بندی) اصلاً عوض نمی‌شود.</li>
 </ol>
 <blockquote>
 <p><strong>نکته‌ی نسخه:</strong> در scikit-learn 1.9.1، <code>method=&quot;temperature&quot;</code> اگر <code>y</code> یک <code>pandas.Series</code> با index غیرِ شروع‌شونده از صفر باشد، با <code>KeyError: 0</code> شکست می‌خورد (چون داخلش <code>y[0]</code> می‌زند). ما <code>y</code> را <a href="12-glossary.html#term-array" class="term">آرایه</a>‌ی <a href="12-glossary.html#term-numpy" class="term">numpy</a> می‌دهیم. این رفتار ممکن است در نسخه‌های بعدی رفع شود. همین مشکل در کد Telco هم هست (برچسب‌ها بعد از تقسیم تصادفی index مخلوط دارند)، برای همین آنجا <code>y_cal.to_numpy()</code> می‌دهیم. یک تله‌ی مشابه: اگر <code>y</code> آرایه‌ای با <code>dtype=object</code> باشد (مثلاً بعد از ساخته شدن از لیست مخلوط)، <code>CalibratedClassifierCV</code> خطای «نوع برچسب ناشناخته» می‌دهد. <code>y</code> را قبل از fit به <code>int</code> تبدیل کن.</p>
@@ -599,9 +599,9 @@ saved figures/ch08_snapp_reliability.png
 <ul>
 <li>خواندن یک نظر توسط کارشناس 1 واحد هزینه دارد.</li>
 <li>رسیدن به‌موقع به یک مشتری ناراضی (عذرخواهی، بازپرداخت، نگه‌داشتن مشتری) 8 واحد ارزش دارد.</li>
-<li>پس سود خالص هر <code>TP</code> برابر <code>8 - 1 = 7</code> و زیان هر <code>FP</code> برابر 1 است. در این حساب <code>FN</code> و <code>TN</code> نه سودی ثبت می‌کنند و نه هزینه‌ای.</li>
+<li>پس سود خالص هر <code>TP</code> برابر <code>8 - 1 = 7</code> و زیان هر <code>FP</code> برابر <code>1</code> است. (در این حساب همه‌چیز را نسبت به «هیچ کاری نکردن» می‌سنجیم: نفرستادن نظر یعنی <code>FN</code> و <code>TN</code> نه سودی اضافه می‌کنند و نه هزینه‌ای؛ هر دو صفر حساب می‌شوند.)</li>
 </ul>
-<p>حالا حساب می‌کنیم کدام آستانه بیشترین سود را می‌دهد. اگر احتمال‌ها calibrated باشند، فرستادن نظری با احتمال <code>p</code> در انتظار این سود را دارد:</p>
+<p>حالا حساب می‌کنیم کدام آستانه بیشترین سود را می‌دهد. فرض کن 100 نظر داریم که مدل برای هرکدام احتمال <code>0.20</code> داده (یعنی حدود 20 ناراضی و 80 راضی). اگر هر 100 تا را بفرستیم: <code>20 × 7 = +140</code> سود و <code>80 × 1 = -80</code> ضرر می‌گیریم، یعنی <code>+60</code> سود خالص. به‌طور متوسط برای هر نظر با احتمال <code>p</code>:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">expected profit = 7 * p - 1 * (1 - p)
 </code></pre>
@@ -1101,7 +1101,7 @@ trained on 2018-2019 (old)  (real unhappy share on test: 0.175)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>

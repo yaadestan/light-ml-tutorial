@@ -25,7 +25,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=12a77a1420">
+<link rel="stylesheet" href="assets/style.css?v=d88bb6c00c">
 </head>
 <body data-page="11-what-next.html" data-root="">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -182,7 +182,7 @@
 <p>سه مدل:</p>
 <ul>
 <li><strong>A:</strong> مدل سبک فصل 2: <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کاراکتری و کلمه‌ای هش‌شده + یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> (<code>SGDClassifier</code>).</li>
-<li><strong>B:</strong> ابتدا متن را با <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به بردار تبدیل می‌کنیم (هر کلمه یا تکه‌ی کاراکتری وزنی می‌گیرد که نشان می‌دهد چقدر نادر و پرمعنی است). بعد با <strong><a href="12-glossary.html#term-svd" class="term">SVD</a></strong> (روشی که بردارهای بسیار بلند را به 200 عدد فشرده می‌کند و بیشترین تغییرات داده را نگه می‌دارد) کوتاهشان می‌کنیم. در آخر یک رگرسیون لجستیک (باز هم مدل خطی) روی این 200 عدد.</li>
+<li><strong>B:</strong> ابتدا متن را با <strong><a href="12-glossary.html#term-tf-idf" class="term">TF-IDF</a></strong> به بردار تبدیل می‌کنیم (هر کلمه یا تکه‌ی کاراکتری وزنی می‌گیرد که نشان می‌دهد چقدر نادر و پرمعنی است). بردار TF-IDF صدها هزار ستون دارد که بیشترشان صفر است و مدل‌های درختی با چنین جدول عریض و پراکنده‌ای خوب کار نمی‌کنند؛ پس بعد با <strong><a href="12-glossary.html#term-svd" class="term">SVD</a></strong> (مثل یک خلاصه‌ساز که صدها هزار ستون را به 200 ستونِ پر ترکیب می‌کند تا تا جای ممکن تفاوت بین خبرها حفظ شود) کوتاهشان می‌کنیم. در آخر یک رگرسیون لجستیک (باز هم مدل خطی) روی این 200 عدد.</li>
 <li><strong>C:</strong> همان 200 عدد، ولی با <strong><a href="12-glossary.html#term-gradient-boosting" class="term">gradient boosting</a></strong>: مدلی که صدها درخت تصمیم کوچک را پشت سر هم می‌سازد و هر درخت سعی می‌کند اشتباه درخت‌های قبلی را جبران کند. از <code>HistGradientBoostingClassifier</code> خود <a href="12-glossary.html#term-scikit-learn" class="term">scikit-learn</a> استفاده می‌کنیم؛ نیازی به نصب بسته‌ی جدا نیست.</li>
 </ul>
 <p>چرا B را هم گذاشتیم؟ چون اگر فقط A و C را مقایسه کنیم، نمی‌توانیم بفهمیم تفاوت از «نوع مدل» است یا از «نوع <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌ها». B و C ویژگی یکسان دارند و فقط مدلشان فرق می‌کند؛ A و B هر دو خطی‌اند و عمدتاً ویژگی‌هایشان فرق می‌کند.</p>
@@ -293,7 +293,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <li><strong>مدل سبک برنده شد، و فاصله کم نبود.</strong> مدل A به accuracy برابر 0.700 رسید؛ B به 0.567 و C به 0.589. baseline (همیشه کلاس پرتکرار) 0.195 است، یعنی هر سه از آن بهترند، ولی A با اختلاف.</li>
 <li><strong>gradient boosting روی ویژگی‌های یکسان فقط کمی از رگرسیون لجستیک بهتر بود</strong> (C در برابر B: 0.589 در برابر 0.567). بیشترین افت از جای دیگری آمد: احتمالاً از فشرده‌کردن متن به 200 عدد (A و B هم ویژگی‌شان فرق دارد و هم الگوریتم آموزششان، پس این هنوز یک توضیح محتمل است، نه اثبات).</li>
 <li><strong>آموزش و پیش‌بینی مدل A ارزان‌تر بود:</strong> در این اجرا آموزش A حدود 25 ثانیه و آموزش C حدود 109 ثانیه طول کشید. زمان‌ها به بار دستگاه حساس‌اند. وقتی دوباره روی دستگاه شلوغ اجرا کردیم، همه‌ی زمان‌ها بیشتر شد و زمان پیش‌بینی A از B کمی عقب افتاد، ولی آموزش A باز هم کمتر از نصف C بود. پس فقط مرتبه‌ی بزرگی را جدی بگیر، نه تفاوت‌های کوچک را. اگر ترتیب زمان‌ها در اجرای تو فرق کرد، نگران نشو.</li>
-<li><strong>اندازه را با دقت بخوان.</strong> فایل pickle مدل A حدود 41.9 مگابایت است. دلیلش این است که <code>10 × 524288</code> وزن چگال (<a href="12-glossary.html#term-dense" class="term">dense</a>) ذخیره می‌کند.
+<li><strong>اندازه را با دقت بخوان.</strong> فایل pickle مدل A حدود 41.9 مگابایت است. دلیلش این است که برای هر یک از 10 کلاس، 524,288 وزن چگال (<a href="12-glossary.html#term-dense" class="term">dense</a>) از نوع <code>float64</code> (هر عدد 8 بایت) ذخیره می‌کند: <code>10 × 524,288 × 8 ≈ 41.9</code> مگابایت.
 <ul>
 <li>عدد 524288 یعنی دو بلوک ویژگی، کاراکتری و کلمه‌ای، که هر کدام 262144 سطل دارند.</li>
 <li>از 5,242,880 وزن فقط 2,783,950 وزن غیرصفر است.</li>
@@ -319,7 +319,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 <p>gradient boosting معمولاً در این حالت‌ها ارزش امتحان دارد:</p>
 <ul>
 <li>ستون‌های عددی و دسته‌ای زیاد داری.</li>
-<li>رابطه‌ها غیرخطی یا پر از تعامل است (مثلاً «فقط برای مشتری‌های قدیمی و قرارداد ماهانه...»).</li>
+<li>رابطه‌ها غیرخطی یا پر از تعامل است (مثلاً «فقط برای مشتری‌های قدیمی و قرارداد ماهانه...»). مدل خطی به هر ستون یک وزن مستقل می‌دهد و نمی‌تواند شرط ترکیبی «اگر <em>هم</em> قدیمی است <em>و هم</em> قراردادش ماهانه است» را یاد بگیرد؛ اما درخت تصمیم دقیقاً با همین <code>if</code>های تودرتو کار می‌کند.</li>
 <li>مدل خطی اشتباه‌های سیستماتیک نشان می‌دهد.</li>
 </ul>
 <p>اگر می‌خواهی از آن فراتر بروی، دو کتابخانه‌ی معروف <code>LightGBM</code> و <code>XGBoost</code> همان ایده را سریع‌تر و با امکان‌های بیشتر پیاده کرده‌اند. ولی اول <code>HistGradientBoostingClassifier</code> را امتحان کن، چون وابستگی جدید نمی‌خواهد.</p>
@@ -347,7 +347,7 @@ model A: dense weights 5,242,880, non-zero 2,783,950, sparse estimate 22.3 MB (8
 </ul>
 </li>
 </ul>
-<p><strong>مثال عددی شباهت کسینوسی.</strong> مدل embedding هر جمله را به یک بردار تبدیل می‌کند؛ شباهت دو جمله <strong>زاویه‌ی</strong> بین بردارهایشان است، <code>cos = (u · v) / (|u| |v|)</code> (ضرب داخلی تقسیم بر حاصل‌ضرب طول دو بردار). برای اینکه محاسبه دیده شود، بردارها را دو‌بعدی و ساختگی می‌گیریم (مدل واقعی چند صد بعد دارد، ولی فرمول همان است):</p>
+<p><strong>مثال عددی شباهت کسینوسی.</strong> مدل embedding هر جمله را به یک بردار تبدیل می‌کند. ضرب داخلی (<code>u · v</code>) یعنی درایه‌های متناظر دو بردار را در هم ضرب کن و جمع بزن (<code>u[0]*v[0] + u[1]*v[1]</code>)؛ اگر اندازه‌ی دو بردار 1 باشد، همین جمع برابر <strong>کسینوس زاویه‌ی</strong> بین دو بردار است (<code>cos = (u · v) / (|u| |v|)</code>): هم‌جهت (<code>0°</code>) → <code>1</code>، بی‌ربط (<code>90°</code>) → <code>0</code>. برای اینکه محاسبه دیده شود، بردارها را دو‌بعدی و ساختگی می‌گیریم (مدل واقعی چند صد بعد دارد، ولی فرمول همان است):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">&quot;food arrived cold&quot;       u = [0.8, 0.6]    |u| = 1.0
 &quot;the food had gone icy&quot;   v = [0.6, 0.8]    |v| = 1.0
@@ -436,8 +436,8 @@ overall         0.20 * 0.70 + 0.80 * 0.95 = 0.14 + 0.76 = 0.90
 </tr>
 <tr>
 <td>3</td>
-<td>داده کافی است؟</td>
-<td>تعداد نمونه‌ی برچسب‌خورده در هر کلاس؛ آیا منحنی یادگیری (کیفیت بر حسب تعداد داده‌ی آموزش) هنوز بالا می‌رود؟</td>
+<td>داده کافی است و به سقف رسیده؟</td>
+<td>تعداد نمونه‌ی برچسب‌خورده در هر کلاس کافی است و منحنی یادگیری (کیفیت بر حسب تعداد داده‌ی آموزش) تقریباً تخت شده (داده‌ی بیشتر دیگر کمک زیادی نمی‌کند)</td>
 <td>بررسی در تمرین 1</td>
 </tr>
 <tr>
@@ -667,7 +667,7 @@ X_train, X_cal, X_test, y_train, y_cal, y_test = split_three(X, y)
 </div>
 <aside class="promo" hidden aria-label="دوره‌های یادستان"><div class="promo-head"><svg class="promo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ys-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bcd4"/><stop offset="1" stop-color="#00796B"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ys-mark)"/><path class="pm-path" d="M16 47L32 33L48 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".66"/><circle class="pm-n1" cx="16" cy="47" r="5.5" fill="#fff"/><circle class="pm-n2" cx="32" cy="33" r="5.5" fill="#fff"/><circle class="pm-n3" cx="48" cy="19" r="7" fill="#fff"/></svg><span>خودآموزهای <b>یادستان</b></span><button class="promo-x" type="button" aria-label="بستن">×</button></div><div class="promo-slides"><a class="promo-slide on" href="https://yaadestan.com/courses/zharfa" target="_blank" rel="noopener"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>ژرفا</strong><span class="promo-line">خودآموز یادگیری عمیق و مهندسی هوش مصنوعی (متوسط)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/darbast" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">14 درس رایگان · 50 درس</span><strong>داربست</strong><span class="promo-line">خودآموز مهندسیِ سامانه‌های هوش مصنوعی (پیشرفته)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/sarnakh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 49 درس</span><strong>سرنخ</strong><span class="promo-line">خودآموز برنامه‌نویسی برای هوش مصنوعی (مقدماتی)</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/risheh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">24 درس رایگان · 73 درس</span><strong>ریشه</strong><span class="promo-line">خودآموز ریاضی از چهار عمل تا هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a><a class="promo-slide" href="https://yaadestan.com/courses/hamhoosh" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><span class="promo-kicker">21 درس رایگان · 51 درس</span><strong>هم‌هوش</strong><span class="promo-line">خودآموز هوش مصنوعی</span><span class="promo-cta">شروع رایگان</span></a></div><div class="promo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div></aside>
 <div class="scrim" hidden></div>
-<script src="assets/site.js?v=12a77a1420"></script>
+<script src="assets/site.js?v=d88bb6c00c"></script>
 
 </body>
 </html>
