@@ -178,7 +178,7 @@
 <div dir="rtl">
 <p><a id="light-vs-heavy"></a></p>
 <h2 id="2-آزمایش-مدل-سبک-در-برابر-دو-مدل-سنگینتر">2. آزمایش: مدل سبک در برابر دو مدل «سنگین‌تر»</h2>
-<p><strong>مسئله:</strong> همان عنوان‌های خبری فارسی <a href="02-text-classification.html">فصل 2</a> (PnSummary): ده کلاس، از «اقتصاد» و «ورزش» تا کلاس «other». برای مقایسه‌ی منصفانه، داده را دقیقاً مثل فصل 2 تمیز می‌کنیم (نرمال‌سازی، حذف تکراری‌ها، حذف عنوان‌های test که در <a href="12-glossary.html#term-train-val-test" class="term">train</a> هم هستند) و هر سه مدل را روی همان test می‌آزماییم.</p>
+<p><strong>مسئله:</strong> همان عنوان‌های خبری فارسی <a href="02-text-classification.html">فصل 2</a> (PnSummary): ده کلاس، از «اقتصاد» و «ورزش» تا کلاس «other». برای مقایسه‌ی منصفانه، داده را دقیقاً مثل فصل 2 تمیز می‌کنیم (نرمال‌سازی، حذف تکراری‌ها، حذف عنوان‌های test که در <a href="12-glossary.html#term-train-val-test" class="term">train</a> هم هستند) و هر سه مدل را روی همان test می‌آزماییم. حذف عنوان‌های مشترک بین train و test برای این است که مدل با حفظ‌کردن یک عنوان نمره نگیرد (نشت داده).</p>
 <p>سه مدل:</p>
 <ul>
 <li><strong>A:</strong> مدل سبک فصل 2: <a href="12-glossary.html#term-ngram" class="term">n-gramها</a>ی کاراکتری و کلمه‌ای هش‌شده + یک <a href="12-glossary.html#term-linear-model" class="term">مدل خطی</a> (<code>SGDClassifier</code>).</li>
@@ -187,6 +187,20 @@
 </ul>
 <p>چرا B را هم گذاشتیم؟ چون اگر فقط A و C را مقایسه کنیم، نمی‌توانیم بفهمیم تفاوت از «نوع مدل» است یا از «نوع <a href="12-glossary.html#term-feature" class="term">ویژگی</a>‌ها». B و C ویژگی یکسان دارند و فقط مدلشان فرق می‌کند؛ A و B هر دو خطی‌اند و عمدتاً ویژگی‌هایشان فرق می‌کند.</p>
 <p>چهار چیز را اندازه می‌گیریم: کیفیت (<a href="12-glossary.html#term-accuracy" class="term">accuracy</a> و <a href="12-glossary.html#term-macro-f1" class="term">macro-F1</a>)، زمان آموزش، زمان پیش‌بینی و اندازه‌ی مدل. زمان پیش‌بینی شامل استخراج ویژگی از متن است، چون سرویس واقعی همین را می‌پردازد. اندازه‌ی مدل، حجم فایل <a href="12-glossary.html#term-pickle" class="term">pickle</a> است. (pickle قالب ذخیره‌ی اشیای پایتون است. macro-F1 <a href="12-glossary.html#term-mean" class="term">میانگین</a> F1 همه‌ی کلاس‌هاست؛ جزئیات در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a>.)</p>
+<blockquote>
+<p><strong>یادآوری: baseline، accuracy و macro-F1 در این فصل</strong></p>
+<p><strong>چیست؟</strong> baseline ساده‌ترین روشی است که هر مدل باید از آن بهتر باشد؛ اینجا «همیشه پرتکرارترین کلاس را بگو». accuracy یعنی چند درصد جواب‌ها درست است. macro-F1 برای هر کلاس یک F1 حساب می‌کند و میانگین ساده‌ی آن‌ها را می‌گیرد؛ F1 خودش از precision و recall ساخته می‌شود. مثال F1 از فصل 9: با precision برابر 0.942 و recall برابر 0.905، مقدار F1 برابر <code>2 × 0.942 × 0.905 / (0.942 + 0.905)</code> می‌شود، یعنی حدود 0.923.</p>
+<p><strong>چرا اینجا؟</strong> می‌خواهیم بدانیم مدل‌های سنگین‌تر به‌راستی ارزش دارند. بدون baseline نمی‌دانیم 0.700 زیاد است یا کم. با macro-F1 کلاس‌های کم‌تکرار هم به همان اندازه‌ی کلاس‌های پرتکرار دیده می‌شوند، ولی accuracy آن‌ها را پشت کلاس‌های بزرگ پنهان می‌کند.</p>
+<p><strong>چطور؟</strong> در خروجی بخش 2، baseline روی 5538 عنوان test برابر 0.195 است، یعنی با گفتن همیشه یک کلاس حدود 1080 عنوان درست می‌شود. مدل A به accuracy برابر 0.700 و macro-F1 برابر 0.682 رسید، پس از baseline خیلی بهتر است. macro-F1 کمی از accuracy پایین‌تر است؛ یعنی بعضی کلاس‌ها ضعیف‌تر از میانگین‌اند. دام رایج: یک عدد تنها کافی نیست. هر دو معیار را روی همان test و با همان مدل‌ها مقایسه کن.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a> و <a href="01-stats-ml-fundamentals.html#precision-recall">precision، recall و F1</a></p>
+<p><strong>خودت را بسنج:</strong> اگر مدلی accuracy برابر 0.20 داشته باشد، نسبت به baseline این فصل چه وضعیتی دارد؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>تقریباً هم‌سطح baseline است (0.195)، پس عملاً چیزی یاد نگرفته است.</p>
+</div>
+</details>
 <p>کد کامل در فایل <code>code/ch11_when_light_is_enough.py</code> است. از ریشه‌ی پروژه اجرایش کن (بعد از <code>uv run python code/get_data.py pn-summary</code>؛ ویندوز: اگر خروجی فارسی خراب شد، قبلش <code>PYTHONUTF8=1</code> را تنظیم کن):</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">bash</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">uv run python code/ch11_when_light_is_enough.py
@@ -461,7 +475,20 @@ overall         0.20 * 0.70 + 0.80 * 0.95 = 0.14 + 0.76 = 0.90
 </tbody>
 </table></div></div>
 <div dir="rtl">
-<p>در ردیف 4، p95 یعنی 95 درصد درخواست‌ها سریع‌تر از این عدد جواب می‌گیرند؛ میانگین، کندترین درخواست‌ها را پنهان می‌کند. مثال: از 100 درخواست، 90 تا 10 میلی‌ثانیه و 10 تا 500 میلی‌ثانیه طول کشیده‌اند. میانگین <code>0.9 × 10 + 0.1 × 500 = 59</code> میلی‌ثانیه و median برابر 10 است، ولی p95 برابر 500 است: یک نفر از هر ده نفر نیم ثانیه منتظر مانده. بودجه‌ی تأخیر را روی p95 (یا p99) ببند، نه میانگین.</p>
+<blockquote>
+<p><strong>یادآوری: میانگین، median و percentile در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن از 100 درخواست، 90 تا 10 میلی‌ثانیه و 10 تا 500 میلی‌ثانیه طول کشیده‌اند. میانگین، مجموع را بر تعداد تقسیم می‌کند. median عدد وسط است. p95 عددی است که 95 درصد درخواست‌ها سریع‌تر از آن جواب گرفته‌اند (percentile 95).</p>
+<p><strong>چرا اینجا؟</strong> در ردیف 4 چک‌لیست باید بودجه‌ی تأخیر ببندیم. اگر عدد غلط انتخاب شود، کاربرانی که کندترین جواب را می‌گیرند دیده نمی‌شوند.</p>
+<p><strong>چطور؟</strong> میانگین: <code>0.9 × 10 + 0.1 × 500 = 59</code> میلی‌ثانیه. median برابر 10 است. p95 برابر 500 است، یعنی یک نفر از هر ده نفر نیم ثانیه منتظر مانده. میانگین کندترین‌ها را پنهان می‌کند و median هم همین‌طور. دام رایج: بودجه‌ی تأخیر را روی میانگین نبند؛ آن را روی p95 (یا p99) ببند.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#mean-vs-median">فصل 1، میانگین در برابر median</a> و <a href="01-stats-ml-fundamentals.html#quantile">percentile و quantile</a></p>
+<p><strong>خودت را بسنج:</strong> اگر بودجه‌ی تأخیر 100 میلی‌ثانیه باشد و فقط میانگین را نگاه کنیم، مثال بالا قبول می‌شود یا رد؟ چرا این گمراه‌کننده است؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>قبول می‌شود، چون 59 از 100 کمتر است. ولی یک نفر از هر ده نفر 500 میلی‌ثانیه منتظر می‌ماند. p95 برابر 500 این مشکل را نشان می‌دهد و میانگین پنهانش می‌کند.</p>
+</div>
+</details>
 <p><a id="sec-7"></a></p>
 <h2 id="7-اشتباههای-رایج">7. اشتباه‌های رایج</h2>
 <ul>

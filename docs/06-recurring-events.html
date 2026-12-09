@@ -393,6 +393,20 @@ noise      gaps=[89, 28, 19, 2, 72, 5, 10, 11, 21]
 <li><strong>hit:</strong> وقتی پذیرفت، تاریخ بعدی را درست گفت یا نه؟ (در شبیه‌سازی «درست» یعنی خطا حداکثر <code>max(tolerance, 3)</code> روز باشد، یعنی هر کدام از «تلورانس» و «3 روز» که بزرگ‌تر است.)</li>
 </ul>
 <p>(<a href="01-stats-ml-fundamentals.html#precision-recall">توضیح recall و precision</a>.)</p>
+<blockquote>
+<p><strong>یادآوری: recall، false positive و precision در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن 1000 سری منظم ساخته‌ایم و آشکارساز 994 تای آن‌ها را پذیرفته است. <strong>recall</strong> یعنی سهم موردهای واقعی که پیدا شدند: <code>994 / 1000 = 0.994</code>. حالا 1000 سری تصادفی (بی‌الگو) داریم و آشکارساز 58 تای آن‌ها را هم «منظم» نامیده است. هر کدام از این 58 مورد یک <strong>false positive</strong> است. ما در این فصل به آن <strong>false accept</strong> می‌گوییم: <code>58 / 1000 = 0.058</code>. <strong>precision</strong> هم می‌پرسد از آنچه پذیرفتیم چند درصد واقعاً منظم بود: <code>994 / (994 + 58) = 0.945</code> (چون تعداد سری‌های منظم و تصادفی برابر است).</p>
+<p><strong>چرا اینجا؟</strong> آشکارساز می‌تواند با «همه را بپذیر» recall برابر 1 بگیرد و با «هیچ را نپذیر» false accept برابر صفر. هر کدام از این دو عدد تنها فریبنده است. بدون دیدن هر دو نمی‌فهمیم آشکارساز واقعاً الگو را می‌بیند یا فقط زیاد قبول می‌کند. تله‌ی رایج: فکر کنیم recall بالا یعنی آشکارساز خوب است.</p>
+<p><strong>چطور؟</strong> در کد <code>acc_reg / n_reg</code> همان recall است و <code>acc_rnd / N_SERIES</code> همان false accept. عدد سوم، <code>hit</code>، فقط برای پذیرفته‌شده‌ها می‌پرسد تاریخ بعدی درست بود یا نه. در سخت‌ترین تنظیم (لرزش 4 روز و 20٪ رویداد جاافتاده) recall برابر 0.481 و false accept برابر 0.050 است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a></p>
+<p><strong>خودآزمایی:</strong> در سخت‌ترین تنظیم، آشکارساز بیشتر چه کاری را خراب می‌کند: سری منظم را از دست می‌دهد یا سری تصادفی را می‌پذیرد؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>سری منظم را از دست می‌دهد. recall فقط 0.481 است، یعنی بیش از نیمی از سری‌های منظم رد می‌شوند. false accept با 0.050 تقریباً همان مقدار تنظیم‌های آسان‌تر مانده است.</p>
+</div>
+</details>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 06 - test the detector on data where we KNOW the truth.
 
@@ -510,7 +524,35 @@ jitter sd=4d skip=20%:  accepted regular=48.1%  accepted random=5.0%  next-date 
 <li><code>dev</code>: هدف بین آوریل 2023 و مارس 2024 است. آستانه‌ی (threshold) gate را اینجا انتخاب می‌کنیم.</li>
 <li><code>test</code>: هدف از آوریل 2024 به بعد است. فقط یک بار به آن نگاه می‌کنیم.</li>
 </ul>
+<blockquote>
+<p><strong>یادآوری: train، dev، test، split زمانی و نشت در این فصل</strong></p>
+<p><strong>چیست؟</strong> برای سنجیدن درست یک روش، داده را به بخش‌هایی تقسیم می‌کنیم که نقش‌های جدا دارند. بخش اول برای ساختن یا آماده‌کردن روش است (اینجا <code>history</code>). بخش دوم، <code>dev</code>، برای انتخاب تنظیم‌ها مثل آستانه است. بخش سوم، <code>test</code>، فقط برای نمره‌ی نهایی است. چون رویدادها زمان دارند، تقسیم بر اساس زمان انجام می‌شود: بخش‌های بعدی همیشه بعد از بخش‌های قبلی‌اند. <strong>نشت</strong> (leakage) یعنی اطلاعات آینده یا اطلاعات test به‌طور پنهانی وارد ساختن روش شود و نتیجه را بیش از حد خوب نشان بدهد.</p>
+<p><strong>چرا اینجا؟</strong> ما یک فاصله را پیش‌بینی می‌کنیم. اگر در پیش‌بینی‌اش فاصله‌های بعد از آن هم دیده شوند، مثل این است که جواب امتحان را دیده باشیم. اگر آستانه را هم با نگاه کردن به test انتخاب کنیم، عدد test دیگر آزمون نیست و به نویز همان test عادت داده شده است. تله‌ی رایج: تقسیم تصادفی منصفانه به نظر می‌رسد، ولی گذشته و آینده را قاطی می‌کند.</p>
+<p><strong>چطور؟</strong> walk-forward هر فاصله را فقط از فاصله‌های قبل از خودش پیش‌بینی می‌کند، و بعد پیش‌بینی‌ها بر اساس زمان هدف تقسیم می‌شوند: <code>history = 32,782</code>، <code>dev = 24,768</code> و <code>test = 30,763</code> پیش‌بینی. آستانه‌ی gate را فقط روی dev می‌گردیم: اولین آستانه‌ای که hit rate برابر 0.5 بدهد 0.7 است (hit rate روی dev: 0.619). بعد یک بار روی test می‌سنجیم و 0.675 می‌شود.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a>، <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="01-stats-ml-fundamentals.html#leakage">data leakage</a></p>
+<p><strong>خودآزمایی:</strong> اگر آستانه‌ی 0.7 را با نگاه کردن به test پیدا کرده بودیم، چرا عدد 0.675 قابل اعتماد نبود؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون آستانه را همان داده‌ای تعیین کرده بود که با آن نمره می‌دهیم. آستانه خودش را با نویز test هماهنگ می‌کرد و عدد نهایی خوش‌بینانه می‌شد. با انتخاب روی dev و سنجش یک‌باره روی test، test برای آستانه «نادیده» می‌ماند.</p>
+</div>
+</details>
 <p>دو معیار داریم: <strong>میانه‌ی خطای مطلق</strong> (median absolute error، برحسب روز) و <strong><a href="12-glossary.html#term-hit-rate" class="term">hit rate</a></strong>، یعنی سهم پیش‌بینی‌هایی که حداکثر 7 روز با واقعیت فاصله داشتند. برای مقایسه‌ی منصفانه، دو <strong>baseline</strong> هم داریم (<a href="01-stats-ml-fundamentals.html#baseline">چرا baseline؟</a>): فاصله‌ی قبلی خودِ همان زوج (<code>previous gap</code>) و یک عدد ثابت سراسری (median فاصله‌ها در گذشته‌ی همه‌ی زوج‌ها).</p>
+<blockquote>
+<p><strong>یادآوری: baseline در این فصل</strong></p>
+<p><strong>چیست؟</strong> baseline یک روش بسیار ساده است که فقط برای مقایسه می‌گذاریم. مثلاً «همیشه بگو فاصله‌ی بعدی 19 روز است»، چون 19 median فاصله‌ها در گذشته‌ی همه‌ی زوج‌هاست.</p>
+<p><strong>چرا اینجا؟</strong> بدون baseline نمی‌دانیم hit rate برابر 0.313 خوب است یا بد. این عدد کوچک به نظر می‌رسد، ولی وقتی عدد ثابت 19 روز فقط 0.190 می‌گیرد، معنایش عوض می‌شود. تله‌ی رایج: گزارش یک عدد بدون عددی برای مقایسه.</p>
+<p><strong>چطور؟</strong> دو baseline داریم. <code>global_gap</code> همان عدد ثابت 19 روز است و روی test hit rate برابر 0.190 دارد. <code>previous gap</code> فاصله‌ی قبلی همان زوج را تکرار می‌کند و 0.296 می‌گیرد. median فاصله‌های خود زوج 0.313 می‌گیرد، یعنی <code>0.313 / 0.190 ≈ 1.6</code> برابر baseline ثابت، ولی فقط کمی بهتر از <code>previous gap</code>.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a></p>
+<p><strong>خودآزمایی:</strong> اگر فقط می‌گفتیم «hit rate برابر 0.313» و baseline را نشان نمی‌دادیم، چه چیزی از دست می‌رفت؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>نمی‌دانستیم این عدد چقدر از روش‌های ساده بهتر است. با baseline معلوم می‌شود از عدد ثابت 0.190 خیلی بهتر است، ولی از <code>previous gap</code> با 0.296 فقط کمی بهتر.</p>
+</div>
+</details>
 <p><strong>یک مثال کوچک از walk-forward و دو معیار.</strong> همان مشتری بخش شهود را در نظر بگیر، با فاصله‌های <code>[7, 8, 6, 7, 7, 9, 7, 21]</code>. هر فاصله را فقط از فاصله‌های قبل از خودش پیش‌بینی می‌کنیم (حداقل 3 فاصله‌ی قبلی، مثل <code>MIN_PAST_GAPS = 3</code> در کد):</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">actual gap   past gaps               pair-median prediction   |error|   previous-gap prediction   |error|

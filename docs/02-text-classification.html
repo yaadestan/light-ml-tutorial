@@ -382,6 +382,15 @@ P(class) = 1 / (1 + exp(-score))
 </code></pre>
 <div dir="rtl">
 <p>دو چیز را ببین. اول، bias منفی یعنی مدل بدون شاهد «ورزش» نمی‌گوید: عنوان بی‌ربط 0.047 می‌گیرد. دوم، کلمه‌ی «بودجه» با وزن منفی اثر «فوتبال» را خنثی می‌کند، پس عنوان دوم با اینکه کلمه‌ی ورزشی دارد فقط 0.091 می‌گیرد. در مدل واقعی همین جمع روی چند ده n-gram انجام می‌شود، با 262144 وزن برای هر کلاس. <strong>کاربرد واقعی:</strong> چون امتیاز فقط یک جمع است، می‌توانی وزن‌های بزرگ مثبت و منفی را بخوانی و بفهمی مدل بر چه چیزی تکیه کرده است. با hashing این کار سخت‌تر است (هر bucket چند n-gram را قاطی کرده)، که در بخش 5 با پرسیدن جمله‌های کوتاه از مدل دورش می‌زنیم.</p>
+<p><strong>خودآزمایی:</strong> طبق خروجی قطعه‌ی بالا، امتیاز 0 و امتیاز 4+ چه احتمالی می‌دهند؟ و چرا امتیاز خیلی بزرگ هرگز احتمال بیش از 1 نمی‌دهد؟</p>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>امتیاز 0 احتمال 0.500 و امتیاز 4+ احتمال 0.982 می‌دهد. sigmoid هر عدد دلخواه را بین 0 و 1 فشرده می‌کند، پس امتیاز بزرگ فقط به 1 نزدیک‌تر می‌شود و از آن رد نمی‌شود.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>وقتی بیش از دو کلاس داریم (مثل 10 دسته‌ی خبری)، دو راه رایج هست و دو ابزار پایین هرکدام یکی را می‌رود:</p>
 <ul>
 <li><strong>multinomial (softmax):</strong> مدل برای هر کلاس یک نمره می‌سازد و <a href="12-glossary.html#term-softmax" class="term">softmax</a> (<a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a>) همه‌ی نمره‌ها را یک‌جا به احتمال‌هایی با جمع 1 تبدیل می‌کند. <code>LogisticRegression</code> در scikit-learn 1.9.1 چندکلاسه را همین‌طور حل می‌کند (روی داده‌ی کوچک بررسی کردیم: <code>predict_proba</code> برابر softmax نمره‌هاست).</li>
@@ -396,7 +405,7 @@ P(class) = 1 / (1 + exp(-score))
 <div dir="rtl">
 <p>آرگومان <code>loss=&quot;log_loss&quot;</code> یعنی تابع زیان (loss) همان معیار logistic regression باشد. loss معیاری است که خطای مدل روی داده‌ی آموزش را اندازه می‌گیرد و آموزش می‌کوشد آن را کم کند.</p>
 <p>روش آموزش stochastic <a href="12-glossary.html#term-gradient-descent" class="term">gradient descent</a> است: به‌جای مرور کل داده در هر گام، داده را تکه‌تکه می‌بیند و بعد از هر تکه وزن‌ها را کمی اصلاح می‌کند. برای داده‌ی بزرگ خیلی سریع‌تر و کم‌حافظه‌تر است و با <code>partial_fit</code> یادگیری تدریجی را هم پشتیبانی می‌کند (وقتی داده‌ی تازه رسید لازم نیست از اول شروع کنی). در مستندات scikit-learn آمده که این کلاس مسئله‌ی چندکلاسه را به روش one-vs-all (همان one-vs-rest) حل می‌کند، پس <code>coef_</code> آن برای هر کلاس یک ردیف جدا دارد و احتمال‌ها بعداً نرمال می‌شوند.</p>
-<p>هر دو ابزار یک پارامتر <strong><a href="12-glossary.html#term-regularization" class="term">regularization</a></strong> دارند. چرا؟ فرض کن کلمه‌ی کم‌تکراری مثل «بندرعباس» در کل داده‌ی آموزش فقط 2 بار آمده و هر دو بار اتفاقاً در خبر ورزشی بوده؛ بدون جریمه، مدل به این کلمه وزن غول‌آسای <code>+15</code> می‌دهد و هر خبر اقتصادی درباره‌ی بندرعباس را هم اشتباهاً «ورزش» می‌نامد! regularization به مدل می‌گوید تا شاهد کافی نداری، هیچ وزنی را الکی بزرگ نکن تا مدل عنوان‌های آموزش را حفظ نکند (دچار <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a> نشود).</p>
+<p>هر دو ابزار یک پارامتر <strong><a href="12-glossary.html#term-regularization" class="term">regularization</a></strong> دارند. چرا؟ فرض کن کلمه‌ی کم‌تکراری مثل «بندرعباس» در کل داده‌ی آموزش فقط 2 بار آمده و هر دو بار اتفاقاً در خبر ورزشی بوده؛ بدون جریمه، مدل به این کلمه وزن غول‌آسای <code>+15</code> می‌دهد و هر خبر اقتصادی درباره‌ی بندرعباس را هم اشتباهاً «ورزش» می‌نامد. regularization به مدل می‌گوید تا شاهد کافی نداری، هیچ وزنی را الکی بزرگ نکن تا مدل عنوان‌های آموزش را حفظ نکند (دچار <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a> نشود). نشانه‌ی overfitting این است که نمره‌ی train بالا باشد ولی نمره‌ی داده‌ی ندیده خیلی پایین‌تر. برای همین <code>alpha</code> را روی dev انتخاب می‌کنیم، نه روی train.</p>
 <p>اسم این پارامتر در دو ابزار فرق دارد و جهتش برعکس است:</p>
 <ul>
 <li>در <code>LogisticRegression</code> اسمش <code>C</code> است و <code>C</code> بزرگ‌تر یعنی مدل آزادتر.</li>
@@ -673,8 +682,46 @@ _SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string
 <p><strong>داده.</strong> <code>PnSummary</code> خبرهای شش خبرگزاری فارسی را دارد. هر خبر عنوان، متن، خلاصه و دسته (category) دارد. ما فقط دو ستون <code>title</code> و <code>category</code> را لازم داریم.</p>
 <p>split رسمی سه بخش دارد: train با حدود 82 هزار عنوان، <a href="12-glossary.html#term-dev" class="term">dev</a> با 5.6 هزار و test با 5.6 هزار. بعد از حذف یک دسته که پایین می‌گوییم، در خروجی train را 81291 می‌بینی.</p>
 <p>بخش dev همان <strong>validation</strong> ماست: داده‌ای که برای انتخاب تنظیمات مدل استفاده می‌کنیم. test را برای گزارش نهایی دست‌نخورده نگه می‌داریم (به <a href="01-stats-ml-fundamentals.html#train-val-test">train/validation/test</a> نگاه کن). این فایل تاریخ ندارد، پس نمی‌توانیم <a href="12-glossary.html#term-temporal-split" class="term">split زمانی</a> بسازیم و از split رسمی استفاده می‌کنیم.</p>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: train و validation و test و نشت داده در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن عنوان‌های خبری مثل سؤال‌های درس‌اند. train تمرین‌هایی است که مدل از روی آن‌ها یاد می‌گیرد. validation (اینجا dev) امتحان آزمایشی است که با آن تنظیم‌ها را انتخاب می‌کنیم. test امتحان نهایی است که فقط یک بار می‌بینیم. نشت داده (leakage) یعنی سؤال امتحان قبلاً در تمرین‌ها بوده است.</p>
+<p><strong>چرا اینجا؟</strong> اگر یک عنوان هم در train باشد و هم در test، مدل آن را حفظ کرده و نمره از حفظ‌کردن می‌آید، نه از یادگرفتن. اگر <code>alpha</code> را هم با test انتخاب کنیم، test دیگر قضاوت بی‌طرف نیست و عدد نهایی خوش‌بین می‌شود.</p>
+<p><strong>چطور؟</strong> در <code>load_news</code> سه بخش جدا می‌شوند: train با 81291 عنوان، dev با 5542 و test با 5543. <code>alpha</code> فقط روی dev انتخاب می‌شود. بعد کد عنوان‌های normalize‌شده را مقایسه می‌کند و می‌یابد که 6 عنوان dev و 5 عنوان test در train هم هستند. این‌ها حذف می‌شوند و اندازه‌ها 81252 و 5536 و 5538 می‌شوند. در بخش 5 همین دام خیلی بزرگ‌تر دیده می‌شود: 653 نمونه از 2315 نمونه‌ی test در train هم هست.</p>
+<p><strong>دام:</strong> تقسیم تصادفی به‌تنهایی جلوی نشت را نمی‌گیرد، چون نسخه‌های تکراری یک متن ممکن است در دو طرف بیفتند.</p>
+<p><strong>خودآزمایی:</strong> چرا <code>alpha</code> را با test انتخاب نکردیم؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train/validation/test</a> و <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون هر بار که با test انتخاب می‌کنیم، مدل به test «عادت» می‌کند. آن‌وقت test دیگر داده‌ی ندیده نیست و نمره‌ی نهایی بیش از واقع می‌شود. dev برای انتخاب است و test برای گزارش.</p>
+</div>
+</details>
+<div dir="rtl">
 <p><strong>تعریف مسئله.</strong> دسته‌ها 18 تا هستند و خیلی نامتوازن‌اند. بعد از ادغام‌هایی که پایین می‌گوییم، سهم کلاس‌ها از 19.5 درصد (<code>Oil-Energy</code>) تا 3.6 درصد (<code>Art-Culture</code>) تغییر می‌کند. به این وضعیت <strong>class imbalance</strong> می‌گوییم.</p>
 <p>مشکلش این است که <a href="12-glossary.html#term-accuracy" class="term">accuracy</a> (نسبت پیش‌بینی‌های درست؛ <a href="01-stats-ml-fundamentals.html#accuracy">توضیح</a>) گول می‌زند. مدلی که همیشه بگوید «نفت و انرژی»، 19.5 درصد درست می‌گوید بدون اینکه چیزی یاد گرفته باشد. به چنین مدلی <strong><a href="12-glossary.html#term-baseline" class="term">baseline</a></strong> (خط پایه‌ی مقایسه) می‌گویند و هر مدلی باید از آن بهتر باشد (<a href="01-stats-ml-fundamentals.html#baseline">baseline</a>).</p>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: baseline و accuracy روی داده‌ی نامتوازن</strong></p>
+<p><strong>چیست؟</strong> accuracy یعنی نسبت پیش‌بینی‌های درست. baseline ساده‌ترین مدل ممکن است که هر مدل واقعی باید از آن بهتر باشد. در این فصل baseline همیشه کلاس پرتکرار را می‌گوید.</p>
+<p><strong>چرا اینجا؟</strong> کلاس‌های خبری نامتوازن‌اند. بدون baseline نمی‌دانیم عدد 0.70 خوب است یا بد.</p>
+<p><strong>چطور؟</strong> در کد، <code>majority = train.y.value_counts().idxmax()</code> پرتکرارترین کلاس را پیدا می‌کند و <code>(dev.y == majority).mean()</code> درستی آن را روی dev می‌سنجد. نتیجه 0.195 است. مثال: از هر 1000 عنوان، حدود 195 تا <code>Oil-Energy</code> است. مدلی که همیشه همین را بگوید 195 تا را درست می‌گیرد و هیچ چیز نمی‌داند. مدل واقعی ما به 0.704 می‌رسد، یعنی خیلی بالاتر از این خط.</p>
+<p><strong>دام:</strong> accuracy بالا همیشه یعنی مدل خوب است. روی داده‌ی نامتوازن این‌طور نیست.</p>
+<p><strong>خودآزمایی:</strong> در SMS، 13.4 درصد پیام‌ها spam است. مدل «همیشه ham» چند درصد accuracy دارد و چند spam پیدا می‌کند؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#accuracy">فصل 1، accuracy</a> و <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>حدود 86.6 درصد (یعنی 100 منهای 13.4)، ولی هیچ spamی پیدا نمی‌کند. پس accuracy اینجا گول می‌زند.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>برای ساده‌تر شدن، تصمیم‌های زیر را گرفتیم:</p>
 <ul>
 <li>9 دسته‌ی بزرگ را نگه می‌داریم: <code>Oil-Energy</code>، <code>Local</code>، <code>Economy</code>، <code>International</code>، <code>Society</code>، <code>Sports</code>، <code>Science-Technology</code>، <code>Politics</code> و <code>Art-Culture</code>.</li>
@@ -702,6 +749,25 @@ _SPACES = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string
 <li><code>tol=None</code>: به‌خاطر معیار توقف زودتر نایست و همه‌ی 20 دور را برو. با مقدار پیش‌فرض، SGD وقتی بهبود loss چند دور پیاپی کمتر از <code>tol</code> باشد می‌ایستد؛ و اگر <code>max_iter</code> به آن نرسیده باشد، <code>ConvergenceWarning</code> می‌دهد. با <code>tol=None</code> این معیار خاموش است و دیگر آن هشدار نمی‌آید. پس بی‌صدا بودنش نشانه‌ی همگرایی (یعنی رسیدن به نقطه‌ای که ادامه‌ی آموزش دیگر خطا را کمتر نمی‌کند) نیست؛ فقط یعنی تعداد دورها را خودمان ثابت کرده‌ایم.</li>
 <li><code>random_state=SEED</code>: تصادف را با <a href="12-glossary.html#term-seed" class="term">seed</a> ثابت کن تا نتیجه تکرارپذیر باشد.</li>
 </ul>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: precision و recall، پیش‌نیاز F1</strong></p>
+<p><strong>چیست؟</strong> برای یک کلاس، سه شمارش داریم. TP یعنی مدل گفت این کلاس و درست بود. FP یعنی مدل گفت این کلاس و غلط بود. FN یعنی عنوانی از این کلاس بود و مدل پیدایش نکرد. precision برابر <code>TP / (TP + FP)</code> است: از آنچه گفتیم، چند درصد درست بود. recall برابر <code>TP / (TP + FN)</code> است: از آنچه بود، چند درصد را گرفتیم.</p>
+<p><strong>چرا اینجا؟</strong> یک عدد accuracy نمی‌گوید مدل روی کلاس کوچک (مثل <code>Art-Culture</code>) چه می‌کند. precision و recall هر کلاس را جدا نشان می‌دهند و F1 از ترکیب آن دو ساخته می‌شود.</p>
+<p><strong>چطور؟</strong> <code>f1_score(..., average=&quot;macro&quot;)</code> این کار را برای هر کلاس انجام می‌دهد. مثال از SMS در بخش 6: مدل 116 پیام را spam نامید و 113 تا واقعاً spam بود (TP برابر 113، FP برابر 3). در test در کل 131 spam بود، پس 18 تا را از دست داد (FN برابر 18). precision برابر <code>113 / 116 = 0.974</code> و recall برابر <code>113 / 131 = 0.863</code> است. همین دو عدد در خروجی بخش 6 چاپ شده‌اند.</p>
+<p><strong>دام:</strong> precision بالا یعنی مدل همه‌ی spamها را گرفته. نه، ممکن است فقط محتاط باشد و بیشترشان را از دست بدهد.</p>
+<p><strong>خودآزمایی (مثال ساختگی):</strong> مدلی 10 پیام را spam می‌نامد، 8 تا درست است و 8 spam دیگر را پیدا نکرده. precision و recall چند است؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a> و <a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1، confusion matrix</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>TP برابر 8، FP برابر 2، FN برابر 8. precision برابر <code>8 / 10 = 0.8</code> و recall برابر <code>8 / 16 = 0.5</code>. مدل محتاط است: وقتی می‌گوید spam معمولاً درست است، ولی نصف spamها را نمی‌گیرد.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>معیار مقایسه <strong><a href="12-glossary.html#term-macro-f1" class="term">macro-F1</a></strong> است. برای فهمیدنش از <a href="12-glossary.html#term-f1" class="term">F1</a> شروع می‌کنیم. F1 برای هر کلاس میانگین هماهنگ (harmonic mean) precision و recall آن کلاس است. میانگین هماهنگ به عدد کوچک‌تر نزدیک‌تر است، پس F1 فقط وقتی بالاست که هر دو عدد بالا باشند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">F1 = 2 * P * R / (P + R)
@@ -920,6 +986,25 @@ threshold   answered   correct among them   coverage   accuracy on answered
 </code></pre>
 <div dir="rtl">
 <p>اگر هدف «accuracy حداقل 0.85 روی جواب‌های داده‌شده» باشد، کم‌ترین threshold که کافی است 0.75 است: coverage برابر 0.40 می‌شود، یعنی چهار عنوان خودکار جواب می‌گیرند و شش عنوان به آدم می‌رسند. اگر کسب‌وکار 0.70 accuracy را قبول داشت، با threshold برابر 0.50 coverage به 0.70 می‌رسید. این همان «معامله» است. <strong>دام:</strong> با ده نمونه نمی‌شود threshold را انتخاب کرد، چون یک جواب غلط بیشتر یا کمتر نتیجه را عوض می‌کند. در کد اصلی thresholdها را روی هزاران عنوان dev می‌سنجیم. این روش فرض می‌کند اطمینان مدل با درستی‌اش هم‌جهت است؛ اگر نبود، <a href="08-calibration.html">فصل calibration</a> را ببین.</p>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: threshold در این فصل</strong></p>
+<p><strong>چیست؟</strong> مدل برای هر عنوان یک احتمال می‌دهد. threshold عددی است که می‌گوید از چه احتمالی به بعد جواب خودکار بدهیم.</p>
+<p><strong>چرا اینجا؟</strong> بدون آن، مدل برای همه‌ی عنوان‌ها جواب می‌دهد، حتی وقتی مطمئن نیست، و خطاهایش با درست‌ها قاطی می‌شوند.</p>
+<p><strong>چطور؟</strong> در جدول ده‌عنوانی بالا، با threshold برابر 0.00 مدل همه‌ی 10 عنوان را جواب می‌دهد و فقط 6 تا درست است (0.60). با 0.75 فقط 4 عنوان را جواب می‌دهد و هر 4 درست است (1.00). هر چه threshold بالاتر، جواب کمتر ولی دقیق‌تر.</p>
+<p><strong>دام:</strong> threshold برابر 0.5 همیشه درست است. نه، آن را باید روی validation و با هدف کسب‌وکار انتخاب کرد.</p>
+<p><strong>خودآزمایی:</strong> در همان جدول، با threshold برابر 0.66 coverage و accuracy روی جواب‌های داده‌شده چند می‌شود؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>اطمینان‌های 0.97 و 0.93 و 0.90 و 0.82 و 0.74 و 0.66 جواب می‌گیرند: 6 عنوان. از آن‌ها 5 تا درست است. پس coverage برابر 0.60 و accuracy برابر <code>5 / 6 = 0.83</code> است.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>اینجا هدف را «accuracy روی جواب‌های داده‌شده حداقل 0.85» گذاشتیم و کم‌ترین threshold روی dev را پیدا می‌کنیم که به آن می‌رسد. چرا «کم‌ترین»؟ چون هر چه threshold پایین‌تر باشد، coverage بیشتر است. کد این‌طور کار می‌کند:</p>
 <ul>
 <li><code>grid</code> فهرست thresholdهای 0.30 تا 0.98 با گام 0.01 است.</li>
@@ -1261,6 +1346,23 @@ threshold  coverage  accuracy-on-answered   (test)
 <p>دام دوم: فقط 13.4 درصد پیام‌ها spam است. پس accuracy گول می‌زند و باید به precision و recall نگاه کنیم.</p>
 <p><code>AP</code> (<a href="12-glossary.html#term-pr-auc" class="term">average precision</a>) عددی است که کل منحنی precision-recall را خلاصه می‌کند و به آستانه بستگی ندارد (<a href="01-stats-ml-fundamentals.html#roc-pr">توضیح منحنی</a>). در کد، <code>predict_proba(...)[:, 1]</code> یعنی ستون کلاس 1 (spam) از جدول احتمال‌ها.</p>
 </div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: AP و منحنی precision-recall در این فصل</strong></p>
+<p><strong>چیست؟</strong> با عوض‌کردن threshold، precision و recall عوض می‌شوند: threshold پایین‌تر spam بیشتری می‌گیرد ولی هشدار غلط بیشتری هم می‌دهد. منحنی precision-recall همه‌ی این حالت‌ها را ثبت می‌کند و AP آن را به یک عدد خلاصه می‌کند.</p>
+<p><strong>چرا اینجا؟</strong> می‌خواهیم دو مدل را مقایسه کنیم بدون اینکه نتیجه به یک threshold خاص وابسته باشد.</p>
+<p><strong>چطور؟</strong> <code>class_weight=&quot;balanced&quot;</code> در <code>LogisticRegression</code> recall را از 0.863 به 0.901 رساند و precision را از 0.974 به 0.952. ولی AP تقریباً ثابت ماند (0.976 و 0.977). یعنی مدل بهتر نشد؛ فقط نقطه‌ی کارش روی همان منحنی جابه‌جا شد.</p>
+<p><strong>دام:</strong> AP را با accuracy اشتباه نگیر. AP فقط درباره‌ی کلاس مثبت (spam) است و ترتیب امتیازها را می‌سنجد.</p>
+<p><strong>خودآزمایی:</strong> دو مدل AP تقریباً برابر دارند ولی precision و recall‌شان فرق دارد. چرا؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold و PR-AUC</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون precision و recall در یک threshold مشخص اندازه گرفته می‌شوند، ولی AP کل منحنی را می‌بیند. دو مدل می‌توانند یک منحنی داشته باشند و فقط روی نقاط متفاوتش کار کنند.</p>
+</div>
+</details>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 02 / part E: a hashed char+word n-gram baseline on SMS spam.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> time
 
@@ -1615,7 +1717,7 @@ test disagreements: 28 messages; examples:
 <li>ترکیب recall را از 0.855 به 0.908 رساند (7 spam بیشتر) و در عوض 2 <a href="12-glossary.html#term-false-positive" class="term">false positive</a> بیشتر آورد؛ false positive یعنی پیام عادی که اشتباهاً spam خوانده شد (4 در برابر 2). اینکه این معامله به درد تو بخورد یا نه، به هزینه‌ی خطا بستگی دارد. مهم این است که تصمیم با عدد گرفته شد.</li>
 <li>خواندن جدول: هر ردیف یک ترکیب <code>(rule, model)</code> است. مثلاً <bdi><code>(0, 1)</code></bdi>: قانون چیزی نگرفته ولی مدل «spam» گفته؛ 20 پیام این‌طورند و 90 درصدشان واقعاً spam است، پس در آن خانه مدل درست می‌گوید و جواب ترکیبی spam می‌شود. <bdi><code>(0, 0)</code></bdi>: 907 پیام با فقط 0.7 درصد spam، پس ham. نتیجه: ترکیب عملاً «قانون یا مدل» است (اگر هرکدام spam بگوید، spam).</li>
 <li><code>tp</code> و <code>fp</code> و <code>fn</code> همان درست‌مثبت، مثبت‌اشتباه و مثبت‌ازدست‌رفته‌اند (<a href="01-stats-ml-fundamentals.html#confusion-matrix">فصل 1</a>).</li>
-<li>خانه‌ی <code>(rule=1, model=0)</code> فقط 9 نمونه دارد و تخمینش پرنویز است. در پروژه‌ی واقعی با داده‌ی بیشتر یا <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> (<a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a>) این جدول را بسنج.</li>
+<li>خانه‌ی <code>(rule=1, model=0)</code> فقط 9 نمونه دارد و تخمینش پرنویز است. در پروژه‌ی واقعی با داده‌ی بیشتر یا <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> (<a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a>) این جدول را بسنج. cross-validation یعنی داده را چند بخش کنیم و هر بار یک بخش را کنار بگذاریم تا امتحان کند. میانگین چند نمره از یک نمره‌ی شانسی پایدارتر است، و برای خانه‌ی 9 نمونه‌ای همین پایداری لازم است.</li>
 </ul>
 </div>
 <p><a id="sec-7"></a></p>
@@ -1629,7 +1731,7 @@ test disagreements: 28 messages; examples:
 <li>از precision، recall و macro-F1 (یا AP) استفاده کن، نه فقط accuracy.</li>
 <li>همیشه با یک baseline ساده مقایسه کن (کلاس اکثریت یا یک قانون).</li>
 <li>coverage و دقت جواب‌های داده‌شده را کنار هم گزارش بده.</li>
-<li>اگر داده در طول زمان تغییر می‌کند، به‌جای split تصادفی از split زمانی استفاده کن (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="09-model-lifecycle.html">فصل 9</a>).</li>
+<li>اگر داده در طول زمان تغییر می‌کند، به‌جای split تصادفی از split زمانی استفاده کن: train را از گذشته و test را از آینده‌ی آن بگیر، چون در production هم مدل با داده‌ی بعد از آموزش روبه‌رو می‌شود (<a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="09-model-lifecycle.html">فصل 9</a>).</li>
 <li>همان normalization آموزش را در production اجرا کن.</li>
 </ul>
 </div>

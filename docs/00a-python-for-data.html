@@ -288,8 +288,8 @@ bad(1): [1, 2] | bad(2): [1, 2]
 <div dir="rtl">
 <p>دو نکته در خروجی:</p>
 <ul>
-<li><code>-7 // 2</code> برابر <code>-4</code> شد. تقسیم صحیح به سمت منفی بی‌نهایت گرد می‌کند، نه به سمت صفر.</li>
-<li><code>bad(1)</code> و <code>bad(2)</code> هر دو <code>[1, 2]</code> چاپ شدند! چرا <code>bad(1)</code> هم <code>2</code> داشت؟ چون پایتون قبل از اجرای <code>print</code>، اول هر دو آرگومان <code>bad(1)</code> و <code>bad(2)</code> را حساب می‌کند و هر دو به <strong>یک لیست مشترک</strong> اشاره دارند (مقدار پیش‌فرض <code>[]</code> فقط یک‌بار هنگام تعریف تابع ساخته می‌شود). وقتی <code>bad(2)</code> عدد <code>2</code> را اضافه کرد، همان لیستِ برگشتیِ <code>bad(1)</code> هم تغییر کرد.</li>
+<li><code>-7 // 2</code> برابر <code>-4</code> شد. تقسیم صحیح به سمت منفی بی‌نهایت گرد می‌کند، نه به سمت صفر. علامت <code>/</code> برعکس همیشه عدد اعشاری می‌دهد (<code>7 / 2</code> می‌شود <code>3.5</code>). پس برای «خارج‌قسمت صحیح» باید <code>//</code> بنویسی.</li>
+<li><code>bad(1)</code> و <code>bad(2)</code> هر دو <code>[1, 2]</code> چاپ شدند. چرا <code>bad(1)</code> هم <code>2</code> داشت؟ چون پایتون قبل از اجرای <code>print</code>، اول هر دو آرگومان <code>bad(1)</code> و <code>bad(2)</code> را حساب می‌کند و هر دو به <strong>یک لیست مشترک</strong> اشاره دارند (مقدار پیش‌فرض <code>[]</code> فقط یک‌بار هنگام تعریف تابع ساخته می‌شود). وقتی <code>bad(2)</code> عدد <code>2</code> را اضافه کرد، همان لیستِ برگشتیِ <code>bad(1)</code> هم تغییر کرد. در JS مقدار پیش‌فرض <code>acc = []</code> در هر فراخوانی دوباره ساخته می‌شود؛ در پایتون فقط یک بار، موقع تعریف تابع.</li>
 </ul>
 <p>راه درست این است:</p>
 </div>
@@ -313,8 +313,16 @@ bad(1): [1, 2] | bad(2): [1, 2]
 <li><strong>تاپل یک‌عنصری ویرگول می‌خواهد:</strong> <code>(8,)</code> تاپل است و <code>(8)</code> فقط عدد 8 است (پرانتز در پایتون فقط گروه‌بندی است). همین علامت را در shape آرایه‌ها می‌بینی: <code>(8,)</code> یعنی 8 عنصر در یک بُعد.</li>
 <li><strong><code>/</code> روی <code>Path</code> تقسیم نیست:</strong> <code>Path(&quot;data&quot;) / &quot;day.csv&quot;</code> دو تکه‌ی مسیر را به هم می‌چسباند (در کدهای دوره زیاد می‌بینی). <code>as_posix()</code> فقط مسیر را با <code>/</code> چاپ می‌کند تا خروجی روی ویندوز هم همان باشد.</li>
 <li><strong><code>assert</code> در پایتون خطا می‌اندازد</strong> (<code>AssertionError</code>) و برنامه را متوقف می‌کند، اما <code>console.assert</code> در JS فقط پیام می‌نویسد و برنامه ادامه می‌دهد. به همین دلیل در اسکریپت‌های دوره <code>assert</code> یعنی «اگر این درست نباشد، ادامه نده».</li>
+<li><strong><code>b = a</code> کپی نمی‌سازد.</strong> فقط اسم دومی برای همان لیست می‌گذارد. کپی واقعی <code>a.copy()</code> یا <code>list(a)</code> است.</li>
 </ul>
 </div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><strong>خودآزمایی:</strong> بعد از <code>a = [3, 1, 2]</code> و <code>b = a</code> و <code>b.sort()</code>، مقدار <code>a</code> چیست؟</p>
+<p><strong>جواب:</strong> <code>[1, 2, 3]</code>. <code>a</code> و <code>b</code> یک لیست‌اند و <code>sort()</code> همان را سر جایش مرتب می‌کند. اگر <code>a</code> را دست‌نخورده می‌خواستی، <code>b = a.copy()</code> یا <code>b = sorted(a)</code> می‌نوشتی.</p>
+</div>
+</details>
 <hr>
 <div dir="rtl">
 <p><a id="numpy"></a></p>
@@ -462,6 +470,8 @@ clf.predict_proba(X)[:, 1]   = [0.192 0.382 0.618 0.808]      &lt;- P(class 1) f
 <div dir="rtl">
 <ul>
 <li><strong><code>np.arange</code> با اعشاری.</strong> <code>np.arange(<bdi>شروع</bdi>, <bdi>پایان</bdi>, <bdi>گام</bdi>)</code> عدد پایان را شامل نمی‌شود. پس <code>np.arange(0.30, 0.80, 0.05)</code> در 0.75 تمام می‌شود (10 مقدار) و به 0.80 نمی‌رسد. برای اینکه 0.80 هم داخل باشد، پایان را کمی بعد از آن می‌گذاریم (<code>0.801</code>؛ هر عددی بعد از 0.80 و حداکثر تا 0.85 کار می‌کند). نوشتن خودِ <code>0.80</code> جواب نمی‌داد، چون پایان شامل نمی‌شود. از طرف دیگر خطای اعشاری باعث می‌شود آخرین مقدار دقیقاً <code>0.8</code> نباشد (در خروجی <code>0.7999999999999998</code>)، پس آن را با <code>==</code> مقایسه نکن و از <code>np.isclose</code> یا <code>round</code> استفاده کن. دلیل کلی‌اش همان <code>0.1 + 0.2</code> بخش 2 است.</li>
+<li><strong>برش آرایه کپی نیست، نمایی از همان داده است (view).</strong> اگر <code>x = np.array([1, 2, 3, 4])</code> و <code>s = x[:2]</code> و بعد <code>s[0] = 99</code> بزنی، خودِ <code>x</code> هم عوض می‌شود و <code>[99 2 3 4]</code> می‌ماند. دلیلش این است که numpy برای سرعت داده را کپی نمی‌کند. وقتی نسخه‌ی مستقل می‌خواهی <code>x[:2].copy()</code> بنویس. (برش لیست پایتون برعکس، کپی می‌سازد.)</li>
+<li><strong>dtype را آرایه تعیین می‌کند، نه مقداری که می‌گذاری.</strong> در آرایه‌ی <code>int64</code>، دستور <code>z[0] = 2.9</code> بی‌صدا <code>2</code> ذخیره می‌کند و بخش اعشاری را دور می‌اندازد. اگر ممکن است اعشاری بیاید، آرایه را از اول با <code>dtype=float</code> بساز.</li>
 </ul>
 <h4 id="broadcasting-گامبهگام">broadcasting گام‌به‌گام</h4>
 <p>قاعده‌ی broadcasting را با یک مثال کوچک ببین: می‌خواهیم میانگین هر ستون را از ستون کم کنیم (همان کار بخش 5 اسکریپت، ولی با 2 ردیف و 3 ستون):</p>
@@ -483,6 +493,13 @@ m - m.mean(axis=0) = [[-1.5, -1.5, -1.5],
 <p>اگر شکل‌ها سازگار نباشند، numpy با خطا جلوی کار را می‌گیرد: جمع <code>np.ones(3) + np.ones(4)</code> پیام <code>operands could not be broadcast together with shapes (3,) (4,)</code> می‌دهد، چون 3 و 4 نه برابرند و نه یکی‌شان 1 است. این خطا مفید است، چون می‌گوید ابعادت را اشتباه فهمیده‌ای.</p>
 <p><strong>تله‌ی رایج:</strong> گاهی broadcasting بی‌صدا چیزی غیرمنتظره می‌سازد. جمع آرایه‌ی <code>(3, 1)</code> با آرایه‌ی <code>(3,)</code> خطا نمی‌دهد و نتیجه‌ی <code>(3, 3)</code> می‌دهد (هر ترکیب دو‌به‌دو)، در حالی که شاید می‌خواستی جمع عنصر به عنصر انجام شود. وقتی نتیجه شکل عجیبی دارد، اول <code>.shape</code> ورودی‌ها را چاپ کن.</p>
 </div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><strong>خودآزمایی:</strong> شکل <code>np.ones((4, 1)) + np.ones(3)</code> چیست؟ خطا می‌دهد؟</p>
+<p><strong>جواب:</strong> <code>(4, 3)</code> و خطا نمی‌دهد. شکل‌ها از آخر مقایسه می‌شوند: <code>1</code> با <code>3</code> سازگار است و <code>4</code> با «بُعد غایب» (که مثل 1 حساب می‌شود) هم سازگار است. هر دو کش می‌آیند و جدول 4 در 3 ساخته می‌شود.</p>
+</div>
+</details>
 <hr>
 <div dir="rtl">
 <p><a id="dataframe"></a></p>
@@ -797,7 +814,7 @@ how=&quot;left&quot;  : all 4 orders stay.        id 3 gets region = NaN (no mat
 how=&quot;inner&quot; : only orders with a match. id 3 is dropped, 3 rows remain
 </code></pre>
 <div dir="rtl">
-<p>با <code>left</code> هیچ ردیفی از جدول اصلی گم نمی‌شود و جای خالی <code>NaN</code> می‌ماند؛ با <code>inner</code> ردیف‌های بدون جفت بی‌صدا حذف می‌شوند. این حذف بی‌صدا یک منبع واقعی باگ است: بعد از هر join تعداد ردیف‌ها را با <code>len(df)</code> بررسی کن.</p>
+<p>با <code>left</code> هیچ ردیفی از جدول اصلی گم نمی‌شود و جای خالی <code>NaN</code> می‌ماند؛ با <code>inner</code> ردیف‌های بدون جفت بی‌صدا حذف می‌شوند. این حذف بی‌صدا یک منبع واقعی باگ است: بعد از هر join تعداد ردیف‌ها را با <code>len(df)</code> بررسی کن. خطر وارونه هم هست: اگر کلید در جدول سمت راست تکراری باشد، هر ردیف چپ به تعداد همه‌ی جفت‌هایش کپی می‌شود و جدول بی‌صدا بزرگ‌تر می‌شود. با <code>validate=&quot;many_to_one&quot;</code> در <code>merge</code> این حالت به‌جای رشد بی‌صدا خطا می‌دهد.</p>
 <p><strong>rolling و resample: پنجره‌ی متحرک و تجمیع زمانی.</strong> <code>rolling(3).mean()</code> میانگین هر عنصر و دو عنصر قبلش را می‌دهد. <code>resample(&quot;MS&quot;).sum()</code> ردیف‌های یک ماه را جمع می‌کند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">x = [10, 20, 30, 40, 50]
@@ -810,6 +827,13 @@ resample(&quot;MS&quot;).sum():  Jan = 5 + 7 = 12,  Feb = 3 + 4 = 7
 <div dir="rtl">
 <p>کاربرد: rolling برای صاف کردن نوسان روزانه (در نمودار دوچرخه، میانگین 28 روزه روند را نشان می‌دهد) و resample برای تبدیل داده‌ی روزانه به ماهانه. این دو فقط وقتی کار می‌کنند که ستون تاریخ از نوع تاریخ باشد، نه رشته؛ برای همین <code>parse_dates</code> مهم است.</p>
 </div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><strong>خودآزمایی:</strong> جدول <code>orders</code> دو ردیف دارد (Tehran و Shiraz). جدول <code>regions</code> سه ردیف دارد و Tehran در آن دو بار آمده. بعد از <code>orders.merge(regions, on=&quot;city&quot;, how=&quot;left&quot;)</code> چند ردیف داری؟</p>
+<p><strong>جواب:</strong> سه ردیف. سفارش Tehran با هر دو ردیف Tehran جفت می‌شود. اجرای واقعی همین مثال کوچک <code>2</code> ردیف را به <code>3</code> رساند. برای گرفتن خطا به‌جای رشد بی‌صدا از <code>validate=&quot;many_to_one&quot;</code> استفاده کن.</p>
+</div>
+</details>
 <hr>
 <div dir="rtl">
 <p><a id="matplotlib"></a></p>
@@ -876,6 +900,7 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 <li><strong>بی‌توجهی به NaN.</strong> <code>NaN</code> با هیچ مقداری، حتی با خودش، برابر نیست (<code>NaN != NaN</code>)، میانگین را <code>NaN</code> می‌کند و در مرتب‌سازی به انتهای فهرست می‌رود. پیش از محاسبه همیشه <code>isna().sum()</code> را نگاه کن.</li>
 <li><strong>تغییر ناخواسته‌ی داده‌ی اصلی.</strong> در pandas <code>3.x</code> با Copy-on-Write این خطر کمتر شده است، اما <code>df[&quot;x&quot;] = ...</code> خود همان <code>df</code> را تغییر می‌دهد (این عمدی است) و هر جای دیگری از برنامه که از همان <code>df</code> استفاده کند، ستون جدید را می‌بیند. اگر نسخه‌ی دست‌نخورده لازم داری، پیش از تغییر <code>.copy()</code> بگیر.</li>
 <li><strong>اشتباه گرفتن شماره‌ی روز هفته.</strong> در pandas مقدار <code>0</code> یعنی دوشنبه، ولی در polars متد <code>weekday()</code> از <code>1</code> شروع می‌شود (دوشنبه). هر بار مستندات را بررسی کن.</li>
+<li><strong>انتساب زنجیره‌ای (chained assignment).</strong> <code>df[df[&quot;x&quot;] &gt; 1][&quot;y&quot;] = 9</code> اول یک زیرمجموعه می‌سازد و بعد روی همان زیرمجموعه می‌نویسد، پس <code>df</code> اصلی عوض نمی‌شود (فرض کن ستون‌های <code>x</code> و <code>y</code> دارد). در pandas <code>3.1.2</code> این کار هشدار می‌دهد و <code>y</code> همچنان <code>[0, 0, 0]</code> می‌ماند. شکل درست یک مرحله‌ای است: <code>df.loc[df[&quot;x&quot;] &gt; 1, &quot;y&quot;] = 9</code>.</li>
 <li><strong>عدد تصادفی بدون seed.</strong> نتیجه‌ی هر اجرا فرق می‌کند و نمی‌توانی باگ را دوباره بازتولید کنی.</li>
 <li><strong>encoding در ویندوز.</strong> برای نمایش درست متن فارسی در کنسول، <code>PYTHONUTF8=1</code> را تنظیم کن یا از <code>sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)</code> استفاده کن (<a href="00-setup.html">فصل 0</a>).</li>
 </ul>
@@ -896,8 +921,6 @@ fig.savefig(path, dpi=<span class="hljs-number">110</span>)
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">731 * 0.1 = 73.1
 </code></pre>
-<div dir="rtl">
-</div>
 </details>
 <div dir="rtl">
 <p><strong>تمرین 2.</strong> نظرها (فقط مثبت و منفی) را بر اساس طول به چهار گروه هم‌اندازه تقسیم کن. به هر گروه یک <a href="12-glossary.html#term-quartile" class="term">quartile</a> می‌گویند و تابعش <code>pd.qcut</code> است. سهم نظرهای مثبت در هر گروه چقدر است؟</p>

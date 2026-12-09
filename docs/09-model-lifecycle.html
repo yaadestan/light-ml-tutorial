@@ -91,8 +91,6 @@
 </div>
 <p><img src="figures/ch09_lifecycle.svg" alt="چرخه‌ی عمر مدل: نسخه‌بندی، split زمانی، champion/challenger، shadow، drift، حریم خصوصی، export" loading="lazy"></p>
 <div dir="rtl">
-</div>
-<div dir="rtl">
 <div class="table-wrap"><table><thead>
 <tr>
 <th>اسکریپت</th>
@@ -231,6 +229,20 @@ node code/ch09_score.ts
 <p>برای اینکه هیچ‌وقت روی داده‌ی خراب آموزش ندهی، تابع <code>load_split</code> قبل از خواندن، checksum همه‌ی shard‌ها را وارسی می‌کند و در صورت اختلاف همان لحظه با خطای صریح متوقف می‌شود (به این رفتار fail fast می‌گویند).</p>
 <h3 id="تکراریها-و-نشت-داده-leakage">تکراری‌ها و نشت داده (leakage)</h3>
 <p>در SMS پیام‌های دقیقاً تکراری زیادی هست. فرض کن یکی از آن‌ها در <a href="12-glossary.html#term-train-val-test" class="term">train</a> باشد و نسخه‌ی عیناً مشابهش در test. آن‌وقت به‌جای اینکه ببینیم مدل چیزی یاد گرفته یا نه، فقط حافظه‌اش را امتحان کرده‌ایم. به این اتفاق <a href="12-glossary.html#term-leakage" class="term">نشت داده</a> (leakage) می‌گویند (<a href="01-stats-ml-fundamentals.html#leakage">مبانی، leakage</a>). پس در <code>load_sms</code> تکراری‌های دقیق را حذف می‌کنیم (اولی می‌ماند). تعداد بعد از حذف: 5171 پیام (از 5574 ردیف خام فایل).</p>
+<blockquote>
+<p><strong>یادآوری: نشت داده (leakage) در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن یک پیام اسپم دقیقاً یکسان دو بار در فایل آمده است. یک نسخه در train می‌افتد و نسخه‌ی دیگر در test. مدل پیام test را قبلاً دیده است، پس فقط آن را به یاد می‌آورد. نشت داده یعنی اطلاعاتی از test (یا از آینده) به آموزش راه پیدا کند.</p>
+<p><strong>چرا اینجا؟</strong> test باید نشان بدهد مدل با پیام <strong>تازه</strong> چه می‌کند. اگر تکراری‌ها بمانند، عدد test از واقعیت بهتر می‌شود و ما به مدل بیش از حد اعتماد می‌کنیم. این خطا در خروجی هیچ هشداری نمی‌دهد، فقط عدد را قشنگ‌تر نشان می‌دهد.</p>
+<p><strong>چطور؟</strong> قدم 1: فایل خام 5574 ردیف دارد. قدم 2: <code>load_sms</code> با <code>drop_duplicates(subset=&quot;text&quot;, keep=&quot;first&quot;)</code> ردیف‌های با متن یکسان را حذف می‌کند و اولی را نگه می‌دارد. قدم 3: 5171 ردیف می‌ماند، یعنی 403 ردیف تکراری حذف شده است. بعد از این می‌توانیم split کنیم. دام رایج: این کار فقط تکراری‌های <strong>دقیق</strong> را می‌گیرد؛ دو پیام که یک حرفشان فرق دارد هنوز هر دو می‌مانند.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a></p>
+<p><strong>خودت را بسنج:</strong> اگر تکراری‌ها را حذف نمی‌کردیم، precision و recall روی test معمولاً بهتر دیده می‌شد یا بدتر؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>بهتر. مدل بعضی پیام‌های test را قبلاً در train دیده بود، پس عدد خوش‌بینانه می‌شد و با داده‌ی واقعی و تازه همخوان نبود.</p>
+</div>
+</details>
 </div>
 <div dir="rtl">
 <p class="more"><span class="more-label">بیشتر درباره‌ی این موضوع</span><a href="https://yaadestan.com/courses/sarnakh/lessons/t3/s04-split-leakage" target="_blank" rel="noopener">نشتیِ داده: چرا عددت دروغ می‌گوید</a><span class="more-course">از دوره‌ی سرنخ</span></p><h3 id="کد-توابع-مشترک">کد: توابع مشترک</h3>
@@ -430,6 +442,20 @@ v1 still verifies: OK
 <li><strong>validation (val)</strong>: بعدی؛ برای انتخاب تنظیم‌های مدل (<a href="12-glossary.html#term-hyperparameter" class="term">hyperparameter</a>، مثل <code>C</code>) و <a href="12-glossary.html#term-threshold" class="term">آستانه</a>‌ی تصمیم (threshold: عددی که اگر احتمال اسپم‌بودن از آن بیشتر باشد، پیام را اسپم اعلام می‌کنیم).</li>
 <li><strong>test</strong>: جدیدترین بخش؛ فقط برای گزارش نهایی.</li>
 </ul>
+<blockquote>
+<p><strong>یادآوری: train / validation / test، split زمانی و peeking در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن یک کتاب تمرین داری. حل تمرین‌ها یعنی train، یک آزمون آزمایشی برای تنظیم روش مطالعه یعنی validation، و آزمون نهایی یک بار در آخر یعنی test. اگر جواب آزمون نهایی را از قبل ببینی، نمره‌ات چیزی را نشان نمی‌دهد. split زمانی یعنی قدیمی‌ترین ردیف‌ها train باشند و جدیدترین‌ها test.</p>
+<p><strong>چرا اینجا؟</strong> مدل در production پیام‌های <strong>فردا</strong> را می‌بیند. اگر ردیف‌ها را تصادفی قاطی کنیم، پیام‌های «فردا» در train می‌افتند و test بیش از واقعیت آسان می‌شود. اگر هم بارها با test مدل را تنظیم کنیم (peeking)، test تبدیل به val می‌شود و دیگر داوری بی‌طرف نیست.</p>
+<p><strong>چطور؟</strong> داده‌ی ما تاریخ ندارد، پس ترتیب فایل را زمان فرض می‌کنیم (<code>ts</code>). خروجی <code>ch09_01_versioning.py</code>: train دارای 2000 ردیف با <code>ts</code> از 0 تا 1999 و سهم اسپم 0.139؛ val دارای 1000 ردیف (<code>ts</code> از 2000 تا 2999) با سهم اسپم 0.116؛ test دارای 1000 ردیف (<code>ts</code> از 3000 تا 3999) با سهم اسپم 0.126، یعنی 126 پیام اسپم. انتخاب <code>C</code> و threshold فقط روی val انجام می‌شود و test فقط یک بار در آخر خوانده می‌شود.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train / validation / test</a>، <a href="01-stats-ml-fundamentals.html#temporal-split">split زمانی</a> و <a href="01-stats-ml-fundamentals.html#overfitting">overfitting</a></p>
+<p><strong>خودت را بسنج:</strong> اگر ده بار با نگاه به test مدل را تغییر بدهی و بهترین را نگه داری، چه چیزی خراب می‌شود؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>عدد test دیگر صادقانه نیست. تو عملاً مدل را به test عادت داده‌ای (overfit به test)، پس عدد نهایی بالاتر از کیفیت واقعی روی داده‌ی تازه نشان داده می‌شود.</p>
+</div>
+</details>
 <p><a id="frozen-benchmark"></a></p>
 <h3 id="benchmark-منجمد-frozen">benchmark منجمد (frozen)</h3>
 <p>test را یک بار می‌سازی، hash آن را در manifest ثبت می‌کنی و <strong>هرگز برای تنظیم مدل سراغش نمی‌روی</strong>. اگر هر بار با test مدل را «بهتر» کنی، test عملاً تبدیل به val می‌شود و دیگر عدد صادقانه‌ای ندارد (به این می‌گویند <em>peeking</em>، یعنی overfit شدن به test؛ <a href="01-stats-ml-fundamentals.html#overfitting">مبانی، overfitting</a>). قانون عملی:</p>
@@ -447,6 +473,48 @@ v1 still verifies: OK
 </div>
 <div dir="rtl">
 <p><strong><a href="12-glossary.html#term-champion-challenger" class="term">champion</a></strong> مدل فعلی در production است و <strong>challenger</strong> نامزد جایگزین. قانون <a href="12-glossary.html#term-promotion" class="term">promotion</a> را <em>قبل از دیدن نتیجه</em> می‌نویسیم، وگرنه ناخودآگاه آن را با نتیجه تنظیم می‌کنیم.</p>
+<blockquote>
+<p><strong>یادآوری: n-gram در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن کلمه‌ی «free» را به مدل می‌دهیم. مدل عدد می‌فهمد، نه حرف. پس کلمه را به تکه‌های پشت‌سرهم از نویسه‌ها می‌شکنیم. هر تکه‌ی n نویسه‌ای یک n-gram است. اگر دو سر کلمه یک فاصله بگذاریم (« free »)، تکه‌های 3 نویسه‌ای این‌ها هستند: « fr»، «fre»، «ree» و «ee ». یعنی 4 تکه.</p>
+<p><strong>چرا اینجا؟</strong> قرار است challenger را با champion مقایسه کنیم. champion فقط کلمه‌های کامل را می‌بیند. اگر یک اسپمر بنویسد «fr33» به‌جای «free»، کلمه‌ی کامل عوض شده و مدل آن را نمی‌شناسد. تکه‌های نویسه‌ای هنوز چیزی از «fr» و «e» نگه می‌دارند، پس مدل کمی در برابر غلط املایی مقاوم‌تر است.</p>
+<p><strong>چطور؟</strong> challenger از <code>TfidfVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(3, 5))</code> استفاده می‌کند. یعنی برای هر کلمه تکه‌های 3 و 4 و 5 نویسه‌ای می‌سازد. برای «free» با آن دو فاصله، خروجی <code>build_analyzer</code> دقیقاً 9 تکه است: 4 تکه‌ی 3 نویسه‌ای، 3 تکه‌ی 4 نویسه‌ای و 2 تکه‌ی 5 نویسه‌ای. champion با <code>ngram_range=(1, 2)</code> کلمه‌های تکی و جفتی می‌گیرد. دام رایج: n-gram بزرگ‌تر همیشه بهتر نیست، چون تعداد تکه‌ها زیاد می‌شود و هر تکه کمتر تکرار می‌شود.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#ngram">فصل 1، n-gram</a></p>
+<p><strong>خودت را بسنج:</strong> از «ok» با دو فاصله دور آن (« ok ») چند تکه‌ی 3 نویسه‌ای به دست می‌آید؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>دو تکه: « ok» و «ok ». کلمه‌ی « ok » چهار نویسه دارد (با دو فاصله) و تعداد تکه‌های 3 نویسه‌ای برابر 4 منهای 3 به‌علاوه‌ی 1 است، یعنی 2.</p>
+</div>
+</details>
+<blockquote>
+<p><strong>یادآوری: sigmoid و احتمال در این فصل</strong></p>
+<p><strong>چیست؟</strong> logistic regression برای هر پیام یک «امتیاز» می‌سازد (جمع وزن‌دار ویژگی‌ها). امتیاز می‌تواند هر عددی باشد، مثلاً منفی 2 یا 5. تابع sigmoid هر امتیاز را به عددی بین 0 و 1 می‌برد که آن را احتمال اسپم‌بودن می‌خوانیم. مثلاً امتیاز 0 می‌شود 0.5، امتیاز 2 می‌شود حدود 0.881 و امتیاز منفی 2 می‌شود حدود 0.119.</p>
+<p><strong>چرا اینجا؟</strong> threshold روی «احتمال» تعریف می‌شود. بدون sigmoid امتیاز خام هیچ سقف و کفی ندارد و نمی‌شود گفت «از 0.5 بیشتر یعنی اسپم».</p>
+<p><strong>چطور؟</strong> <code>predict_proba(...)[:, 1]</code> همان احتمال اسپم است. بعد threshold آن را به تصمیم «اسپم یا نه» تبدیل می‌کند. دام رایج: این احتمال همیشه راست نیست؛ اگر مدل 0.9 می‌دهد، لزوماً 90٪ از پیام‌هایی که چنین عددی گرفته‌اند اسپم نیستند. درستی احتمال‌ها موضوع <a href="08-calibration.html">فصل 8</a> است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1، sigmoid</a></p>
+<p><strong>خودت را بسنج:</strong> امتیازی که sigmoid آن را 0.5 می‌کند چند است؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>صفر. در امتیاز 0 مدل کاملاً مردد است و نه به اسپم و نه به غیر اسپم تمایل دارد.</p>
+</div>
+</details>
+<blockquote>
+<p><strong>یادآوری: precision، recall و threshold در این فصل</strong></p>
+<p><strong>چیست؟</strong> فرض کن مدل 121 پیام را اسپم اعلام کرده و از این 121 پیام، 114 تا واقعاً اسپم بودند. precision یعنی از آنچه اسپم خواندیم، چند درصد درست بود. recall یعنی از اسپم‌های واقعی، چند درصد را گرفتیم. threshold عددی است که اگر احتمال اسپم از آن بیشتر باشد، پیام را اسپم اعلام می‌کنیم.</p>
+<p><strong>چرا اینجا؟</strong> اسپم‌ها حدود 13٪ داده‌اند، پس accuracy فریبنده است: مدلی که همه‌چیز را «غیر اسپم» بگوید روی test حدود 0.874 درست است ولی recall آن صفر است. هدف ما این است که پیام عادی کاربر در پوشه‌ی اسپم گم نشود (precision بالا) و تا جای ممکن اسپم‌ها هم گرفته شوند (recall بالا). threshold همین تعادل را تنظیم می‌کند.</p>
+<p><strong>چطور؟</strong> روی test منجمد، champion با threshold برابر 0.219 این شمارش‌ها را دارد: 126 پیام اسپم واقعی، 114 تا درست گرفته شد، 7 پیام عادی به‌اشتباه اسپم شد و 12 اسپم از دست رفت. پس precision برابر 114 تقسیم بر 121 است، یعنی 0.942، و recall برابر 114 تقسیم بر 126 است، یعنی 0.905. تابع <code>pick_threshold</code> روی val کمترین threshold را می‌گیرد که precision به 0.98 یا بیشتر برسد. «کمترین» یعنی بیشترین recall زیر همان نرده‌ی محافظ. روی val، 104 از 106 پیام درست بود (precision برابر 0.981)، ولی روی test فقط 0.942 شد.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a> و <a href="01-stats-ml-fundamentals.html#accuracy">accuracy</a></p>
+<p><strong>خودت را بسنج:</strong> اگر threshold را از 0.219 بالاتر ببریم، precision و recall معمولاً چه می‌شوند؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>مدل سخت‌گیرتر می‌شود و پیام کمتری را اسپم اعلام می‌کند. precision معمولاً بالا می‌رود یا ثابت می‌ماند، و recall پایین می‌آید یا ثابت می‌ماند. این همان چیزی است که challenger با threshold برابر 0.468 نشان داد: precision برابر 1.000 و recall برابر 0.825.</p>
+</div>
+</details>
 <p>در کد:</p>
 <ul>
 <li>champion: tf-idf روی کلمه‌های تکی و جفتی + logistic regression.
@@ -456,7 +524,7 @@ v1 still verifies: OK
 <li>tf-idf در <a href="03-fuzzy-matching.html#similarity-measures">فصل 3</a> و مدل خطی در <a href="02-text-classification.html">فصل 2</a> و <a href="01-stats-ml-fundamentals.html#sigmoid">مبانی</a> توضیح داده شده‌اند.</li>
 </ul>
 </li>
-<li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5، یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای. مثلاً کلمه‌ی «free» که دو سرش فاصله می‌گیرد، شامل تکه‌هایی مثل «fre»، «ree» و «free» می‌شود. این تکه‌ها در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
+<li>challenger: tf-idf روی <a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a>‌های 3 تا 5، یعنی تکه‌های پشت‌سرهم 3 تا 5 نویسه‌ای. مثلاً کلمه‌ی «free» که دو سرش یک فاصله می‌گیرد (« free »)، شامل تکه‌هایی مثل « fr»، «fre»، «ree»، «free» و «free » می‌شود. این تکه‌ها در برابر غلط املایی و املای عمداً دستکاری‌شده مقاوم‌ترند (<a href="01-stats-ml-fundamentals.html#ngram">مبانی، n-gram</a>).</li>
 <li>هر مدل threshold خودش را روی <strong>val</strong> می‌گیرد: کمترین threshold که <a href="12-glossary.html#term-precision" class="term">precision</a> را <bdi>≥ 0.98</bdi> کند. precision یعنی از پیام‌هایی که اسپم خواندیم، چند درصدشان واقعاً اسپم بود. precision پایین یعنی پیام عادیِ کاربر در پوشه‌ی اسپم گم می‌شود، پس این معیار «نرده‌ی محافظ» ماست. <a href="12-glossary.html#term-recall" class="term">recall</a> یعنی از اسپم‌های واقعی چند درصد را گرفتیم (<a href="01-stats-ml-fundamentals.html#precision-recall">مبانی</a>).</li>
 <li>مقایسه روی test منجمد با <strong><a href="12-glossary.html#term-bootstrap" class="term">bootstrap</a> جفتی</strong> (چون فقط یک مجموعه‌ی test داریم و نمی‌توانیم 2000 بار از دنیای واقعی 1000 پیام تازه جمع کنیم، از همین test با جایگزینی نمونه‌برداری می‌کنیم تا شبیه‌سازی کنیم «اگر 1000 پیام کمی متفاوت می‌رسید، اختلاف دو مدل چقدر تکان می‌خورد؟»):
 <ol>
@@ -738,6 +806,20 @@ PSI = 0.0223 + 0.0182 = 0.0405
 </code></pre>
 <div dir="rtl">
 <p>PSI برابر 0.0405 یعنی تغییر ناچیز. اگر یک کمپین اسپم بیاید، سهم امتیازهای بالا زیاد می‌شود و PSI بالا می‌رود.</p>
+<blockquote>
+<p><strong>یادآوری: quantile و percentile در این فصل</strong></p>
+<p><strong>چیست؟</strong> quantile عددی است که سهم مشخصی از داده کوچک‌تر یا مساوی آن است. مثال: در پنج امتیاز مرجع <code>[0.1, 0.2, 0.3, 0.4, 0.5]</code> سهم 0.4 از داده کوچک‌تر یا مساوی 0.2 است و سهم 0.6 کوچک‌تر یا مساوی 0.3. میانه‌ی این پنج عدد 0.3 است. percentile همان quantile است که با درصد گفته می‌شود: 50 برابر میانه.</p>
+<p><strong>چرا اینجا؟</strong> PSI باید سهم داده در هر بازه را مقایسه کند. اگر بازه‌ها را هم‌عرض بکشیم و امتیازها در یک گوشه جمع شده باشند، بیشتر بازه‌ها تقریباً خالی می‌مانند و <code>ln(c / r)</code> برای سهم صفر تعریف‌نشده است. بازه‌های quantile این مشکل را ندارند.</p>
+<p><strong>چطور؟</strong> مرز بازه‌ها را از روی <strong>امتیازهای مرجع</strong> (val) می‌سازیم: مرزها همان percentile‌های 10 و 20 تا 90 هستند. پس هر بازه در مرجع دقیقاً 10٪ داده دارد، یعنی <code>r = 0.1</code> برای همه. فقط سهم داده‌ی جدید (<code>c</code>) تغییر می‌کند. اگر فقط دو بازه بودند، مرز همان میانه بود و <code>r = 0.5</code> می‌شد، مثل مثال دو‌بازه‌ای بالا. دام رایج: مرزها را از داده‌ی جدید نمی‌گیریم، وگرنه سهم‌ها همیشه برابر می‌شدند و PSI همیشه نزدیک صفر بود.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a></p>
+<p><strong>خودت را بسنج:</strong> اگر همه‌ی امتیازهای جدید از بالاترین مرز مرجع بیشتر باشند، سهم داده‌ی جدید در آخرین بازه چقدر است؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>برابر 1، در حالی که در مرجع 0.1 بود. این جابه‌جایی بزرگ PSI را بالا می‌برد و هشدار می‌دهد.</p>
+</div>
+</details>
 <p>قاعده‌ی تجربی رایج: کمتر از 0.1 پایدار، 0.1 تا 0.25 زیر نظر، بیشتر از 0.25 بررسی. این قاعده یک <em>rule of thumb</em> (قاعده‌ی سرانگشتی) است نه قانون آماری، و به تعداد bin‌ها حساس است (تمرین 1).</p>
 <p><strong>آزمون KS</strong> (<code>scipy.stats.ks_2samp</code>). این آزمون دو نمونه را مقایسه می‌کند. هر دو را مرتب می‌کند و برای هرکدام نمودار «سهم تجمعی» را می‌کشد، یعنی سهم داده‌هایی که از هر مقدار کوچک‌ترند. بیشترین فاصله‌ی این دو نمودار، آماره‌ی KS است. اگر هر دو نمونه از یک توزیع آمده باشند، این فاصله کوچک است. عدد بین 0 و 1 است و 0 یعنی دو نمودار کاملاً یکی‌اند.</p>
 </div>

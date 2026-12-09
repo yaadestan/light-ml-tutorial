@@ -121,7 +121,21 @@ seasonal naive = [33, 31, 34, 42, 37, 27, 24]        |errors| = [2, 2, 1, 2, 2, 
 </code></pre>
 <div dir="rtl">
 <p>اینجا سه‌شنبه و چهارشنبه همیشه بالاست و پنجشنبه و جمعه پایین، پس «همان روز هفته‌ی قبل» تقریباً درست حدس می‌زند و «مثل آخرین روز» تقریباً همیشه اشتباه است. ولی در سری PM2.5 تهران الگوی هفتگی ضعیف است (در بخش MSTL می‌بینیم)، پس نتیجه برعکس می‌شود و naive برنده است. به همین دلیل هر دو را امتحان می‌کنیم و از پیش نمی‌دانیم کدام قوی‌تر است. در کار واقعی این دو روش ساده اغلب مدل «اولیه‌ی» مستقرشده‌اند، و هر مدل پیچیده باید اول از این دو بهتر شود.</p>
+<blockquote>
+<p><strong>یادآوری: baseline، seasonality و trend در این فصل</strong></p>
+<p><strong>چیست؟</strong> <strong>baseline</strong> یک روش ساده است که معیار مقایسه می‌شود. <strong>seasonality</strong> الگویی است که با دوره‌ی ثابت تکرار می‌شود، مثل «سه‌شنبه‌ها همیشه بالاست». <strong>trend</strong> حرکت آهسته‌ی بلندمدت سری به سمت بالا یا پایین است. در مثال بالا naive خطای <code>9.57</code> و seasonal naive خطای <code>1.57</code> داشت.</p>
+<p><strong>چرا اینجا؟</strong> عدد <code>MAE = 10</code> به‌تنهایی معنا ندارد. باید بدانیم روش خیلی ساده چقدر خطا می‌داد. دام: مدل پیچیده‌تر خودبه‌خود بهتر نیست. روی سری واقعی این فصل، Naive به WAPE برابر 0.319 می‌رسد و AutoETS به 0.330 و MSTL به 0.335.</p>
+<p><strong>چطور؟</strong> Naive و SeasonalNaive را در <code>statsforecast</code> اجرا می‌کنیم و هر مدل بعدی را با آن‌ها مقایسه می‌کنیم. بعداً می‌بینیم الگوی هفتگی این سری ضعیف است (std برابر 0.094)، الگوی سالانه قوی است (std برابر 0.244) و روند از 37.4 در سال 2013 به 25.9 در سال 2019 می‌رسد.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#baseline">فصل 1، baseline</a> و <a href="01-stats-ml-fundamentals.html#seasonality">seasonality و trend</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> چرا در مثال بالا seasonal naive بهتر از naive بود؟</p>
 </div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون الگوی هفتگی قوی بود (سه‌شنبه و چهارشنبه بالا، پنجشنبه و جمعه پایین). seasonal naive هر روز را با همان روز هفته‌ی قبل حدس می‌زند، ولی naive همه‌ی روزها را برابر آخرین مقدار (24) می‌گذارد.</p>
+</div>
+</details>
 <p><img src="figures/ch05_baselines.png" alt="پیش‌بینی naive و seasonal naive روی یک سری هفتگی در برابر مقدار واقعی، با MAE هرکدام" loading="lazy"></p>
 <p><a id="ets"></a></p>
 <div dir="rtl">
@@ -197,7 +211,21 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 <li>origin را یک هفته جلو می‌بریم و از قدم 2 تکرار می‌کنیم.</li>
 </ol>
 <p>اینجا 120 origin داریم، یعنی <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی. این همان ایده‌ی <code>TimeSeriesSplit</code> و <a href="12-glossary.html#term-cross-validation" class="term">cross-validation</a> زمانی در <a href="01-stats-ml-fundamentals.html#cross-validation">فصل 1</a> است. تقسیم همیشه زمانی است و هرگز تصادفی نیست (<a href="01-stats-ml-fundamentals.html#temporal-split">توضیح</a>).</p>
+<blockquote>
+<p><strong>یادآوری: split زمانی، leakage و cross-validation در این فصل</strong></p>
+<p><strong>چیست؟</strong> در سری زمانی، آموزش همیشه روی روزهای قبل از <code>cutoff</code> است و آزمون روی روزهای بعد از آن. <strong>leakage</strong> یعنی اطلاعاتی از آینده به مدل نشت کند. <strong>cross-validation</strong> یعنی چند بار آزمودن، نه یک بار.</p>
+<p><strong>چرا اینجا؟</strong> در production آینده را نمی‌بینیم. اگر روزها را تصادفی قاطی کنیم، روز قبل و بعد از یک روز آزمون در آموزش است و چون روزهای کنار هم شبیه‌اند (خطای naive در روز اول فقط 6.5 است)، مدل بهتر از واقعیت به نظر می‌آید.</p>
+<p><strong>چطور؟</strong> 120 origin داریم و فاصله‌ی هرکدام یک هفته است. اولین cutoff برابر 2019-12-01 است: مدل فقط تا همان روز را می‌بیند و 7 روز بعد را پیش‌بینی می‌کند. بعد cutoff یک هفته جلو می‌رود. جمعاً <code>120 × 7 = 840</code> نقطه‌ی پیش‌بینی داریم.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#temporal-split">فصل 1، split زمانی</a>، <a href="01-stats-ml-fundamentals.html#leakage">data leakage</a> و <a href="01-stats-ml-fundamentals.html#cross-validation">cross-validation</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> چرا روزهای test را تصادفی انتخاب نمی‌کنیم؟</p>
 </div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون مدل در آموزش روزهای نزدیک به روز آزمون را می‌بیند و تقریباً آن را حفظ می‌کند. این در production ممکن نیست و امتیاز خوش‌بینانه می‌شود.</p>
+</div>
+</details>
 <p><a id="error-metrics"></a></p>
 <div dir="rtl">
 <h3 id="معیارهای-خطا">معیارهای خطا</h3>
@@ -212,6 +240,22 @@ remainder = 3.714 - 3.500 = +0.213     (in the original scale: 41 / 33.1 = 1.24,
 </ul>
 </div>
 <p><img src="figures/ch05_error_metrics.png" alt="مثال چهارروزه‌ی مقدار واقعی و پیش‌بینی با خطای هر روز و MAE و WAPE و MASE" loading="lazy"></p>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: MAE، WAPE و MASE در این فصل</strong></p>
+<p><strong>چیست؟</strong> MAE میانگین اندازه‌ی خطاست و واحد داده را دارد. WAPE کل خطا را به کل مقدار واقعی نسبت می‌دهد و درصد می‌شود. MASE خطای ما را با خطای seasonal naive روی گذشته مقایسه می‌کند. در مثال چهارروزه <code>MAE = 4.25</code> و <code>WAPE = 17 / 451 = 0.038</code> شد.</p>
+<p><strong>چرا اینجا؟</strong> باید چند مدل را روی یک سری مقایسه کنیم و به یک «عدد واحد» نیاز داریم. دام: MAPE وقتی مقدار واقعی نزدیک صفر باشد منفجر می‌شود، برای همین WAPE را ترجیح می‌دهیم.</p>
+<p><strong>چطور؟</strong> تابع <code>score_table</code> این چهار معیار را روی 840 نقطه حساب می‌کند. برای Naive نتیجه <code>MAE = 9.946</code>، <code>WAPE = 0.319</code> و <code>MASE = 0.890</code> است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#regression-metrics">فصل 1، معیارهای رگرسیون</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> <code>MASE = 0.890</code> برای Naive یعنی چه؟</p>
+</div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>یعنی خطای Naive حدود 11 درصد کمتر از خطای seasonal naive روی داده‌ی گذشته است (<code>1 - 0.890 = 0.110</code>). چون کمتر از 1 است، Naive از آن baseline بهتر است.</p>
+</div>
+</details>
 <p><a id="sec-3"></a></p>
 <div dir="rtl">
 <h2 id="داده-pm25-روزانهی-تهران">داده: PM2.5 روزانه‌ی تهران</h2>
@@ -445,7 +489,21 @@ MODELS = [<span class="hljs-string">&quot;Naive&quot;</span>, <span class="hljs-
 <h3 id="چه-چیزی-داخل-این-سری-است">چه چیزی داخل این سری است؟</h3>
 <p>قبل از مدل‌سازی، سری را با MSTL تجزیه می‌کنیم تا ببینیم چه چیزهایی داخلش است. این کار را روی <code>log(y)</code> انجام می‌دهیم (لگاریتم طبیعی هر مقدار، با <code>np.log</code>). دلیلش این است که لگاریتم ضرب را به جمع تبدیل می‌کند: اثری مثل «1.3 برابر» در لگاریتم یک مقدار ثابت جمع‌شونده می‌شود. پس به‌جای «<code>+10</code>» که برای روز تمیز و روز پرآلودگی معنای متفاوتی دارد، با درصد کار می‌کنیم. برگشت به واحد اصلی با <code>np.exp</code> است که وارونه‌ی <code>log</code> است: <code>exp(log(25)) = 25</code>.</p>
 <p>خروجی زیر <code>std</code> (انحراف معیار) هر مؤلفه را می‌دهد؛ هرچه بزرگ‌تر، آن مؤلفه سهم بیشتری در نوسان سری دارد. <code>asfreq(&quot;D&quot;)</code> به pandas می‌گوید فاصله‌ی روزانه را صریحاً در نظر بگیرد (روزی که نباشد <code>NaN</code> می‌شود؛ اینجا هیچ روزی نمی‌افتد). اجرا: <code>uv run python code/ch05_decompose.py</code> (اینجا MSTL از <code>statsmodels</code> است؛ در بخش بعد همین نام از <code>statsforecast</code> می‌آید). این دو فقط هم‌نام‌اند: <code>statsmodels.tsa.seasonal.MSTL</code> فقط <strong>تجزیه</strong> می‌کند (روند، فصل‌ها، باقی‌مانده) و پیش‌بینی نمی‌دهد. <code>statsforecast.models.MSTL</code> تجزیه را انجام می‌دهد <strong>و</strong> پیش‌بینی هم می‌سازد: هر فصل را با seasonal naive جلو می‌برد و روند را با <code>trend_forecaster</code> پیش‌بینی می‌کند.</p>
+<blockquote>
+<p><strong>یادآوری: انحراف معیار (std) در این فصل</strong></p>
+<p><strong>چیست؟</strong> std می‌گوید مقدارها معمولاً چقدر از میانگین خودشان فاصله دارند. std کوچک یعنی تقریباً ثابت، std بزرگ یعنی پرنوسان.</p>
+<p><strong>چرا اینجا؟</strong> می‌خواهیم بدانیم کدام جزء سری (روند، هفته، سال، باقی‌مانده) سهم بیشتری در نوسان دارد، تا فقط جزء مهم را مدل کنیم. دام: std روی <code>log(y)</code> به شکل «درصد» خوانده می‌شود، نه به شکل میکروگرم.</p>
+<p><strong>چطور؟</strong> کد <code>res.seasonal['seasonal_7'].std()</code> را برای هر جزء حساب می‌کند. برای الگوی هفتگی <code>0.094</code> و برای سالانه <code>0.244</code> درمی‌آید. چون <code>exp(0.094) = 1.099</code>، اثر روز هفته حدود 10 درصد بالا و پایین می‌رود. چون <code>exp(0.244) = 1.276</code>، اثر فصل سال حدود 28 درصد است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#variance-std">فصل 1، variance و std</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> کدام چرخه ارزش مدل‌کردن بیشتری دارد، هفتگی یا سالانه؟</p>
 </div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چرخه‌ی سالانه، چون std آن (0.244) بیشتر از هفتگی (0.094) است و اثرش روی غلظت بزرگ‌تر است.</p>
+</div>
+</details>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 05 - what is inside the series? Decomposition with statsmodels MSTL (weekly + yearly seasonality).
 
 We work on log(y): effects of weather and season are multiplicative (&quot;x1.4&quot;), and in logs they become additive.
@@ -764,6 +822,22 @@ median ratio to control by day offset (0 = 1 Farvardin; day 12 = 13 Farvardin)
 <div dir="rtl">
 <p>وزن‌ها از داده یاد گرفته می‌شوند. مثلاً برای پیش‌بینی فردا، وزن <code>x1</code> (غلظت امروز) احتمالاً بزرگ می‌شود و وزن «آیا امروز جمعه است؟» کوچک.</p>
 <p><strong>Ridge</strong> همان رگرسیون خطی است، با این تفاوت که وزن‌های بزرگ را جریمه می‌کند تا مدل زیادی به داده‌ی آموزش نچسبد، یعنی <a href="12-glossary.html#term-overfitting" class="term">overfitting</a> نکند (<a href="01-stats-ml-fundamentals.html#overfitting">توضیح</a>). در کد <code>Ridge(alpha=1.0)</code> یعنی قدرت جریمه 1 است (بزرگ‌تر یعنی وزن‌های کوچک‌تر؛ این <code>alpha</code> با <code>α</code> در ETS ربطی ندارد). <code>StandardScaler</code> ستون‌ها را هم‌مقیاس می‌کند تا جریمه به همه‌ی ستون‌ها منصفانه اعمال شود.</p>
+<blockquote>
+<p><strong>یادآوری: overfitting در این فصل</strong></p>
+<p><strong>چیست؟</strong> مدل overfit می‌شود وقتی نویز روزهای آموزش را حفظ کند. روی آن روزها عالی است و روی روزهای تازه بد. نقطه‌ی مقابل underfit است: مدل آن‌قدر ساده است که الگوی واقعی را هم نمی‌گیرد.</p>
+<p><strong>چرا اینجا؟</strong> PM2.5 روزانه نویز زیادی دارد: باقی‌مانده‌ی MSTL با std برابر 0.260 بزرگ‌ترین جزء سری است. بدون جریمه، وزن‌ها دنبال همین نویز می‌روند.</p>
+<p><strong>چطور؟</strong> <code>Ridge(alpha=1.0)</code> وزن‌های بزرگ را جریمه می‌کند. در مثال کوچک پایین، وزن از <code>2.00</code> (بدون جریمه) به <code>1.87</code> (با <code>alpha = 1</code>) می‌رسد. backtest هم مدل را فقط روی روزهای دیده‌نشده می‌سنجد.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#overfitting">فصل 1، overfitting و underfitting</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> در مثال کوچک، با <code>alpha = 14</code> وزن چقدر می‌شود و <code>alpha = 100</code> چه خطری دارد؟</p>
+</div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>وزن می‌شود <code>1.00</code>، یعنی نصف. با <code>alpha = 100</code> وزن <code>0.25</code> می‌شود و مدل تقریباً ورودی را نادیده می‌گیرد (underfit).</p>
+</div>
+</details>
+<div dir="rtl">
 <p>برای دیدن اثر جریمه، ساده‌ترین حالت را بگیر: یک ورودی <code>x = [1, 2, 3]</code>، هدف <code>y = [2, 4, 6]</code> و خط ساده‌ی <code>y = w * x</code> (فقط با یک شیب <code>w</code>، بدون عدد ثابت). فرمول وزن بهینه‌ی ridge در این حالت <code>w = (x·y) / (x·x + alpha)</code> است، با <code>x·y = 1×2 + 2×4 + 3×6 = 28</code> و <code>x·x = 1² + 2² + 3² = 14</code>. می‌بینی که <code>alpha</code> در مخرج است؛ پس هرچه بزرگ‌تر شود، وزن <code>w</code> را کوچک‌تر می‌کند:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">alpha = 0     -&gt;  w = 28 / 14        = 2.00     (plain linear regression: fits the data exactly)
@@ -1022,6 +1096,22 @@ windows: 120, shown: 71, hidden: 49 (of which warm-up: 4)
 <li><strong>conformal:</strong> ایده‌اش ساده است: به‌جای اینکه فرض کنیم خطاها شکل نرمال دارند، مستقیم خطاهای نسبی گذشته (<code>|log(y / forecast)|</code>) را مرتب می‌کنیم و می‌بینیم در گذشته 80٪ خطاها حداکثر چقدر بوده‌اند (مثلاً تا ±30٪)؛ بعد همان را برای بازه‌ی آینده می‌گذاریم. اگر نمونه‌های خطا <a href="12-glossary.html#term-exchangeability" class="term">جایگزین‌پذیر (exchangeable)</a> باشند (یعنی بدون وابستگی به ترتیب از یک وضعیت بیایند)، پوشش دست‌کم 80٪ تضمین می‌شود. در سری زمانی خطاهای پشت‌سرهم کاملاً بی‌ربط نیستند، پس این تضمین فقط تقریبی است و برای همین پوشش واقعی را اندازه می‌گیریم.</li>
 <li><strong>conformal_recent:</strong> همان conformal، ولی فقط با 12 پنجره‌ی اخیر (برای وقتی که اندازه‌ی خطا در طول زمان تغییر می‌کند).</li>
 </ol>
+<blockquote>
+<p><strong>یادآوری: percentile (صدک) در بازه‌ی پیش‌بینی</strong></p>
+<p><strong>چیست؟</strong> صدک 80 عددی است که 80 درصد مقدارها از آن کوچک‌ترند. اگر خطاها را از کوچک به بزرگ مرتب کنیم، صدک 80 تقریباً در ردیف <code>0.8</code> از کل است.</p>
+<p><strong>چرا اینجا؟</strong> بازه‌ی 80 درصدی باید 80 درصد مقدارهای واقعی را بپوشاند. صدک خطاهای گذشته دقیقاً می‌گوید بازه تا کجا باید پهن باشد. بدون آن مجبوریم فرض کنیم خطا نرمال است.</p>
+<p><strong>چطور؟</strong> با 84 خطای مرتب‌شده و سطح 0.8، کد ردیف <code>ceil(85 * 0.8) = 68</code> را برمی‌دارد و آن را <code>q</code> می‌نامد. بازه می‌شود <code>forecast * exp(-q)</code> تا <code>forecast * exp(q)</code>. با <code>q = 0.3</code> و پیش‌بینی 30، بازه <code>[22.2, 40.5]</code> است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#quantile">فصل 1، percentile و quantile</a></p>
+</blockquote>
+<p><strong>خودآزمایی:</strong> با <code>q = 0.3</code> و پیش‌بینی 20، بازه چیست؟</p>
+</div>
+<details dir="rtl">
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><code>20 * exp(-0.3) = 14.8</code> و <code>20 * exp(0.3) = 27.0</code>، پس بازه حدود <code>[14.8, 27.0]</code> است.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>وقتی تعداد خطاهای گذشته کم است، به‌جای صدکِ ساده از <code>n + 1</code> استفاده می‌کنیم و ردیف <code>ceil((n+1)·level)</code> را برمی‌داریم (<code>ceil</code> یعنی گرد کردن به بالا) تا بازه کمی محافظه‌کارانه‌تر شود و پوشش زیر 80٪ نیفتد. مثال با 84 خطا و سطح 0.8:</p>
 </div>
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">ceil(85 * 0.8) = 68

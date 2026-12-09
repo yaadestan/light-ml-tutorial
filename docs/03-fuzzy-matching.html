@@ -255,7 +255,7 @@ ratio(master, C)        = 100 * (1 - 1 / (18 + 17)) = 97.1    # one deletion
 ratio(master, D)        = 100 * (1 - 6 / (18 + 18)) = 83.3    # 3 replacements = 6 edits
 </code></pre>
 <div dir="rtl">
-<p>یعنی D با 83.3 هنوز «شبیه» master است. این عدد را فقط وقتی می‌شود معنی داد که threshold را از روی داده انتخاب کرده باشیم (بخش‌های بعدی). <strong>کاربرد واقعی:</strong> مقایسه‌ی سریع دو نام که ترتیب کلمه‌هایشان ثابت است. <strong>دام:</strong> ratio هم مثل edit distance به ترتیب کلمه‌ها حساس است (A فقط 72.2 می‌گیرد).</p>
+<p>یعنی D با 83.3 هنوز «شبیه» master است. این عدد را فقط وقتی می‌شود معنی داد که threshold را از روی داده انتخاب کرده باشیم (بخش‌های بعدی). threshold یعنی کم‌ترین امتیازی که برای «یکی دانستن» دو نام لازم است. مثال: اگر برای <code>ratio</code> آستانه را 75 بگذاریم، D با 83.3 اشتباهاً وصل می‌شود و A با 72.2 اشتباهاً رد می‌شود. یعنی هیچ آستانه‌ای در <code>ratio</code> این دو را درست جدا نمی‌کند. <strong>کاربرد واقعی:</strong> مقایسه‌ی سریع دو نام که ترتیب کلمه‌هایشان ثابت است. <strong>دام:</strong> ratio هم مثل edit distance به ترتیب کلمه‌ها حساس است (A فقط 72.2 می‌گیرد).</p>
 <h4 id="token-sort-و-token-set-تحمل-ترتیب-و-کلمهی-اضافه">token sort و token set: تحمل ترتیب و کلمه‌ی اضافه</h4>
 <p><strong>token sort</strong> اول هر نوشته را به کلمه‌ها (token) می‌شکند، کلمه‌ها را مرتب می‌کند، دوباره به هم می‌چسباند و روی نتیجه ratio می‌گیرد. در مثال ما:</p>
 </div>
@@ -523,7 +523,23 @@ recall    = 90 / 120 = 0.75
 F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
 </code></pre>
 <div dir="rtl">
-<p>توضیح بیشتر درباره‌ی این معیارها در <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1</a> آمده است.</p>
+<blockquote>
+<p><strong>یادآوری: precision و recall و F1 برای جفت‌ها در این فصل</strong></p>
+<p><strong>چیست؟</strong> هر جفت <code>(query, master)</code> که سیستم پیشنهاد می‌دهد یا درست است یا غلط. TP جفت پیشنهادی درست است. FP جفت پیشنهادی غلط است. FN جفت درستی است که سیستم پیشنهاد نداد. precision برابر <code>TP / (TP + FP)</code> و recall برابر <code>TP / (TP + FN)</code> است. F1 میانگین هماهنگ آن دو است و فقط وقتی بالاست که هر دو بالا باشند.</p>
+<p><strong>چرا اینجا؟</strong> اگر فقط «چند درصد درست بود» را بشماریم، سیستمی که هیچ جفتی پیشنهاد نمی‌دهد هم هرگز غلط نمی‌گوید. recall این کم‌کاری را نشان می‌دهد. برعکس، سیستمی که هر query را به نزدیک‌ترین اسم وصل کند recall بالا دارد و precision آن می‌ریزد.</p>
+<p><strong>چطور؟</strong> تابع <code>pair_metrics(predicted, truth)</code> مجموعه‌ی جفت‌های پیشنهادی را با truth مقایسه می‌کند. در بخش 4، بهترین روش (<code>token_sort_ratio</code> روی متن normalize‌شده) روی test precision برابر 0.958 و recall برابر 0.950 گرفت. چون 2000 جفت درست داریم، recall یعنی حدود 1900 جفت پیدا شده (<code>0.950 * 2000</code>). F1 برابر <code>2 * 0.958 * 0.950 / (0.958 + 0.950) = 0.954</code> می‌شود.</p>
+<p><strong>دام:</strong> precision بالا به‌تنهایی کافی است. نه، سیستمی که فقط یک جفت بدیهی را پیشنهاد دهد precision برابر 1 دارد ولی تقریباً هیچ جفتی را پیدا نکرده.</p>
+<p><strong>خودآزمایی:</strong> اگر سیستمی فقط یک جفت پیشنهاد دهد و آن درست باشد، precision چند است و recall تقریباً چند (با 2000 جفت درست)؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision و recall</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>precision برابر <code>1 / 1 = 1</code> است، ولی recall برابر <code>1 / 2000 = 0.0005</code> است. F1 حدود 0.001 می‌شود و نشان می‌دهد سیستم بی‌فایده است.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>آزمایش را این‌طور می‌سازیم:</p>
 <ol>
 <li>از پیکره‌ی Arman همه‌ی نام‌ها (شخص، سازمان، مکان و ...) را بیرون می‌کشیم و تکراری‌ها را بعد از normalization یکی می‌کنیم. اگر دو نام فقط در «ي» و «ی» فرق داشته باشند، هر دو یک <strong><a href="12-glossary.html#term-entity" class="term">entity</a></strong> (یک موجودیت واحد در دنیای واقعی) هستند؛ این کار truth را دقیق نگه می‌دارد.</li>
@@ -542,6 +558,25 @@ F1        = 2 * 0.9 * 0.75 / (0.9 + 0.75) = 0.82
 <li>غلط تایپی (حذف یا جابه‌جایی یک حرف)</li>
 </ul>
 <p><strong>نکته‌ی صداقت:</strong> این نویز را ما ساخته‌ایم و ترکیب آن (مثلاً 25 درصد جابه‌جایی کلمه‌ها) روی رتبه‌ی روش‌ها اثر می‌گذارد. پس نتیجه را «برای این ترکیب نویز» بخوان، نه قانون کلی. برای همین بعداً با داده‌ی واقعی Abt-Buy هم مقایسه می‌کنیم.</p>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: dev، test و نشت داده در این فصل</strong></p>
+<p><strong>چیست؟</strong> dev بخشی از داده است که برای انتخاب تنظیم‌ها (مثل threshold) کنار می‌گذاریم. test بخشی است که فقط برای گزارش نهایی به کار می‌رود. نشت داده یعنی اطلاعات test از راهی به مرحله‌ی انتخاب برسد. در این فصل مدل آموزشی نداریم، پس train نداریم؛ فقط dev و test.</p>
+<p><strong>چرا اینجا؟</strong> یک entity ممکن است چند املا داشته باشد. اگر املاهایش بین dev و test تقسیم شوند، نتیجه‌ی test گول‌زننده می‌شود، چون سیستم شکلی از همان entity را در تنظیم دیده است.</p>
+<p><strong>چطور؟</strong> <code>build_benchmark</code> اول entityها را به دو نیمه تقسیم می‌کند و بعد برای هر نیمه query می‌سازد. هر نیمه 1000 اسم master و 2200 query و 2000 جفت درست دارد. مثال: «شرکت کاوه» با غلط تایپی اول فقط در dev می‌آید و با غلط تایپی دوم هم باز فقط در dev، نه test.</p>
+<p><strong>دام:</strong> تقسیم تصادفی جفت‌ها کافی است. نه، چون دو جفت از یک entity ممکن است در دو نیمه بیفتند.</p>
+<p><strong>خودآزمایی:</strong> چرا threshold را روی dev انتخاب می‌کنیم و F1 نهایی را روی test گزارش می‌دهیم؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#train-val-test">فصل 1، train/validation/test</a> و <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>اگر threshold را با test انتخاب کنیم، عدد test دیگر برآورد بی‌طرفانه نیست و بهتر از واقع دیده می‌شود. dev برای انتخاب است و test عدد صادقانه‌ی نهایی را می‌دهد.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>فایل مشترک فصل شامل کد ساختن <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> و چند تابع کمکی است. لازم نیست همین حالا همه‌ی جزئیاتش را بفهمی. کافی است بدانی اسکریپت‌های بعدی از آن import می‌کنند. دو تابع را بشناس:</p>
 <ul>
 <li><code>pair_metrics</code> را حتماً بخوان. مجموعه‌ی جفت‌های پیش‌بینی‌شده و جفت‌های درست را می‌گیرد. <code>tp</code> (جفت‌های درستِ پیدا‌شده) را با اشتراک دو مجموعه می‌شمارد و precision، recall و F1 را برمی‌گرداند.</li>
@@ -738,6 +773,25 @@ _CODE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">
 <p><img src="figures/ch03_pipeline.svg" alt="مسیر وصل کردن اسم‌ها و خطر زنجیره در خوشه‌بندی" loading="lazy"></p>
 <div dir="rtl">
 <p>شش scorer را با دو حالت مقایسه می‌کنیم: روی متن خام و روی متن normalize‌شده. دو شاخص بیشتر هم می‌گیریم: recall به تفکیک نوع نویز (کدام آسیب سخت‌تر است) و تعداد query ناشناخته‌ای که اشتباهاً وصل شد.</p>
+</div>
+<div dir="rtl">
+<blockquote>
+<p><strong>یادآوری: threshold و «ناشناخته» در این فصل</strong></p>
+<p><strong>چیست؟</strong> برای هر query بهترین master را پیدا می‌کنیم. threshold کم‌ترین امتیازی است که برای وصل‌کردن لازم است. زیر آن، query «ناشناخته» می‌ماند.</p>
+<p><strong>چرا اینجا؟</strong> در benchmark، 200 query از 2200 تا اصلاً در فهرست نیستند. بدون threshold، هر کدام به نزدیک‌ترین اسم وصل می‌شود و خطای FP می‌سازد.</p>
+<p><strong>چطور؟</strong> <code>predicted_pairs(sim, threshold)</code> فقط جفت‌هایی را نگه می‌دارد که <code>score &gt;= threshold</code>. برای هر scorer، threshold روی dev با بیشترین F1 انتخاب می‌شود: برای <code>token_sort_ratio</code> روی متن normalize‌شده برابر 71 با dev-F1 برابر 0.962. با همین عدد روی test، 46 از 200 query ناشناخته (23 درصد) اشتباهاً وصل شد. بالا بردن threshold این عدد را کم می‌کند، ولی recall را هم پایین می‌آورد.</p>
+<p><strong>دام:</strong> thresholdهای دو scorer را می‌شود با هم مقایسه کرد. نه، 71 برای <code>token_sort_ratio</code> و 17 برای cosine روی TF-IDF هرکدام فقط در مقیاس خودشان معنی دارند.</p>
+<p><strong>خودآزمایی:</strong> با افزایش threshold، precision و recall معمولاً چه می‌شوند؟</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold</a> و <a href="02-text-classification.html#threshold-abstain">فصل 2، threshold و abstain</a></p>
+</blockquote>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>precision معمولاً بالا می‌رود، چون فقط جفت‌های مطمئن می‌مانند. recall معمولاً پایین می‌آید، چون بعضی جفت‌های درست امتیاز کمتری دارند و کنار گذاشته می‌شوند.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>چند نکته برای خواندن کد:</p>
 <ul>
 <li><code>process.cdist(q, m, scorer=...)</code> جدولی (ماتریس) می‌سازد با یک سطر برای هر query و یک ستون برای هر اسم master. هر خانه امتیاز آن جفت است. <code>workers=-1</code> یعنی از همه‌ی هسته‌های پردازنده استفاده کن.</li>
@@ -1062,7 +1116,7 @@ clusters from &#x27;token_sort&#x27; (average linkage, threshold 0.75); three cl
 <pre class="code" dir="ltr"><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs">1081 * 1092 = 1,180,452   (about 1.2 million)
 </code></pre>
 <div dir="rtl">
-<p><code>process.cdist</code> این ماتریس را سریع و موازی (با <code>workers=-1</code>) می‌سازد. ردیف‌های Abt را به دو نیمه‌ی dev و test تقسیم می‌کنیم و threshold را روی dev انتخاب می‌کنیم.</p>
+<p><code>process.cdist</code> این ماتریس را سریع و موازی (با <code>workers=-1</code>) می‌سازد. ردیف‌های Abt را به دو نیمه‌ی dev و test تقسیم می‌کنیم و threshold را روی dev انتخاب می‌کنیم (همان منطق بخش 3 و 4: dev برای انتخاب، test برای گزارش).</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 03 / part D: match every Abt product to its best Buy product, compare scorers.&quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> time

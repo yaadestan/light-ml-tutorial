@@ -197,6 +197,20 @@ node code/ch10_score.ts
 <div dir="rtl">
 <p>(در خط دوم، <code>\u200c</code> همان نیم‌فاصله‌ی ورودی است که در <code>repr</code> پایتون این‌طور نمایش داده می‌شود. خط چهارم فهرست ویژگی‌های همان نظر «عالی بود» است: <code>c:</code> یعنی تکه‌ی کاراکتری و <code>w:</code> یعنی کلمه یا جفت‌کلمه.)</p>
 <blockquote>
+<p><strong>یادآوری: نرمال‌سازی متن در این فصل</strong></p>
+<p><strong>چیست؟</strong> نرمال‌سازی یعنی نوشته‌های هم‌معنا را به یک شکل یکسان تبدیل کنیم. مثال: «می‌خوام» با نیم‌فاصله و «می خوام» با فاصله دو رشته‌ی متفاوت‌اند، ولی برای یک آدم یک کلمه‌اند.</p>
+<p><strong>چرا اینجا؟</strong> مدل رشته‌ها را با هم مقایسه می‌کند و نه معنا را. اگر یک کلمه چند املا داشته باشد، مدل آن‌ها را چند ویژگی جدا می‌بیند و داده‌ی هر ویژگی کم‌تر می‌شود. این همان مشکلی است که در متن نظرهای کاربران فارسی زیاد دیده می‌شود.</p>
+<p><strong>چطور؟</strong> تابع <code>normalize</code> در <code>code/ch10_text.py</code> هر نظر را قبل از ساخت ویژگی‌ها پاک می‌کند. روی دو املای بالا، هر دو به «می خوام» تبدیل می‌شوند، یعنی دو شکل به یک شکل می‌رسند. همین‌طور «كيفيت» با ی و ک عربی به «کیفیت» می‌رسد. دام رایج: نرمال‌سازی همیشه دقت را بالا نمی‌برد. در تمرین 3 دقت val بدون normalize برابر 0.740 بود و با normalize برابر 0.738، یعنی تفاوتی که در حد نویز است. دلیل نگه‌داشتن آن پایداری است، نه سود قابل اندازه‌گیری.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#zwnj">فصل 1، فارسی، ZWNJ و نرمال‌سازی</a></p>
+<p><strong>خودت را بسنج:</strong> اگر کاربری «عالي» را با ی عربی بنویسد، بعد از <code>normalize</code> چه می‌شود؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>به «عالی» با ی فارسی تبدیل می‌شود، پس با نوشته‌ی عادی «عالی» یک ویژگی مشترک پیدا می‌کند.</p>
+</div>
+</details>
+<blockquote>
 <p><strong>تصمیم طراحی:</strong> کاراکترهای مجاز را با محدوده‌ی صریح کد یونیکد تعریف کردیم (و نه <code>\w</code>)، چون رفتار <code>\w</code> در پایتون و جاوااسکریپت ممکن است فرق کند. وقتی دو زبان باید <em>دقیقاً</em> یک نتیجه بدهند، قاعده را صریح بنویس. نرمال‌سازی NFKC (استاندارد یونیکد برای یکی‌کردن شکل‌های هم‌معنای نویسه‌ها) و املای دقیق‌تر (مثلاً «ة»، «أ») را عمداً ساده گرفته‌ایم؛ برای محصول واقعی بررسی‌شان کن.</p>
 </blockquote>
 </div>
@@ -210,6 +224,20 @@ node code/ch10_score.ts
 <li><strong><a href="12-glossary.html#term-char-ngram" class="term">char n-gram</a></strong> با طول 2 تا 4 داخل مرز هر کلمه (با فاصله‌ی padding دو طرف)، مثلاً «عالی» → <code class="fa">&quot; ع&quot;</code>, <code class="fa">&quot;عا&quot;</code>, <code class="fa">&quot;ال&quot;</code>, <code class="fa">&quot;لی&quot;</code>, <code class="fa">&quot;ی &quot;</code>, ... این‌ها غلط املایی و ریشه‌ی کلمه (مثل «خوب‌تر» ≈ «خوب») را تحمل می‌کنند.</li>
 <li><strong>کلمه‌ی منفرد و جفت‌کلمه</strong> (word unigram و bigram) برای عبارت‌هایی مثل «اصلاً خوب نبود».</li>
 </ul>
+<blockquote>
+<p><strong>یادآوری: n-gram در این فصل</strong></p>
+<p><strong>چیست؟</strong> n-gram تکه‌ی n نویسه‌ای (یا n کلمه‌ای) پشت‌سرهم از متن است. مثال: کلمه‌ی «بود» با یک فاصله در هر طرف (« بود ») چهار تکه‌ی 2 نویسه‌ای دارد: « ب»، «بو»، «ود» و «د ».</p>
+<p><strong>چرا اینجا؟</strong> مدل خطی عدد می‌خواهد و نظر ما رشته است. تکه‌ها به ما ویژگی‌هایی می‌دهند که هم کلمه‌های کامل را نگه می‌دارند و هم در برابر غلط املایی کمی مقاوم‌اند. اگر فقط کلمه‌ی کامل بگیریم، «عالیه» و «عالی» دو چیز بی‌ربط می‌شوند.</p>
+<p><strong>چطور؟</strong> طول 2 تا 4 نویسه داخل مرز هر کلمه (ویژگی‌های <code>c:</code>) و کلمه‌ی تکی و جفت‌کلمه (ویژگی‌های <code>w:</code>). برای «عالی بود» شمارش این است: «عالی» دارای 5 تکه‌ی 2 نویسه‌ای، 4 تکه‌ی 3 نویسه‌ای و 3 تکه‌ی 4 نویسه‌ای است، یعنی 12 تکه. «بود» می‌شود 4 و 3 و 2، یعنی 9 تکه. کلمه‌ها «عالی»، «بود» و «عالی بود» هم 3 ویژگی <code>w:</code> می‌دهند. جمع: 12 به‌علاوه‌ی 9 به‌علاوه‌ی 3، یعنی 24 ویژگی (همین 24 مورد در خروجی <code>ch10_normalize_demo.py</code> دیده می‌شود). دام رایج: n-gram بیشتر یعنی ویژگی بیشتر و بیشتر ویژگی‌ها کم‌تکرارند؛ برای همین بعد از آن از hashing استفاده می‌کنیم.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#ngram">فصل 1، n-gram</a></p>
+<p><strong>خودت را بسنج:</strong> از « بود » (با دو فاصله) چند تکه‌ی 4 نویسه‌ای می‌سازیم؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>دو تکه: « بود» و «بود ». رشته 5 نویسه دارد و تعداد تکه‌های 4 نویسه‌ای برابر 5 منهای 4 به‌علاوه‌ی 1 است، یعنی 2.</p>
+</div>
+</details>
 <p>به‌جای ساختن فرهنگ لغت (<a href="12-glossary.html#term-vocabulary" class="term">vocabulary</a>)، هر n-gram را با یک تابع hash به یکی از <strong>65536</strong> <a href="12-glossary.html#term-bucket" class="term">سطل</a> (<code>2**16</code>) می‌فرستیم. تابع hash هر متن را به یک عدد ثابت تبدیل می‌کند. به این کار <a href="12-glossary.html#term-hashing-trick" class="term">hashing trick</a> می‌گویند. مزیت: فرهنگ لغتی برای ذخیره نداریم و کلمه‌ی جدید هم مشکلی ایجاد نمی‌کند.</p>
 <p>هزینه: دو n-gram ممکن است در یک سطل بیفتند (<strong><a href="12-glossary.html#term-collision" class="term">collision</a></strong>). با اندازه‌ی کافی سطل‌ها این بی‌ضرر است (تمرین 2 همین را اندازه می‌گیرد).</p>
 <p>از <strong>signed hashing</strong> هم استفاده می‌کنیم: علامت (<code>±1</code>) از مثبت یا منفی بودن همان عدد hash می‌آید. چرا بهتر از <code>+1</code> ساده است؟ چون اگر همه‌ی ویژگی‌ها همیشه <code>+1</code> اضافه کنند، هر برخورد باعث می‌شود مقدار آن سطل الکی بزرگ‌تر شود (سوگیری به سمت بالا)؛ اما با علامت <code>±1</code>، برخوردها در کل داده یکدیگر را خنثی می‌کنند و میانگین خطا صفر می‌ماند. در آخر هر بردار را بر طولش (نرم L2) تقسیم می‌کنیم تا طول نظر روی مقیاس اثر نگذارد.</p>
@@ -350,6 +378,20 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 <p><strong>یک کشف مهم:</strong> از 175 نظر neutral در فایل test خام، پس از حذف نشت فقط <strong>1</strong> نظر ماند. یعنی تقریباً کل کلاس neutral در test تکرار train بود. نتیجه: روی <a href="12-glossary.html#term-benchmark" class="term">benchmark</a> تمیز نمی‌توانیم neutral را ارزیابی کنیم (و باید در گزارش بنویسیم). اگر نشت را کنترل نکرده بودی، <a href="12-glossary.html#term-recall" class="term">recall</a> روی neutral را «عالی» می‌دیدی، و آن عدد قطعاً گمراه‌کننده بود.</p>
 </li>
 </ol>
+<blockquote>
+<p><strong>یادآوری: نشت داده و split در این فصل</strong></p>
+<p><strong>چیست؟</strong> نشت یعنی جواب امتحان در داده‌ی آموزش باشد. مثال: نظر «عالی بود» هم در train هست و هم در test. مدل فقط آن را به یاد می‌آورد. split یعنی داده را به سه بخش تقسیم کنیم: fit برای آموزش، val برای انتخاب تنظیم‌ها و test برای گزارش نهایی.</p>
+<p><strong>چرا اینجا؟</strong> چون این مجموعه‌داده زمان ندارد، نمی‌شود train را «قدیمی‌ها» و test را «جدیدها» گرفت. پس باید خودمان مطمئن شویم test واقعاً چیز تازه است. بدون این کنترل، دقت test بزرگ‌تر از واقعیت می‌شود و کلاس neutral «عالی» دیده می‌شود.</p>
+<p><strong>چطور؟</strong> قدم 1: از 28602 نظر train بعد از حذف نظرهای خالی 28570 ماند و بعد از حذف 393 تکراری 28177. قدم 2: val را با hash متن می‌سازیم (یک پنجم): fit برابر 22576 و val برابر 5601. قدم 3: از 2314 نظر test تعداد 654 نظر عیناً در train بود و حذف شد، پس 1660 نظر می‌ماند. قدم 4: از 175 نظر neutral در test خام فقط 1 ماند. دام رایج: ظاهر یک مجموعه‌داده‌ی بزرگ و آماده کافی نیست؛ نشت را خودت اندازه بگیر.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#leakage">فصل 1، data leakage</a> و <a href="01-stats-ml-fundamentals.html#train-val-test">train / validation / test</a></p>
+<p><strong>خودت را بسنج:</strong> اگر 654 نظر تکراری را در test نگه می‌داشتیم، دقت test معمولاً بالاتر می‌رفت یا پایین‌تر؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>بالاتر. مدل آن نظرها را در آموزش دیده بود و فقط حفظشان کرده بود، پس عدد از کیفیت واقعی روی نظرهای تازه بهتر نشان داده می‌شد.</p>
+</div>
+</details>
 </div>
 <p><a id="sec-7"></a></p>
 <div dir="rtl">
@@ -357,7 +399,7 @@ NOT_WORD = re.<span class="hljs-built_in">compile</span>(<span class="hljs-strin
 </div>
 <div dir="rtl">
 <ul>
-<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>.
+<li><strong>مدل:</strong> <code>LogisticRegression</code> چندکلاسه (<a href="12-glossary.html#term-softmax" class="term">softmax</a>). softmax چند امتیاز را به احتمال‌هایی تبدیل می‌کند که جمعشان 1 است؛ در <a href="01-stats-ml-fundamentals.html#sigmoid">فصل 1</a> دیدیم نمره‌های <code>[2, 1, 0]</code> می‌شوند حدود <code>[0.67, 0.24, 0.09]</code>. softmax حالت چندکلاسه‌ی sigmoid است: sigmoid یک امتیاز را به احتمال بین 0 و 1 می‌برد و softmax چند امتیاز را هم‌زمان. ما به احتمال نیاز داریم چون <code>tau</code> و calibration روی احتمال تعریف می‌شوند، نه روی امتیاز خام.
 <ul>
 <li><code>C</code> سخت‌گیری مدل در برابر وزن‌های بزرگ است، یعنی <a href="12-glossary.html#term-regularization" class="term">regularization</a>. <code>C</code> کوچک‌تر سخت‌گیرتر است.</li>
 <li><code>C</code> را از میان 1، 3، 10 و 30 با <strong><a href="12-glossary.html#term-log-loss" class="term">log-loss</a> روی val</strong> انتخاب می‌کنیم.</li>
@@ -407,6 +449,20 @@ tau    accepted   coverage   accuracy on accepted
 <p><img src="figures/ch10_abstain_tau.png" alt="پوشش و دقت روی نظرهای پذیرفته‌شده بر حسب tau برای ده نظر نمونه، با خط هدف 0.85 و tau برابر 0.60 به‌عنوان کمترین آستانه‌ی قابل قبول" loading="lazy"></p>
 <div dir="rtl">
 <p><code>tau = 0.60</code> کمترین آستانه‌ای است که دقت پذیرفته‌شده را به 0.85 می‌رساند. تا اینجا 70٪ نظرها خودکار تصمیم گرفته می‌شوند و 30٪ به انسان می‌روند. دقت بر حسب <code>tau</code> لزوماً یکنوا نیست (در 0.65 پایین و در 0.60 دوباره بالا رفت)، و با ده نمونه این نویز بزرگ است؛ برای همین در پروژه از 2800 نظر val B استفاده شد و <code>tau = 0.61</code> با پوشش 0.70 درآمد. اگر هدف را به 0.95 ببری، <code>tau</code> بالا می‌رود (اینجا 0.70) و بیشتر نظرها (50٪) به انسان می‌رسند: هزینه‌ی انسانی را با دقت معاوضه می‌کنی.</p>
+<blockquote>
+<p><strong>یادآوری: آستانه، accuracy و coverage در این فصل</strong></p>
+<p><strong>چیست؟</strong> threshold (آستانه) عددی است که با آن تصمیم می‌گیریم. اینجا <code>tau</code> کمترین confidence است که یک جواب خودکار را می‌پذیرد. accuracy یعنی از پیش‌بینی‌ها چند درصد درست بود. coverage یعنی چند درصد نظرها را خودکار جواب دادیم. مثال: از 10 نظر، 7 تا را پذیرفتیم و 6 تا درست بود. coverage برابر 0.70 و accuracy روی پذیرفته‌شده‌ها 6 تقسیم بر 7 است، یعنی 0.857.</p>
+<p><strong>چرا اینجا؟</strong> اگر مدل هر نظر را جواب بدهد، نظرهای مبهم هم جواب می‌گیرند و خطای زیادی می‌سازند. با <code>tau</code> نظرهای مبهم را به انسان می‌دهیم. بدون <code>tau</code> دقت کل فقط 0.805 است.</p>
+<p><strong>چطور؟</strong> روی val B، کمترین confidence را می‌گیریم که accuracy روی پذیرفته‌شده‌ها حداقل 0.85 شود. نتیجه <code>tau = 0.61</code> با coverage برابر 0.70 و accuracy برابر 0.853 بود. روی test منجمد همین <code>tau</code> به coverage برابر 0.773 و accuracy برابر 0.888 رسید. دام رایج: بالا بردن <code>tau</code> accuracy را بهتر می‌کند ولی کار انسان را بیشتر می‌کند. هدف 0.85 یک تصمیم محصولی است.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#roc-pr">فصل 1، threshold</a> و <a href="01-stats-ml-fundamentals.html#accuracy">accuracy</a></p>
+<p><strong>خودت را بسنج:</strong> اگر <code>tau</code> را بالاتر ببریم، coverage چه می‌شود؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>کمتر می‌شود. فقط نظرهایی می‌مانند که مدل از آن‌ها مطمئن‌تر است و بقیه به <code>human_review</code> می‌روند.</p>
+</div>
+</details>
 </div>
 <p><img src="figures/ch10_router.svg" alt="مسیر یک نظر از نرمال‌سازی و مدل و calibration تا abstain و مقصد نهایی" loading="lazy"></p>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Chapter 10 capstone: a review router for Persian text (negative / positive / neutral).
@@ -669,6 +725,20 @@ golden samples: 208
 </ul>
 </li>
 </ul>
+<blockquote>
+<p><strong>یادآوری: precision و recall در این فصل</strong></p>
+<p><strong>چیست؟</strong> precision یعنی از نظرهایی که یک روش «منفی» خوانده، چند درصد واقعاً منفی بود. recall یعنی از نظرهای واقعاً منفی، چند درصد را گرفتیم. مثال: اگر 100 نظر منفی داشته باشیم و 80 تا را بگیریم، recall برابر 0.80 است.</p>
+<p><strong>چرا اینجا؟</strong> باید بین قانون دست‌نویس و مدل تصمیم بگیریم و هر دو نظرشان با هم فرق دارد. قضاوت با سلیقه خطرناک است. precision نشان می‌دهد وقتی روش حرف می‌زند چقدر می‌شود به آن اعتماد کرد.</p>
+<p><strong>چطور؟</strong> روی val در 45 مورد اختلاف، precision قانون 0.378 و precision مدل 0.444 بود. پس مدل می‌ماند. روی test، recall منفی 0.841 است: از 799 نظر منفی حدود 672 تا گرفته شد (672 تقسیم بر 799 می‌شود 0.841). recall مثبت 0.772 است. دام رایج: precision و recall دو سؤال جدا هستند؛ یکی را بدون دیگری گزارش نکن.</p>
+<p>برای جزئیات بیشتر: <a href="01-stats-ml-fundamentals.html#precision-recall">فصل 1، precision، recall و F1</a></p>
+<p><strong>خودت را بسنج:</strong> قانونی که فقط وقتی کلمه‌ی «افتضاح» دیده شود «منفی» می‌گوید، معمولاً precision بالا و recall پایین دارد یا برعکس؟</p>
+</blockquote>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>معمولاً precision بالا و recall پایین. وقتی این کلمه هست احتمالاً درست می‌گوید، ولی بسیاری از نظرهای منفی آن را ندارند و از دست می‌روند.</p>
+</div>
+</details>
 <blockquote>
 <p><strong>محدودیت شناخته‌شده:</strong> بیشینه‌ی تفاوت احتمال بین مدل کامل و مدل هرس‌شده روی test برابر <strong>0.0872</strong> بود. دقت تغییر نکرد، ولی <code>tau</code> روی احتمال‌های مدل <em>کامل</em> انتخاب شد و روی مدل pruned اعمال می‌شود. روش درست‌تر: اول prune کن، بعد calibrate و <code>tau</code> را روی همان مدل pruned انتخاب کن. (یک تمرین بزرگ‌تر برای تو.)</p>
 </blockquote>

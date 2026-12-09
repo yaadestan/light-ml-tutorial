@@ -181,6 +181,21 @@
 <li><a href="../12-glossary.html#term-threshold" class="term">threshold</a> را با کمترین هزینه روی <a href="../12-glossary.html#term-train-val-test" class="term">validation</a> انتخاب می‌کند.</li>
 <li>وزن‌ها را هرس و کوانتیزه می‌کند.</li>
 </ul>
+<blockquote>
+<p><strong>یادآوری: sigmoid و امتیاز مدل در این فصل</strong></p>
+<p><strong>چیست؟</strong> مدل خطی ابتدا یک «امتیاز» می‌سازد: جمع وزن‌های ویژگی‌های حاضر به‌علاوه‌ی intercept. امتیاز هر عددی می‌تواند باشد. sigmoid آن را به احتمالی بین 0 و 1 می‌برد: <code>1 / (1 + exp(-z))</code>. امتیاز 0 می‌شود 0.5. امتیاز مثبت بزرگ نزدیک 1 می‌شود و امتیاز منفی بزرگ نزدیک 0.</p>
+<p><strong>یک مثال کوچک.</strong> نظری امتیاز 0 می‌گیرد. sigmoid می‌دهد 0.5. نظر دیگری امتیاز منفی 4 می‌گیرد و sigmoid حدود 0.02 می‌دهد.</p>
+<p><strong>چرا اینجا؟</strong> سرویس TypeScript باید دقیقاً همین تبدیل را انجام دهد، وگرنه احتمال‌ها با Python فرق می‌کنند و تست parity رد می‌شود. همچنین هرس و کوانتیزه کردن وزن‌ها امتیاز را کمی عوض می‌کند و باید بدانیم این تغییر چطور به احتمال می‌رسد.</p>
+<p><strong>چطور؟</strong> در کد <code>Xm @ W + bias</code> امتیاز را می‌سازد و <code>1 / (1 + np.exp(-z))</code> همان sigmoid است. threshold ما 0.14 است. با معکوس sigmoid، این معادل امتیازی حدود منفی 1.8 است (<code>ln(0.14 / 0.86)</code>). یعنی هر نظری که امتیازش از حدود منفی 1.8 بالاتر باشد، به پشتیبانی می‌رود. چون sigmoid صعودی است، مقایسه‌ی امتیاز با منفی 1.8 و مقایسه‌ی احتمال با 0.14 نتیجه‌ی یکسان می‌دهند. بعد از هرس و int8، بیشترین فاصله‌ی احتمال یک نظر با مدل کامل 0.114 شد. دام: خروجی را «احتمال کاملاً درست» ندان. در همین فصل گفتیم <code>p</code> یک امتیاز مرتب‌شده است.</p>
+<p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#sigmoid">فصل 1، sigmoid و log-odds</a></p>
+<p><strong>خودآزمایی:</strong> اگر امتیاز یک نظر 0 باشد، با threshold برابر 0.14 نظر به پشتیبانی می‌رود یا نه؟</p>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>می‌رود. sigmoid در امتیاز 0 برابر 0.5 است و 0.5 از 0.14 بزرگ‌تر است.</p>
+</div>
+</details>
+</blockquote>
 <p><strong>هر مرحله‌ی کوچک‌سازی را با هزینه‌ی واقعی روی validation می‌سنجیم.</strong> بزرگ‌ترین هرسی را می‌پذیریم که هزینه را بیش از 0.5٪ بالا نبرد.</p>
 </div>
 <pre class="code" dir="ltr"><span class="lang">python</span><button class="copy" type="button" aria-label="کپی کد">کپی</button><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;Project chapter 6: make the model small and export it for the TypeScript service.
@@ -371,6 +386,21 @@ single-comment latency in Python: scikit-learn 1.15 ms | JSON scorer 0.80 ms (th
 <aside class="ad" aria-label="معرفی دوره‌ی یادستان"><div class="ad-body"><span class="ad-kicker">خودآموز یادستان · 51 درس · 13 درس رایگان</span><p class="ad-title">آوند — داده: SQL، مدل‌سازی و تحلیل برای تصمیم</p><p class="ad-pitch">از یک فایل CSV تا پایگاه داده‌ای که سؤال‌های واقعی را جواب می‌دهد.</p><div class="ad-actions"><a class="ad-cta" href="https://yaadestan.com/courses/avand" target="_blank" rel="noopener">دیدن دوره</a><a class="ad-free" href="https://yaadestan.com/courses/avand/lessons/t1/s01-why-sql" target="_blank" rel="noopener">درس رایگان: چرا SQL، وقتی pandas را بلدی</a></div></div></aside><h2 id="قدم-دوم-کد-typescript">قدم دوم: کد TypeScript</h2>
 <p>برای اجرای این بخش Node نسخه‌ی 24 یا بالاتر لازم است (<a href="../00-setup.html">فصل 0</a>). با <code>node --version</code> در ترمینال چک کن؛ باید <code>v24</code> یا بالاتر چاپ شود.</p>
 <p>سه فایل داریم: <code>router.ts</code> (هسته‌ی امتیازدهی)، <code>server.ts</code> (سرویس <a href="../12-glossary.html#term-http" class="term">HTTP</a>) و <code>router.test.ts</code> (تست‌ها).</p>
+<blockquote>
+<p><strong>یادآوری: نرمال‌سازی و n-gram در این فصل</strong></p>
+<p><strong>چیست؟</strong> نرمال‌سازی یعنی چند شکل نوشتن را به یک شکل برسانیم (مثلاً ي عربی به ی فارسی، نیم‌فاصله به فاصله، رقم فارسی به لاتین). n-gram تکه‌ی پشت‌سرهم از متن است، مثلاً هر 2 تا 4 نویسه‌ی داخل کلمه، و هر کلمه‌ی تنها و هر جفت کلمه. هر n-gram با hash به یک ستون می‌رود.</p>
+<p><strong>یک مثال کوچک.</strong> کلمه‌ی «می‌شود» با نیم‌فاصله یک رشته است. بعد از نرمال‌سازی دو کلمه‌ی «می» و «شود» می‌شود. n-gram‌هایشان فرق می‌کند، پس اگر یکی از دو طرف این مرحله را انجام ندهد، ستون‌ها فرق می‌کنند.</p>
+<p><strong>چرا اینجا؟</strong> مدل در Python از n-gram‌های متن نرمال‌شده یاد گرفته است. اگر TypeScript حتی یک نویسه را متفاوت نرمال کند، n-gram‌ها عوض می‌شوند، در ستون دیگری می‌افتند و وزن دیگری می‌گیرند. جواب‌ها آرام آرام از Python دور می‌شوند و کسی متوجه نمی‌شود.</p>
+<p><strong>چطور؟</strong> <code>router.ts</code> همان سه مرحله را تکرار می‌کند: <code>normalize</code>، کاهش حرف‌های تکراری و برش به 400 نویسه، و بعد n-gram و hash. یکی از تست‌ها همین را می‌سنجد: ورودی با ي عربی، رقم‌های فارسی و نیم‌فاصله باید به «کیفیت 123 می شود» تبدیل شود. golden test هم 315 نمونه و 9 بردار hash دارد تا هر تفاوتی را فوراً نشان دهد. توجه: ترتیب مهم است. اگر اول برش بدهیم و بعد نرمال کنیم، متن کوتاه‌شده با Python فرق می‌کند.</p>
+<p>برای جزئیات بیشتر: <a href="../01-stats-ml-fundamentals.html#zwnj">فصل 1، ZWNJ و نرمال‌سازی</a> و <a href="../01-stats-ml-fundamentals.html#ngram">n-gram</a></p>
+<p><strong>خودآزمایی:</strong> چرا نباید نرمال‌سازی را فقط در Python نگه داریم و در سرویس نادیده بگیریم؟</p>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p>چون مدل روی متن نرمال‌شده آموزش دیده است. بدون نرمال‌سازی، سرویس ورودی‌ای می‌دهد که مدل هرگز ندیده و احتمال‌ها اشتباه می‌شوند.</p>
+</div>
+</details>
+</blockquote>
 <p><code>router.ts</code> شش چیز را دقیقاً مثل Python انجام می‌دهد:</p>
 <ul>
 <li>نرمال‌سازی</li>

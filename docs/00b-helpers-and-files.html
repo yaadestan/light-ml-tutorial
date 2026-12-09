@@ -71,7 +71,7 @@
 <h1 id="فصل-0b-راهنمای-کامل-توابع-کمکی-و-فایلهای-مشترک-پروژه">فصل 0b: راهنمای کامل توابع کمکی و فایل‌های مشترک پروژه</h1>
 <blockquote>
 <p><strong>هدف این فصل:</strong> قبل از اینکه وسط فصل‌ها به دستورهایی مثل <code>import common</code>، <code>from ch02_common import normalize_fa</code> یا <code>import plib</code> برسی و بپرسی «این فایل از کجا آمد و چطور ساخته شده؟»، اینجا تمام فایل‌های کمکی دوره، نقش هر تابع و روش ساختشان از صفر را کامل می‌بینی.</p>
-<p><strong>چطور این فصل را بخوانی؟</strong> فقط بخش‌های 1 تا 3 را الان بخوان تا بدانی <code>common.py</code> و دانلود داده‌ها چطور کار می‌کنند. بخش‌های 4 تا 6 یک <strong>فهرست مرجع</strong> برای کل دوره هستند؛ لازم نیست اصطلاحاتی مثل <code>PSI</code>، <code>MAD</code> یا «کوانتیزه‌کردن» را الان بفهمی — هر وقت در فصل‌های بعدی به یکی از این فایل‌های کمکی رسیدی، به این جدول برگرد.</p>
+<p><strong>چطور این فصل را بخوانی؟</strong> فقط بخش‌های 1 تا 3 را الان بخوان تا بدانی <code>common.py</code> و دانلود داده‌ها چطور کار می‌کنند. بخش‌های 4 تا 6 یک <strong>فهرست مرجع</strong> برای کل دوره هستند؛ لازم نیست اصطلاحاتی مثل <code>PSI</code>، <code>MAD</code> یا «کوانتیزه‌کردن» را الان بفهمی؛ هر وقت در فصل‌های بعدی به یکی از این فایل‌های کمکی رسیدی، به این جدول برگرد.</p>
 </blockquote>
 <p><a href="index.html">فهرست دوره</a> · فصل قبل: <a href="00a-python-for-data.html">پایتون برای داده، مخصوص برنامه‌نویس TypeScript</a> · فصل بعد: <a href="01-stats-ml-fundamentals.html">آمار و مبانی ML از صفر</a></p>
 <hr>
@@ -82,7 +82,7 @@
 <li><strong>اسکریپت‌های آموزشی شلوغ می‌شدند</strong> و منطق اصلی هر فصل زیر 50 خط کد تکراریِ خواندن فایل گم می‌شد.</li>
 <li><strong>تغییر یک جزئیات کوچک</strong> (مثلاً اصلاح یک باگ در نرمال‌سازی نیم‌فاصله) باعث می‌شد نصف اسکریپت‌ها نسخه‌ی قدیم و نصف دیگر نسخه‌ی جدید را اجرا کنند و اعداد با هم نخوانند.</li>
 </ol>
-<p>به همین دلیل در این دوره، دقیقاً مثل یک پروژه‌ی واقعیِ TypeScript یا Python، کدها در <strong>سه لایه</strong> چیده شده‌اند:</p>
+<p>این همان قاعده‌ی «یک پوشه‌ی <code>utils/</code> یا یک پکیج مشترک» در پروژه‌ی TypeScript است: منطق تکراری یک بار نوشته می‌شود و همه از آن <code>import</code> می‌کنند. به همین دلیل در این دوره، دقیقاً مثل یک پروژه‌ی واقعیِ TypeScript یا Python، کدها در <strong>سه لایه</strong> چیده شده‌اند:</p>
 <div class="table-wrap"><table><thead>
 <tr>
 <th>لایه</th>
@@ -113,7 +113,7 @@
 <p>تقریباً تمام اسکریپت‌های دوره با <code>import common</code> شروع می‌شوند. این فایل فقط 74 خط است و پنج کار ساده ولی حیاتی انجام می‌دهد:</p>
 <ol>
 <li><strong><code>SEED = 42</code>:</strong> عدد شروعِ ثابت برای تولیدکننده‌ی اعداد تصادفی در کل دوره؛ مثل این است که هر بار ورق‌ها را دقیقاً به یک شکل بُر بزنی تا تقسیم داده و نتیجه‌ی اجرای تو با اعداد داخل متن مو نزند.</li>
-<li><strong><code>ROOT</code>، <code>DATA_DIR</code> و <code>OUT_DIR</code>:</strong> مسیرها را نسبت به خود فایل <code>common.py</code> با <code>Path(__file__).resolve().parent.parent</code> حساب می‌کند؛ پس فرقی ندارد دستور را از ریشه‌ی پروژه بزنی یا از پوشه‌ی <code>code/</code>.</li>
+<li><strong><code>ROOT</code>، <code>DATA_DIR</code> و <code>OUT_DIR</code>:</strong> مسیرها را نسبت به خود فایل <code>common.py</code> با <code>Path(__file__).resolve().parent.parent</code> حساب می‌کند؛ پس فرقی ندارد دستور را از ریشه‌ی پروژه بزنی یا از پوشه‌ی <code>code/</code>. (<code>__file__</code> مسیر خود <code>common.py</code> است. یک <code>parent</code> پوشه‌ی <code>code/</code> را می‌دهد و <code>parent</code> دوم ریشه‌ی پروژه را.)</li>
 <li><strong><code>out_dir()</code>:</strong> پوشه‌ی <code>outputs/</code> را اگر وجود نداشته باشد می‌سازد و برمی‌گرداند.</li>
 <li><strong><code>dataset_dir(name)</code> و <code>dataset_file(name, filename)</code>:</strong> مسیر پوشه یا یک فایل خاص از یک مجموعه‌داده را برمی‌گرداند. اگر داده روی دیسک نباشد، خودش <code>get_data.py</code> را صدا می‌زند تا دانلود و با <code>SHA-256</code> راستی‌آزمایی شود.</li>
 <li><strong><code>download(url, name)</code> و <code>download_zip(url, folder)</code>:</strong> دانلود تک‌باره با کش در <code>data/</code> برای فایل‌های ساده.</li>
@@ -197,6 +197,15 @@ OUT_DIR = ROOT / <span class="hljs-string">&quot;outputs&quot;</span>  <span cla
 </code></pre>
 <div dir="rtl">
 <p><strong>چرا <code>get_data.LOG = sys.stderr</code>؟</strong> چون وقتی اسکریپت دارد جدول نتایجش را در <code>stdout</code> چاپ می‌کند، پیام‌های دانلود نباید وسط جدول قاطی شوند. فرستادن پیام‌های وضعیت به <code>stderr</code> یک عادت مهندسی خوب است.</p>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><strong>خودآزمایی:</strong> اسکریپتی را با <code>uv run python code/x.py &gt; result.txt</code> اجرا می‌کنی و داده باید دانلود شود. پیام‌های دانلود در <code>result.txt</code> می‌روند یا در ترمینال دیده می‌شوند؟</p>
+<p><strong>جواب:</strong> در ترمینال. علامت <code>&gt;</code> فقط <code>stdout</code> را به فایل می‌برد و پیام‌های دانلود به <code>stderr</code> می‌روند. پس <code>result.txt</code> فقط جدول نتایج را دارد.</p>
+</div>
+</details>
+<div dir="rtl">
 <hr>
 <p><a id="data-engine"></a></p>
 <h2 id="3-موتور-دانلود-و-راستیآزمایی-داده-datasets_registrypy-و-get_datapy">3. موتور دانلود و راستی‌آزمایی داده (<code>datasets_registry.py</code> و <code>get_data.py</code>)</h2>
@@ -217,6 +226,16 @@ OUT_DIR = ROOT / <span class="hljs-string">&quot;outputs&quot;</span>  <span cla
 </ul>
 </li>
 </ol>
+<p>چرا اول <code>.part</code>؟ فرض کن دانلود وسط کار قطع شود. اگر فایل همان لحظه با نام نهایی نوشته می‌شد، اجرای بعدی می‌دید فایل هست و نصفه‌اش را سالم فرض می‌کرد. با <code>.part</code> نام نهایی فقط برای فایل کامل و تأییدشده وجود دارد.</p>
+</div>
+<details>
+<summary dir="rtl">جواب</summary>
+<div dir="rtl">
+<p><strong>خودآزمایی:</strong> چرا <code>get_data.py</code> فقط به وجود فایل در <code>data/&lt;name&gt;/</code> اکتفا نمی‌کند و هش <code>SHA-256</code> را هم می‌سنجد؟</p>
+<p><strong>جواب:</strong> وجود فایل ثابت نمی‌کند سالم است. فایل ممکن است ناقص، خراب یا از نسخه‌ی دیگری باشد. هش اثر انگشت محتواست و فقط وقتی برابر مقدار ثبت‌شده باشد، عددهای متن با اجرای تو یکی می‌شوند.</p>
+</div>
+</details>
+<div dir="rtl">
 <p>اگر بخواهی یک مجموعه‌داده‌ی جدید برای خودت اضافه کنی، کافی است یک کلید جدید با <code>url</code>، <code>filename</code>، <code>size_bytes</code> و <code>sha256</code> به <code>REGISTRY</code> در <code>code/datasets_registry.py</code> اضافه کنی و بعد با <code>uv run python code/get_data.py my-dataset</code> آن را دانلود و بررسی کنی.</p>
 <hr>
 <p><a id="chapter-helpers"></a></p>
